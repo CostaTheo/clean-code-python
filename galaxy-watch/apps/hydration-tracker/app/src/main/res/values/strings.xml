@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- strings.xml: All text labels used in the app.
+     Keeping text here (instead of in code) makes it easy to
+     translate the app into other languages later. -->
+<resources>
+    <string name="app_name">Hydration Tracker</string>
+    <string name="complication_name">Daily Hydration</string>
+    <string name="add_drink">+ Drink</string>
+    <string name="undo">↩ Undo</string>
+    <string name="goal_reached">Goal Reached!</string>
+    <string name="daily_goal">Daily Goal</string>
+    <string name="reset">Reset Day</string>
+</resources>

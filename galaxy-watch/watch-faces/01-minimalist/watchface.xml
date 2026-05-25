@@ -1,0 +1,226 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  MINIMALIST WATCH FACE — Samsung Galaxy Watch 5 Pro
+  ====================================================
+  Format: Watch Face Format (WFF) XML
+  Canvas: 450 × 450 px (Galaxy Watch 5 Pro)
+
+  HOW TO USE:
+  This is the XML source for the minimalist watch face.
+  You can use this as a reference when building in Watch Face Studio,
+  or load it directly via Android Studio with the WFF Gradle plugin.
+
+  ELEMENTS:
+  - Deep black background
+  - Large digital time (centre)
+  - Date below time
+  - Heart rate complication (lower left)
+  - Battery indicator (lower right)
+  - Thin divider line
+-->
+<WatchFace width="450" height="450">
+
+    <!-- ═══════════════════════════════════════════════════
+         METADATA — tells the system about this watch face
+    ═══════════════════════════════════════════════════ -->
+    <Metadata key="CLOCK_TYPE" value="DIGITAL"/>
+    <Metadata key="PREVIEW_TIME" value="10:42:00"/>
+    <Metadata key="STEP_GOAL" value="10000"/>
+
+    <!-- ═══════════════════════════════════════════════════
+         SCENE — everything visible on screen
+    ═══════════════════════════════════════════════════ -->
+    <Scene>
+
+        <!-- ───────────────────────────────────────────
+             BACKGROUND — pure AMOLED black saves battery
+        ─────────────────────────────────────────── -->
+        <PartDraw x="0" y="0" width="450" height="450" name="background">
+            <Draw>
+                <Fill color="#FF0D0D0D"/>
+            </Draw>
+        </PartDraw>
+
+        <!-- ───────────────────────────────────────────
+             AMBIENT MODE BACKGROUND (dimmed for AOD)
+        ─────────────────────────────────────────── -->
+        <PartDraw x="0" y="0" width="450" height="450" name="background_ambient"
+                  alpha="[AMBIENT] ? 255 : 0">
+            <Draw>
+                <Fill color="#FF000000"/>
+            </Draw>
+        </PartDraw>
+
+        <!-- ───────────────────────────────────────────
+             DIGITAL TIME — large, bold, centred
+             Font size ~110px for Galaxy Watch 5 Pro
+        ─────────────────────────────────────────── -->
+        <PartText
+            x="225"
+            y="185"
+            width="450"
+            height="120"
+            pivotX="0.5"
+            pivotY="0.5"
+            name="digital_time">
+            <Text
+                align="CENTER"
+                color="#FFFFFFFF"
+                size="96"
+                bold="false"
+                italic="false"
+                family="SYNC_TO_DEVICE">
+                <!-- HH:mm = 24-hour format. Use hh:mm for 12-hour -->
+                <Template>%s<Parameters><TimeText format="HH:mm"/></Parameters></Template>
+            </Text>
+        </PartText>
+
+        <!-- ───────────────────────────────────────────
+             SECONDS — small, subtle, lower-right of time
+             (hidden in ambient/AOD mode to save power)
+        ─────────────────────────────────────────── -->
+        <PartText
+            x="360"
+            y="200"
+            width="80"
+            height="40"
+            pivotX="0.5"
+            pivotY="0.5"
+            name="seconds"
+            alpha="[AMBIENT] ? 0 : 180">
+            <Text
+                align="CENTER"
+                color="#FF4FC3F7"
+                size="32"
+                bold="false"
+                family="SYNC_TO_DEVICE">
+                <Template>%s<Parameters><TimeText format="ss"/></Parameters></Template>
+            </Text>
+        </PartText>
+
+        <!-- ───────────────────────────────────────────
+             DATE — day name and date below the time
+        ─────────────────────────────────────────── -->
+        <PartText
+            x="225"
+            y="258"
+            width="380"
+            height="44"
+            pivotX="0.5"
+            pivotY="0.5"
+            name="date">
+            <Text
+                align="CENTER"
+                color="#FF888888"
+                size="28"
+                bold="false"
+                family="SYNC_TO_DEVICE">
+                <!-- EEEE = full day name, d = day number, MMM = short month -->
+                <Template>%s<Parameters><TimeText format="EEEE, d MMM"/></Parameters></Template>
+            </Text>
+        </PartText>
+
+        <!-- ───────────────────────────────────────────
+             DIVIDER LINE — subtle separator
+        ─────────────────────────────────────────── -->
+        <PartDraw
+            x="125"
+            y="293"
+            width="200"
+            height="1"
+            name="divider"
+            alpha="[AMBIENT] ? 60 : 120">
+            <Draw>
+                <Fill color="#FF444444"/>
+            </Draw>
+        </PartDraw>
+
+        <!-- ───────────────────────────────────────────
+             HEART RATE COMPLICATION — lower left
+             Shows current BPM from watch sensor
+        ─────────────────────────────────────────── -->
+        <Complication
+            x="112"
+            y="340"
+            width="160"
+            height="60"
+            slotId="HEART_RATE"
+            type="SHORT_TEXT"
+            name="complication_heart_rate">
+            <ComplicationSlot
+                x="0"
+                y="0"
+                width="160"
+                height="60"
+                defaultProviderType="HEART_RATE">
+
+                <!-- Heart icon -->
+                <PartText x="10" y="30" width="30" height="30"
+                          pivotX="0.5" pivotY="0.5">
+                    <Text align="CENTER" color="#FFFF6B6B" size="22">♥</Text>
+                </PartText>
+
+                <!-- BPM value -->
+                <PartText x="90" y="30" width="100" height="40"
+                          pivotX="0.5" pivotY="0.5">
+                    <Text align="CENTER" color="#FFFF6B6B" size="26" bold="true">
+                        <Template>%s bpm<Parameters>
+                            <ComplicationText type="SHORT_TEXT"/>
+                        </Parameters></Template>
+                    </Text>
+                </PartText>
+
+            </ComplicationSlot>
+        </Complication>
+
+        <!-- ───────────────────────────────────────────
+             BATTERY INDICATOR — lower right
+             Colour changes: green > amber > red
+        ─────────────────────────────────────────── -->
+        <PartText
+            x="338"
+            y="340"
+            width="160"
+            height="60"
+            pivotX="0.5"
+            pivotY="0.5"
+            name="battery">
+            <Text
+                align="CENTER"
+                size="26"
+                bold="true"
+                color="[BATTERY_PERCENT] &gt; 50 ? #FF66BB6A : ([BATTERY_PERCENT] &gt; 20 ? #FFFFA726 : #FFEF5350)">
+                <!-- ⚡ = lightning bolt, % = battery percentage -->
+                <Template>⚡ %s%%<Parameters>
+                    <HealthData type="BATTERY_PERCENT"/>
+                </Parameters></Template>
+            </Text>
+        </PartText>
+
+        <!-- ───────────────────────────────────────────
+             STEP COUNT — subtle, at bottom centre
+             Shown as "steps / goal"
+        ─────────────────────────────────────────── -->
+        <PartText
+            x="225"
+            y="398"
+            width="300"
+            height="36"
+            pivotX="0.5"
+            pivotY="0.5"
+            name="steps"
+            alpha="[AMBIENT] ? 0 : 200">
+            <Text
+                align="CENTER"
+                color="#FF666666"
+                size="22"
+                bold="false"
+                family="SYNC_TO_DEVICE">
+                <Template>🏃 %s steps<Parameters>
+                    <HealthData type="STEP_COUNT"/>
+                </Parameters></Template>
+            </Text>
+        </PartText>
+
+    </Scene>
+</WatchFace>
