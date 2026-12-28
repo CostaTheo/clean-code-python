@@ -64,7 +64,11 @@ export class Model {
     return this;
   }
 
-  box(w, h, d, colour, opts) { return this.add(cached(`b${w},${h},${d}`, () => new THREE.BoxGeometry(w, h, d)), colour, opts); }
+  // A long one is cut into lengths. One slab that runs from far ahead to right behind the
+  // camera trips up some software renderers, and its fog would only be worked out at the ends.
+  box(w, h, d, colour, opts) {
+    return this.add(cached(`b${w},${h},${d}`, () => new THREE.BoxGeometry(w, h, d, 1, 1, Math.ceil(d / 10))), colour, opts);
+  }
   tube(top, bottom, h, colour, opts, seg = 7) {
     return this.add(cached(`t${top},${bottom},${h},${seg}`, () => new THREE.CylinderGeometry(top, bottom, h, seg)), colour, opts);
   }
