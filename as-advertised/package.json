@@ -1,0 +1,14 @@
+{
+  "name": "as-advertised",
+  "version": "1.0.0",
+  "private": true,
+  "description": "The gate-and-horde shooter from the mobile ads, as an actual game.",
+  "type": "module",
+  "scripts": {
+    "start": "node tools/serve.js",
+    "test": "node --test",
+    "calibrate": "node tools/calibrate.js",
+    "verify": "node tools/verify.js"
+  },
+  "license": "MIT"
+}

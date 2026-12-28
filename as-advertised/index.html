@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="en-AU">
+<head>
+<meta charset="utf-8">
+<title>As Advertised</title>
+<meta name="claude:search" content="A mobile action game that plays the way gate-and-horde shooter ads look. Steer an auto-firing squad down a road, shoot numbered barrels, pick between plus, times and minus gates, and beat zombie hordes and giant bosses across 50 fixed levels and an endless mode. Bright 3D with yellow Australian road-sign menus. Also known as a crowd runner, squad shooter, gate runner or Last War style ad game.">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#14161f">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<canvas id="view" aria-label="The road ahead. Drag left or right to steer."></canvas>
+
+<div id="hud" hidden>
+  <b class="marker" id="hud-level">1</b>
+  <div class="track" id="hud-track"><i></i><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2c5 0 8 3.4 8 8 0 3-1.3 5-3 6.3V20h-3v-2h-1v2h-2v-2h-1v2H7v-3.7C5.3 15 4 13 4 10c0-4.6 3-8 8-8Z"/><circle cx="9" cy="10.5" r="2"/><circle cx="15" cy="10.5" r="2"/></svg></div>
+  <button class="round" id="pause" aria-label="Pause"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4h4v16H7zM13 4h4v16h-4z"/></svg></button>
+</div>
+<p id="hint" hidden>Drag left and right to steer. They shoot on their own.</p>
+
+<main id="home">
+  <!-- Shown by claude.ai when the viewer may share the game. Hidden everywhere else. -->
+  <claude-share hidden><button class="round" aria-label="Share"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 12 17 6M7 12l10 6" stroke="#14161f" stroke-width="2.6"/><circle cx="6.5" cy="12" r="3.5"/><circle cx="17.5" cy="5.5" r="3.5"/><circle cx="17.5" cy="18.5" r="3.5"/></svg></button></claude-share>
+  <button class="round" id="open-settings" aria-label="Settings"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10.3 2h3.4l.5 2.7 1.9.8 2.3-1.6 2.4 2.4-1.6 2.3.8 1.9 2.7.5v3.4l-2.7.5-.8 1.9 1.6 2.3-2.4 2.4-2.3-1.6-1.9.8-.5 2.7h-3.4l-.5-2.7-1.9-.8-2.3 1.6-2.4-2.4 1.6-2.3-.8-1.9L1.3 14v-3.4l2.7-.5.8-1.9-1.6-2.3 2.4-2.4 2.3 1.6 1.9-.8Z"/><circle cx="12" cy="12.3" r="3.4" class="hole"/></svg></button>
+  <header class="post">
+    <div class="diamond" id="home-sign"></div>
+    <h1 class="plate">As Advertised</h1>
+    <p class="plate slim">Next 50 levels</p>
+  </header>
+  <nav>
+    <button class="btn go" id="play" disabled>Loading</button>
+    <div class="pair">
+      <button class="btn" id="open-levels" disabled>All levels</button>
+      <button class="btn" id="play-endless" disabled>Endless</button>
+    </div>
+    <p class="note" id="home-note">That is the real game behind the sign, being played by the test player.</p>
+  </nav>
+</main>
+
+<section id="panel" hidden></section>
+<div id="curtain"></div>
+
+<script type="module" src="src/main.js"></script>
+</body>
+</html>
