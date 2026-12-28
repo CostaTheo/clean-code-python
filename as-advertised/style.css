@@ -76,8 +76,8 @@ h1.plate { padding: 15px 24px 9px; font-weight: 900; font-size: clamp(34px, 10.4
 .stars svg { width: 62px; height: 62px; fill: var(--board-deep); stroke: var(--white); stroke-width: 1.2; stroke-linejoin: round; }
 .stars .on { fill: var(--sign); animation: pop .38s backwards cubic-bezier(.3, 1.7, .5, 1); }
 @keyframes pop { from { transform: scale(0) rotate(-40deg); } }
-.big { font-weight: 900; font-size: 44px; line-height: 1; letter-spacing: -.02em; }
-.big small { font-size: 19px; font-weight: 700; letter-spacing: 0; }
+.big { display: flex; align-items: baseline; gap: 10px; font-weight: 900; font-size: 44px; line-height: 1; letter-spacing: -.02em; }
+.big small { flex: 1; font-size: 19px; font-weight: 700; line-height: 1.25; letter-spacing: 0; }
 .causes { display: grid; gap: 7px; font-size: 16px; }
 .causes div { display: grid; grid-template-columns: 7.2em 1fr 2.6em; align-items: center; gap: 8px; }
 .causes i { height: 13px; border-radius: 4px; background: var(--stop); min-width: 4px; }

@@ -68,7 +68,7 @@ export class Panels {
 
   endlessOver({ metres, best, record, lost, bosses }) {
     this.open(`<div class="card"><p class="wrong">Wrong way <br>Go back</p>
-      <p class="big">${metres.toLocaleString('en-AU')} m <small>${bosses} boss${bosses === 1 ? '' : 'es'} down. ${record ? 'New best.' : `Best is ${best.toLocaleString('en-AU')} m.`}</small></p>
+      <p class="big">${metres.toLocaleString('en-AU')}&nbsp;m <small>${bosses} boss${bosses === 1 ? '' : 'es'} down. ${record ? 'New best.' : `Best is ${best.toLocaleString('en-AU')} m.`}</small></p>
       ${causes(lost)}
       <button class="btn go" data-do="restart">Go again</button>
       <button class="btn" data-do="goHome">Back to menu</button></div>`);

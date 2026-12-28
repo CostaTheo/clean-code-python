@@ -33,7 +33,8 @@ the computer's IP address instead of `localhost`.
   takes to break.
 - **Fixed levels.** A level is generated from its number alone. It never looks at how
   you are doing, how often you have lost, or what time it is.
-- **Everything is announced.** Boss attacks and goo paint the road before they land.
+- **Everything is announced.** Slams, lane sweeps and goo paint the road at least 0.8
+  seconds before they land, and a thrown barrel rolls in all the way from the boss.
 - **Proven beatable.** `npm run verify` has a test player clear every level from
   scratch. It steers at the same top speed as you, reacts a quarter of a second late
   and has to guess at anything random. The same command fails if a level can be won
@@ -41,9 +42,9 @@ the computer's IP address instead of `localhost`.
 
 How hard each level presses is measured, not guessed. `npm run calibrate` has a weaker
 test player attempt every level dozens of times and sets the pressure so that its win
-rate falls from nearly every attempt on the first levels to about one in seven on the
-last. Test players are not people, so take that as the shape of the climb rather than a
-promise about how hard any one level will feel to you.
+rate falls steadily, from nearly every attempt on the first ten levels to about one in
+four on the last ten. Test players are not people, so take that as the shape of the
+climb rather than a promise about how hard any one level will feel to you.
 
 ## Working on it
 
