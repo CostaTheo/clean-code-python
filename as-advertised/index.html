@@ -16,7 +16,22 @@
   <div class="track" id="hud-track"><i></i><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2c5 0 8 3.4 8 8 0 3-1.3 5-3 6.3V20h-3v-2h-1v2h-2v-2h-1v2H7v-3.7C5.3 15 4 13 4 10c0-4.6 3-8 8-8Z"/><circle cx="9" cy="10.5" r="2"/><circle cx="15" cy="10.5" r="2"/></svg></div>
   <button class="round" id="pause" aria-label="Pause"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4h4v16H7zM13 4h4v16h-4z"/></svg></button>
 </div>
-<p id="hint" hidden>Drag left and right to steer. They shoot on their own.</p>
+<!-- Cheats within reach of a thumb: your side on the left, theirs on the right. -->
+<div id="tools" hidden>
+  <div role="group" aria-label="Your side">
+    <button data-do="times" data-arg="10" aria-label="×10 soldiers">×10</button>
+    <button data-do="times" data-arg="0.1" aria-label="÷10 soldiers">÷10</button>
+    <button data-do="nextGun" aria-label="Next gun">Gun</button>
+    <button data-do="shield" id="shield" aria-label="Shield: never lose a soldier" aria-pressed="false">Shield</button>
+  </div>
+  <div role="group" aria-label="Their side">
+    <button data-do="send" data-arg="horde" aria-label="Send a horde">Horde</button>
+    <button data-do="send" data-arg="boss" aria-label="Send a boss">Boss</button>
+    <button data-do="send" data-arg="gates" aria-label="Send two gates">Gates</button>
+    <button data-do="send" data-arg="blast" aria-label="Blast everything in sight">Blast</button>
+  </div>
+</div>
+<p id="hint" hidden></p>
 
 <main id="home">
   <!-- Shown by claude.ai when the viewer may share the game. Hidden everywhere else. -->
@@ -29,9 +44,10 @@
   </header>
   <nav>
     <button class="btn go" id="play" disabled>Loading</button>
-    <div class="pair">
-      <button class="btn" id="open-levels" disabled>All levels</button>
+    <div class="trio">
+      <button class="btn" id="open-levels" disabled>Levels</button>
       <button class="btn" id="play-endless" disabled>Endless</button>
+      <button class="btn" id="open-sandbox" disabled>Sandbox</button>
     </div>
     <p class="note" id="home-note">That is the real game behind the sign, being played by the test player.</p>
   </nav>

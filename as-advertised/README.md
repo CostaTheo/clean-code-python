@@ -33,8 +33,9 @@ the computer's IP address instead of `localhost`.
   takes to break.
 - **Fixed levels.** A level is generated from its number alone. It never looks at how
   you are doing, how often you have lost, or what time it is.
-- **Everything is announced.** Slams, lane sweeps and goo paint the road at least 0.8
-  seconds before they land, and a thrown barrel rolls in all the way from the boss.
+- **Everything is announced.** Slams, lane sweeps and goo mark the road, and turn
+  whoever is standing there red, at least 0.8 seconds before they land. A thrown barrel
+  rolls in all the way from the boss.
 - **Proven beatable.** `npm run verify` has a test player clear every level from
   scratch. It steers at the same top speed as you, reacts a quarter of a second late
   and has to guess at anything random. The same command fails if a level can be won
@@ -46,9 +47,26 @@ rate falls steadily, from nearly every attempt on the first ten levels to about 
 four on the last ten. Test players are not people, so take that as the shape of the
 climb rather than a promise about how hard any one level will feel to you.
 
+## The sandbox
+
+A separate mode with every cheat and no limit on the number of soldiers: type any number,
+or pick ∞. Choose an empty road, the endless one or any of the 50 levels, then set the gun,
+damage, fire rate and how strong the horde is. Switch on soldiers who never die, one-hit
+kills, gates that multiply or divide, or slow motion. During a run, buttons down the sides
+multiply or divide your army, change its gun, shield it, and send in a horde, a boss, a
+pair of gates or a blast that clears the road. Pausing opens the rest of the set-up, and a
+change takes hold on the spot.
+
+- The road holds 1,500 figures. Past that each one stands for more than one soldier: it
+  shoots for all of them, and a saw or a barrel that hits it takes them all.
+- What you send in is always a match for the army you have. The road's own hordes stay
+  as strong as they are in the levels, unless you turn them up or let them keep up with you.
+- Nothing that happens there counts. It gives no stars, records or progress, and the
+  cheats live in `src/sim/sandbox.js`, which the levels never touch.
+
 ## Working on it
 
-    npm test             rules, levels and saving
+    npm test             rules, levels, sandbox and saving
     npm run verify       every level can be beaten, and none by standing still
     npm run calibrate    set the difficulty again after changing any rule
 
@@ -59,6 +77,7 @@ climb rather than a promise about how hard any one level will feel to you.
 | `src/sim/levels.js` | Set pieces, and how levels are built from them |
 | `src/sim/tuning.js` | Written by `npm run calibrate` |
 | `src/sim/bot.js` | The test players, one of which plays behind the title |
+| `src/sim/sandbox.js` | The sandbox: every cheat, and armies of any size |
 | `src/view/` | Everything you see, drawn with three.js |
 | `src/ui/`, `src/audio.js`, `src/save.js` | Signs and panels, synthesised sound, progress |
 

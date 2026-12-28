@@ -63,8 +63,7 @@ export const slotSpacing = n => (n <= 70 ? 0.25 : 0.25 * Math.pow(70 / n, 0.24))
 export const squadRadius = n => slotSpacing(n) * Math.sqrt(n + 0.35);
 
 // Share of a centred squad's fire that lands on something `half` wide each side.
-export function focus(n, half) {
-  const radius = Math.max(0.2, squadRadius(n));
+export function focus(n, half, radius = Math.max(0.2, squadRadius(n))) {
   if (half >= radius) return 1;
   const k = half / radius;
   return (2 / Math.PI) * (Math.asin(k) + k * Math.sqrt(1 - k * k));

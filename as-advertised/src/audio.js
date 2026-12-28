@@ -115,7 +115,7 @@ export class Audio {
           else { this.tone({ len: 0.35, hz: 240, to: 90, gain: 0.25, type: 'sawtooth' }); this.tone({ at: 0.05, len: 0.35, hz: 226, to: 84, gain: 0.2, type: 'square' }); }
           break;
         case 'boom':
-          if (e.b === 'rocket' && !this.allow('rocket', 0.08)) break;
+          if (!this.allow(e.b === 'rocket' ? 'rocket' : 'boom', e.b === 'rocket' ? 0.08 : 0.05)) break;
           this.hiss({ len: e.b === 'rocket' ? 0.25 : 0.6, hz: 900, to: 60, gain: e.b === 'rocket' ? 0.25 : 0.6, q: 0.4, type: 'lowpass' });
           this.tone({ len: 0.35, hz: 130, to: 32, gain: e.b === 'rocket' ? 0.25 : 0.55, type: 'sine' });
           break;
@@ -156,6 +156,7 @@ export class Audio {
   }
 
   tap() { if (this.ctx) this.tone({ len: 0.06, hz: 520, to: 700, gain: 0.1 }); }
+  nope() { if (this.ctx) this.tone({ len: 0.14, hz: 190, to: 140, gain: 0.14, type: 'square' }); }
   won(stars) {
     if (!this.ctx) return;
     [0, 4, 7, 12, 16].forEach((s, i) => this.tone({ at: i * 0.09, len: 0.32, hz: note(s, 523), gain: 0.18 }));

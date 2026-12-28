@@ -99,6 +99,35 @@ export const gunModels = {
   },
 };
 
+// The same soldier and guns in a fifth of the detail, for a sandbox army. With more than
+// a thousand on the road, caps, packs and a bit of gun are all there is to see of them.
+export function ranker() {
+  const m = new Model();
+  for (const [side, leg] of [[-1, legL], [1, legR]]) m.box(0.13, 0.4, 0.17, 0x7c7c88, { at: [side * 0.09, 0.2, 0], ...leg, ...cloth });
+  m.box(0.4, 0.34, 0.24, 0xdedee6, { at: [0, 0.56, -0.01], ...cloth });
+  m.box(0.25, 0.24, 0.13, 0x9a9aa8, { at: [0, 0.59, 0.17], ...cloth });
+  m.box(0.27, 0.055, 0.12, SIGN, { at: [0, 0.52, 0.185] });
+  m.dome(0.175, WHITE, { at: [0, 0.845, 0], ...cloth }, 6);
+  m.tube(0.184, 0.188, 0.05, SIGN, { at: [0, 0.84, 0] }, 6);
+  return m.build();
+}
+
+export const rankerGuns = {
+  pistol: () => plainGun([0.05, 0.08, 0.24, INK, 0.03, 0.59, -0.33]),
+  smg: () => plainGun([0.07, 0.1, 0.42, 0x2b3246, 0.03, 0.59, -0.38]),
+  rifle: () => plainGun([0.07, 0.1, 0.62, 0x2b3246, 0.03, 0.59, -0.46], [0.08, 0.09, 0.2, 0xb5713a, 0.03, 0.57, -0.5]),
+  shotgun: () => plainGun([0.13, 0.08, 0.6, 0x4b5468, 0.035, 0.6, -0.48], [0.14, 0.09, 0.2, 0x9b4f24, 0.035, 0.56, -0.48]),
+  minigun: () => plainGun([0.18, 0.18, 0.7, STEEL, 0.05, 0.54, -0.44], [0.2, 0.2, 0.08, SIGN, 0.05, 0.54, -0.46]),
+  flamer: () => plainGun([0.1, 0.1, 0.5, 0xd8432b, 0.04, 0.58, -0.42], [0.32, 0.34, 0.16, 0xe5522f, 0, 0.62, 0.28]),
+  rocket: () => plainGun([0.16, 0.16, 0.95, 0x4f6b46, 0.17, 0.79, -0.18], [0.13, 0.13, 0.16, 0xe23b2e, 0.17, 0.79, -0.7]),
+  laser: () => plainGun([0.1, 0.12, 0.6, 0xf4f7fb, 0.04, 0.59, -0.42], [0.04, 0.05, 0.5, 0x35f0ff, 0.04, 0.67, -0.4, glow]),
+};
+function plainGun(...boxes) {
+  const m = new Model();
+  for (const [w, h, d, colour, x, y, z, look] of boxes) m.box(w, h, d, colour, { at: [x, y, z], ...look });
+  return m.build();
+}
+
 // Rough shapes for casting shadows. There can be hundreds of people on the road, and
 // a shadow needs only a tenth of the detail.
 export const outlines = {
@@ -108,6 +137,12 @@ export const outlines = {
     m.box(0.42, 0.34, 0.32, INK, { at: [0, 0.57, 0.04] });
     m.box(0.08, 0.1, 0.46, INK, { at: [0.03, 0.58, -0.38] });
     m.ball(0.18, INK, { at: [0, 0.87, 0] }, 6, 4);
+    return m.build();
+  },
+  ranker() {
+    const m = new Model();
+    m.box(0.4, 0.74, 0.3, INK, { at: [0, 0.37, 0.03] });
+    m.box(0.3, 0.26, 0.3, INK, { at: [0, 0.87, 0] });
     return m.build();
   },
   shambler() {

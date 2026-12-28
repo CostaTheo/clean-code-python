@@ -197,7 +197,7 @@ export class Panels extends Quads {
 
 // --- Lettering ------------------------------------------------------------------
 
-const GLYPHS = '0123456789+-×÷%ABCDEFGHIJKLMNOPQRSTUVWXYZ!. ';
+const GLYPHS = '0123456789+-×÷%ABCDEFGHIJKLMNOPQRSTUVWXYZ!. ∞';
 const CELL_W = 96, CELL_H = 112, COLS = 10;
 
 export class Lettering extends Quads {
@@ -267,12 +267,17 @@ function drawAtlas() {
   const widths = {};
   [...GLYPHS].forEach((ch, i) => {
     const cx = (i % COLS + 0.5) * CELL_W, cy = Math.floor(i / COLS) * CELL_H + CELL_H * 0.76;
-    ctx.lineWidth = 17;
+    ctx.save();
+    ctx.translate(cx, cy);
+    const lying = ch === '∞', drawn = lying ? '8' : ch;   // the typeface has no infinity sign, but it has an eight
+    if (lying) { ctx.translate(-size * 0.47, -size * 0.36); ctx.rotate(Math.PI / 2); ctx.scale(1.3, 1.3); }
+    ctx.lineWidth = lying ? 13 : 17;
     ctx.strokeStyle = '#000';          // red channel 0 = outline colour
-    ctx.strokeText(ch, cx, cy);
+    ctx.strokeText(drawn, 0, 0);
     ctx.fillStyle = '#f00';            // red channel 1 = tint colour
-    ctx.fillText(ch, cx, cy);
-    widths[ch] = ch === ' ' ? 0.3 : (ctx.measureText(ch).width + 3) / (CELL_H / 1.2);
+    ctx.fillText(drawn, 0, 0);
+    ctx.restore();
+    widths[ch] = ch === ' ' ? 0.3 : lying ? 1.05 : (ctx.measureText(ch).width + 3) / (CELL_H / 1.2);
   });
   const texture = new THREE.CanvasTexture(canvas);
   texture.anisotropy = 4;

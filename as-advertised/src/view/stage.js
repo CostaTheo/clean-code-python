@@ -2,16 +2,20 @@
 // Simulation z runs away from the player; three.js looks down -z, hence the minus signs.
 
 import { Crowd, THREE, colour, world } from './kit.js';
-import { bossModel, foeModels, gunModels, outlines, soldier } from './cast.js';
+import { bossModel, foeModels, gunModels, outlines, ranker, rankerGuns, soldier } from './cast.js';
 import { barrel, bit, blade, drum, gateFrame, rocketBody } from './props.js';
 import { DECAL, Decals, Lettering, Panels, Puffs, Tracers } from './fx.js';
 import { Place } from './places.js';
-import { FOE, FOES, GUN, GUNS, MAX_SQUAD, squadRadius } from '../sim/rules.js';
+import { FOE, FOES, GUN, GUNS, MAX_SQUAD } from '../sim/rules.js';
+import { brief } from '../numbers.js';
 
 const CLOTHES = [0x7d4fa3, 0xa83f4c, 0x3f7396, 0x9a7336, 0x557a4f, 0x77778a, 0xc46a3a].map(colour);
 const SKINS = [0x9ccf5f, 0x82b86c, 0xa9c65b, 0x8cc48f].map(colour);
 const NEUTRAL = colour(0xffffff), CHEEK = colour(0xe9ab80);
-const BLUE = colour(0x2f7bff), RED = colour(0xf0342b), GOLD = colour(0xffb400);
+// A big crowd in one flat blue looks like a carpet, so there the shades vary.
+const BLUES = [0x2f7bff, 0x1f5fd6, 0x4b92ff, 0x2a6cea, 0x66a5ff].map(colour);
+const SHADE = Array.from({ length: 997 }, () => BLUES[Math.floor(Math.random() * BLUES.length)]);
+const BLUE = colour(0x2f7bff), RED = colour(0xf0342b), GOLD = colour(0xffb400), ALARM = colour(0xff4a26);
 const ORANGE = colour(0xff6b1a), GREY = colour(0x8b93a3), GOO = colour(0x8be03c), DUST = colour(0xcfd6e0);
 const BOSS_LOOKS = [
   { cloth: colour(0x3d5a8f), skin: colour(0x86b95e) },
@@ -37,8 +41,8 @@ export class Stage {
     this.camera = new THREE.PerspectiveCamera(58, 0.5, 1, 420);
     const s = this.scene;
 
-    this.squad = new Crowd(s, soldier(), 420, outlines.soldier());
-    this.guns = GUNS.map(g => this.squad.dress(gunModels[g.id](), null));
+    this.squad = armed(new Crowd(s, soldier(), 420, outlines.soldier()), gunModels);
+    this.army = null;              // the same, simpler, for a crowd that no level can reach
     this.pickups = GUNS.map(g => new Crowd(s, gunModels[g.id]().translate(-0.04, -0.58, 0.42), 8));
     const crowdSize = { walker: 460, runner: 200, tradie: 160, gasser: 90, spitter: 24, brute: 24 };
     const plain = outlines.shambler(), manShaped = ['walker', 'runner', 'tradie'];
@@ -67,7 +71,7 @@ export class Stage {
     this.floats = [];
     this.rings = [];
     this.splats = [];
-    this.born = new Float32Array(400);
+    this.born = new Float32Array(MAX_SQUAD);
     this.squadColour = BLUE;
     this.shake = 0;
     this.kick = 0;
@@ -75,7 +79,7 @@ export class Stage {
     this.countPulse = 0;
     this.settings = { shake: true };
     this.placeIndex = -1;
-    this.lastCount = 0;
+    this.lastCount = this.lastHeads = 0;
     this.view = { x: 0, lift: 0 };
     this.setPlace(0);
   }
@@ -92,11 +96,20 @@ export class Stage {
     return this.bosses[chapter];
   }
 
+  // Who is drawn for the squad, and how big. Only the sandbox ever has more than a full one.
+  troops(sim) {
+    if (sim.n <= MAX_SQUAD) return this.squad;
+    if (!this.army) this.crowds.push(this.army = armed(new Crowd(this.scene, ranker(), sim.room, outlines.ranker()), rankerGuns));
+    return this.army;
+  }
+
   // Clears leftovers from the previous run.
   reset(sim) {
     for (const list of [this.bits, this.puffs, this.fallen, this.floats, this.rings, this.splats]) list.length = 0;
+    if (this.born.length < sim.room) this.born = new Float32Array(sim.room);
     this.born.fill(-1);
     this.lastCount = sim.n;
+    this.lastHeads = sim.heads;
     this.shake = 0;
     this.view.x = 0;
     this.view.lift = 0;
@@ -177,22 +190,26 @@ export class Stage {
 
   drawSquad(sim, ahead, dt) {
     const running = Math.min(1, sim.speed / 4), stride = 0.25 + running * 0.75;
-    for (let i = this.lastCount; i < sim.n; i++) this.born[i] = this.time + (i - this.lastCount) * 0.006;
-    if (sim.n !== this.lastCount) this.countPulse = 1;
+    const troops = this.troops(sim), scale = 1.06 * (sim.figure || 1);
+    const gap = Math.min(0.006, 1.8 / (sim.n - this.lastCount));
+    for (let i = this.lastCount; i < sim.n; i++) this.born[i] = this.time + (i - this.lastCount) * gap;
+    if (sim.heads !== this.lastHeads) this.countPulse = 1;
     this.lastCount = sim.n;
+    this.lastHeads = sim.heads;
     this.countPulse = Math.max(0, this.countPulse - dt * 5);
-    this.guns.forEach((skin, i) => { skin.off = i !== sim.gun; });
+    for (const crowd of [this.squad, troops]) crowd.guns.forEach((skin, i) => { skin.off = i !== sim.gun; });
     for (let i = 0; i < sim.n; i++) {
       const age = Math.max(0, this.time - this.born[i]);
       const pop = this.born[i] < 0 ? 1 : age < 0.28 ? Math.min(1.15, age * 5.2) : 1;
       const phase = this.time * 11.5 + (i * 2.4) % 6.28;
-      this.squad.put(sim.sx[i], 0, -sim.sz[i], 0, phase, stride * 0.75 * running, 0, 0, 1.06 * pop, 1, age < 0.2 && this.born[i] >= 0 ? 0.8 : 0, 1, this.squadColour, CHEEK);
+      const cloth = sim.marks.length && inDanger(sim, i) ? ALARM : troops === this.squad ? this.squadColour : SHADE[i % SHADE.length];
+      troops.put(sim.sx[i], 0, -sim.sz[i], 0, phase, stride * 0.75 * running, 0, 0, scale * pop, 1, age < 0.2 && this.born[i] >= 0 ? 0.8 : 0, 1, cloth, CHEEK);
     }
     if (sim.n > 0) {
       const size = 1.05 + this.countPulse * 0.32;
-      const z = -squadRadius(sim.n) * 0.35;
-      this.letters.write(String(sim.n), sim.x, 2.15, z, size, 1, 1, 1);
-      if (sim.n === MAX_SQUAD) this.letters.write('MAX', sim.x, 1.2, z, 0.5, 1, 0.9, 0.3);
+      const x = sim.middle, z = -sim.reach * 0.35;
+      this.letters.write(brief(sim.heads), x, 2.15, z, size, 1, 1, 1);
+      if (sim.n === sim.limit) this.letters.write('MAX', x, 1.2, z, 0.5, 1, 0.9, 0.3);
     }
   }
 
@@ -213,7 +230,7 @@ export class Stage {
   }
 
   healthTag(x, y, z, hp, size) {
-    this.letters.write(short(hp), x, y, z, size, 1, 0.36, 0.3);
+    this.letters.write(brief(hp), x, y, z, size, 1, 0.36, 0.3);
   }
 
   drawBoss(sim) {
@@ -225,7 +242,7 @@ export class Stage {
     const heading = Math.atan2(sim.x - b.x, b.z + 6) * 0.8;
     this.boss(b.chapter).put(b.x, 0, -b.z, heading, this.time * (b.state === 'enter' ? 9 : 5), walking ? 0.5 : 0.08, arms, 0, scale, 1, b.hurt * 0.55, 1, look.cloth, look.skin);
     const pct = b.hp / b.max;
-    this.letters.write(short(b.hp), b.x, scale * 1.36 + 0.5, -b.z, 1.9, 1, 0.25 + pct * 0.2, 0.22);
+    this.letters.write(brief(b.hp), b.x, scale * 1.36 + 0.5, -b.z, 1.9, 1, 0.25 + pct * 0.2, 0.22);
   }
 
   drawRoadThings(sim, ahead) {
@@ -253,7 +270,7 @@ export class Stage {
       if (-z > 74) continue;
       const hurt = Math.max(0, b.hurt), wobble = hurt * 0.05 * Math.sin(this.time * 70);
       this.barrels.put(b.x + wobble, 0, z, 0, 0, 0, 0, 0, 1, 1, hurt * 0.5, 1 - hurt * 0.04, b.give ? ORANGE : GREY, NEUTRAL);
-      this.letters.write(short(b.hp), b.x, 0.74, z + 0.95, b.hp >= 1000 ? 0.62 : 0.78, 1, 1, 1);
+      this.letters.write(brief(b.hp), b.x, 0.74, z + 0.95, b.hp >= 1000 ? 0.62 : 0.78, 1, 1, 1);
       if (!b.give) continue;
       if (b.give.squad) this.drawPassengers(b, z);
       else {
@@ -354,7 +371,7 @@ export class Stage {
       const x = e.x, z = -e.z;
       switch (e.type) {
         case 'kill': this.onKill(x, z, e.a, e.b); break;
-        case 'fall': this.onFall(x, z); break;
+        case 'fall': this.onFall(sim, x, z); break;
         case 'smash':
           this.burst(x, 0.8, z, 14, e.a ? ORANGE : GREY, 5.5, 1.3);
           this.burst(x, 0.8, z, 6, NEUTRAL, 5, 1.1);
@@ -362,7 +379,7 @@ export class Stage {
           this.ring(x, z, 2.2, GOLD, 0.35);
           this.shake = Math.max(this.shake, 0.35);
           break;
-        case 'join': this.float(`+${e.a}`, x, 2.2, z, 1.25, BLUE_TEXT, 0.9, 1.7); break;
+        case 'join': this.float(`+${brief(e.a)}`, x, 2.2, z, 1.25, BLUE_TEXT, 0.9, 1.7); break;
         case 'gun':
           this.float(GUNS[e.a].name.toUpperCase(), sim.x, 3.3, -1, 0.72, GOLD_TEXT, 1.5, 1.2);
           this.ring(sim.x, 0, 4, GOLD, 0.55);
@@ -392,11 +409,11 @@ export class Stage {
     if (big) { this.shake = Math.max(this.shake, 0.55); this.puff(x, 1, z, 3, DUST, 0.5, 0.5); }
   }
 
-  onFall(x, z) {
+  onFall(sim, x, z) {
     if (this.fallen.length < 170) {
       this.fallen.push({
         crowd: this.squad, x, y: 0, z, vx: (Math.random() - 0.5) * 3.4, vy: 3 + Math.random() * 2, vz: 2.5 + Math.random() * 2.5,
-        heading: (Math.random() - 0.5) * 1.6, phase: Math.random() * 6, lean: 1.5, arms: 0, scale: 1.06, t: 0, cloth: this.squadColour, skin: CHEEK,
+        heading: (Math.random() - 0.5) * 1.6, phase: Math.random() * 6, lean: 1.5, arms: 0, scale: 1.06 * (sim.figure || 1), t: 0, cloth: this.squadColour, skin: CHEEK,
       });
     }
     this.puff(x, 0.6, z, 0.8, NEUTRAL, 0.5, 0.3);
@@ -406,7 +423,7 @@ export class Stage {
   onGate(sim, e) {
     const gain = e.a, op = e.b;
     const good = op === 'rate' || op === 'dmg' || gain >= 0;
-    const text = op === 'rate' ? 'FASTER FIRE' : op === 'dmg' ? 'MORE DAMAGE' : `${gain >= 0 ? '+' : '-'}${Math.abs(gain)}`;
+    const text = op === 'rate' ? 'FASTER FIRE' : op === 'dmg' ? 'MORE DAMAGE' : `${gain >= 0 ? '+' : '-'}${brief(Math.abs(gain))}`;
     this.float(text, sim.x, 3.1, -0.6, text.length > 5 ? 0.8 : 1.7, op === 'rate' || op === 'dmg' ? GOLD_TEXT : good ? BLUE_TEXT : RED_TEXT, 1.0, 1.6);
     this.ring(sim.x, 0, good ? 3.6 : 3, good ? BLUE : RED, 0.45);
     if (!good) this.shake = Math.max(this.shake, 0.6);
@@ -503,6 +520,12 @@ export class Stage {
 const BLUE_TEXT = colour(0x9fdcff), RED_TEXT = colour(0xff6a5e), GOLD_TEXT = colour(0xffd84a);
 const FIRE = colour(0xff7a1e), YOLK = colour(0xffd65a), SOOT = colour(0x3c3a48);
 
+// Gives a crowd all eight guns to carry, one of which shows at a time.
+function armed(crowd, models) {
+  crowd.guns = GUNS.map(g => crowd.dress(models[g.id](), null));
+  return crowd;
+}
+
 function step(list, alive) {
   let keep = 0;
   for (let i = 0; i < list.length; i++) if (alive(list[i])) list[keep++] = list[i];
@@ -519,7 +542,11 @@ function gateLook(g) {
   }
 }
 
-function short(hp) {
-  const v = Math.ceil(hp);
-  return v >= 10000 ? `${(v / 1000).toFixed(1)}K` : String(v);
+// A big squad hides the red shape it is standing on, so whoever is inside one turns red.
+function inDanger(sim, i) {
+  for (const m of sim.marks) {
+    const dx = sim.sx[i] - m.x, dz = sim.sz[i] - m.z;
+    if (m.shape === 'lane' ? Math.abs(dx) < m.r : dx * dx + dz * dz < m.r * m.r) return true;
+  }
+  return false;
 }

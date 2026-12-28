@@ -31,21 +31,22 @@ const FLOATS = ['sx', 'sz', 'fx', 'fz', 'fhp', 'fmax', 'fvx', 'fpace', 'fhurt', 
 const BYTES = ['ftype', 'farm', 'bgun', 'bnew'];
 const SCALARS = ['level', 'seed', 'time', 'dist', 'speed', 'status', 'ending', 'next', 'n', 'x', 'gun',
   'rateMul', 'dmgMul', 'clock', 'foes', 'shots', 'kills', 'peak', 'bossesDown', 'moved', 'hold'];
-const lengthOf = name => (name[0] === 's' ? MAX_SQUAD : name[0] === 'f' ? MAX_FOES : MAX_SHOTS);
+const lengthOf = (name, room) => (name[0] === 's' ? room : name[0] === 'f' ? MAX_FOES : MAX_SHOTS);
 const countOf = (sim, name) => (name[0] === 's' ? sim.n : name[0] === 'f' ? sim.foes : sim.shots);
 
 export class Sim {
-  constructor(level, { loud = false } = {}) {
+  constructor(level, { loud = false, room = MAX_SQUAD } = {}) {
     this.loud = loud;              // only the on-screen game needs the effects feed
-    for (const name of FLOATS) this[name] = new Float32Array(lengthOf(name));
-    for (const name of BYTES) this[name] = new Uint8Array(lengthOf(name));
+    this.room = room;              // how many soldiers there are places for
+    for (const name of FLOATS) this[name] = new Float32Array(lengthOf(name, room));
+    for (const name of BYTES) this[name] = new Uint8Array(lengthOf(name, room));
     this.foeHead = new Int16Array(F_COLS * F_ROWS);
     this.foeNext = new Int16Array(MAX_FOES);
     this.colNear = new Float32Array(F_COLS);   // nearest and farthest foe per column
     this.colFar = new Float32Array(F_COLS);
     this.solidNear = this.solidFar = 0;        // and the same for barrels, gates and bosses
     this.squadHead = new Int16Array(S_COLS * S_COLS);
-    this.squadNext = new Int16Array(MAX_SQUAD);
+    this.squadNext = new Int16Array(room);
     this.bigs = [];
     this.booms = [];
     this.feed = [];
@@ -140,6 +141,13 @@ export class Sim {
 
   // --- Squad ---------------------------------------------------------------
 
+  // The sandbox answers these differently. There n is only how many are on the road.
+  get heads() { return this.n; }
+  get limit() { return MAX_SQUAD; }
+  get middle() { return this.x; }                 // of the crowd, from side to side
+  get reach() { return squadRadius(this.n); }     // how far ahead of its middle it stands
+  get along() { return this.dist; }               // how much of the level is behind it
+
   steer(to, dt) {
     const gap = clamp(to, 0.35 - ROAD_HALF, ROAD_HALF - 0.35) - this.x;
     this.moved = clamp(gap, -STEER * dt, STEER * dt);
@@ -163,14 +171,14 @@ export class Sim {
 
   // Something solid at (x, z) with radius r: mow down whoever it touches.
   ram(x, z, r, cause) {
-    const near = squadRadius(this.n) + r + 0.3;
+    const near = this.reach + r + 0.3;
     if (Math.abs(z) > near) return;
     if (Math.abs(x - this.x) < near) this.hold = 0.12;
     this.killWithin(x, z, r, cause);
   }
 
   recruit(count) {
-    const to = Math.min(MAX_SQUAD, this.n + count);
+    const to = Math.min(this.room, this.n + count);
     const gap = slotSpacing(to);
     for (let i = this.n; i < to; i++) {
       this.sx[i] = clamp(this.x + SLOT_X[i] * gap, -EDGE, EDGE);
@@ -189,6 +197,9 @@ export class Sim {
     this.sz[i] = this.sz[last];
   }
 
+  // Lost to something that mows down everyone it touches, rather than to a single bite.
+  sweep(i, cause) { this.killSoldier(i, cause); }
+
   dismiss(count, cause) {
     for (let k = 0; k < count && this.n > 0; k++) this.killSoldier(this.n - 1, cause);
   }
@@ -197,7 +208,7 @@ export class Sim {
     let count = 0;
     for (let i = this.n - 1; i >= 0; i--) {
       const dx = this.sx[i] - x, dz = this.sz[i] - z;
-      if (dx * dx + dz * dz < r * r) { this.killSoldier(i, cause); count++; }
+      if (dx * dx + dz * dz < r * r) { this.sweep(i, cause); count++; }
     }
     return count;
   }
@@ -236,13 +247,13 @@ export class Sim {
     this.speed += clamp(goal - this.speed, -9 * dt, 7 * dt);
     this.dist += this.speed * dt;
     const items = this.level.items;
-    while (!this.boss && this.next < items.length && items[this.next].at <= this.dist) {
+    while (!this.boss && this.next < items.length && items[this.next].at <= this.along) {
       this.spawn(items[this.next++]);
     }
   }
 
   spawn(it) {
-    const z = SPAWN_Z + it.at - this.dist;
+    const z = SPAWN_Z + it.at - this.along;
     switch (it.kind) {
       case 'horde': this.spawnHorde(it, z); break;
       case 'gate': this.gates.push({ ...it, z, x: it.x, got: 0, used: false, pulse: 0 }); break;
@@ -291,7 +302,7 @@ export class Sim {
     const n = this.n, muzzles = Math.min(n, MUZZLES);
     const before = this.clock;
     this.clock += dt * gun.rate * this.rateMul;
-    const dmg = (gun.dmg * this.dmgMul * n) / muzzles;
+    const dmg = (gun.dmg * this.dmgMul * this.heads) / muzzles;
     for (let m = 0; m < muzzles; m++) {
       const phase = MUZZLE_PHASE[m];
       if (Math.floor(this.clock + phase) === Math.floor(before + phase)) continue;
@@ -544,9 +555,9 @@ export class Sim {
 
   reward(give, x, z) {
     if (give.squad) {
-      const before = this.n;
+      const before = this.heads;
       this.recruit(give.squad);
-      this.emit('join', x, z, this.n - before);
+      this.emit('join', x, z, this.heads - before);
     } else {
       this.gun = give.gun;
       this.emit('gun', x, z, give.gun);
@@ -607,7 +618,7 @@ export class Sim {
   moveFoes(dt) {
     // With the squad halted in a boss arena the horde has to do all the walking.
     const rush = this.speed + 2.6 * (1 - this.speed / this.level.speed);
-    const front = squadRadius(this.n) + 0.4;
+    const front = this.reach + 0.4;
     const odd = Math.round(this.time / dt) & 1;
     const settle = Math.min(1, 5 * dt);
     for (let i = 0; i < this.foes; i++) {
@@ -718,13 +729,13 @@ export class Sim {
 
   passGate(g) {
     g.used = true;
-    const before = this.n;
+    const before = this.heads;
     if (g.op === 'add') { if (g.val >= 0) this.recruit(g.val); else this.dismiss(-g.val, 'gate'); }
-    else if (g.op === 'mul') this.recruit(this.n * (g.val - 1));
-    else if (g.op === 'div') this.dismiss(this.n - Math.ceil(this.n / g.val), 'gate');
+    else if (g.op === 'mul') this.recruit(before * (g.val - 1));
+    else if (g.op === 'div') this.dismiss(before - Math.ceil(before / g.val), 'gate');
     else if (g.op === 'rate') this.rateMul *= 1 + g.val / 100;
     else if (g.op === 'dmg') this.dmgMul *= 1 + g.val / 100;
-    this.emit('gate', g.x, 0, this.n - before, g.op);
+    this.emit('gate', g.x, 0, this.heads - before, g.op);
     for (const other of this.gates) if (other !== g && other.pair && other.pair === g.pair) other.used = true;
   }
 
@@ -773,7 +784,7 @@ export class Sim {
   killLane(m) {
     let count = 0;
     for (let i = this.n - 1; i >= 0; i--) {
-      if (Math.abs(this.sx[i] - m.x) < m.r) { this.killSoldier(i, m.cause); count++; }
+      if (Math.abs(this.sx[i] - m.x) < m.r) { this.sweep(i, m.cause); count++; }
     }
     return count;
   }
@@ -848,7 +859,7 @@ export class Sim {
 
   // Let a boss get this close and it tears through the squad.
   grapple(b, dt) {
-    if (b.z - b.r > squadRadius(this.n) + 0.3) return;
+    if (b.z - b.r > this.reach + 0.3) return;
     b.z += b.creep * dt;
     b.x += clamp(this.x - b.x, -2 * dt, 2 * dt);
     b.chew -= dt;
@@ -859,7 +870,7 @@ export class Sim {
       const dx = this.sx[i] - b.x, dz = this.sz[i] - b.z, d = dx * dx + dz * dz;
       if (d < best) { best = d; near = i; }
     }
-    if (near >= 0) this.killSoldier(near, 'boss');
+    if (near >= 0) this.sweep(near, 'boss');
   }
 
   fellBoss(b) {
@@ -896,7 +907,7 @@ export class Sim {
   // 0 at the start line, 1 when the boss is dead.
   progress() {
     if (this.status === 'won' || this.ending > 0) return 1;
-    const run = Math.min(1, this.dist / this.level.length);
+    const run = Math.min(1, this.along / this.level.length);
     return run * 0.85 + (this.boss ? 0.15 * (1 - this.boss.hp / this.boss.max) : 0);
   }
 }
