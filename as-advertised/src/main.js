@@ -323,5 +323,7 @@ try {
 } catch (error) {
   console.error(error);
   $('play').textContent = 'Cannot start';
+  $('open-settings').hidden = true;
+  $('home-note').classList.add('trouble');
   $('home-note').textContent = 'This browser could not start 3D graphics (WebGL 2). Updating it, or trying Chrome or Safari, usually fixes that.';
 }
