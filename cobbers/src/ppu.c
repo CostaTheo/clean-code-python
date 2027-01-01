@@ -4,6 +4,7 @@
 u8 hw_io[0x400] __attribute__((aligned(16))), hw_vram[0x18000] __attribute__((aligned(16))), hw_sram[0x10000];
 u16 hw_pal[512] __attribute__((aligned(16))), hw_oam[512] __attribute__((aligned(16)));
 #define SCREEN_BACKDROP 5
+int ppu_thin; // draw one line in four, always the same lines of the map: plenty for measuring brightness
 
 typedef struct {
   u16 col;
@@ -82,6 +83,10 @@ void ppu_render(u32 *out) { // 240x160, 0xAABBGGRR
   if (ea > 16) ea = 16;
   if (eb > 16) eb = 16;
   for (int y = 0; y < 160; y++) {
+    if (ppu_thin && ((y + R16(0x16)) & 3) != 2) {
+      out += 240;
+      continue;
+    }
     Px top[240], bot[240], ob[240];
     for (int x = 0; x < 240; x++) top[x] = bot[x] = (Px){hw_pal[0], 4, SCREEN_BACKDROP, 0};
     if (dc & 0x80) {

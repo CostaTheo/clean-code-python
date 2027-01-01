@@ -52,7 +52,7 @@ u16 plat_keys(void);
 enum { UI_WORLD, UI_TALK, UI_ASK, UI_BATTLE, UI_MENU, UI_NAME, UI_PICK, UI_TITLE, UI_LOST };
 #ifdef AUTOPILOT
 extern u8 ap_ui;
-extern int ap_read, ap_orders, ap_human; // letters on the page now waiting to be read, battle orders given, human pace
+extern int ap_read, ap_orders, ap_human, ap_speed; // letters on the page now waiting to be read, battle orders given, human pace, battle speed
 u16 autopilot(void);
 #define AP(n) (ap_ui = (n))
 #define AP_BACK(n, menu) (ap_ui == (menu) ? 0 : (ap_ui = (n))) // a menu on top keeps its name

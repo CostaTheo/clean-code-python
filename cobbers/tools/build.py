@@ -2,7 +2,7 @@
 
 import json, os, sys, time, struct, numpy as np
 from concurrent.futures import ProcessPoolExecutor
-import content as K, models, people, fx, music, scenes, tiles, objs, font
+import content as K, models, people, fx, music, scenes, tiles, objs, font, index
 from sdf import RNAMES, pixelize, master_palette
 
 ROOT = K.ROOT
@@ -226,6 +226,9 @@ def main():
             tc,
         )
     )
+    for w in index.undocumented():
+        K.err('docs/LANGUAGE.md says nothing about the word', w)
+    index.write(K)
     for w in K.WARN:
         print('  note:', w)
     for e in K.ERR:

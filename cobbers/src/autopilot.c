@@ -38,7 +38,8 @@ static int cur_e = -1, cur_m = -1, cur_n, nseen;
 #ifndef CURIOUS
 #define CURIOUS 0
 #endif
-int ap_read, ap_orders, ap_human;
+int ap_read, ap_orders, ap_human, ap_speed = 2;
+static int ap_bright;
 static int idle; // ap_human: reads, thinks and strolls at a person's pace, to estimate how long the game is
 static u32 ui_time[9];
 static u8 ap_jobs; // follow every odd job that says where to go
@@ -55,6 +56,8 @@ void autopilot_begin(void) {
   if (s) ap_jobs = (u8)atoi(s);
   s = getenv("AP_HUMAN");
   if (s) ap_human = atoi(s);
+  ap_speed = getenv("AP_SPEED") ? atoi(getenv("AP_SPEED")) : ap_human ? -1 : 2; // battle speed 0-2, or leave it alone
+  ap_bright = getenv("AP_BRIGHT") != 0;                        // leave "Reduce flashing" off
   ap_rings = getenv("AP_RINGS") != 0;
   if (getenv("AP_SHOW")) ap_show = atoi(getenv("AP_SHOW"));
   s = getenv("AP_LADDER");
@@ -582,10 +585,10 @@ u16 autopilot(void) {
   switch (ap_ui) {
   case UI_TITLE: G.o_text = ap_human ? 1 : 2; return blink(t > 30 ? K_A : 0);
   case UI_TALK:
-    G.o_flash = 1;
+    G.o_flash = !ap_bright;
+    if (ap_speed >= 0) G.o_speed = (u8)ap_speed;
     if (ap_human) return person(K_A);
     G.o_text = 2;
-    G.o_speed = 2;
     return blink(K_A);
   case UI_ASK:
     if (ap_human && !person(K_A)) return 0;

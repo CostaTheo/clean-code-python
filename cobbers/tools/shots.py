@@ -1,16 +1,22 @@
 #!/usr/bin/env python3
 """Any moments of the game as one contact sheet, without touching a button.
 
-  python3 tools/shots.py out.png [-c columns] [-f flag,flag] "where | keys | when" ["where | keys | when" ...]
+  python3 tools/shots.py out.png [-c columns] [-p] [-f flag,flag] "where | keys | when" ["where | keys | when" ...]
 
 where  map,x,y or map/Marker, then if you like ,step,level,partner    (the last story step and level 40 if left out)
+       title           switch the game on
+       run             the self-player's whole game, for looking at a frame that a test complained about
 keys   play            the self-player takes over, and goes after the first open odd job
        a24             tap A every 24 frames
        u22 d22 l22 r22 one step up, down, left or right, then tap A every 22 frames
        60:80,63:0      frame:keys in hex - A 1, B 2, SELECT 4, START 8, RIGHT 10, LEFT 20, UP 40, DOWN 80, RB 100, LB 200
+       AP_SEED=2 AP_HUMAN=1    with run: how it plays (see src/autopilot.c)
 when   8@60+120        eight pictures from frame 60 on, 120 frames apart - or a list: 60,90,400
+       9000-60/4       every 4th of the 60 frames up to frame 9000
 
+-p     for showing to people: no captions, and double-size pixels
   python3 tools/shots.py s.png "port_s/8 | u22 | 12@80+150" "mj_town,20,22 | play | 20@100+200" -f mj0
+  python3 tools/shots.py s.png -c 16 "run | AP_SEED=1 AP_HUMAN=1 AP_BRIGHT=1 | 594968-60/4"
 """
 
 import argparse
@@ -18,6 +24,7 @@ import contextlib
 import glob
 import io
 import os
+import re
 import subprocess
 import sys
 import tempfile
@@ -58,16 +65,20 @@ def main():
     a.add_argument('out')
     a.add_argument('scenes', nargs='+')
     a.add_argument('-c', type=int, default=5)
+    a.add_argument('-p', action='store_true')
     a.add_argument('-f', default='')
     a = a.parse_args()
     jobs = [[x.strip() for x in s.split('|')] for s in a.scenes]
-    for t in sorted({'build/auto' if j[1] == 'play' else 'build/pc' for j in jobs}):
+    for t in sorted({'build/auto' if j[0] == 'run' or j[1] == 'play' else 'build/pc' for j in jobs}):
         subprocess.run(['make', '-s', t], cwd=ROOT, check=True)  # never look at an old build
     with contextlib.redirect_stdout(io.StringIO()):
         K.compile_all()
     runs = []
     for where, keys, when in jobs:
-        if '@' in when:
+        if '-' in when:
+            b, back, e = map(int, re.split('[-/]', when))
+            when = list(range(b - back, b + 1, e))
+        elif '@' in when:
             n, r = when.split('@')
             b, e = map(int, r.split('+'))
             when = [b + e * i for i in range(int(n))]
@@ -75,13 +86,15 @@ def main():
             when = [int(x) for x in when.split(',')]
         d = tempfile.mkdtemp()
         end = when[-1] + 2
-        env = dict(os.environ, GAME_START=start(where), GAME_SHOTS=','.join(map(str, when)), GAME_OUT=d)
+        env = dict(os.environ, GAME_START='' if where in ('title', 'run') else start(where), GAME_SHOTS=','.join(map(str, when)), GAME_OUT=d)
         env['GAME_FLAGS'] = ','.join(str(K.flag(f)) for f in a.f.split(',') if f)
-        if keys == 'play':
+        if where == 'run':
+            env.update(x.split('=') for x in keys.split())
+        elif keys == 'play':
             env.update(AP_JOBS='1', AP_SEED='1')
         else:
             env['GAME_KEYS'] = taps('u' + keys[1:] if '/' in where and keys[0] == 'a' else keys, end)  # face the marker
-        exe = 'build/auto' if keys == 'play' else 'build/pc'
+        exe = 'build/auto' if where == 'run' or keys == 'play' else 'build/pc'
         runs.append((where, d, subprocess.Popen([exe, str(end)], cwd=ROOT, env=env, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True, errors='replace')))
     cells = []
     for where, d, p in runs:
@@ -89,8 +102,14 @@ def main():
         got = sorted(glob.glob(d + '/*.ppm'))
         bad = [x for x in out.splitlines() if 'rror' in x or 'STUCK' in x]
         print('%s: %d pictures%s' % (where, len(got), '' if p.returncode in (0, 3) else ', stopped with code %d' % p.returncode), *bad[:4])
-        cells += [(where, f) for f in got] + [None] * (-len(got) % a.c)
-    sheet = Image.new('RGB', (a.c * 484, (len(cells) + a.c - 1) // a.c * 334), (255, 0, 255))
+        cells += [(where, f) for f in got] + [None] * (0 if a.p else -len(got) % a.c)
+    rows = (len(cells) + a.c - 1) // a.c
+    if a.p:
+        sheet = Image.new('RGB', (a.c * 496 - 16, rows * 336 - 16), (17, 24, 39))
+        for i, c in enumerate(cells):
+            sheet.paste(Image.open(c[1]).resize((480, 320), 0), (i % a.c * 496, i // a.c * 336))
+        return sheet.quantize(255, dither=0).save(a.out, optimize=True)
+    sheet = Image.new('RGB', (a.c * 484, rows * 334), (255, 0, 255))
     d = ImageDraw.Draw(sheet)
     for i, c in enumerate(cells):
         if c:

@@ -1,6 +1,6 @@
 # make            -> dist/cobbers-opalheart.gba     (needs arm-none-eabi-gcc, python3, numpy, pillow)
 # make web        -> dist/cobbers-opalheart.html    (needs clang and wasm-ld; fetches Binaryen's wasm-opt with npx)
-# make check      -> builds everything and runs every test, side by side, with one line for each (about two minutes)
+# make check      -> builds everything and runs every test, side by side, with one line for each (about a minute)
 #
 # For working on the game:
 # make pc         -> build/pc: the same game code on the desktop, with memory checks; plays recorded keys
@@ -14,7 +14,7 @@ HDR = $(wildcard src/*.h) src/gen/ids.h
 GBAFLAGS = -mcpu=arm7tdmi -mtune=arm7tdmi -mthumb -mthumb-interwork -O2 -ffreestanding -fno-strict-aliasing -fomit-frame-pointer -fno-builtin -Wall -Wextra -Wno-unused-function -Wno-misleading-indentation -Wno-unused-parameter
 PCFLAGS = -std=gnu11 -g -O1 -fno-strict-aliasing -Wall -Wextra -Wno-unused-function -Wno-misleading-indentation -Wno-unused-parameter -Dmain=game_main -DDEBUG_START
 SAN = -fsanitize=address,undefined -fno-sanitize-recover=undefined
-HELPERS = tools/view.py tools/shots.py tools/web.py tools/fixrom.py
+HELPERS = tools/view.py tools/shots.py tools/look.py tools/move.py tools/web.py tools/fixrom.py
 CONTENT = $(filter-out $(HELPERS),$(wildcard story/*.txt maps/*.txt tools/*.py tools/*.json tools/sdf.c))
 GBA = $(CROSS)gcc $(GBAFLAGS) -Ibuild -Wa,-Ibuild -nostartfiles -nostdlib -Wl,-T,src/gba.ld
 
@@ -39,11 +39,11 @@ build/auto.gba: $(SRC) src/autopilot.c src/crt0.s src/gba.ld $(HDR) build/assets
 build/assets.o: build/assets.bin
 	@cd build && printf '.section .rodata\n.global assets\n.balign 16\nassets: .incbin "assets.bin"\n.section .note.GNU-stack,"",@progbits\n' > assets.s && cc -c assets.s -o assets.o
 build/pc: $(SRC) $(PC) $(HDR) build/assets.o
-	@gcc $(PCFLAGS) $(SAN) $(SRC) $(PC) build/assets.o -o $@
+	@gcc $(PCFLAGS) $(SAN) $(SRC) $(PC) build/assets.o -lm -o $@
 build/auto: $(SRC) $(PC) src/autopilot.c $(HDR) build/assets.o
-	@clang $(PCFLAGS) -O2 -DAUTOPILOT $(SRC) $(PC) src/autopilot.c build/assets.o -o $@
+	@clang $(PCFLAGS) -O2 -DAUTOPILOT $(SRC) $(PC) src/autopilot.c build/assets.o -lm -o $@
 build/autosan: $(SRC) $(PC) src/autopilot.c $(HDR) build/assets.o
-	@gcc $(PCFLAGS) $(SAN) -DAUTOPILOT $(SRC) $(PC) src/autopilot.c build/assets.o -o $@
+	@gcc $(PCFLAGS) $(SAN) -DAUTOPILOT $(SRC) $(PC) src/autopilot.c build/assets.o -lm -o $@
 dist/cobbers-opalheart.html: $(SRC) src/ppu.c src/plat_web.c $(HDR) build/assets.bin web/page.html tools/web.py
 	@python3 tools/web.py page
 build/play.wasm: $(SRC) src/ppu.c src/plat_web.c src/autopilot.c $(HDR) build/assets.bin tools/web.py

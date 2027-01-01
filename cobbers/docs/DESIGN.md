@@ -1,72 +1,118 @@
-# COBBERS: OPALHEART - design bible
+# Cobbers: Opalheart - the design
 
-An original GBA role-playing game. Its name, world, cast, robots, plot, art and
-music were all made for this project. It belongs to the modular-robot-team genre
-but takes no characters, names, art, maps, text or music from any other game.
+This gives away the whole story, ending included.
+
+An original role-playing game for the Game Boy Advance. It belongs to the robot-team genre that Medabots is part of, and takes
+no characters, names, art, maps, text or music from any other game.
 
 ## Pitch
-Ironbark is a near-future island state in the ninth year of the Long Dry. Its
-people live beside **Cobbers**: machine mates woken by "waking opals". On
-weekends Cobbers **stoush** (Aussie slang for a scrap) at country Shows. Tully
-Marlow, 12, wakes an opal that Pop hid for thirty years. It has no memory, a lot
-of opinions, and the one song that can bring the Inland Sea back.
+
+Ironbark is a near-future island state in the ninth year of the Long Dry. Its people live beside **Cobbers**: machine mates woken by
+opals. On weekends, Cobbers **stoush** at country shows. Tully Marlow, 12, wakes an opal that Pop has hidden in his shed for thirty
+years. It has no memory, a lot of opinions, and it hums a tune that nobody taught it.
 
 Themes: mateship, memory, water, and who gets to own a mate.
 
-## What players said about the genre's GBA entry -> what this game does
-| Complaint found in reviews | Answer here |
+## What players said about Medabots, and what this game does about it
+
+Sources are linked in the [README](../README.md).
+
+| Complaint in reviews | Answer here |
 |---|---|
-| Cannot choose which part to hit, wins feel like luck | You pick the target; hit % and part odds are on screen; Scan lets you pick the part |
-| Instant losses when the leader's head is hit | A head cannot be hit until another part of that Cobber is broken |
-| Random fights everywhere, even in towns; every 3-4 steps | No random fights. Strays are visible on the map and can be dodged. Towns are safe |
-| Cannot run away without a special item | Retreat from any optional fight, always free |
-| Losing costs you a part | Losing never costs anything. Retry on the spot |
-| Prize parts are pure chance, people reset for them | You choose 1 of up to 3 parts from the loser's kit |
-| Fights up to 3 min each, hundreds of them | 1x/2x/4x speed, auto-battle, fewer and shorter fights |
-| Mechanics hard to get into, hidden things never explained | Plain-English part cards, optional tutorial, quest tracker, almanac says where parts are |
-| Two carts for one game | One ROM, three starting frames |
-| Praised: customisation | Kept central: any part on any Cobber, plus tuning so favourites last all game |
+| You can't choose which part to hit; results feel like luck | You pick the target. Hit chance and the odds for each part are on screen. Scan lets you pick the part |
+| Break the leader's head and it's over, so quick wins are mostly luck | A head can't be hit until another part of that Cobber is broken |
+| Random fights everywhere, every 3 or 4 steps, in towns too | None. Strays are on the map and can be dodged; towns are safe |
+| No running away without a special item | Retreat from any fight the story doesn't need, always free |
+| Losing costs a part | Losing costs nothing and teaches a bit. Try again, change parts, or ask for a fair go (foes ease off, up to three times) |
+| Prizes are pure chance | The winner picks one of up to three parts from the loser's kit |
+| Long fights, hundreds of them | 1x, 2x, 4x and auto-battle; about 60 fights in the main story |
+| Hidden rules nobody explains | Every part says what it does in plain words; SELECT explains it in the fight; the almanac says where parts come from |
+| Two cartridges for one game | One game, three partners |
+| Praised: building your own | Any part on any Cobber, and tuning so that a favourite lasts all game |
 
-## Terms
-Cobber (robot), Opal (its mind), Chassis (bare frame), Parts (Head, R.Arm, L.Arm,
-Legs), Stoush (battle), Captain (leader), Flash (opal special), Scrap (tuning
-currency), Ribbon (show prize), Stray (ownerless Cobber), Blank (stilled machine),
-True Blue (bonus for a full matching set), the Hum (song shared by all opals).
+## How a fight works
 
-## Cast
-- **Tully Marlow** (player, renameable), 12, Saltbush Bay. Two looks.
-- **Partner** - the Opalheart. Cheeky, literal, curious. Frame: CASSIUS
-  (cassowary, strike), RUFFIAN (frill-neck lizard, shoot) or DIGBY (wombat, guard).
-- **Pop (Alby Marlow)** - grandfather, retired opal miner, hides a thirty-year secret.
-- **Mum (Jo Marlow)** - runs Marlow's Garage.
-- **Banjo Reyes** - best mate, always eating. Cobber: GULP (pelican).
-- **Priya Nair**, 13 - radio nerd chasing the Hum. Cobber: ENCORE (lyrebird).
-- **Mac Halloran**, 13 - rival, cool and lonely. Cobber: STRIPE, last thylacine model.
-- **Sterling Halloran** - head of Halcyon Dynamics, Mac's dad. Courteous, grieving.
-- **Director Voss** - runs Halcyon security. Wants to own the water.
-- **Pruitt** - nervous Halcyon technician with a conscience.
-- **Dr Wren Abernathy** - scientist, found the first opals with Pop and Halloran.
-- **The Flock** - galah-hoodie gang: **Boss Corella** (ex soap star), **Squawk**, **Crumbs**.
-- Show champions: Nan Beryl, Voula (tram conductor), Kai (diver), Ranger Dot,
-  Big Sione (steelworker), Shazza (truckie), Mole Twins Opie & Dale.
-- Team opals: **Biscuit** (anxious ex-courier), **Marnie** (salty lifeguard),
-  **Major** (pompous emu), **Kettle** (Edie Halloran's old house Cobber).
+Three against three. Every Cobber runs along the bar at the top: out to the middle to act, back again to recover. Heavy parts make the
+run longer. The side that loses its Captain's head loses.
 
-## Secret history
-Waking opals are drops of the old Inland Sea that learned to remember. Thirty
-years ago Alby, Wren and Sterling found the biggest one, the Opalheart. Sterling
-worked out that fusing every opal would call the sea back up and end the droughts,
-at the cost of every Cobber's mind. Alby hid the Opalheart and said it shattered.
-Sterling's wife Edie later died in the big heat at Mercy Well. He rebuilt the plan
-as Project Stillwater. Voss plans to keep the water and sell it. The truth in the
-Heart Room: the sea answers a song that is *shared*. One memory each, freely given,
-is enough.
+- **Parts.** Head, two arms, legs. Each has its own health; lose it and you lose what it does. 22 actions in four kinds (strike, shoot,
+  tech, help), from a quick Jab to Mimic, which copies the last move anybody made.
+- **Ground.** Eight kinds of legs on eight kinds of ground, from +3 (swimmers in the shallows) to -3.
+- **Opals** are the minds: four skills that grow at their own rates, three specials that charge up in the fight, and a temper (quick,
+  kind, steady, lucky, stubborn...) that bends one rule each.
+- **True Blue.** A full matching set gets a bonus, so that mixing parts is a choice and not a duty.
+- **Tuning.** Spare parts are broken up for scrap, and scrap makes a part stronger, up to +9.
 
-## Chapters
-1. Show Day (Saltbush Bay) 2. The Coast Road 3. Port Ironbark 4. Lantern Reef
-5. Fernhollow 6. Cinder Creek 7. The Royal Show 8. The Big Dry 9. Glimmer Ridge
-10. Snowgum Range 11. Dish Hill 12. The Inland Sea, then After the Rain (post-game)
+## Words
 
-Ending: the Partner gives up one memory (player picks which). It wakes, pretends
-to have forgotten everyone ("Just stirring ya"), then asks to be told the missing
-day again, from the start.
+Cobber (robot), opal (its mind), stoush (a fight), Captain (leader), scrap, ribbon (show prize), stray (nobody's Cobber), Blank
+(a Cobber with its opal's voice switched off), the Hum (the song that all opals share).
+
+## Who's who
+
+- **Tully** (you; any name, two looks), 12, and the **Partner**: cheeky, literal, curious, and writing a list of Firsts. It looks like a
+  cassowary (strike), a frill-neck lizard (shoot) or a wombat (guard).
+- **Pop**, retired miner, with a thirty-year secret. **Mum**, who runs Marlow's Garage.
+- **Banjo**, best mate, always eating; his Cobber is GULP, a pelican. **Priya**, who hunts the Hum by radio; ENCORE, a lyrebird. **Mac**,
+  the lonely rival; STRIPE, a thylacine.
+- **Your team's opals**, each with a story of their own after the main one: **Biscuit**, an anxious courier; **Marnie**, a lifeguard;
+  **Major**, an emu who wants the war to be over; **Kettle**, who kept house for Mac's mum.
+- **Sterling Halloran**, head of Halcyon Dynamics and Mac's dad: courteous, grieving, wrong. **Director Voss**, who wants to own the water.
+  **Pruitt**, a technician with a conscience.
+- **The Flock**, a gang in galah hoodies: **Boss Corella** (once in a soap), **Squawk**, **Crumbs**.
+- **Captain Pearl** of the paddle steamer *Patience*, **Wes Pike** the weir keeper, **Mr Punch** the conductor, **Dr Wren**, and the seven
+  ribbon holders: Nan Beryl, Voula, Kai, Ranger Dot, Big Sione, Shazza, and the Mole Twins.
+
+## The secret
+
+Opals are drops of the old Inland Sea that learned to remember. Thirty years ago, Alby Marlow (Pop), Wren and Sterling found the
+biggest one. Sterling worked out that fusing every opal would call the sea back, and that every Cobber's mind would be the price. Alby hid
+the Opalheart and said that it had shattered. Later Sterling's wife Edie died in the big heat at Mercy Well, and he started again:
+Project Stillwater. Voss means to keep the water and sell it.
+
+They all stopped listening too soon. The song is a question. The sea was everywhere and never *anybody*, so it asks its drops: **what was it
+like?** One real memory each, freely given, and it will get up and come and see for itself.
+
+## The story
+
+| | | |
+|---|---|---|
+| 1 | Show Day | The humming box in Pop's shed. First ribbon. The Flock steal it, and free Biscuit by accident |
+| 2 | The Coast Road | Cobbers sleepwalk into the sea at night. A lighthouse is calling them |
+| 3 | Port Ironbark | A polite tour of Halcyon Tower, and a less polite one. Trams on strike for the evening |
+| 4 | Lantern Reef | A village without Cobbers, and a pump at the bottom of a trench |
+| 5 | Fernhollow | Dr Wren, the oldest song in the world, and the oldest tree |
+| 6 | Cinder Creek | A mill town on strike. Corella's finest performance |
+| 7 | The Royal Special | A night train, a stolen pavlova, and a town with no water |
+| 8 | The Royal Show | Win the microphone. Halcyon switches every Cobber off in front of the whole country |
+| 9 | The Big Dry | Road trains, an emu war, and Edie's old house |
+| 10 | Glimmer Ridge | A town underground. The Three Mates mine. The Heart Room, and the question |
+| 11 | Snowgum Range | Breaking in to get your mate back |
+| 12 | High Water | A paddle steamer that hasn't floated for nine years, and a weir keeper who can't look at the river |
+| 13 | Dish Hill | Everybody you've met, one big dish, and a broadcast. The Blanks wake up |
+| 14 | The Inland Sea | The Engine under the lake. Every Cobber gives one memory. The Partner gives the one you choose |
+| 15 | After the Rain | The Partner wakes and has lost one day. You tell it. Then: the Champions' Ring, and the rest of the world, green |
+
+In "After the Rain" the land itself changes: creeks run, the desert flowers, people have moved on with their lives.
+
+**The mates' stories** (after the rain): *Between the Flags* (Marnie, and the one who was only waving), *The Cow* (Biscuit goes back to the
+round he never finished), *Dead Air* (Priya, a pirate radio hearing, and the man who writes in to complain), *The Sixty-Second Parade* (Major
+makes peace), *A House with Forty Rooms* (Mac has people over for the first time).
+
+**Around it:** 20 odd jobs, the Stoush Club's four cups, eight town shows with three ribbons each and a quilt at the end, the Legends'
+Ladder, secret Cobbers, and a stray that keeps running west.
+
+## Tone
+
+Dry, kind, and never at anybody's expense. People are funny because of who they are. Nothing in the game uses Aboriginal or Torres Strait
+Islander stories, places or languages: those aren't a game's to borrow. The emu war is a joke about emus, and keeps well away from real
+wars. The Partner has no he or she.
+
+## How it was checked
+
+- A computer player finishes the game with any partner and any seed, both as somebody in a hurry and as somebody who talks to everybody.
+  The real ROM is played from New Game to the last step in the mGBA core.
+- Fight strengths were set by measuring: 16 whole games a round, for ten rounds, until bosses were won 45 to 85 percent of the time by
+  an average player who never changes a plan. `tests/balance.py` does it.
+- Every part can be found (`tests/obtain.py`), every person can be reached, and nobody stands behind a tree (the build refuses).
+- Flashing is measured against the W3C limit at every battle speed (`tests/flicker.py`).

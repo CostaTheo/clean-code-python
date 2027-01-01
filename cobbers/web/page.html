@@ -22,7 +22,7 @@ h1{margin:0;flex:1;line-height:0}
 h1 img{height:44px;image-rendering:pixelated}
 header button{height:44px;padding:0 14px;border-radius:12px;background:var(--blue2);touch-action:manipulation}
 
-#bezel{grid-area:lcd;justify-self:center;background:var(--plum);border-radius:16px;padding:10px 10px 0;box-shadow:0 4px 0 var(--blue2),inset 0 0 0 2px var(--dark);width:min(100cqw - 24px,(100cqh - 232px - var(--pad))*1.5 + 20px)}
+#bezel{grid-area:lcd;justify-self:center;background:var(--plum);border-radius:16px;padding:10px 10px 0;box-shadow:0 4px 0 var(--blue2),inset 0 0 0 2px var(--dark);width:min(980px,100cqw - 24px,(100cqh - 232px - var(--pad))*1.5 + 20px)}/* 980px = 4x. Wider, and small movements would count as flashing: see src/plat_pc.c */
 #lcd{display:block;width:100%;aspect-ratio:3/2;border-radius:4px;background:#000;touch-action:none}
 #say{margin:0;height:28px;display:flex;align-items:center;justify-content:center;font-size:13px;color:#cbb9d8;white-space:nowrap;overflow:hidden}
 #say button{background:var(--bone);color:#2b1a10;border-radius:8px;padding:2px 10px;margin-left:8px;touch-action:manipulation}
@@ -64,7 +64,7 @@ kbd{font:inherit;font-size:13px;opacity:.75}
   main{gap:12px 28px;grid-template:"top top top" auto "l lcd r" auto "pad lcd ab" minmax(0,1fr) "sel lcd sta" auto / minmax(190px,1fr) auto minmax(190px,1fr);padding:16px 24px 24px}
   header{display:flex;max-width:1240px;width:100%;margin:0 auto}h1{display:block}h1 img{height:66px}header button{height:44px}
   claude-share{display:block}
-  #bezel{width:min(100cqw - 490px,(100cqh - 180px)*1.5 + 20px)}#say{height:34px;font-size:14px}
+  #bezel{width:min(980px,100cqw - 490px,(100cqh - 180px)*1.5 + 20px)}#say{height:34px;font-size:14px}
   #pad,#ab{width:190px}
 }
 @media (any-hover:hover) and (any-pointer:fine){kbd,.kb{display:inline}#ab kbd{display:block;margin-top:2px;font-size:12px}#ab button{font-size:22px}#l,#r,#sel,#sta{width:160px}}

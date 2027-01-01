@@ -241,7 +241,13 @@ static void fxput(int id, int x, int y, int flip) {
   obj_add(x - f->w / 2, y - f->h / 2, f->shape, f->size, 816 + f->tile, 15, 1, flip, 0);
 }
 
+// The faster the fight, the quieter the picture, or it would flash more than three times a second (tests/flicker.py
+// measures it). 0: everything; 1: no white glow or smoke; 2: no bursts of light either. Long lunges are for 1x only.
+static int calm(void) { return MIN(spd_opt + G.o_flash, 2); }
+
 static void spark(int id, int x, int y, int vx, int vy, int life) {
+  if (calm() && id >= FX_SMOKE && id < FX_SMOKE + 3) return;
+  if (calm() == 2 && (id <= FX_SLASH || id == FX_SHIELD)) return; // blasts, smoke, hits and slashes come first in the sheet
   for (int i = 0; i < 16; i++)
     if (!sp[i].t) {
       sp[i] = (Spark){(s16)(x * 8), (s16)(y * 8), (s16)vx, (s16)vy, (u8)id, (u8)life, 0, 1};
@@ -282,18 +288,21 @@ static void draw(void) {
     if (b->dirty) refresh(i);
     if (b->hide) continue;
     int x = b->x + b->ox, y = b->y + b->oy;
-    if (b->shake) {
-      x += (b->shake-- >> 1 & 1) ? 3 : -3;
+    if (b->shake) { // knocked back once, and steps up again
+      int k = b->shake--;
+      x += (k > 9 ? 13 - k : k / 2) * (b->side ? 1 : -1) >> (spd_opt == 2);
     }
     if (alive(b)) y += ((frames + (u32)i * 23) >> 4 & 3) == 3 ? 1 : 0;
     obj_add(x - 32, y - 60, 0, 3, i * 128, 0, 2, b->side, 1);
   }
+  obj_blend = spd_opt == 2; // bright icons racing over the black bar flash too much, so they're fainter at 4x
   for (int i = 0; i < 6; i++) {
     Bot *b = B + i;
     if (!alive(b)) continue;
     int p = b->phase == PH_REC ? b->pos / 160 : b->phase == PH_READY ? 100 : 100 + b->pos / 160;
     obj_add(12 + p, b->side ? 1 : -1, 0, 1, 768 + i * 8, 0, 1, b->side, 1);
   }
+  obj_blend = 0;
   clockt++;
 }
 
@@ -307,6 +316,11 @@ static int an(int n) {
   int s = spd_opt == 2 ? 4 : spd_opt == 1 ? 2 : 1;
   n /= s;
   return n < 1 ? 1 : n;
+}
+
+static void shine(Bot *b, int on) {
+  b->bright = (u8)(on && !calm());
+  b->dirty = 1;
 }
 
 static void hold(int n) {
@@ -398,18 +412,17 @@ static void boom(const Bot *t, int big) {
 }
 
 static void anim_attack(Bot *b, Bot *t, int s, int fx) { // wind up + travel
-  int dir = b->side ? -1 : 1, near = ABS(t->x - b->x) - 40;
+  int dir = b->side ? -1 : 1, near = ABS(t->x - b->x) - 40, up = t->y - b->y;
+  if (spd_opt) near = spd_opt == 2 ? 3 : 9, up = 0;
   b->pose = s == LARM ? 2 : 1;
   if (s == HEAD) b->pose = 0;
-  b->bright = 1;
   b->dirty = 1;
   sfx(SFX_CHARGE);
+  b->ox = (s16)(-dir * 4);
   hold(8);
-  b->bright = 0;
-  b->dirty = 1;
   int mx = b->x + dir * 26, my = b->y - (s == HEAD ? 48 : 32);
   if (fx == 0 || fx == 1 || fx == 2) {
-    flash_move(b, dir * near, t->y - b->y, 10);
+    flash_move(b, dir * near, up, 10);
     sfx(fx == 1 ? SFX_SLASH : fx == 2 ? SFX_SMASH : SFX_PUNCH);
     spark(fx == 1 ? FX_SLASH : FX_HIT, t->x - dir * 4, t->y - 30, 0, 0, an(10));
     if (b->side)
@@ -463,14 +476,12 @@ static void anim_back(Bot *b) {
 
 static void glow(Bot *b, int fx, int snd) {
   sfx(snd);
-  b->bright = 1;
-  b->dirty = 1;
+  shine(b, 1);
   for (int i = 0; i < 4; i++) {
     spark(fx, b->x - 15 + i * 10, b->y - 12 - (i & 1) * 16, 0, -7, an(22));
     for (int k = 0; k < an(4); k++) bframe();
   }
-  b->bright = 0;
-  b->dirty = 1;
+  shine(b, 0);
   hold(8);
 }
 
@@ -810,11 +821,9 @@ static void perform(Bot *b) {
     }
   } else if (k == AK_BLAST) {
     if (!sim) {
-      b->bright = 1;
-      b->dirty = 1;
+      shine(b, 1);
       hold(10);
-      b->bright = 0;
-      b->dirty = 1;
+      shine(b, 0);
     }
     for (int i = 0; i < 6 && !over; i++)
       if (B[i].side != b->side && alive(B + i)) {
@@ -1221,12 +1230,10 @@ static void command(Bot *b) {
   int s = b->cmd < 3 && usable(b, b->cmd) ? b->cmd : usable(b, 1) ? 1 : usable(b, 2) ? 2 : usable(b, 0) ? 0 : 3;
   panel();
   sfx(SFX_READY);
-  b->bright = 1;
-  b->dirty = 1;
+  shine(b, 1);
   b->oy = -3;
   for (int i = 0; i < 5; i++) bframe();
-  b->bright = 0;
-  b->dirty = 1;
+  shine(b, 0);
   for (int redraw = 2;;) {
     cursor_on = (u8)(b - B + 1);
     if (redraw) {
@@ -1488,7 +1495,8 @@ static void load_video(void) {
   panel_up = 0;
   DISPCNT = SCREEN_OFF;
   gfx_init();
-  BLDCNT = 0;
+  BLDCNT = 0x3F00; // (only the sprites that ask for it are see-through)
+  BLDALPHA = 8 | 8 << 8;
   const Back *k = &backs[T->bg];
   dma_copy(HW_VRAM, ASSET(k->pix), 390 * 64);
   u16 *m = MAPBLOCK(29);
@@ -1753,13 +1761,13 @@ int battle_start(int id, int may_flee) {
   int res = 0;
 #ifdef AUTOPILOT
   autoplay = 1;
-  if (!ap_human) spd_opt = 2;
+  if (ap_speed >= 0) spd_opt = (u8)ap_speed;
 #endif
 
   sfx(SFX_ALERT);
   fade_white = 1;
-  for (int i = 0; i < (G.o_flash ? 1 : 2); i++) {
-    fade(G.o_flash ? 8 : 13, 7);
+  if (!G.o_flash) {
+    fade(12, 7);
     fade(0, 7);
   }
   fade_white = 0;

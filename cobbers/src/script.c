@@ -224,7 +224,7 @@ static void show_pic(int id) { // full-screen illustration; 255 = back to the ma
 
 int pic_active(void) { return pic_on; }
 
-static void chapter_card(int n) {
+static void chapter_card(int n, int leaving) { // leaving: a warp comes next, so don't bring the old place back
   say_end();
   fade_out();
   DISPCNT = SCREEN_OFF;
@@ -250,10 +250,11 @@ static void chapter_card(int n) {
   }
   fade_out();
   pic_on = 0;
+  G.reg |= 1;
+  if (leaving) return;
   world_reload();
   world_frame();
   fade_in();
-  G.reg |= 1;
 }
 
 static u32 rd24(const u8 *p) { return p[0] | p[1] << 8 | (u32)p[2] << 16; }
@@ -541,7 +542,7 @@ void script_run(u32 at) {
       world_frame();
       fade_in();
       break;
-    case OP_CHAPTER: chapter_card(*p++); break;
+    case OP_CHAPTER: p++, chapter_card(p[-1], *p == OP_WARP); break;
     case OP_CALL:
       if (sp < 6) {
         stack[sp++] = (u32)(p + 3 - scripts);
