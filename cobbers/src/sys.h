@@ -3,6 +3,8 @@
 extern u16 keys, pressed, repeated;
 extern u32 frames; // input + time
 void sys_init(void);
+// while loading: no layers, so only colour 0 shows, which the fades keep black (forced blank, 0x80, would blink white)
+#define SCREEN_OFF 0
 void vsync(void);
 void wait_frames(int n);
 u32 rnd(void);
@@ -30,7 +32,11 @@ void *mem_cpy(void *d, const void *s, u32 n);
 int str_len(const char *s);
 char *str_cpy(char *d, const char *s);
 char *str_num(char *d, int v);
+#ifdef __wasm__
+extern u8 assets[]; // filled in by the web page
+#else
 extern const u8 assets[];
+#endif
 #define ASSET(off) (assets + (off))
 #define CLAMP(v, a, b) ((v) < (a) ? (a) : (v) > (b) ? (b) : (v))
 #define ABS(v) ((v) < 0 ? -(v) : (v))
@@ -39,12 +45,14 @@ extern const u8 assets[];
 #define COUNT(a) ((int)(sizeof(a) / sizeof(*(a))))
 // platform hooks (PC / web builds)
 void plat_present(void);
+void ppu_render(u32 *out);
 u16 plat_keys(void);
 
 // self-playing test build: screens announce what they are so the bot can press sensible buttons
 enum { UI_WORLD, UI_TALK, UI_ASK, UI_BATTLE, UI_MENU, UI_NAME, UI_PICK, UI_TITLE, UI_LOST };
 #ifdef AUTOPILOT
 extern u8 ap_ui;
+extern int ap_read, ap_orders, ap_human; // letters on the page now waiting to be read, battle orders given, human pace
 u16 autopilot(void);
 #define AP(n) (ap_ui = (n))
 #define AP_BACK(n, menu) (ap_ui == (menu) ? 0 : (ap_ui = (n))) // a menu on top keeps its name

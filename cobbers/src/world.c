@@ -192,7 +192,7 @@ void world_reload(void) { // after battles and menus
   int pn = npal;
   u8 keep[13];
   mem_cpy(keep, palspr, 13);
-  DISPCNT = 0x80;
+  DISPCNT = SCREEN_OFF;
   gfx_init();
   npal = 0;
   for (int i = 0; i < pn; i++) pal_for(keep[i]);

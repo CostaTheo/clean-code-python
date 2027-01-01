@@ -3,7 +3,7 @@
 #include "audio.h"
 #include "menu.h"
 #include "battle.h"
-#if defined(DEBUG_START) && !GBA
+#if defined(DEBUG_START) && DESKTOP
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
@@ -43,20 +43,20 @@ static int debug_start(void) { // GAME_START="map,x,y,step[,level[,starter]]": d
 int main(void) {
   sys_init();
   gfx_init();
-  DISPCNT = 0x80;
+  DISPCNT = SCREEN_OFF;
   vsync();
 #ifdef AUTOPILOT
   extern void autopilot_begin(void);
   autopilot_begin();
 #endif
-#if defined(DEBUG_START) && !GBA
+#if defined(DEBUG_START) && DESKTOP
   debug_start();
 #endif
   for (;;) {
     int r = title_screen();
     if (r == 1) {
       world_load(START_MAP, START_X, START_Y, 0);
-      DISPCNT = 0x80;
+      DISPCNT = SCREEN_OFF;
       objs_begin();
       vsync();
       script_run(SCR_INTRO);

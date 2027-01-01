@@ -1,9 +1,9 @@
 // 3-a-side timeline battles. Rules are separate from presentation so balance can be simulated headless.
-#if defined(AUTOPILOT) && !GBA
+#include "battle.h"
+#if defined(AUTOPILOT) && DESKTOP
 #include <stdio.h>
 #include <stdlib.h>
 #endif
-#include "battle.h"
 #include "gfx.h"
 #include "audio.h"
 #include "menu.h"
@@ -95,7 +95,7 @@ static int hit_pct(const Bot *a, int s, const Bot *t) {
 }
 
 static const u8 foe_pct[4] = {76, 86, 94, 100}; // how hard opponents fight, by rank: mucking about .. champion
-#if defined(AUTOPILOT) && !GBA
+#if defined(AUTOPILOT) && DESKTOP
 static int team_might(void) {
   static int m[256], init;
   if (!init) {
@@ -1471,7 +1471,7 @@ int battle_sim(int a, int bteam, u32 seed, int *turns) { // team a (or the playe
 
 static void load_video(void) {
   panel_up = 0;
-  DISPCNT = 0x80;
+  DISPCNT = SCREEN_OFF;
   gfx_init();
   BLDCNT = 0;
   const Back *k = &backs[T->bg];
@@ -1553,6 +1553,9 @@ static int fight(void) {
           b->open = 0;
         }
         if (b->phase == PH_READY) {
+#ifdef AUTOPILOT
+          ap_orders += !b->side;
+#endif
           if (b->side || autoplay)
             think(b, b->side ? T->ai : 3);
           else
@@ -1735,7 +1738,7 @@ int battle_start(int id, int may_flee) {
   int res = 0;
 #ifdef AUTOPILOT
   autoplay = 1;
-  spd_opt = 2;
+  if (!ap_human) spd_opt = 2;
 #endif
 
   sfx(SFX_ALERT);
@@ -1749,7 +1752,7 @@ int battle_start(int id, int may_flee) {
   music_play(T->music);
   for (;;) {
     int r = fight();
-#if defined(AUTOPILOT) && !GBA
+#if defined(AUTOPILOT) && DESKTOP
     printf("%s %d step %d vs %s lv %d ours %d moves %d\n", r == 1 ? "WIN" : "LOSS", id, G.step, T->name, T->f[0].lv,
            G.opal[G.away ? 1 : 0].lv, acts);
     if (r != 1 && getenv("AP_LOG"))

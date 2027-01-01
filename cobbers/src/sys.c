@@ -249,6 +249,8 @@ const char save_tag[] __attribute__((used, aligned(4))) = "SRAM_V113"; // lets e
 
 void sys_init(void) {
   fade_level = 16;
+  DISPCNT = SCREEN_OFF;
+  dma_fill(HW_PAL, 0, 1024);
   pdirty = 1;
 #if GBA
   R16(0x04) = 8;

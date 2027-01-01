@@ -122,6 +122,9 @@ int say(int who, int ex, const char *t) { // pages split by CH_PAGE, lines by \n
     }
     talk_frame();
     int last = !*s;
+#ifdef AUTOPILOT
+    ap_read = n;
+#endif
     for (int k = 0;; k++) {
       if (pressed & (K_A | K_B) || keys & K_L) break;
       cv_fill(226, 146, 8, 9, C_WIN);
@@ -198,7 +201,7 @@ static void show_pic(int id) { // full-screen illustration; 255 = back to the ma
     fade_in();
     return;
   }
-  DISPCNT = 0x80;
+  DISPCNT = SCREEN_OFF;
   objs_begin();
   const Pic *p = pics + pic_index(id);
   dma_copy(HW_VRAM, ASSET(p->pix), 240 * 128 / 2 * 2);
@@ -224,7 +227,7 @@ int pic_active(void) { return pic_on; }
 static void chapter_card(int n) {
   say_end();
   fade_out();
-  DISPCNT = 0x80;
+  DISPCNT = SCREEN_OFF;
   cv_clear();
   objs_begin();
   vsync();

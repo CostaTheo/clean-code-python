@@ -40,7 +40,7 @@ static void preview(int i, int x, int y, const u8 *p, int gem) {
 static void open_screen(const char *title) { // plain canvas screen with a header
   AP(UI_MENU);
   if (!fade_level) fade_out();
-  DISPCNT = 0x80;
+  DISPCNT = SCREEN_OFF;
   pv[0].on = pv[1].on = pv[2].on = 0;
   gfx_init();
   BLDCNT = 0;
@@ -171,9 +171,12 @@ static int slots_ui(int saving) {
       continue;
     }
     cv_text(60, y + 5, C_TEXT, tmps.name);
-    char b[40], *q = str_cpy(b, "Lv ");
-    q = str_num(q, tmps.opal[0].lv);
-    q = str_cpy(q, "  ");
+    char b[40], *q = b;
+    if (tmps.nopal) { // nobody to have a level until the first Cobber wakes
+      q = str_cpy(q, "Lv ");
+      q = str_num(q, tmps.opal[0].lv);
+      q = str_cpy(q, "  ");
+    }
     q = str_num(q, (int)(tmps.time / 216000));
     *q++ = ':';
     int m = (int)(tmps.time / 3600 % 60);
@@ -894,7 +897,7 @@ int travel_menu(void) {
 // ---- title, new game ----
 static void show_back(int pic) {
   extern int pic_index(int);
-  DISPCNT = 0x80;
+  DISPCNT = SCREEN_OFF;
   gfx_init();
   const Pic *p = pics + pic_index(pic);
   dma_copy(HW_VRAM, ASSET(p->pix), 480 * 64);
@@ -1003,7 +1006,7 @@ void name_entry(char *out, const char *title, int mx) {
   open_screen(title);
   AP(UI_NAME);
   static const char *const rows[5] = {"ABCDEFGHIJKLM", "NOPQRSTUVWXYZ", "abcdefghijklm", "nopqrstuvwxyz", "0123456789-' "};
-  int x = 0, y = 0, n = str_len(out);
+  int n = str_len(out), x = 6, y = n ? 5 : 0, fresh = n > 0;
   for (int go = 1;;) {
     if (go) {
       go = 0;
@@ -1015,34 +1018,41 @@ void name_entry(char *out, const char *title, int mx) {
           char b[2] = {rows[j][i], 0};
           cv_center(16 + i * 16, 15, 55 + j * 16, C_TEXT, b[0] == ' ' ? "_" : b);
         }
-      foot("A add  B delete  START done");
+      cv_fill(84, 133, 72, 14, y == 5 ? C_SEL : C_WIN2);
+      cv_center(84, 72, 135, y == 5 ? C_GOLD : C_TEXT, "Done");
+      foot("A choose   B delete   START done");
       if (fade_level) fade_in();
     }
     mframe();
     int ox = x, oy = y;
-    if (repeated & K_RIGHT) x = (x + 1) % 13;
-    if (repeated & K_LEFT) x = (x + 12) % 13;
-    if (repeated & K_DOWN) y = (y + 1) % 5;
-    if (repeated & K_UP) y = (y + 4) % 5;
+    if (repeated & K_RIGHT && y < 5) x = (x + 1) % 13;
+    if (repeated & K_LEFT && y < 5) x = (x + 12) % 13;
+    if (repeated & K_DOWN) y = (y + 1) % 6;
+    if (repeated & K_UP) y = (y + 5) % 6;
     if (ox != x || oy != y) {
       go = 1;
       sfx(SFX_CURSOR);
     }
-    if (pressed & K_A && n < mx) {
+    int done = pressed & K_START || (pressed & K_A && y == 5);
+    if (pressed & K_A && y < 5 && (n < mx || fresh)) {
+      if (fresh) n = 0; // typing replaces the suggested name
+      fresh = 0;
       out[n++] = rows[y][x];
       out[n] = 0;
       go = 1;
       sfx(SFX_TICK);
     }
     if (repeated & K_B && n) {
+      fresh = 0;
       out[--n] = 0;
       go = 1;
       sfx(SFX_BACK);
     }
-    if (pressed & K_START && n) {
-      sfx(SFX_OK);
-      break;
-    }
+    if (!done) continue;
+    int seen = 0;
+    for (int i = 0; i < n; i++) seen |= out[i] != ' ';
+    sfx(seen ? SFX_OK : SFX_BAD);
+    if (seen) break;
   }
   fade_out();
 }

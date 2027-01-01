@@ -5,7 +5,7 @@
 #include "gfx.h"
 #include "menu.h"
 #include "battle.h"
-#if !GBA
+#if DESKTOP
 #include <stdio.h>
 #include <stdlib.h>
 #define LOG(...) printf(__VA_ARGS__)
@@ -34,14 +34,19 @@ static int cur_e = -1, cur_m = -1, cur_n, nseen;
 #ifndef CURIOUS
 #define CURIOUS 0
 #endif
+int ap_read, ap_orders, ap_human;
+static int idle; // ap_human: reads, thinks and strolls at a person's pace, to estimate how long the game is
+static u32 ui_time[9];
 static int curious = CURIOUS, ladder; // ladder: stay on after the last step and climb the Legends' Ladder too
 
 void autopilot_begin(void) {
-#if !GBA
+#if DESKTOP
   const char *s = getenv("AP_SEED");
   if (s) seed = (u32)atoi(s) * 7919u + 1;
   s = getenv("AP_CURIOUS");
   if (s) curious = atoi(s);
+  s = getenv("AP_HUMAN");
+  if (s) ap_human = atoi(s);
   s = getenv("AP_LADDER");
   if (s) ladder = atoi(s);
 #endif
@@ -347,17 +352,50 @@ static u16 dir_key(int d) {
 
 static u16 blink(u16 k) { return t & 1 ? k : 0; } // press on alternate frames
 
+// Human pace: 18 letters a second (about 200 words a minute) plus a third of a second a page, 2.5 s a question, a button
+// every 1.7 s in battle, 10 s in the workshop after each fight, 2 s to look around each new place, and a fifth of the
+// walking time lost to dawdling.
+static u16 person(u16 k) {
+  static u32 since;
+  static int need, mode;
+  if (mode != ap_ui) {
+    mode = ap_ui;
+    since = t;
+    need = ap_ui == UI_TALK ? 0 : ap_ui == UI_ASK ? 150 : ap_ui == UI_LOST ? 200 : ap_ui == UI_BATTLE ? 100 : 60;
+  }
+  if (ap_ui == UI_TALK && ap_read) {
+    since = t;
+    need = ap_read * 60 / 18 - ap_read / 2 + 20;
+    ap_read = 0;
+  }
+  if (ap_ui == UI_TALK && !need) return t - since > 150 ? (since = t, k) : 0;
+  if ((int)(t - since) < need || !k) return 0;
+  since = t;
+  if (ap_ui == UI_TALK) need = 0;
+  return k;
+}
+
 static u16 walk(void) {
   Actor *p = act;
+  if (ap_human && idle) {
+    idle--;
+    last_move = t;
+    return 0;
+  }
   if (script_on || p->t || p->qn || fade_level) return 0;
   if (p->cx != lx || p->cy != ly || G.map != lmap) {
     lx = p->cx;
     ly = p->cy;
     last_move = t;
+    static int steps_;
+    if (++steps_ % 4 == 0) idle += 8;
     if (G.map != lmap) {
       lmap = G.map;
       plen = 0;
       kit_up();
+      static int fights;
+      idle += fights != G.wins ? 720 : 120;
+      fights = G.wins;
     }
   }
   if (G.step != last_step) {
@@ -373,10 +411,10 @@ static u16 walk(void) {
     ap_report[5] = G.wins;
     ap_report[7] = G.money;
   }
-  if (t - step_t > 110000) {
+  if (t - step_t > (ap_human ? 2000000u : 110000u)) {
     LOG("STUCK on step %d (%s) map %s at %d,%d\n", G.step, steps[G.step].text, maps[G.map].name, p->cx, p->cy);
     ap_report[3] = 1;
-#if !GBA
+#if DESKTOP
     extern void ap_stop(int);
     ap_stop(2);
 #endif
@@ -393,7 +431,13 @@ static u16 walk(void) {
     if (steps[G.step].map == 255) {
       ap_report[6] = 1;
       LOG("DONE t=%u wins %d lv %d, %d things looked at\n", (unsigned)frames, G.wins, G.opal[0].lv, nseen);
-#if !GBA
+      if (ap_human)
+        LOG("HUMAN %.1f h (%d orders at 5 s each make %.1f of it): walking and watching %.1f, reading %.1f, choosing %.1f, battles "
+            "%.1f, menus %.1f; %d wins, %u losses\n",
+            frames / 215019.0 + ap_orders / 720.0, ap_orders, ap_orders / 720.0, ui_time[UI_WORLD] / 215019.0, ui_time[UI_TALK] / 215019.0,
+            (ui_time[UI_ASK] + ui_time[UI_LOST]) / 215019.0, ui_time[UI_BATTLE] / 215019.0,
+            (ui_time[UI_MENU] + ui_time[UI_NAME] + ui_time[UI_PICK]) / 215019.0, G.wins, (unsigned)ap_report[8]);
+#if DESKTOP
       extern void ap_stop(int);
       ap_stop(0);
 #endif
@@ -438,44 +482,48 @@ u16 autopilot(void) {
   static u8 px, py;
   static int pm, last_ui, downs;
   t++;
+  ui_time[ap_ui]++;
   ap_report[9] = frames;
   ap_report[10] = ap_ui | (u32)script_on << 8 | (u32)fade_level << 16;
   Actor *p = act;
   if (ap_ui == UI_TALK || ap_ui == UI_BATTLE || ap_ui == UI_MENU) chatted = 1;
   switch (ap_ui) {
-  case UI_TITLE: G.o_text = 2; return blink(t > 30 ? K_A : 0);
+  case UI_TITLE: G.o_text = ap_human ? 1 : 2; return blink(t > 30 ? K_A : 0);
   case UI_TALK:
+    G.o_flash = 1;
+    if (ap_human) return person(K_A);
     G.o_text = 2;
     G.o_speed = 2;
-    G.o_flash = 1;
     return blink(K_A);
   case UI_ASK:
+    if (ap_human && !person(K_A)) return 0;
     if (last_ui != UI_ASK) {
       last_ui = UI_ASK;
       downs = arnd() % 3 ? 0 : 1 + (int)(arnd() % 2);
     }
-    if (!(t & 1)) return 0;
+    if (!ap_human && !(t & 1)) return 0;
     if (downs) {
       downs--;
       return K_DOWN;
     }
     last_ui = 0;
     return K_A; // mostly the first answer, now and then another
-  case UI_BATTLE: return blink(K_A);
+  case UI_BATTLE: return ap_human ? person(K_A) : blink(K_A);
   case UI_LOST:
+    if (ap_human && !person(K_A)) return 0;
     if (last_ui != UI_LOST) {
       last_ui = UI_LOST;
       ap_report[8]++;
       downs = arnd() % 5 ? 0 : 1 + (int)(arnd() % 3);
     }
-    if (!(t & 1)) return 0;
+    if (!ap_human && !(t & 1)) return 0;
     if (downs) {
       downs--;
       return K_DOWN;
     }
     last_ui = 0;
     return K_A;
-  case UI_MENU: return blink(K_B);
+  case UI_MENU: return ap_human ? person(K_B) : blink(K_B);
   case UI_NAME: return blink(K_START);
   case UI_PICK: return blink(arnd() % 4 == 0 ? K_RIGHT : K_A);
   }

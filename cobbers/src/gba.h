@@ -10,6 +10,7 @@ typedef int16_t s16;
 typedef int32_t s32;
 #ifdef __arm__
 #define GBA 1
+#define DESKTOP 0
 #define HW_IO ((volatile u8 *)0x04000000)
 #define HW_PAL ((u16 *)0x05000000)
 #define HW_VRAM ((u8 *)0x06000000)
@@ -19,6 +20,11 @@ typedef int32_t s32;
 #define EWRAM __attribute__((section(".ewram_bss")))
 #else
 #define GBA 0
+#ifdef __wasm__
+#define DESKTOP 0 // web build: no files, no environment
+#else
+#define DESKTOP 1
+#endif
 extern u8 hw_io[0x400], hw_vram[0x18000], hw_sram[0x10000];
 extern u16 hw_pal[512], hw_oam[512];
 #define HW_IO ((volatile u8 *)hw_io)

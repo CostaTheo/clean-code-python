@@ -20,6 +20,11 @@ reset:
     mov r0, #0x1F
     msr cpsr_c, r0
     ldr sp, =0x03007F00
+    mov r1, #0x05000000          @ colour 0 black and every layer off: no white blink at power-on
+    mov r0, #0
+    strh r0, [r1]
+    mov r1, #0x04000000
+    strh r0, [r1]
     ldr r1, =0x04000204          @ WAITCNT: fast ROM + prefetch
     ldr r0, =0x4317
     strh r0, [r1]
