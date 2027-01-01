@@ -71,6 +71,7 @@ key drum "Skyship pass" "Opens the Stillwater Engine."
 stop "Saltbush Bay" bay/Z been_bay
 stop "Pelican Point" pelican/O been_pelican
 stop "Port Ironbark" port_s/P been_port
+stop "Lantern Reef" reef/Z been_reef
 
 // ---------- credits ----------
 credits

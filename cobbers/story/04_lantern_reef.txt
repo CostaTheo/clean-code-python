@@ -1,0 +1,323 @@
+chapter 4 "Lantern Reef"
+step c4_start "Something's wrong at Lantern Reef. Find somebody who can talk." reef/K
+step c4_lab "Cross the sand flats, east of the village, to the Halcyon station." reef_lab/D
+step c4_deep "Follow the sea tunnels down to the trench, and stop the pump." trench/N
+step c4_wake "See if everyone's all right." reef/K
+step c4_ribbon "Kai wants a proper stoush, for a proper ribbon." reef/K
+step c4_leave "The mail boat leaves for Fernhollow from the north beach." reef/M
+
+script c4_arrive @reef
+  if step = c4_wake and !flag reef_wake
+    flag reef_wake
+    call c4_wakeup
+  elif step = c4_start and !flag reef_in
+    P happy: An island! It's like a town that went for a swim!
+    marnie: NINE out of ten. One point off for lack of flags.
+    biscuit: I did one delivery here. It was a fridge. I had to get another Cobber to hold my other end.
+    gulpc: *I don't feel very hungry.*
+    emote me huh
+    banjo shock: You don't feel WHAT?
+    wait 30
+    P: {P}? It's too quiet. Listen.
+    music off
+    *: Waves. Wind. A rope going tink against a pole.
+    P sad: Nobody's humming.
+    *: There are Cobbers all along the beach, facing the water. Not one of them is moving. A seagull lands on somebody's head, and somebody lets it.
+    music sad
+    flag reef_in
+  end
+
+script c4_kai @reef
+  if step = c4_start
+    kai sad: Shh. She's... I don't know what she is. She isn't asleep.
+    *: A Cobber sits beside him on the sand, holding half a fishing net. Her eyes are white.
+    kai: I'm {c:Kai}. This is Weedy. We've dived this reef together for eleven years. | Two days ago the water went flat. Like somebody had put a hand on it. And all of them stopped. All at once. Some of them were in the middle of a word.
+    kai: Weedy was telling me a joke.
+    P: What was the joke?
+    kai: "Why did the prawn cross the..." And that's where she got to.
+    *: Marnie kneels down in the sand. For once, she doesn't shout.
+    marnie sad: Nobody home. I've seen it with swimmers. You keep talking to them anyway. You keep holding their hand.
+    kai: I have been. I've told her about the weather. There isn't much.
+    me: We think this was Halcyon. They tested something at Pelican Point, and this was next on the list.
+    kai angry: There's a Halcyon station out past the sand flats. They told us they were counting fish. I went there to ask. They turned off the lights and pretended to be out.
+    banjo: We'll go. We're really annoying. People always open the door.
+    kai: If you end up going under, you'll need this. It was my nan's.
+    sfx get
+    *: Kai lends you a {g:diving helmet}. It smells like a hundred years of kelp.
+    P: You look like a lamp.
+    me: Thanks.
+    step c4_lab
+  elif step < c4_wake
+    kai: The station's east, over the sand flats. I'm going to sit with her a bit longer.
+  elif step = c4_ribbon
+    kai happy: You ready? Weedy's been stretching.
+    ask Let's dive in | Give us a minute
+    if 1
+      battle c4_kai
+      kai happy: Ha! You fight like water. You go round things.
+      give key reefr
+      music victory
+      P: Three! They're practically a family!
+      kai: That ribbon's not for the stoush, really. You sat down next to Weedy and asked what the joke was. Nobody else asked.
+      kai: The mail boat goes up the Fern River tonight. It'll drop you right at {c:Fernhollow}. Tell the skipper I said you could sit on the letters.
+      music map
+      step c4_leave
+    end
+  else
+    kai: She's got a new joke. It's about a mullet. I'd run.
+  end
+
+script c4_door @reef_lab
+  if step = c4_lab
+    *: The door's locked. The lights are off. Somebody inside is trying very hard to breathe quietly.
+    banjo: HELLO! WE'RE SELLING CALENDARS!
+    *: ...
+    banjo: THEY'VE GOT KITTENS ON!
+    sfx door
+    show R
+    pruitt shock: Is it... is it the one with the kittens in teacups? | Oh. Oh, it's YOU. Oh, thank goodness. I mean, halt.
+    me: You're Pruitt. You dropped your pass.
+    pruitt: I did! Very clumsy! They were furious! They moved me to a tropical island as a punishment. I've got a window now. It looks at the generator.
+    P angry: What did you do to them?
+    pruitt sad: ...
+    pruitt: It's called {r:drawdown}. It hums at them, and they hum back, because they're friendly. And then it just... keeps going. It pulls the hum right out of them. It goes down a cable and into a jar. And what's left is very, very tidy.
+    biscuit: Are they gone?
+    pruitt: Not yet! If the pump stops, it goes back. I did the sums. I did them four times. It's got to be stopped within two days.
+    marnie: It's BEEN two days.
+    pruitt: It's been forty-seven hours and ten minutes.
+    banjo shock: WHY DIDN'T YOU TURN IT OFF?
+    pruitt sad: I tried. There's a shark.
+    P: A real shark?
+    pruitt: It's Kai's patrol Cobber, NOAH. He's three metres long, and they've plugged him into the pump and told him everyone's a burglar. | I'm a maintenance technician. I used to fix the sandwich machine. I was so happy.
+    me: Where is it?
+    pruitt: At the bottom of the sea tunnels. I've unlocked the hatch. I was going to go back down. I was going to have one more go. I'd got as far as one sock.
+    me: We'll go.
+    banjo: We'll ALL go. Me and Gulp too. Right, Gulp?
+    gulpc: *...Right. Yes. Sorry. I was somewhere else.*
+    flag hatch
+    step c4_deep
+    music halcyon
+  elif step = c4_deep
+    pruitt: The hatch is open. It's the big round one at the back. I've got the kettle on for when you all come back. ALL of you. That's an order. I've never given an order before.
+  elif step < c5_start
+    pruitt happy: You did it! You actually did it! I've written down that the pump suffered a "fish". I think it'll hold.
+  else
+    pruitt: I've been moved again. I think they're running out of islands. | Oh! And I fixed the sandwich machine.
+  end
+
+script c4_gulpill @tube2
+  if step = c4_deep and !flag gulp_ill
+    music off
+    sfx powerdown
+    shake 30
+    *: Somewhere below you, the pump beats, like one slow heart. Every light in the tunnel goes dim.
+    emote P sweat
+    P sad: Ow. It's pulling.
+    marnie angry: SING! Everybody SING! Anything! Don't listen to it!
+    biscuit: *The wheels on the van go... the wheels on the van go LATE, LATE, LATE...*
+    me: Hum, {C}! Our one! Hmm mm mm...
+    P: ...hmmm. Mm hm mmm. | All right. I've got it. I've got hold of it.
+    show B
+    show G
+    gulpc: *Banjo? I've lost my... What was it we had for lunch?*
+    banjo: It was a pie, mate. It's always a pie.
+    gulpc: *What's a...*
+    emote G dots
+    wait 40
+    banjo shock: Gulp? | Gulp. Hey. Look at me. GULP!
+    *: The big yellow bill droops, and stops. The eyes go white.
+    banjo sad: No. No no no. Gulp. It's a pie. It's got a lid on it. You love them. Come on, mate.
+    me: Banjo...
+    banjo: Don't you stop. Don't you DARE stop. I've got him. I'm holding on to him. You go and turn that thing OFF!
+    flag gulp_ill
+    music deep
+  end
+
+script c4_pump @trench
+  if step = c4_deep
+    music boss
+    *: The pump squats at the bottom of the trench, as big as a bus. In the middle of it is a glass jar, and in the jar there's a light, going round and round, looking for the way out.
+    show N
+    noahc: *BURGLAR. BURGLAR. BURGLAR.*
+    marnie angry: NOAH! It's MARNIE! From the nippers' carnival! You won the THREE-LEGGED RACE!
+    noahc: *BURGLAR.*
+    P: He's in there. He's right at the back. He's yelling too.
+    me: Then let's go and get him!
+    battle c4_noah
+    hide N
+    sfx zap
+    *: The cable tears out of NOAH's side. He hangs in the water, blinking.
+    noahc: *...Marnie? Did I win?*
+    marnie happy: You won, you great lump! You WON!
+    music off
+    P: {P}. The jar. It's everyone. It's everyone's hum, all squashed into one. | It's so loud, and it's so lonely. I don't understand how it can be both.
+    me: How do we switch it off?
+    P: I don't think it's got an off. I think you just have to let go.
+    *: {C} puts a hand on the glass.
+    sfx hum
+    music hum
+    fade white 24
+    pic well
+    *: A town with no water. A woman's hand, turning a tap. Nothing comes out. Somebody's singing, far away, in a kitchen. {n:"Hmm mm mm, hmmm..."}
+    *: And under the town, under the stones, a long way down: something enormous, turning over in its sleep.
+    pic off
+    me: {C}! Come back! Hmm mm mm! Come ON!
+    P: ...hmmm. | You're still a bit flat.
+    sfx break
+    shake 30
+    sfx flash
+    pic fish
+    *: The jar breaks. The light goes up, and out, and everywhere. And one by one, and then all together, ten thousand lantern fish switch themselves on.
+    P happy: Oh! | {g:First Number Twenty-Seven}: everybody waking up.
+    pic off
+    sfx static
+    voss: {r:*Test four, Lantern Reef. Yield, sixty-one per cent. Interrupted.*}
+    voss: {r:*It doesn't matter. Sixty-one is more than enough. Tell the mill to light the furnaces.*}
+    sfx static
+    biscuit: What mill?
+    step c4_wake
+    warp reef/Y up
+  end
+
+script c4_wakeup @reef
+  music home
+  *: The beach is full of noise. Everybody's talking, and everybody's finishing the sentence they started two days ago.
+  emote K alert
+  kelpa/Weedy: *...road?*
+  kai shock: ...
+  kai: I don't know, Weedy. Why DID the prawn cross the road?
+  kelpa/Weedy: *To get to the other tide.*
+  *: Kai laughs so hard that he has to sit down. Then he puts his face in his hands, and stays there for a bit.
+  show B
+  show G
+  walk B l3 &
+  walk G l3
+  banjo: {P}! He's awake! Gulp's awake! He's... he's nearly...
+  gulpc: *Hello. I know you're {P}. I know that's Banjo. I know that I like him. It's written all the way through me, like a stick of rock.* | *I just can't find the day we met. I know there was one. There's a hole where it goes.*
+  banjo sad: ...
+  wait 40
+  banjo: That's all right, mate. I was there. I'll tell you. | You were in the bargain bin at Farmer Col's, and you only had one foot. I was six. I had four dollars. I said, "Does he come with a beak?"
+  gulpc: *Did I?*
+  banjo happy: Mate. You were ALL beak.
+  gulpc: *That's a good one. Can I keep it?*
+  banjo: It was always yours.
+  wait 40
+  P: {P}? | It's not the same as remembering.
+  me: No.
+  P: But it isn't nothing.
+  priya: I hate to be the one. But did you hear the radio? "Tell the mill to light the furnaces." There's only one mill that big. {c:Cinder Creek}, up past the rainforest.
+  me: Dr Wren first. Then the mill. We need to know what we're dealing with.
+  kai: You'll need the mail boat. And you'll need to be stronger than you are, no offence. | I've got a ribbon. I don't give it away. But I reckon Weedy could use the exercise.
+  hide B
+  hide G
+  step c4_ribbon
+
+script c4_boat @reef
+  if step < c4_leave
+    fisher: Mail boat. Goes up the Fern River when there's mail. I don't take passengers, as a rule. What's the rule? I don't take passengers.
+  elif step = c4_leave
+    fisher: Kai says you can sit on the letters. Don't read the letters. I've read the letters. They're nothing special.
+    ask All aboard | Hang on a minute
+    if 1
+      fade out 30
+      sfx horn
+      music hum
+      pic sea
+      *: The mail boat goes up the Fern River in the dark. The banks get closer, and taller, and greener. Frogs switch on and off.
+      P: Banjo told Gulp that story four times.
+      me: Yeah.
+      P: It was a bit different every time. There were more feet.
+      me: That's how you can tell it's a good one.
+      P: {P}? If I lost a bit. Would you tell me?
+      me: Every time you asked.
+      P: Even the boring ones?
+      me: There aren't any boring ones. You've only been alive a fortnight.
+      step c5_start
+      pic off
+      chapter 5
+      warp fern_road/S
+    end
+  else
+    fisher: Up the river, is it?
+    ask Up the river | Not today
+    if 1
+      sfx horn
+      warp fern_road/S
+    end
+  end
+
+// ---- side quest: messages in bottles ----
+script sq_bottle1 @reef
+  if flag bot1
+    *: The bottle's empty. You've got the letter.
+  else
+    sfx get
+    flag bot1
+    *: There's a message in the bottle! {c:"HELP. I am stranded on a desert island. I have nothing but my wits, a towel, and the kiosk. Signed, M."}
+    flag q_bottle
+  end
+
+script sq_bottle2 @flats
+  if flag bot2
+    *: The bottle's empty. You've got the letter.
+  else
+    sfx get
+    flag bot2
+    *: There's a message in the bottle! {c:"DAY NINE. The kiosk has run out of choc tops. I fear the worst. If you find this, tell my wife I have gone to the beach. Signed, M."}
+    flag q_bottle
+  end
+
+script sq_bottle3 @tube1
+  if flag bot3
+    *: The bottle's empty. You've got the letter.
+  else
+    sfx get
+    flag bot3
+    *: There's a message in the bottle! {c:"DAY FORTY. I have made friends with a crab. He is a better listener than my brother-in-law. I no longer wish to be rescued. Signed, M."}
+    flag q_bottle
+  end
+
+script sq_maurice @reef
+  if flag q_bottle_done
+    oldie happy: Day forty-six! Somebody read my books! I've started a new one. It's a romance. It's about the crab.
+  elif flag bot1 and flag bot2 and flag bot3
+    oldie: Lovely spot, isn't it? I've been coming here for... is that my handwriting?
+    me: Are you M? Are you stranded?
+    oldie happy: Maurice! No, no. I live just there. I've been writing novels since I retired, and nobody would publish them. So I've been publishing them MYSELF. One bottle at a time.
+    oldie: And you read all three? In order? Did you cry at the crab?
+    P: I did. On the inside. It's the only place I've got.
+    oldie happy: My first REVIEW! Here! Take this! It's my advance!
+    give part KELPA.h
+    give money 400
+    flag q_bottle_done
+  elif flag q_bottle
+    oldie: Found a bottle, have you? How thrilling! I wonder if there are others! Perhaps there are exactly THREE!
+  else
+    oldie: I do like a beach. So many bottles. I mean shells.
+  end
+
+script reefshop
+  girl: Mum's having a nap, so I'm in charge. Everything costs a million dollars. No? Fine. What it says on the sticker.
+  shop reef
+
+shop reef "Kai's Dive Shop" : KELPA.g KELPA.r SNAPPA.l PIP.r GULP.h NIPPA.h NIPPA.r QUILLA.h SLINKA.h SPITTA.g HUNTSA.l CROAKA.l
+
+team c4_kai "Kai" cast=kai bg=beach lv=16 ai=3 money=800 music=boss tune=2 : KELPA@ace^1, SNAPPA@show, PIP@show
+  lose "And down we go!"
+team c4_noah "NOAH" cast=noahc bg=deep lv=13 ai=2 money=500 music=boss : NOAH@ace, SENTRY@guard^-1, TINNIE@guard
+  lose "*BURG... lar?*"
+team c4_r1 "Tash" bg=beach lv=12 ai=2 money=260 : SELFIE, KELPA^-1
+  lose "Sand in my gears. Sand in ALL my gears."
+team c4_r2 "Old Ron" bg=beach lv=13 ai=2 money=280 : SHELDON, GNASHA^-1
+  lose "You young folk. So much... arm."
+team c4_r3 "The Twins Next Door" bg=beach lv=12 ai=1 money=240 : NIPPA, NIPPA
+  lose "We let you win! No we didn't! Yes we did!"
+team c4_r4 "Deckhand Jules" bg=beach lv=13 ai=2 money=280 : QUILLA, SLINKA
+  lose "Man overboard!"
+team c4_r5 "Snorkel Steve" bg=beach lv=14 ai=2 money=300 : SPITTA, CROAKA, CROAKA^-1
+  lose "Blub."
+team w_nippa3 "NIPPA" bg=beach lv=12 ai=1 money=60 : NIPPA, SHELDON^-1
+team w_croaka3 "CROAKA" bg=beach lv=12 ai=1 money=60 : CROAKA, CROAKA^-1, NIPPA^-1
+team w_kelpa "KELPA" bg=deep lv=13 ai=1 money=70 : KELPA, NIPPA^-1
+team w_snappa "SNAPPA" bg=deep lv=14 ai=2 money=90 : SNAPPA
+team w_drone "SENTRY" bg=deep lv=12 ai=1 money=90 : SENTRY@guard, SENTRY@guard^-1, TINNIE@guard^-2

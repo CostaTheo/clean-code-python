@@ -363,6 +363,7 @@ script c1_jetty @bay_beach
     show B
     show G
     banjo happy: There they are! The champions! Large chips, extra salt. Get in before the gulls do.
+    pic jetty
     *: The sun goes down behind the Bay. Nobody says anything for a while. It's the good kind of nothing.
     P: What do I do with it?
     banjo: The chip? You eat it.
@@ -370,6 +371,7 @@ script c1_jetty @bay_beach
     gulpc: *I have. Hypothetically.*
     P happy: I'm going to hold it. It's warm. It's the best thing I've ever held. | {g:First Number Eight}: a chip, on the jetty, with everyone.
     sfx bird
+    pic off
     shake 6
     emote P alert
     P shock: HEY!
@@ -426,13 +428,13 @@ team c1_banjo "Banjo" cast=banjo bg=show lv=2 ai=0 money=100 : GULP+TINNIE.r
   lose "Strewth, you're quick!"
 team c1_pete "Little Pete" cast=kid bg=show lv=2 ai=0 money=80 : TINNIE+CHIPPA.r
   lose "I let you win. Can I pat it?"
-team c1_col "Farmer Col" cast=farmer bg=show lv=3 ai=1 money=120 : JUMBUCK
+team c1_col "Farmer Col" cast=farmer bg=show lv=2 ai=0 money=120 : JUMBUCK+TINNIE.l
   lose "He's never been so embarrassed."
 team c1_squawk "Squawk" cast=squawk bg=beach lv=3 ai=1 money=90 music=rival : CHIPPA@flock
   lose "That was a WARNING loss!"
 team c1_crumbs "Crumbs" cast=crumbs bg=beach lv=4 ai=1 money=110 music=rival : BINNY@flock
   lose "Good game. Was it a game?"
-team c1_nan "Nan Beryl" cast=nan bg=show lv=5 ai=2 money=400 music=boss : JUMBUCK@ace, FLUTTA+CROAKA.l^-1
+team c1_nan "Nan Beryl" cast=nan bg=show lv=4 ai=1 money=400 music=boss : JUMBUCK@show, CROAKA^-1
   lose "Lovely. Now who wants a scone?"
 team w_chippa "CHIPPA" lv=2 ai=0 money=20 bg=beach : CHIPPA
 team w_nippa "NIPPA" lv=3 ai=0 money=25 bg=beach : NIPPA

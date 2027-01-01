@@ -317,12 +317,61 @@ def p_snow():
     im = new(240, 128); im[:] = np.kron(b_snow(), np.ones((2, 1, 1)))[10:138]; grad(im, 0, 30, ['#2c3c78', '#4c6cac']); stars(im, 60, 28); shade(im, 104, 116, 16); put(im, person(HERO[1], 2, 60), 82, 58); shade(im, 146, 118, 18); put(im, bot(HERO[0], -142, 64), 118, 56); R = random.Random(2)
     for _ in range(170): x, y = R.randrange(239), R.randrange(127); im[y:y + R.choice((1, 2)), x:x + R.choice((1, 2))] = C('#ffffff')
     return im
-PICS = [('title', p_title), ('sea', p_sea), ('opal', p_opal), ('flash', p_flash), ('miners', p_miners), ('still', p_still), ('lost', p_lost), ('well', p_well), ('heart', p_heart), ('dish', p_dish), ('rain', p_rain), ('dawn', p_dawn), ('stir', p_stir), ('snow', p_snow)]
+def p_fish():     # ten thousand lantern fish
+    im = new(240, 128); grad(im, 0, 128, ['#0c5080', '#083058', '#041830', '#020c1c']); R = random.Random(12); yy, xx = np.mgrid[0:128, 0:240]
+    for q in range(5): v = np.clip(1 - np.abs(xx - (40 + q * 42) - (yy - 20) * .25) / (5 + yy * .1), 0, 1)[..., None] * .22 * np.clip(1 - yy / 120, 0, 1)[..., None]; im[:] = im * (1 - v) + C('#a0f0ff') * v
+    for i in range(190):
+        a = i * .33; d = 12 + i * .62; x, y = int(122 + math.cos(a) * d * 1.25 + R.gauss(0, 4)), int(56 + math.sin(a) * d * .56 + R.gauss(0, 3)); c = R.choice(('#7cfff0', '#fff0a0', '#ffb8e8', '#b8ff9c'))
+        if 3 < x < 236 and 2 < y < 124: glow(im, x, y, R.choice((4, 6, 8)), c, .75, 4); im[y, x - 2:x + 2] = C('#ffffff'); im[y - 1:y + 2, x - 3 if math.sin(a) > 0 else x + 2] = C(c)
+    hills(im, 112, 5, '#04101e', 5, '#0c3048', 40); silh(im, person(HERO[1], 1, 44), 92, 80, '#020a14', '#5cd8e0'); silh(im, bot(HERO[0], 90, 46), 118, 78, '#020a14', '#5cd8e0'); return im
+def p_tree():     # the Old Lady, four hundred years old
+    im = new(240, 128); grad(im, 0, 128, ['#c8f0b0', '#58a868', '#1c5844', '#0c2c2c']); R = random.Random(3)
+    for k, (n, c, w) in enumerate(((14, '#3c8c60', 6), (10, '#246848', 10), (7, '#144034', 15))):
+        for i in range(n): x = R.randrange(240); im[:118, max(0, x):x + w] = im[:118, max(0, x):x + w] * .25 + C(c) * .75
+    for x in range(-30, 270): y0 = 110 - int(46 * max(0, 1 - abs(x - 120) / 62) ** 2.4); [im.__setitem__((slice(max(0, y0), 124), x), C('#4c3428')) for _ in (0,) if 0 <= x < 240]
+    for x in range(88, 152): im[:112, x] = C('#5c4030' if (x * 7 + 3) % 11 < 5 else '#745440' if (x * 5) % 9 < 4 else '#3c2820')
+    for _ in range(70): x, y = R.randint(88, 150), R.randrange(104); im[y:y + R.randint(4, 14), x] = C('#8cb060' if R.random() < .5 else '#2c1c18')
+    glow(im, 120, 62, 26, '#a0fff0', .8, 34); circ(im, 120, 64, 8, '#1c1420', 1, 13); glow(im, 120, 66, 9, '#c8fff4', 1, 12); grad(im, 116, 128, ['#1c3828', '#0c2018'])
+    for _ in range(120): x, y = R.randrange(240), R.randint(0, 24); circ(im, x, y * .8, R.randint(5, 11), R.choice(('#2c7848', '#3c9458', '#1c5838')), .9, 5)
+    for _ in range(40): x, y = R.randrange(238), R.randint(20, 112); glow(im, x, y, 3, '#f0ffb0', .9)
+    put(im, person(HERO[1], 1, 30), 98, 92); put(im, bot(HERO[0], 90, 32), 116, 90); return im
+def p_mill():     # the furnaces at Cinder Creek
+    im = new(240, 128); grad(im, 0, 128, ['#180c14', '#3c1418', '#8c2c18', '#1c0c10']); glow(im, 120, 60, 130, '#ff8030', .7, 70); R = random.Random(4)
+    for x in range(0, 240, 34): im[:96, x:x + 5] = C('#140a10')
+    for y in (10, 26): im[y:y + 4] = C('#1c1018')
+    circ(im, 120, 56, 34, '#1c0e12', 1, 32); circ(im, 120, 58, 26, '#ffb040', 1, 24); circ(im, 120, 62, 18, '#fff0b0', 1, 15); im[92:104] = C('#2c2428'); im[92:94] = C('#6c5050'); im[104:] = C('#100a0e')
+    for x in range(-6, 240, 26): circ(im, x + 9, 98, 5, '#4c4048', 1); circ(im, x + 9, 98, 2, '#181014', 1)
+    for i, x in enumerate(range(6, 236, 24)): c = ('#58e8f0', '#f4a0e0', '#a0f8b0', '#ffe48c')[i % 4]; glow(im, x + 6, 84, 11, c, .7); circ(im, x + 6, 86, 5, c, 1, 6); circ(im, x + 4, 83, 2, '#ffffff', 1)
+    for _ in range(90): x, y = R.randrange(239), R.randrange(100); im[y, x:x + 2] = C(R.choice(('#ffd060', '#ff8040')))
+    return im
+def p_jetty():    # First Number Eight
+    im = new(240, 128); grad(im, 0, 62, ['#3c3c7c', '#9c5c90', '#f08868', '#ffd890']); clouds(im, 6, 8, 30, 23, '#f8a090', '#b46c90'); glow(im, 122, 60, 90, '#ffe8a0', .9); circ(im, 122, 60, 15, '#fff4c0'); hills(im, 61, 2, '#6c4870', 5, None, 60); sea(im, 62, ['#f09c70', '#8c5c8c', '#2c3468'], '#ffe8b0', n=300, sx=122)
+    for y in range(92, 128):
+        k = (y - 92) / 36; x0, x1 = int(26 - 40 * k), int(214 + 40 * k); im[y, max(0, x0):min(240, x1)] = C('#5c3c34' if int((y - 92) / (3 + k * 5)) % 2 else '#6c483c')
+    im[91:93, 26:214] = C('#a87858')
+    for n, x, h in (('banjo', 36, 48), (HERO[1], 112, 48)): shade(im, x + 15, 113, 12); put(im, person(n, 1, h), x, 66)
+    shade(im, 84, 114, 15); put(im, bot('GULP', 90, 44), 64, 72); shade(im, 160, 114, 15); put(im, bot(HERO[0], 90, 50), 138, 66); obj(im, 'crate', 196, 114)
+    for x, y in ((60, 24), (186, 30), (204, 20), (88, 14)): [im.__setitem__((y - abs(k) // 2 + 2, x + k), C('#3c2c4c')) for k in range(-4, 5)]
+    return im
+def p_stars():    # First Number Fourteen
+    im = new(240, 128); grad(im, 0, 104, ['#040618', '#0c1440', '#1c2c6c', '#3c5090']); stars(im, 420, 100, 17); yy, xx = np.mgrid[0:128, 0:240]
+    for i in range(240): y = int(30 + i * .16 + math.sin(i / 30) * 6); im[max(0, y - 11):y + 11, i] = im[max(0, y - 11):y + 11, i] * .78 + C('#a8b4f0') * .22
+    v = np.clip(1 - np.abs((yy - 50) - (xx - 190) * .22) / (3 + np.abs(xx - 190) * .09), 0, 1)[..., None] * .5 * (xx < 190)[..., None]; im[:] = im * (1 - v) + C('#fff4c8') * v
+    sea(im, 104, ['#1c3468', '#0a1838'], '#8cb8f0', n=120); im[:112, 176:] = C('#141838'); im[:112, 176:178] = C('#3c4878'); circ(im, 208, 50, 24, '#fff0b0', 1, 20); glow(im, 208, 50, 50, '#fff4c0', .7); [im.__setitem__((slice(28, 74), slice(x, x + 2)), C('#1c2044')) for x in range(186, 236, 11)]
+    im[112:] = C('#10142c'); im[110:112] = C('#5c6898'); [im.__setitem__((slice(88, 112), slice(x, x + 2)), C('#3c4470')) for x in range(4, 176, 15)]; im[86:88, :176] = C('#5c6898')
+    put(im, person(HERO[1], 1, 44), 78, 68, '#1c2c60', .25); put(im, bot(HERO[0], 90, 46), 104, 66, '#1c2c60', .25); put(im, person('priya', 1, 42), 42, 70, '#1c2c60', .25); put(im, bot('PIP', 90, 34), 140, 78, '#1c2c60', .25); return im
+def p_road():     # top of the road train, out in the Big Dry
+    im = new(240, 128); grad(im, 0, 76, ['#0c0c2c', '#2c1c50', '#8c3c5c', '#f08850']); stars(im, 150, 46, 5); hills(im, 74, 6, '#3c1c38', 7, None, 60); hills(im, 78, 3, '#542834', 17, None, 40); turf(im, 80, '#8c4434', '#5c2c2c', '#4c2428', '#b06848', 9, 80)
+    for y in range(96, 128): k = (y - 96) / 32; im[y] = C('#2c2434') * (1 - k * .2)
+    im[110:112, ::1] = C('#2c2434'); [im.__setitem__((slice(118, 120), slice(x, x + 18)), C('#d8c890')) for x in range(6, 240, 40)]
+    im[66:104, 0:196] = C('#6c3038'); im[66:69, 0:196] = C('#a85448'); im[98:104, 0:196] = C('#241820'); im[58:104, 200:238] = C('#b04438'); im[62:78, 222:236] = C('#ffe8a0'); glow(im, 239, 92, 26, '#fff0b0', .9); [circ(im, x, 106, 8, '#14101c', 1) for x in (16, 36, 92, 112, 168, 186, 216, 232)]; [circ(im, x, 106, 3, '#58505c', 1) for x in (16, 36, 92, 112, 168, 186, 216, 232)]
+    put(im, person(HERO[1], 2, 40), 92, 30, '#3c1c48', .2); put(im, bot('TINNIE', -30, 32), 60, 38, '#3c1c48', .2); put(im, bot('PIP', -30, 34), 122, 36, '#3c1c48', .2); return im
+PICS = [('title', p_title), ('sea', p_sea), ('opal', p_opal), ('flash', p_flash), ('miners', p_miners), ('still', p_still), ('lost', p_lost), ('well', p_well), ('heart', p_heart), ('dish', p_dish), ('rain', p_rain), ('dawn', p_dawn), ('stir', p_stir), ('snow', p_snow), ('fish', p_fish), ('tree', p_tree), ('mill', p_mill), ('jetty', p_jetty), ('stars', p_stars), ('road', p_road)]
 def quant(im, n=222):
     """-> index image (1..n), 15-bit palette"""
     q = np.clip(im, 0, 255); h, w = q.shape[:2]; B = np.tile(BAY, (h // 4 + 1, w // 4 + 1))[:h, :w, None]; q5 = np.clip(np.floor(q / 8 + B * .5 + .5), 0, 31).astype(np.uint8); P = Image.fromarray((q5 * 8 + (q5 >> 2)).astype(np.uint8)).quantize(n, Image.MEDIANCUT, dither=Image.NONE, kmeans=2)
     pal = np.array(P.getpalette()[:n * 3] + [0] * (n * 3 - len(P.getpalette()[:n * 3])), np.uint8).reshape(-1, 3); return np.array(P, np.uint8) + 1, [(0, 0, 0)] + [tuple(int(v) for v in c) for c in pal]
-VARY = {'lost', 'heart', 'dawn', 'stir', 'snow'}
+VARY = {'lost', 'heart', 'dawn', 'stir', 'snow', 'fish', 'tree', 'jetty', 'stars', 'road'}
 def pic_jobs():
     """-> [(pic index, variant)], variant = starter * 2 + look"""
     return [(i, v) for i, (n, _) in enumerate(PICS) for v in (range(6) if n in VARY else (0,))]

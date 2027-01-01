@@ -98,7 +98,7 @@ ACT = [
  ('MEND', 22, 0, 3, 3, 0, 3, 9, 1, 'Mend', 'Repairs a mate\'s two most damaged parts.'),
  ('REBUILD', 42, 0, 5, 5, 3, 3, 9, 1, 'Rebuild', 'Brings a mate\'s broken part back.'),
  ('SHIELD', 0, 0, 3, 4, 4, 3, 9, 2, 'Shield', 'Halves damage to the whole team for a while.'),
- ('SCAN', 0, 0, 2, 2, 6, 3, 9, 3, 'Scan', 'Marks all foes: +25% hit and you pick the part.'),
+ ('SCAN', 0, 0, 2, 2, 6, 3, 9, 3, 'Scan', 'Marks all foes: +20% hit and you pick the part.'),
  ('BOOST', 0, 0, 2, 3, 5, 3, 9, 2, 'Boost', 'Speeds up the whole team for a while.'),
  ('TRAP', 0, 0, 2, 3, 0, 3, 9, 2, 'Trap', 'The next foe to strike a mate gets hurt.'),
  ('COVER', 0, 0, 1, 2, 0, 3, 9, 2, 'Cover', 'Draws every attack and toughens up.'),

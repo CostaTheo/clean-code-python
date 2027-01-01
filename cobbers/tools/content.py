@@ -54,6 +54,7 @@ def cond(toks, ctx):
         elif t[0] == '=': lo = hi = step(t[1:], ctx)
         elif '..' in t: a, b = t.split('..'); lo = step(a, ctx) if a else 0; hi = step(b, ctx) - 1 if b else 255
         else: err(ctx, 'bad condition', t)
+    if lo > hi: err(ctx, 'condition can never be true', ' '.join(toks))
     c = (lo, hi, on, off)
     if c not in CONDS: CONDS.append(c)
     return CONDS.index(c)
@@ -145,7 +146,7 @@ class Comp:
             if l not in s.labels: err(s.name, 'no label', l)
             else: s.patch(at, s.labels[l])
     def stmt(s, t):
-        m = re.match(r"^(\*|[A-Za-z_][\w]*(?:/[^:]{1,16}?)?)(?: (open|happy|angry|sad|shock))?: (.*)$", t)
+        m = re.match(r"^(\*|[A-Za-z_][\w]*(?:/[^:]{1,22}?)?)(?: (open|happy|angry|sad|shock))?: (.*)$", t)
         if m and (m[1] in CID or '/' in m[1]):
             k = m[1]
             if '/' in k: b, n = k.split('/', 1); k = b; c = alias(b, n) if b in CID else 0
@@ -240,15 +241,15 @@ OUT = {'t': 'gum', 'y': 'gum2', 'w': 'wattle', 'b': 'banksia', 's': 'bush', 'j':
 IN = {'b': 'bed', 't': 'table', 'c': 'chair', 'h': 'shelf', 'f': 'fridge', 's': 'stove', 'o': 'sofa', 'v': 'tv', 'a': 'plant', 'n': 'counter', 'd': 'desk', 'r': 'rack', 'u': 'tube', 'm': 'machine', 'w': 'workbench', 'y': 'display', 'z': 'opalcase', 'x': 'crate', 'q': 'barrel', 'k': 'stool', 'g': 'arcade', 'i': 'bin', 'l': 'lamp', 'e': 'bench', 'p': 'bollard', 'j': 'hay'}
 def TH(base, path, wall, leg=OUT, inside=0, alt=None, bg='paddock', tall='tall', **k): return dict(base=base, path=path, wall=wall, leg=dict(leg, **k), inside=inside, alt=alt or path, bg=bg, tall=tall)
 THEME = {
- 'coast': TH('grass', 'dirt', 'cliff'), 'beach': TH('sand', 'boards', 'duncliff', alt='grass', bg='beach', a='spinifex', t='palm', y='palm', b='spinifex', s='bush'), 'city': TH('paver', 'asphalt', 'greycliff', alt='grass', bg='city', g='fountain', r='statue'),
+ 'coast': TH('grass', 'dirt', 'cliff'), 'beach': TH('sand', 'boards', 'duncliff', alt='grass', bg='beach', a='spinifex', t='palm', y='palm', b='spinifex', s='bush'), 'city': TH('paver', 'asphalt', 'cityw', alt='grass', bg='city', g='fountain', r='statue'),
  'reef': TH('sand', 'boards', 'duncliff', alt='grass', bg='beach', t='palm', y='palm', b='coral1', s='bush', a='coral2'), 'undersea': TH('coralf', 'dirt', 'reefw', alt='deepf', bg='deep', t='kelp', y='kelp', b='coral1', s='coral2', a='kelp', d='coral2', g='boulder'),
  'forest': TH('jungle', 'dirt', 'jcliff', alt='litter', bg='forest', tall='tallj', t='rain', y='treefern', s='fern', w='treefern', a='fern', b='bush'), 'mill': TH('dirt', 'asphalt', 'redcliff', alt='mud', bg='mill', t='deadtree', y='gum2', s='bush', g='silo'),
  'outback': TH('earth', 'dirt', 'redcliff', alt='dry', bg='outback', tall='tallr', o='redrock', g='redboulder', s='spinifex', a='spinifex', y='deadtree', b='spinifex'), 'snow': TH('snow', 'dirt', 'greycliff', alt='ice', bg='snow', t='snowpine', y='snowgum', s='rock', w='snowgum', b='bush', a='snowpine'),
  'salt': TH('salt', 'dirt', 'redcliff', alt='earth', bg='salt', tall='tallr', o='redrock', g='redboulder', s='spinifex'), 'rainy': TH('grass', 'mud', 'cliff', bg='rainpad'),
  'cave': TH('cavef', 'dirt', 'cave', inside=2, alt='boards', bg='cave', o='rock', t='stalag', s='stalag'), 'redcave': TH('redcave', 'dirt', 'redcave', inside=2, alt='boards', bg='mine', o='redrock', t='stalag', s='stalag', g='redboulder'), 'icecave': TH('snow', 'ice', 'icecave', inside=2, alt='ice', bg='icecave', t='stalag', s='stalag'), 'heart': TH('deepf', 'glow', 'cave', inside=2, alt='glow', bg='heart', t='crystal', s='stalag'),
  'home': TH('woodf', 'carpet', 'home', IN, 1, 'kitchen', 'house'), 'homeb': TH('boards', 'bluec', 'homeb', IN, 1, 'kitchen', 'house'), 'wood': TH('boards', 'greenc', 'woodw', IN, 1, 'carpet', 'house'), 'shopin': TH('tilef', 'greenc', 'shopw', IN, 1, 'kitchen', 'house'), 'lab': TH('labf', 'bluec', 'lab', IN, 1, 'metal', 'lab'), 'tech': TH('metal', 'bluec', 'tech', IN, 1, 'grate', 'lab'), 'dtech': TH('dmetal', 'grate', 'dtech', IN, 1, 'glow', 'engine'), 'rust': TH('dmetal', 'grate', 'rustw', IN, 1, 'metal', 'mill'), 'museum': TH('marble', 'carpet', 'museumw', IN, 1, 'bluec', 'house'), 'hallin': TH('woodf', 'purplec', 'home', IN, 1, 'carpet', 'show')}
-TERR = {'%': 'sand', '~': 'water', '-': 'boards', '=': 'asphalt', '_': 'paver', '+': 'ice', '>': 'convr', '<': 'convl', '{': 'convu', '}': 'convd', '@': 'glow'}; ATTR = {'ice': 3, 'convr': 4, 'convl': 5, 'convu': 6, 'convd': 7}
-ORDER = ['grass', 'dry', 'jungle', 'litter', 'mud', 'dirt', 'earth', 'sand', 'snow', 'salt', 'coralf', 'cavef', 'redcave', 'asphalt', 'paver', 'brick', 'water', 'deepf', 'metal', 'dmetal', 'grate', 'tilef', 'labf', 'kitchen', 'marble', 'woodf', 'carpet', 'bluec', 'greenc', 'purplec', 'ice', 'glow', 'boards', 'convr', 'convl', 'convu', 'convd']
+TERR = {'%': 'sand', '~': 'water', '-': 'boards', '=': 'asphalt', '_': 'paver', '+': 'ice', '>': 'convr', '<': 'convl', '{': 'convu', '}': 'convd', '@': 'glow'}; ATTR = {'ice': 3, 'convr': 4, 'convl': 5, 'convu': 6, 'convd': 7, 'currr': 4, 'currl': 5, 'curru': 6, 'currd': 7}
+ORDER = ['grass', 'dry', 'jungle', 'litter', 'mud', 'dirt', 'earth', 'sand', 'snow', 'salt', 'coralf', 'cavef', 'redcave', 'asphalt', 'paver', 'brick', 'water', 'deepf', 'metal', 'dmetal', 'grate', 'tilef', 'labf', 'kitchen', 'marble', 'woodf', 'carpet', 'bluec', 'greenc', 'purplec', 'ice', 'glow', 'boards', 'convr', 'convl', 'convu', 'convd', 'currr', 'currl', 'curru', 'currd']
 def parse_maps():
     for fn in sorted(glob.glob(os.path.join(ROOT, 'maps', '*.txt'))):
         cur = None; mode = None
@@ -270,6 +271,7 @@ def layout(m):
     """characters -> terrain, objects, collision, marker boxes"""
     T = THEME[m['opt']['theme']]; rows = m['rows']
     while rows and not rows[-1].strip(): rows.pop()
+    if 'pad' in m['opt']: n = max(len(r) for r in rows); rows[:] = [r + r[-1] * (n - len(r)) for r in rows]      # open country: the last character carries on to the edge
     L = [len(r) for r in rows]; W = max(set(L), key=L.count)
     for i, n in enumerate(L):
         if n != W: err(m['ctx'], m['name'], 'row %d is %d wide, the others are %d:' % (i + 1, n, W), rows[i])
@@ -289,7 +291,7 @@ def layout(m):
     h = len(rows); cells = np.full((h, w), None, object); walls = np.zeros((h, w), bool); void = np.zeros((h, w), bool); attr = np.zeros((h, w), np.uint8); obs = []; dec = []; pend = []; m.update(w=w, h=h); marks = {}
     def terr(c):
         if c in m['let']: a, on = m['let'][c]; return a if a in tiles.TEX else None
-        return {'.': T['base'], ':': T['path'], '^': T['alt'], ',': T['base'], '*': T['base'], "'": T['base'], '!': T['base']}.get(c) or TERR.get(c)
+        return {'.': T['base'], ':': T['path'], '^': T['alt'], ',': T['base'], '*': T['base'], "'": T['base'], '!': T['base']}.get(c) or (TERR.get(c) or '').replace('conv', 'curr' if m['opt']['theme'] == 'undersea' else 'conv') or None
     for y, r in enumerate(rows):
         for x, c in enumerate(r):
             if c == '#': walls[y, x] = 1; attr[y, x] = 1; continue
@@ -312,7 +314,7 @@ def layout(m):
     for _ in range(3):      # ground under objects and markers follows its surroundings
         nxt = []
         for x, y in pend:
-            v = [cells[b, a] for a, b in ((x - 1, y), (x + 1, y), (x, y + 1), (x, y - 1)) if 0 <= a < w and 0 <= b < h and cells[b, a] and cells[b, a] not in ('water', 'boards') and not cells[b, a].startswith('conv')]
+            v = [cells[b, a] for a, b in ((x - 1, y), (x + 1, y), (x, y + 1), (x, y - 1)) if 0 <= a < w and 0 <= b < h and cells[b, a] and cells[b, a] not in ('water', 'boards') and not cells[b, a].startswith(('conv', 'curr'))]
             if v: cells[y, x] = max(sorted(set(v)), key=v.count)
             else: nxt.append((x, y))
         pend = nxt
@@ -447,7 +449,7 @@ def parse_story():
             elif k == 'team':
                 head, foes = ln.split(' : ', 1); o = dict(t.split('=') for t in re.sub(r'"[^"]*"', '', head).split()[2:]); T = dict(id=tk[1], name=q[0], opt=o, foes=[f.strip() for f in foes.split(',')], ctx=ctx, win='', lose='', used=False); TEAMID[tk[1]] = len(TEAMS); TEAMS.append(T)
                 def cur(l, T=T): s = l[1].split(' ', 1); T[s[0]] = s[1].strip('"')
-            elif k == 'shop': SHOPID[tk[1]] = len(SHOPS); SHOPS.append(dict(name=q[0], items=ln.split(' : ', 1)[1].split(), ctx=ctx))
+            elif k == 'shop': SHOPID[tk[1]] = len(SHOPS); SHOPS.append(dict(name=q[0], items=ln.split(' : ', 1)[1].split(), chapter=chap, ctx=ctx))
             elif k == 'key': KEYID[tk[1]] = len(KEYS); KEYS.append((q[0], q[1] if len(q) > 1 else ''))
             elif k == 'stop': TRAVEL.append((q[0], tk[1], tk[2], ctx))
             elif k == 'credits': cur = lambda l: CREDITS.append(l[1].strip('"'))

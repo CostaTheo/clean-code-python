@@ -83,6 +83,17 @@ def conv(dx, dy):
     def f(R): return [[I('yellow', 3) if ((abs(y % 16 - 7.5) if dx else abs(x % 16 - 7.5)) + (x * dx + y * dy)) % 16 < 3 and 2 < (y if dx else x) % 16 < 13 else I('dark', 2) for x in range(32)] for y in range(32)]
     return f
 for nm, d in (('convr', (-1, 0)), ('convl', (1, 0)), ('convu', (0, 1)), ('convd', (0, -1))): f = conv(*d); f.__name__ = nm; tex(f)
+def current(ax, sg):   # undersea currents: cycling colours make the streaks flow
+    def f(R):
+        a = flat(I('water', 2))
+        for y in range(32):
+            for x in range(32):
+                u, v = (x, y) if ax == 0 else (y, x); lane = v // 4
+                if v % 4 < 2 and (u + lane * 5) % 16 < 11: a[y][x] = ANIM0 + ((-sg * (u // 4) + lane) & 3)
+                elif v % 8 == 6: a[y][x] = I('water', 1)
+        return a
+    return f
+for nm, d in (('currr', (0, 1)), ('currl', (0, -1)), ('currd', (1, 1)), ('curru', (1, -1))): f = current(*d); f.__name__ = nm; tex(f)
 # wall faces: 16 wide periodic x 32 tall (two cells), bottom row = floor line
 def face_rock(r, lo=1):
     def f(R):
@@ -117,7 +128,7 @@ def face_tech(r):
                 if y > 29 or y < 1: a[y][x] = I(r, 0)
         return a
     return f
-FACE = {'cliff': ('grass', face_rock('wood')), 'redcliff': ('earth', face_rock('earth')), 'greycliff': ('snow', face_rock('rock')), 'duncliff': ('sand', face_rock('tan')), 'cave': (None, face_rock('rock')), 'redcave': (None, face_rock('earth')), 'icecave': (None, face_rock('steel')),
+FACE = {'cityw': ('brick', face_rock('rust')), 'cliff': ('grass', face_rock('wood')), 'redcliff': ('earth', face_rock('earth')), 'greycliff': ('snow', face_rock('rock')), 'duncliff': ('sand', face_rock('tan')), 'cave': (None, face_rock('rock')), 'redcave': (None, face_rock('earth')), 'icecave': (None, face_rock('steel')),
         'home': (None, face_panel('cream', 4, 'wood')), 'homeb': (None, face_panel('sky', 4, 'white', 3)), 'shopw': (None, face_panel('mint', 4, 'wood', 4)), 'woodw': (None, face_panel('tan', 3, 'wood', 1)), 'lab': (None, face_panel('white', 3, 'steel')), 'tech': (None, face_tech('steel')), 'dtech': (None, face_tech('dark')), 'rustw': (None, face_tech('rust')), 'museumw': (None, face_panel('coral', 2, 'gold', 4)), 'reefw': (None, face_rock('teal')), 'jcliff': ('jungle', face_rock('wood'))}
 FTEX = {k: np.array(v[1](random.Random(k)), np.int16) for k, v in FACE.items()}
 WOB = [1, 1, 2, 2, 1, 1, 0, 0]
@@ -152,7 +163,7 @@ def darker(a, m, by=1):
     t = (a - 1) % 6; ok = m & (a > 0) & (a < ANIM0) & (t > by); a[ok] -= by; w = m & (a >= ANIM0) & (a < ANIM0 + 4); a[w] = I('water', 1)
 def tiled(t, H, W): T = TEX[t] if isinstance(t, str) else t; return np.tile(T, (H // 32 + 1, W // 32 + 1))[:H, :W].copy()
 RAMP_OF = {'grass': 'grass', 'dry': 'dry', 'jungle': 'jungle', 'earth': 'earth', 'sand': 'sand', 'dirt': 'tan', 'snow': 'snow', 'litter': 'jungle', 'cavef': 'rock', 'redcave': 'earth', 'coralf': 'sand', 'mud': 'wood', 'asphalt': 'grey', 'paver': 'silver', 'boards': 'wood', 'ice': 'sky', 'salt': 'white', 'brick': 'rust'}
-CRISP = {'paver', 'boards', 'asphalt', 'brick', 'carpet', 'bluec', 'greenc', 'purplec', 'metal', 'dmetal', 'grate', 'tilef', 'labf', 'kitchen', 'marble', 'woodf', 'convr', 'convl', 'convu', 'convd', 'glow', 'deepf'}
+CRISP = {'paver', 'boards', 'asphalt', 'brick', 'carpet', 'bluec', 'greenc', 'purplec', 'metal', 'dmetal', 'grate', 'tilef', 'labf', 'kitchen', 'marble', 'woodf', 'convr', 'convl', 'convu', 'convd', 'glow', 'deepf', 'currr', 'currl', 'curru', 'currd'}
 _oc = {}
 def obj_img(n):
     if n not in _oc:

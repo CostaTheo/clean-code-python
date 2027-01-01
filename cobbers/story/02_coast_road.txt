@@ -196,6 +196,7 @@ script c2_top @light3
     marnie: She's been walking our mates into the sea like it's a SCIENCE FAIR?
     thorne: They said they needed a tall quiet place, and a big old opal to shout through. I said "no". They heard "yes". It's in the contract, apparently. Page ninety.
     music hum
+    pic stars
     *: Nobody feels like going down just yet. You sit on the gallery with your legs over the edge. The light goes round, the right way, like a slow white oar.
     P: What are THOSE?
     me: Stars.
@@ -207,6 +208,7 @@ script c2_top @light3
     P: I thought everyone was just being polite.
     *: Far off, where the land goes flat and dark, something seems to hum back. It might be the wind.
     fade out 40
+    pic off
     wait 30
     step c2_back
     music map
@@ -281,7 +283,7 @@ team c2_fish "Snags" bg=beach lv=6 ai=1 money=120 : CROAKA, NIPPA^-1
   lose "That's the one that got away."
 team c2_surf "Moey" bg=beach lv=7 ai=1 money=140 : CHIPPA, SWOOP
   lose "Wiped out, bro."
-team c2_walk "Gwen" bg=paddock lv=7 ai=1 money=140 : JUMBUCK, FLUTTA
+team c2_walk "Gwen" bg=paddock lv=6 ai=1 money=140 : JUMBUCK, FLUTTA
   lose "And I've still got nine kilometres to go!"
 team c2_punk "Razor" bg=paddock lv=8 ai=2 money=160 : BINNY+SWOOP.l, JUMPA
   lose "Whatever. That was actually sick, hey."
@@ -289,9 +291,9 @@ team c2_swoop "Mad Maggie" cast=swoop bg=paddock lv=8 ai=2 money=100 music=boss 
   lose "*WARDLE ardle oodle.*"
 team c2_guard "Halcyon Guard" cast=guard bg=tower lv=7 ai=1 money=150 music=halcyon : SENTRY@guard, TINNIE@guard^-1
   lose "I don't have a form for this."
-team c2_beacon "BEACON" cast=beacon bg=tower lv=8 ai=2 money=300 music=boss : FLUTTA@ace^1, SENTRY@guard^-1
+team c2_beacon "BEACON" cast=beacon bg=tower lv=8 ai=2 money=300 music=boss : FLUTTA@ace, SENTRY@guard^-1
   lose "*...so many of you... all alight...*"
 team w_swoop "SWOOP" lv=5 ai=0 money=30 : SWOOP
 team w_croaka "CROAKA" lv=6 ai=0 money=30 bg=cave : CROAKA
 team w_jumpa "JUMPA" lv=6 ai=0 money=30 : JUMPA
-team w_nippa2 "NIPPA" lv=7 ai=1 money=35 bg=cave : NIPPA, NIPPA^-2
+team w_nippa2 "NIPPA" lv=5 ai=0 money=35 bg=cave : NIPPA, NIPPA^-2

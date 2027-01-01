@@ -1,23 +1,21 @@
-chapter 4 "Lantern Reef"
-step c4_start "Look around." reef/F
 chapter 5 "Fernhollow"
-step c5_start "." reef/F
+step c5_start "." fern_road/S
 chapter 6 "Cinder Creek"
-step c6_start "." reef/F
-step c6_end "." reef/F
+step c6_start "." fern_road/S
+step c6_end "." fern_road/S
 chapter 7 "The Royal Show"
-step c7_start "." reef/F
-step c7_gone "." reef/F
+step c7_start "." fern_road/S
+step c7_gone "." fern_road/S
 chapter 8 "The Big Dry"
-step c8_start "." reef/F
+step c8_start "." fern_road/S
 chapter 9 "Glimmer Ridge"
-step c9_start "." reef/F
+step c9_start "." fern_road/S
 chapter 10 "Snowgum Range"
-step c10_start "." reef/F
+step c10_start "." fern_road/S
 chapter 11 "Dish Hill"
-step c11_start "." reef/F
+step c11_start "." fern_road/S
 chapter 12 "The Inland Sea"
-step c12_start "." reef/F
+step c12_start "." fern_road/S
 step c12_end "."
 team pg_nan "Nan Beryl" cast=nan bg=rainpad lv=48 ai=3 tune=9 music=boss : JUMBUCK@ace^2, CRESTA@ace, REDDA@ace
   lose "Well, I'll be blowed. Again."

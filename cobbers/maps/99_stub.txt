@@ -1,6 +1,6 @@
-map reef "Lantern Reef" theme=reef music=reef
-%%%%%%%%%%
-%%%%%%%%%%
-%%%%FF%%%%
+map fern_road "Fern River" theme=forest music=forest
+..........
+..........
+....SS....
 --
-F exit port_n/F
+S exit reef/M

@@ -307,7 +307,7 @@ map tunnel2 "Level B1" theme=dtech music=halcyon bg=lab
 let ~ = crate on metal
 A door stairs tunnel1/U
 U door stairs vault/A
-T trig if c3_heist..c3_heist -met_corella -> c3_flock
+T trig if =c3_heist -met_corella -> c3_flock
 S npc squawk down hidden
 C npc crumbs down hidden
 B npc corella down hidden

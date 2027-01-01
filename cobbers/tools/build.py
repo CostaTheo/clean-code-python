@@ -1,9 +1,9 @@
 """Builds every asset and generated table:  python3 tools/build.py   ->  src/gen/{ids.h,data.c}, build/assets.bin"""
-import os, sys, time, struct, numpy as np
+import json, os, sys, time, struct, numpy as np
 from concurrent.futures import ProcessPoolExecutor
 import content as K, models, people, fx, music, scenes, tiles, objs, font
 from sdf import RNAMES, pixelize, master_palette
-ROOT = K.ROOT; GEN = os.path.join(ROOT, 'src', 'gen'); BLD = os.path.join(ROOT, 'build'); MASTER = np.array(tiles.MASTER, np.int32)
+ROOT = K.ROOT; BALANCE = os.path.join(ROOT, "tools", "balance.json"); GEN = os.path.join(ROOT, 'src', 'gen'); BLD = os.path.join(ROOT, 'build'); MASTER = np.array(tiles.MASTER, np.int32)
 BLOB = bytearray(b'COB1' + bytes(12))
 def put(b):
     while len(BLOB) % 4: BLOB.append(0)
@@ -134,13 +134,14 @@ def main():
         rows.append('{%s,%d,%d,%d,%d,%d,%d,%d,%d,%d,%d,%d,%d,%d,%d,%d,0,ents_%d}' % (cs(m['title']), m['w'], m['h'], len(r['pal']), K.SONGID[o.get('music', 'road')], K.BACKID[o.get('bg', T['bg'])], K.WEATHER[o.get('weather', 'none')], fl, len(m['ents']), r['n'], put(r['tiles']), put(b''.join(pal16([tiles.MASTER[c] for c in p]) for p in r['pal'])), put(r['ground']), put(r['over']), put(m['lay'][4].tobytes()), put(r['anim']), mi))
     arr(D, 'Map maps[]', rows); print('maps: %d KB; busiest: %s' % (len(BLOB) // 1024, sorted(log, reverse=True)[:4])); arr(D, 'u32 enter_scripts[]', [K.SADDR[enter[m['name']]] if m['name'] in enter else 0xFFFFFF for m in K.MAPS], 12); arr(D, 'Cond conds[]', ['{%d,%d,%d,%d}' % c for c in K.CONDS], 12)
     arr(D, 'u8 scripts[]', list(K.CODE), 40); arr(D, 'char texts[]', list(K.TEXT), 40); arr(D, 'Step steps[]', ['{%s,%d,%d,%d,%d,%d,%d,%d}' % (cs(s['text']), s['chapter'], *(s.get('pos') or (255, 0, 0)), s['src'], s['nsrc'], s['light']) for s in K.STEPS]); wf, ws, wl, sr = K.ROUTE; arr(D, 'Way ways[]', ['{%d,%d,%d,%d,%d,%d}' % w for w in ws], 16); arr(D, 'u16 way_first[]', wf, 24); arr(D, 'u16 way_links[]', wl or [0], 24); arr(D, 'u16 step_src[]', sr or [0], 24); arr(D, 'char *const chapter_names[]', [cs(c) for c in K.CHAPTERS])
-    arr(D, 'Team teams[]', ['{%s,%d,%d,%d,%d,%d,%d,%d,{%s},0,0,%s}' % (cs(t['name']), K.CID.get(t['opt'].get('cast', '*'), 0), K.BACKID[t['opt'].get('bg', 'paddock')], K.SONGID[t['opt'].get('music', 'battle')], len(t['f']), int(t['opt'].get('ai', 1)), int(t['opt'].get('tune', 0)), int(t['opt'].get('money', 0)), ','.join('{%d,%d,{%s}}' % (f['opal'], f['lv'], ','.join(map(str, f['part']))) for f in t['f']), cs(t['lose']) if t['lose'] else '0') for t in K.TEAMS])
+    bal = json.load(open(BALANCE)) if os.path.exists(BALANCE) else {}   # written by tests/balance.py --tune
+    arr(D, 'Team teams[]', ['{%s,%d,%d,%d,%d,%d,%d,%d,%d,{%s},%s}' % (cs(t['name']), K.CID.get(t['opt'].get('cast', '*'), 0), K.BACKID[t['opt'].get('bg', 'paddock')], K.SONGID[t['opt'].get('music', 'battle')], len(t['f']), int(t['opt'].get('ai', 1)), int(t['opt'].get('tune', 0)), int(t['opt'].get('might', 100)) * bal.get(t['id'], 100) // 100, int(t['opt'].get('money', 0)), ','.join('{%d,%d,{%s}}' % (f['opal'], f['lv'], ','.join(map(str, f['part']))) for f in t['f']), cs(t['lose']) if t['lose'] else '0') for t in K.TEAMS])
     shops = []
     for s in K.SHOPS:
         it = []
         for x in s['items']: it += [K.part(x.replace('*', 'h'), s['ctx']) + i for i in range(4)] if x.endswith('.*') else [K.part(x, s['ctx'])]
-        assert len(it) <= 16, s['name']; s['ids'] = it; shops.append('{%s,%d,{%s}}' % (cs(s['name']), len(it), ','.join(map(str, it))))
-    arr(D, 'Shop shops[]', shops or ['{0}']); arr(D, 'char *const key_names[]', [cs(k[0]) for k in K.KEYS] or ['0']); arr(D, 'char *const key_desc[]', [cs(k[1]) for k in K.KEYS] or ['0']); wh = []
+        assert len(it) <= 16, s['name']; s['ids'] = it; shops.append('{%s,%d,%d,{%s}}' % (cs(s['name']), len(it), s['chapter'], ','.join(map(str, it))))
+    arr(D, 'Shop shops[]', shops or ['{0}']); D.write('const int n_shops = %d;\n' % len(shops)); arr(D, 'char *const key_names[]', [cs(k[0]) for k in K.KEYS] or ['0']); arr(D, 'char *const key_desc[]', [cs(k[1]) for k in K.KEYS] or ['0']); wh = []
     for i in range(N):
         w = []; st = [m for t in K.TEAMS if 'cast' not in t['opt'] and any(f['part'][0] // 4 == i for f in t['f']) for m in t.get('maps', [])]; tr = [t['name'] for t in K.TEAMS if 'cast' in t['opt'] and any(p // 4 == i for f in t['f'] for p in f['part'])]; sh = [s['name'] for s in K.SHOPS if any(p // 4 == i for p in s['ids'])]
         if st: w.append('Strays: ' + st[0])

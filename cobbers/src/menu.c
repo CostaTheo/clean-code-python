@@ -7,7 +7,7 @@
 Save G; static EWRAM u8 pbuf[4096]; static struct { u8 on; s16 x, y; } pv[3]; static u32 mt;
 static const char GL[4][2] = {"\x07", "\x08", "\x09", "\x0b"};
 const char *partner_name(void) { return G.nopal ? G.opal[0].nick : models[G.starter].name; }
-int stat_hp(int p, int t) { return parts[p].hp * (100 + 6 * t) / 100; }
+int stat_hp(int p, int t) { return parts[p].hp * (125 + 8 * t) / 100; }
 int stat_pow(int p, int t) { return parts[p].pow * (100 + 6 * t) / 100; }
 static void mframe(void) { objs_begin(); for (int i = 0; i < 3; i++) if (pv[i].on) obj_add(pv[i].x, pv[i].y - ((mt >> 4 & 3) == 3), 0, 3, i * 128, 0, 0, 0, 1); vsync(); mt++; }
 static void preview(int i, int x, int y, const u8 *p, int gem) { compose_robot(pbuf, p, 0, gem, 0, 0); robot_to_vram(pbuf, i * 128); pv[i].on = 1; pv[i].x = (s16)x; pv[i].y = (s16)y; }

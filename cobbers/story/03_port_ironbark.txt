@@ -595,7 +595,7 @@ team c3_corella "Boss Corella" cast=corella bg=lab lv=10 ai=2 money=400 music=bo
   lose "And... SCENE."
 team c3_guard "Halcyon Security" cast=guard bg=lab lv=11 ai=2 money=300 music=halcyon : SENTRY@guard^1, SENTRY@guard^-1, TINNIE@guard^-1
   lose "Backup! I need backup! And a lie-down!"
-team c3_voula "Voula" cast=voula bg=show lv=12 ai=3 money=600 music=boss tune=1 : JACKO@ace^1, SHELDON@show, SWOOP@show
+team c3_voula "Voula" cast=voula bg=show lv=11 ai=2 money=600 music=boss : JACKO@ace^1, SHELDON@show, SWOOP@show^-1
   lose "End of the line!"
 team c3_dock "Big Trev" bg=beach lv=9 ai=1 money=180 : GNASHA^-2, CROAKA^-1
   lose "I've lifted heavier. Not many."

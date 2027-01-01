@@ -1,0 +1,232 @@
+map reef "Lantern Reef" theme=reef music=reef enter=c4_arrive been=reef pad
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+~~~~~~~~%%%%%%-----~~~~~~~~~~~~~~~~~
+~~~~~%%%%%%%%%---M-~~%%%%%%~~~~~~~~~
+~~~%%%%%%%%%%%-----%%%%%%%%%%~~~~~~~
+~~%%%%%%y%%%%%%--%%%%%y%%%%%%%~~~~~~
+~%%3%%%%%%%^^^^--^^^^^%%%%%%%%%%%~~~~
+~%%%%%%%^^^^^^^--^^^^^^^^^%%%%%%%%%~~~
+~%%%%^^^^^^^^^^--^^^^^^^^^^^%%%%%%%%%~
+~~%%^^^^^^^^^^^--^^^^^^^^^^^^%%%1%%%%E
+~~%%^^^H^^^^t^^--^^^S^^^^^J^^%%%%%%%%E
+~~%%------------------------%%%%%%%~~
+~~%^------------------------%%2%%%%~~
+~%%^^s^l^^^*^^^--^^^^^l^^^s^^%%%%%~~~
+~%%^^^^^^^^^^^^--^^^^^^^^^^^^%%%%~~~~
+~%%%^^^*^^^^^^^--^^^CZ^L^^^^%%%%%~~~~
+~%%%%^^^^^Q^^^^--^^^^^^^^^%%%%%%%~~~~
+~%%4%%%%%%%^^^^--^^^^%%%%%%%%y%%%~~~~
+~~%%%%%%%%%%%%%--%%%%%%%%%%%%%%%%~~~~
+~~%%5%%'%%%%%%%--%%%%%%KN%%%BG%%~~~~~
+~~~%%%%%%7%%6%%--%%%%8%Y%%%%%%%~~~~~~
+~~~~~%%%%%%%%%%--%%%%%%%%%%'%%~~~~~~~
+~~~~~~~~%%%~~~~--~~~~~~~%%%%~~~~~~~~~
+~~~~~~~~~~~~~~-FF-~~~~~~~~~~~~~~~~~~~
+~~~~~~~~~~~~~~----~~~~~~~~~~~~~~~~~~~
+--
+F exit port_n/F
+M npc fisher left "Mail skipper" -> c4_boat
+M link fern_road/S if c5_start..
+E exit flats/W
+H door house_blue reef_home/A
+S door shop reef_shop/A
+J door house_green : There's a wet towel on the line, and a note: {c:"GONE TO HOLD GRANDPA'S COBBER'S HAND."}
+K npc kai down -> c4_kai
+N npc kelpa down "Weedy" : ... || c4_wake: *What's a prawn's favourite road? Any one with a tide. That's the same joke. I'm doing a series.*
+B npc banjo left hidden
+G npc gulpc left hidden
+Y spot
+5 npc tinnie up if ..c4_wake : Its eyes are open. It isn't looking at anything.
+6 npc croaka up if ..c4_wake : It's holding an ice cream. The ice cream melted a long time ago.
+8 npc quilla up if ..c4_wake : You wave a hand in front of its face. Nothing.
+4 look rock -> sq_bottle1
+L npc oldie down "Maurice" -> sq_maurice
+C npc clerk down "Coach driver" if c5_start.. -> coach
+Z spot
+Q sign phone -> phone
+1 stoush lady right c4_r1 "Tash" : My Cobber's fine. She was in the workshop with her head off. She's the only one left. We've been practising, so we don't think about it. || Thanks. I needed that.
+2 stoush oldie up c4_r2 "Old Ron" : I'm eighty-one, and my Cobber's eighty-two. We were having a nap when it happened. We slept right through it. || I'm off for another nap.
+3 stoush kid down c4_r3 "The Twins Next Door" : There are two of us! You can't tell! My brother's hiding! || My brother's stopped hiding. He got bored.
+7 npc girl up : Dad says if we keep talking to them, they'll find their way back. I've done all my times tables. I'm up to the nines. || c4_wake: It was the nines that did it. I KNOW it was the nines. || c12_end: It rained on the sea. ON the SEA. That's so much extra!
+
+map reef_home "Kai's Place" theme=homeb music=home
+##########
+##########
+##########
+#h.f.s..B#
+#........#
+#..t.....#
+#..k..1..#
+#......a.#
+#........#
+###AAA####
+--
+B look bed -> rest_bed
+1 npc granny left "Kai's nan" : I dived this reef for fifty years with nothing but that helmet and a strong opinion. || c4_wake: You found your way back, then. I said you would. I said it loudly, so the helmet would hear.
+
+map reef_shop "Dive Shop" theme=shopin music=shop
+##########
+##########
+##########
+#h.h...xx#
+#..K.....#
+#nnnn..y.#
+#........#
+#......q.#
+#........#
+###AA#####
+--
+K npc girl down "Lani" -> reefshop
+
+map flats "Sand Flats" theme=reef music=reef x2
+~~~~~~~~~~~~~~~~~~~~~~~~
+~~~%%%%~~~~~~~~%%%%~~~~~
+~~%%1%%%%~~~~%%%%%%%~~~~
+~%%%%%%%%%~~%%%%g%%%%~~~
+~%%o%%%%%%%%%%%%%%%2%~~~
+~%%%%%%%~~%%%%%3%%%%%~~~
+~%%%%%%~~~~%%%%%%%%%~~~~
+~~%%%%%~~~~~%%%%%%%~~~~~
+~~%%%%%%~~~%%%%%%%%%%~~~
+~%%%5%%%%%%%%%%%%%%%%%~~
+W%%%%%%%%%'%%%%4%%%L%%~~
+~%%%%%%%%%%%%%%%%%%%%%~~
+~~%%%%%~~~~%%%%%%%%%%~~~
+~~%%%%%~~~~~%%%%%%%~~~~~
+~%%%%%%%~~~~~%%%%%~~~~~~
+~%%b%%%%%~~~%%%%%%%~~~~~
+~%%%%%%%%%~%%%%6%%%%~~~~
+~~%%X%%%%%%%%%%%%%%%%~~~
+~~~%%%%~~~%%%%%%Y%%%~~~~
+~~~~~~~~~~~~%%%%%~~~~~~~
+~~~~~~~~~~~~~~~~~~~~~~~~
+--
+W exit reef/E
+L door igashed reef_lab/A
+1 stray w_nippa3
+2 stray w_croaka3
+3 stoush surfer left c4_r4 "Deckhand Jules" : Halcyon hired me to guard the sand. I've been guarding it. None of it's gone. || Still guarding. Lost a bit in my shoe.
+4 stray w_nippa3
+5 stoush farmer down c4_r5 "Snorkel Steve" : *Mmf mmf mmf!* (He takes the snorkel out.) I SAID, WANT TO STOUSH? || *Mmf.*
+6 stray w_croaka3
+X look rock -> sq_bottle2
+Y item part:SHELDON.r
+
+map reef_lab "Halcyon Reef Station" theme=lab music=halcyon
+################
+################
+################
+#r.r.....d...H.#
+#..............#
+#......R.......#
+#..............#
+#######D########
+#######.########
+#.....k..y.....#
+#..............#
+#..xx......xx..#
+#......AA......#
+################
+--
+A exit flats/L
+D prop gate if -hatch -> c4_door
+R npc pruitt down hidden -> c4_door
+R npc pruitt down if c4_deep.. -> c4_door
+H door stairs tube1/A if c4_deep..
+
+map tube1 "Sea Tunnel" theme=undersea music=deep weather=sea
+################################
+################################
+####.....b......################
+##...........#......#####....###
+##..A.......##...............###
+##.........###....######..1..###
+###......#####...##########..###
+#####}{#######...##########..###
+#####}{#######.a.#######....####
+#####}{#######...######...######
+#####}{####........####..#######
+#####}{###....3.....###..#######
+#####}{###...####...##....######
+#####}{###..######..##.....#####
+####......#########.##..b..#####
+####......<<<<<<<<....<<<..#####
+####..a...>>>>>>>>....>>>..#####
+####.......########...#...2.####
+#####.......######...##......###
+######..4..#######..####....X###
+#######......####...############
+########.............###########
+##########......b....###########
+############....U..#############
+############.......#############
+################################
+--
+A door stairs reef_lab/H
+U door stairs tube2/A
+1 stray w_kelpa
+2 stray w_snappa
+3 stray w_drone
+4 look rock -> sq_bottle3
+X item part:SNAPPA.h
+
+map tube2 "Lower Tunnel" theme=undersea music=deep weather=sea enter=c4_gulpill
+##############################
+##############################
+####....######################
+###..A....####################
+###...BG....b....#############
+####...................#######
+######.......####.......######
+########..#######........#####
+########}{####>>>>>>.....#####
+########}{####<<<<<<.1..######
+#######.}{..#.....######}{####
+######...............####}{###
+######..a............####}{###
+#######.....#####....####}{###
+#########..######.X.#####}{###
+#########}{##########.....####
+#########}{#########......####
+#####...........######.a..####
+#####..3......<<<<<<<.....####
+######........>>>>>>>....#####
+#######.b...##########..######
+#########..U..################
+#########.....################
+##############################
+--
+A door stairs tube1/U
+U door stairs trench/A
+B npc banjo left hidden
+B npc banjo left if =c4_deep +gulp_ill : I've got him. I'm holding on. GO!
+G npc gulpc left hidden
+G npc gulpc left if =c4_deep +gulp_ill : ...
+X item scrap:25
+1 stray w_kelpa
+3 stray w_drone
+
+map trench "The Trench" theme=undersea music=deep bg=deep weather=sea
+##########################
+##########################
+#####................#####
+###....b..........b....###
+##......................##
+##..a......mmmm......a..##
+##..........N...........##
+##......................##
+###....................###
+####..a............a..####
+#####................#####
+######..............######
+#######....b.......#######
+########..........########
+#########.......##########
+########...A....##########
+########........##########
+##########################
+--
+let m = machine
+A door stairs tube2/U
+N npc noahc down if =c4_deep -> c4_pump
