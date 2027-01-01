@@ -1,0 +1,1512 @@
+// The mates' own stories: five chapters off to the side, one for each friend with something left to finish.
+// They wait for you: every stoush in here keeps up with your level (you=), and nobody's ever in a hurry.
+chapter 16 "Between the Flags"
+chapter 17 "The Cow"
+chapter 18 "Dead Air"
+chapter 19 "The Sixty-Second Parade"
+chapter 20 "A House with Forty Rooms"
+chapter 15 "After the Rain"
+
+stop "Milk Creek" mb_creek/Z mb0
+stop "Wheatstack" mj_town/Z mj0
+stop "Halloran House" mh_out/Z mh0
+
+// ================================================================ Marnie: Between the Flags
+job mm0 mm1 "Between the Flags" "Captain Jo says not to worry. Underlined." pel_club/2
+job mm1 mm2 "Between the Flags" "There's something on the sand." pelican/B
+job mm2 mm_done "Between the Flags" "A long way out. Don't fight the rip." mm_bank/T
+
+script mm_hook
+  *: There's a postcard pinned to the signpost. It's addressed to {c:"THE LOUD PENGUIN, WHEREVER SHE'S GOT TO."}
+  marnie happy: It's from the CLUB! It's Captain Jo! "DEAR MARNIE. DON'T WORRY ABOUT A THING." | ...She's underlined it.
+  me: That's nice.
+  marnie: She's underlined it THREE TIMES. She only does that when something's on FIRE.
+  marnie: "THERE'S NO RUSH." That's underlined as well. | It can wait, kid. Whenever you're next down that way.
+  flag mm0
+
+script mm_jo @pel_club
+  if flag mm_done
+    capjo: It's very peaceful, without all the yelling. | ...I've asked the nippers to do some.
+  elif flag mm1
+    capjo: They're down on the sand. You can't miss them. They'll have rescued you before you're off the boards.
+  elif flag mm0
+    marnie: JO! WHAT'S ON FIRE?
+    capjo: Nothing's on fire! I said not to WORRY!
+    marnie: You UNDERLINED it!
+    capjo: ...All right. | You know those letters from Halcyon? The ones that I send back with sand in?
+    marnie: The "automated beach solution".
+    capjo: It's come. It was in a truck. It's very polite, and it's got a permit. | It's been here since Tuesday, and it's rescued four hundred and eleven people.
+    marnie shock: Four HUNDRED?
+    capjo: It's been flat CALM, Marn. You couldn't drown a biscuit.
+    biscuit: Excuse me.
+    capjo: It rescued a bloke off his own towel. It rescued a sandcastle. It got old Mrs Pym out of the SHOWER.
+    capjo sad: And it's the nippers' carnival today. I've got thirty kids down there, and there isn't one of them allowed past their ankles.
+    *: Marnie breathes in. You've learned to cover your ears by now.
+    marnie angry: RIGHT! | WHERE'S MY WHISTLE?
+    capjo: It's round your neck, Marn.
+    flag mm1
+    chapter 16
+  else
+    capjo: Halcyon keep on sending us letters about an "automated beach solution". I keep on sending them back with sand in.
+  end
+
+script mm_boyd @pelican
+  if !flag mm1b
+    *: There's a red and yellow flag. There's another one, right next to it. You could just about fit a thermos in between.
+    *: There are thirty nippers, sitting in a row on the dry sand. They've all got their hats on. They look like a very sad fruit salad.
+    boyd happy: Good morning! Welcome to the {c:Halcyon BeachMate} experience! Please don't go near the water.
+    marnie angry: It's a BEACH!
+    boyd: And it's the safest one in the country! Nobody's been in it since Tuesday!
+    marnie: Those flags are meant to be APART!
+    boyd: We've done a study. The fewer people there are between the flags, the fewer people there are to get into trouble. | We've very nearly got it down to none.
+    P: Have you been in? Is it cold?
+    boyd: Me? Goodness, no! I've never been in the sea in my LIFE! | That's why I'm so good at this.
+    sfx focus
+    *: One of the machines turns round. It's got a red light. It's looking at your shoelaces.
+    sentry/BeachMate: *TRIP HAZARD. YOU ARE IN DIFFICULTY. REMAIN CALM. YOU ARE BEING RESCUED.*
+    me: I'm only STANDING here!
+    sentry/BeachMate: *DO NOT STRUGGLE.*
+    flag mm1b
+  else
+    sentry/BeachMate: *THE SWIMMER HAS RETURNED. THE SWIMMER IS STILL IN DIFFICULTY.*
+  end
+  battle mm_d1
+  if won
+    sentry/BeachMate: *THE SWIMMER IS... FINE. THIS IS NOT IN THE MANUAL.*
+    marnie: You don't rescue somebody who's FINE! You'll be worn OUT when there's somebody who ISN'T!
+    boyd: Four hundred and eleven rescues. How many have YOU got?
+    marnie: ...Forty-one.
+    boyd: This week?
+    marnie: In nine years.
+    boyd: Well. There you are, then.
+    wait 40
+    *: Marnie doesn't say anything. It's like when a fridge stops. You hadn't noticed that there was a noise.
+    marnie: Right, you lot. Nippers. What do you do, if you're in a RIP?
+    *: Thirty voices go off at once. {c:"DON'T FIGHT IT! HAVE A FLOAT! PUT YOUR HAND UP!"}
+    marnie: And then what?
+    *: {c:"AND THEN MARNIE YELLS!"}
+    marnie: ...And then I come and GET you. It's a good system. It's only got the one part.
+    wait 20
+    tot/Smallest Nipper: There's twenty-nine.
+    marnie: What's that, love?
+    tot/Smallest Nipper: There's twenty-nine of us. I counted twice. | {c:Tilly} said that she was only going to put her feet in.
+    music sad
+    *: A long way out, past the sandbank, there's somebody very small. They've got one arm in the air.
+    P: Is that Tilly? She's WAVING! | Should I wave back?
+    boyd: You see? Somebody's having a lovely time!
+    sentry/BeachMate: *ONE ARM IS RAISED. WAVING IS A FRIENDLY GESTURE. NO ACTION REQUIRED.*
+    wait 50
+    *: Marnie's stopped yelling. It's the first time that you've ever heard the sea.
+    marnie: She isn't waving.
+    sfx splash
+    *: And she's GONE. There's only a whistle, still swinging on its string.
+    hide Y
+    boyd shock: She can't go IN there! There's a FORM! It's WET!
+    me: {C}! Come on!
+    P: We can't SWIM!
+    me: We can wade. It's only the sandbank.
+    flag mm2
+  end
+
+script mm_boyd2 @pelican
+  if flag mm2
+    sentry/BeachMate: *SHE IS PAST THE BUOY. PAST THE BUOY IS NOT IN THE MANUAL.*
+  else
+    call mm_boyd
+  end
+script mm_nips @pelican
+  if flag mm_done
+    tot/Smallest Nipper: I was a starfish for eleven MINUTES! Tilly timed it!
+  elif flag mm2
+    tot/Smallest Nipper: Tell her to have a float! She KNOWS it! She's just forgotten!
+  else
+    tot/Smallest Nipper: I'm practising being a starfish. You can't sink, if you're a starfish. Marnie TOLD us.
+  end
+script mm_nip2 @pelican
+  if flag mm_done
+    kid/Big Nipper: My dad was on the end of the line, next to the tie bloke. He's told everyone at the pub.
+  elif flag mm2
+    kid/Big Nipper: We aren't allowed past our ANKLES!
+  else
+    kid/Big Nipper: I've been rescued nine times. I was eating a sandwich.
+  end
+script mm_sign @mm_bank
+  *: Somebody's nailed a board to a pole. {c:"RIPS! DON'T FIGHT 'EM. THEY'RE ONLY TRYING TO TAKE YOU OUT THE BACK. IF IT'S GOING THE WRONG WAY, GET OFF AT THE SIDE. - CAPT. JO"}
+script mm_unit @mm_bank
+  sentry/BeachMate: *THIS BUOY WAS IN DIFFICULTY. IT HAS BEEN IN DIFFICULTY SINCE TUESDAY.*
+  *: It looks at you. It puts down the buoy.
+  battle mm_d2 may
+  if won
+    sentry/BeachMate: *THE BUOY IS FINE. THE BUOY WAS ALWAYS FINE.*
+    flag mm_u
+  end
+script mm_buoy @mm_bank
+  *: It's a buoy. It's having a much nicer day.
+
+script mm_tilly @mm_bank
+  if !flag mm3
+    follow 0
+    *: Tilly's got both her arms round Marnie's neck. Marnie's got her feet on the sand, and she isn't even puffed.
+    marnie: Forty-two.
+    girl/Tilly sad: I WAS waving. And then I was the other one.
+    marnie: I know, love. It looks nearly the same. That's why you've got to look at people PROPERLY.
+    girl/Tilly: How did you KNOW?
+    marnie: When somebody's waving, they look at YOU. When they're in strife, they look at the beach.
+    wait 30
+    music boss
+    sfx engine
+    *: Something's coming across the bank. It's got a lot of lights on it. It's got Mr Boyd's voice.
+    *: {c:"DON'T PANIC! I'VE SENT THE BIG ONE! IT'S GOING TO RESCUE ALL OF YOU! AT THE SAME TIME!"}
+    noah/BeachMate Max: *FOUR SWIMMERS DETECTED. COLLECTING.*
+    marnie: We're FINE, you great floating TOASTER!
+    flag mm3
+  else
+    noah/BeachMate Max: *FOUR SWIMMERS REMAIN. COLLECTING.*
+  end
+  battle mm_boss
+  if won
+    shake 40
+    sfx boom
+    *: It tips over, very slowly, like a fridge going down some stairs. And it pulls the whole bank down with it.
+    *: The sand just GOES. You've got Tilly. Tilly's got you. There's a rip where the middle used to be.
+    *: Marnie's on the other side of it.
+    marnie: I'm RIGHT! Get the kid IN! I'm a PENGUIN!
+    *: She swims. She's the fastest thing that you've ever seen in the water. | She doesn't get any closer.
+    marnie: I'm NOT... It's only a bit of... I can...
+    P shock: {P}! She's FIGHTING it!
+    marnie: I don't NEED... I do the RESCUING! I don't get...
+    girl/Tilly: HAVE A FLOAT!
+    music sad
+    *: And then you hear it. It's from all the way back on the beach, and it's twenty-nine voices. They've had a very good teacher. | {c:"DON'T FIGHT IT! HAVE A FLOAT! PUT YOUR HAND UP!"}
+    wait 60
+    *: And Marnie stops.
+    *: She rolls over on her back. She looks at the sky. You don't think that she's ever looked at it before. She's always been facing the other way.
+    wait 40
+    *: She puts one flipper up.
+    marnie: ...Help, please.
+    wait 60
+    music hope
+    *: There's a line of people coming out across the bank, and they're all holding hands. There's Captain Jo. There's the bloke with the towel. There's Mrs Pym, in her shower cap.
+    *: And right at the very end of it, up to his neck, with his tie floating out in front of him...
+    boyd shock: It's WET! It's ALL wet! | I've GOT her! I've GOT HER! Somebody TELL me what to DO!
+    marnie: Hold on, and walk backwards.
+    boyd: I can DO that!
+    fade out
+    wait 40
+    light dusk
+    warp pel_club/D up
+    follow 1
+    fade in
+    *: There's a board on the wall of the surf club. It's got gold letters. It says how many.
+    capjo: Marnie. Forty-two.
+    *: And then she gets the little brush out again, and she does another line underneath. {c:"RESCUED: 1."}
+    marnie shock: You're putting it UP there? Where people can SEE it?
+    capjo: It's the one that I'm proudest of.
+    wait 30
+    marnie: Nine years, I've told people to put their hand up. | I never told them that it's the hard bit.
+    *: The door opens. There's a puddle, with Mr Boyd in the middle of it.
+    boyd: I swallowed some. It was AWFUL. | Can I go again?
+    capjo: Under-sevens. Tuesdays. Bring a towel.
+    boyd happy: I've never been an under-seven!
+    wait 20
+    *: Out on the sand, somebody's picked up one of the flags. They're walking it down the beach. They go a hundred metres. They go two hundred.
+    marnie: There. THAT'S between the flags.
+    *: She takes her whistle off. She looks at it for a while. And then she hangs it round Tilly's neck.
+    marnie: That's the good one. You've got the beach, till I'm back. | What do you say?
+    girl/Tilly: NO RUNNING!
+    wait 30
+    marnie sad: ...That was BEAUTIFUL, that was.
+    light day
+    music map
+    give part NOAH.l
+    give scrap 40
+    give money 1200
+    give exp 400
+    flag mm_done
+  else
+    *: It rescues you. It puts you down on the beach, very gently, and it pats you on the head.
+    follow 1
+    warp pelican/Z
+  end
+
+script mm_board @pel_club
+  if flag mm_done
+    *: {c:"MARNIE. RESCUES: 42. RESCUED: 1."} And underneath, in felt pen: {c:"BOYD. RESCUES: 1. SWIMMING: NEEDS WORK."}
+  else
+    *: It's a board with gold letters. {c:"MARNIE. RESCUES: 41."} There's a space left underneath. It's been dusted.
+  end
+
+team mm_d1 "BeachMates" cast=sentry bg=beach lv=16 you=-2 ai=2 money=300 music=halcyon : SENTRY@guard, SENTRY@guard^-1
+  hail "YOU ARE BEING RESCUED."
+  lose "THE SWIMMER DECLINES."
+team mm_d2 "BeachMate" cast=sentry bg=beach lv=16 you=-2 ai=2 money=260 music=halcyon : SENTRY+NIPPA.r+NIPPA.l@guard, SNAPPA@guard^-1
+  hail "REMAIN CALM. I HAVE GOT YOU."
+  lose "REMAIN CALM. YOU HAVE GOT ME."
+team mm_boss "BEACHMATE MAX" bg=beach lv=18 you=0 ai=3 money=900 music=boss : SENTRY+NOAH.r+NIPPA.l@ace^1, SENTRY@guard^-2, SENTRY@guard^-2
+  hail "COLLECTING ALL SWIMMERS."
+  lose "WHO... RESCUES... THE RESCUER?"
+
+// ================================================================ Biscuit: The Cow
+job mb0 mb1 "The Cow" "A letter from Milk Creek. Take the coach." mb_creek/Z
+job mb1 mbp1 "The Cow: do the round first" "There's a parcel in the long grass." mb_creek/1
+job mbp1 mbc1 "The Cow: do the round first" "There's a cow in the gateway." mb_creek/D
+job mbc1 mbd1 "The Cow: do the round first" "It's for Old Merle, at the bottom farm." mb_creek/A
+job mbd1 mbp2 "The Cow: do the round first" "The next one's in the creek." mb_creek/2
+job mbp2 mbc2 "The Cow: do the round first" "There's another cow. She's on the bridge." mb_creek/K
+job mbc2 mbd2 "The Cow: do the round first" "It's for Ken. Or for the other Ken." mb_creek/B
+job mbd2 mbp3 "The Cow: do the round first" "The last one's still got its drone." mb_creek/3
+job mbp3 mbd3 "The Cow: do the round first" "It's for somebody at the bus stop." mb_creek/7
+job mbd3 mb_done "The Cow" "There's only the top farm left." mb_creek/G
+
+script mb_hook
+  snappa/Mr Punch: One more thing, sir. Would one of you be a courier?
+  biscuit: I was. | I am. | Why?
+  snappa/Mr Punch: There's been a letter in the end pigeonhole for years. Nobody's known what to do with it. It hasn't got a NAME on.
+  *: It's pink, and it's been stamped by nearly everybody. {c:"TO THE COURIER WHO CAME ON THE FRIDAY. FROM MILK CREEK."}
+  *: Biscuit's gone very still.
+  biscuit: It was meant to be the Thursday.
+  me: Is this about the COW?
+  biscuit: I don't want to talk about the cow. | I'll open it later. I'm DEFINITELY going to open it later.
+  flag mb0
+
+script mb_arrive @mb_creek
+  if !flag mb1
+    chapter 17
+    follow 1
+    *: {c:MILK CREEK.} Everything's green, and everything's got a fence round it. There's a smell.
+    banjo happy: That's COUNTRY, that is!
+    biscuit: That's the gate. And that's the bend. And that's where it... | It LOOKED at me, {P}.
+    me: Have you opened the letter?
+    biscuit: I've opened the envelope. I haven't looked INSIDE.
+    *: There's only one line in it. {c:"PLEASE COME BACK. FRIDAY WANTS TO MEET YOU."}
+    biscuit shock: Who's FRIDAY?
+    P: Maybe they're nice.
+    biscuit: It's a LAWYER. It's got to be. {c:Friday, Friday and Friday}. They've found me.
+    wait 20
+    *: There are parcels all over the hill. There's one in the long grass, and there's one in the creek. They've got little parachutes on.
+    biscuit: That's what the drones do. That isn't DELIVERED. That's only LANDED. | Well. I'm here. I'd better do the round.
+    me: And then we'll go and see who Friday is?
+    biscuit: I'm not putting it off. I'm being THOROUGH.
+    flag mb1
+  end
+
+script mb_p1 @mb_creek
+  sfx get
+  *: {c:"FRAGILE. THIS WAY UP."} It isn't. It rattles.
+  biscuit sad: It used to be a TEAPOT. | "Mrs M. Dunn, Bottom Farm." Come on.
+  flag mbp1
+script mb_p2 @mb_creek
+  if !flag mbd1
+    *: There's a parcel in the creek. It's got a duck on it.
+    biscuit: That's number TWO. Merle's number one. | You've got to do a round in ORDER. Otherwise it's only walking about.
+    stop
+  end
+  sfx splash
+  *: You fish it out. {c:"KEEP DRY."} There's a yabby living in it. You put the yabby back.
+  biscuit: "Ken." | That's all it says. "Ken."
+  flag mbp2
+script mb_p3 @mb_creek
+  if !flag mbd2
+    sentry/Delivery Drone: *DELIVERY ATTEMPTED. NOBODY HOME. DELIVERY ATTEMPTED. NOBODY HOME.*
+    biscuit: That's a TREE. It's knocking on a TREE. | We'll come back for it. That's number THREE.
+  elif !flag mbp3
+    sentry/Delivery Drone: *DELIVERY ATTEMPTED. NOBODY HOME. DELIVERY ATTEMPTED. NOBODY HOME.*
+    biscuit: That's a TREE. You're knocking on a TREE!
+    sentry/Delivery Drone: *NOBODY HOME. RETURNING PARCEL TO SKY.*
+    biscuit angry: Oh no you DON'T!
+    battle mb_d1
+    if won
+      sfx get
+      biscuit: Got it! It's a hat! It's a whole HAT! | "To whoever's at the bus stop."
+      flag mbp3
+    end
+  end
+
+script mb_merle @mb_creek
+  if flag mb_done
+    granny/Old Merle: I've done the lid, and I've done the spout. I'm up to the swirly bits. | I've never had so much fun with a teapot.
+  elif flag mbd1
+    granny/Old Merle: {c:Friday}? She's up the top. You'll HEAR her.
+  elif flag mbp1
+    biscuit: Express! I've got a parcel for Mrs Dunn! | I'm so sorry. It's in about forty pieces.
+    granny/Old Merle: FORTY? | Oh, lovely. I'd been wanting a jigsaw.
+    *: She shakes it next to her ear. She looks as if it's her birthday.
+    granny/Old Merle: You KNOCKED. Nobody's knocked on that door for two years. They only ever hit the roof. | I'm going to put the kettle on. I'm going to have to use the SAUCEPAN.
+    me: Mrs Dunn? Do you know somebody called Friday?
+    granny/Old Merle: FRIDAY? | She kicked a ute over.
+    *: Biscuit holds on to your sleeve.
+    granny/Old Merle: It was a GOOD ute.
+    give money 400
+    flag mbd1
+  else
+    granny/Old Merle: If you're after the post, it's all over the paddock. I've had a lovely time looking for it. I've found two birthdays, and somebody's trousers.
+  end
+script mb_ken @mb_creek
+  if flag mb_done
+    farmer/Ken: Turns out it was for the other Ken.
+    worker/The Other Ken: Turns out we've BOTH got one now.
+  elif flag mbd2
+    farmer/Ken: Got everything you want, mate? Good luck with {c:Friday}.
+    worker/The Other Ken: He'll need it.
+  elif flag mbp2
+    biscuit: Express! I've got a parcel for Ken!
+    farmer/Ken: That's me.
+    worker/The Other Ken: That's me.
+    *: They look at each other.
+    farmer/Ken: We're both called Ken. It saves time.
+    worker/The Other Ken: It's only ever gone wrong with the post.
+    biscuit: I've only got the one parcel. So WHICH...
+    farmer/Ken: There's a fair way to settle it.
+    worker/The Other Ken: You fight the both of us. And if you win, then YOU can pick.
+    battle mb_kens may
+    if won
+      farmer/Ken: Fair enough. Who gets it?
+      ask That Ken | The other Ken | Open it and see
+      if 1
+        worker/The Other Ken: He ALWAYS gets it!
+      elif 2
+        farmer/Ken: Good on you, Ken.
+        worker/The Other Ken: Cheers, Ken.
+      end
+      *: It's a pair of gloves. One's left, and one's right. | They take one each. They seem very pleased about it.
+      me: Do you know who Friday is?
+      farmer/Ken: Friday doesn't like gates.
+      worker/The Other Ken: We used to HAVE gates.
+      biscuit shock: What sort of a lawyer doesn't like GATES?
+      give scrap 25
+      flag mbd2
+    end
+  else
+    farmer/Ken: G'day. I'm Ken.
+    worker/The Other Ken: G'day. I'm Ken.
+  end
+script mb_bus @mb_creek
+  if flag mb_done
+    tot/Bus Stop Kid: Friday's eaten this one as well. | She likes the brim.
+  elif flag mbd3
+    tot/Bus Stop Kid: It's the best hat I've ever had. I'm never going near her again.
+  elif flag mbp3
+    biscuit: Express! Are you "whoever's at the bus stop"?
+    tot/Bus Stop Kid: I'm ALWAYS at the bus stop. There isn't a bus.
+    *: It's a very good hat. It comes right down over their ears.
+    tot/Bus Stop Kid happy: I had one just like it! {c:Friday} ATE it! | She looked right AT me, the whole time that she was chewing.
+    wait 30
+    biscuit: {P}? That's everybody. There's nobody else on the round. | There's only the top farm.
+    sfx ok
+    *: The gate at the top of the lane's come open. There's something old and white, lying down next to it.
+    give money 400
+    flag mbd3
+  else
+    tot/Bus Stop Kid: I had a hat. | I don't want to talk about it.
+  end
+
+script mb_cow1 @mb_creek
+  *: There's a cow in the gateway. She's looking at you. She's got all day.
+  ask Moo at her | Say "Excuse me" | Give her a push
+  if 1
+    sfx moo
+    *: She looks at you as if you've said something about her mother.
+  elif 2
+    *: She thinks about it. And then she gets up, and she goes and stands somewhere else. | Nobody's ever asked her before.
+    flag mbc1
+  else
+    *: You push her. She leans back on you. | You're now holding up a cow.
+  end
+script mb_cow2 @mb_creek
+  *: There's a cow on the bridge. She's listening to something.
+  priya: She likes the radio! Hang on. Cows like the cricket. It's a known fact.
+  ask The cricket | The news | A song about a cow
+  if 1
+    *: {c:"...And there's been no run. And there's a bit of cloud, over by the pavilion. And there's been no run."}
+    *: The cow sighs. She wanders off after the radio, and she sits down next to it in the grass.
+    priya: We can come back for that. Or she can keep it.
+    flag mbc2
+  elif 2
+    *: {c:"...in other news, nothing."} | The cow looks worried. She stays exactly where she is.
+  else
+    priya: Banjo only knows the one song about a cow.
+    banjo: It's got forty VERSES.
+    *: The cow sits down. She'd like to hear all of them. | This was a mistake.
+  end
+
+script mb_gate @mb_creek
+  follow 0
+  *: There's an old cow lying next to the gate. She's gone grey round the nose.
+  biscuit: I can't do it. | {P}, you don't know. It had a BOW on. It said, "THURSDAY, BEFORE FIVE. SHE'S TURNING SIX."
+  biscuit: And there was a cow in the creek. She was in up to her neck, and she was looking at me. And I thought, well, it's only ten minutes.
+  wait 20
+  biscuit: It took all night. I had to SING to her. And then I walked her up this hill, and I tied her to this gate, and I put the parcel on the step.
+  biscuit sad: And the sun came up, and it was Friday. And I ran.
+  P: What was in the parcel?
+  biscuit: You don't ASK. That's the first rule. | I've only ever been one day late in my whole life, {C}. And it was for somebody who was SIX.
+  wait 50
+  *: The old cow's looking at Biscuit. She looks at him for a long time.
+  *: And then she gets up. It takes her a while.
+  biscuit: ...That's HER.
+  music hope
+  *: She walks a little way up the hill. She stops. She looks back.
+  P: I think that she wants to walk YOU home, this time.
+  wait 40
+  fade out
+  flag mb_up
+  warp mb_creek/U up
+  fade in
+  *: And he goes. He holds on to her ear, all the way to the top.
+  sfx door
+  show T
+  tess: We don't want any... | ...
+  wait 30
+  tess shock: It's YOU. | MUM! IT'S HIM! IT'S THE FRIDAY MAN!
+  biscuit: I'm so sorry. I'm from the Express. I was a day late. There was a... I'm so, so sorry.
+  tess: You brought BUTTONS back!
+  biscuit: Who's Buttons?
+  tess: The COW! She'd been gone for three DAYS! We'd looked EVERYWHERE! Mum said that she must've gone in the creek.
+  tess: I didn't WANT a birthday. I said that I wasn't having one, not till she came home. | And then I got up on the Friday, and there she WAS! She was tied to the gate, and she had a BOW on!
+  *: Biscuit looks at his feet.
+  biscuit: It came off the parcel. I thought that it'd look as if I'd MEANT it.
+  tess happy: I thought that she WAS the parcel! | It was the best birthday that I ever HAD! We've had it on the Friday ever since.
+  wait 50
+  biscuit: You moved your BIRTHDAY?
+  tess: Well, yeah. | So that you'd be on time.
+  wait 70
+  *: Biscuit opens his mouth. There's nothing in it. You've never seen that happen.
+  banjo: ...I've got something in my eye. I think it's a COW.
+  biscuit: Then who's {c:Friday}?
+  sfx moo
+  shake 20
+  *: Something comes round the side of the shed. It's ENORMOUS. It's got a hat in its mouth.
+  tess: Buttons had a calf, that spring. What ELSE were we going to call her?
+  *: Friday looks at Biscuit. Biscuit looks at Friday. | And then she puts her whole chin on the top of his head, and leaves it there.
+  biscuit: ...She's got her mother's eyes.
+  wait 30
+  music halcyon
+  sfx horn
+  show R
+  prompt: HALCYON EXPRESS! NOBODY MOVE! | "Milk Creek. One parcel. One day late." I've been looking for you for SEVEN YEARS!
+  biscuit shock: It IS a lawyer!
+  prompt: It's WORSE! It's ACCOUNTS! | {c:Prompt}. Overdue items. There's a late fee. It was two dollars. It's been COMPOUNDING.
+  prompt: It's forty-one thousand, six hundred and eight dollars. And we'll be taking the cow.
+  tess angry: You can't have the COW!
+  prompt: She's listed here as the CAUSE!
+  sfx moo
+  *: Friday puts down the hat.
+  call mb_fight
+
+script mb_again @mb_creek
+  prompt: Forty-one thousand, six hundred and TEN dollars!
+  call mb_fight
+script mb_fight @mb_creek
+  flag mb_met
+  battle mb_prompt
+  if won
+    prompt: But you've got to SIGN for it! There's a BOX! It's been empty for seven YEARS! | I can't close the FILE! I can't SLEEP! I lie there, and I think, "But what WAS it?"
+    wait 30
+    biscuit: ...Me too.
+    *: They look at each other.
+    biscuit: Have you got a pen?
+    *: There's a line on the form. {c:"REASON FOR DELAY."} Biscuit looks at it. He looks at Buttons. He looks at Tess.
+    *: And he writes, in his very best writing: {g:"COW."}
+    *: Then he thinks about it. And he goes back, and he crosses out {c:"DELAY"}.
+    wait 40
+    prompt: It's closed. | It's CLOSED. I can go HOME. I think I've got a... I think there's a WIFE.
+    tess: Do you want to see the calves, first?
+    prompt: ...I've got till five.
+    hide R
+    wait 20
+    biscuit: {P}? I'd like you to put it in the book, please. "Seven years. Never late."
+    P: Well, once.
+    biscuit happy: Well, ONCE! | There was a {g:COW!}
+    music victory
+    give key bow
+    give part HOPKINS.h
+    give scrap 50
+    give exp 800
+    follow 1
+    flag mb_done
+    music map
+  else
+    prompt: That's another eleven dollars!
+    follow 1
+  end
+key bow "A Birthday Bow" "It's been on a parcel, and it's been on a cow. It's slightly chewed."
+script mb_tess @mb_creek
+  tess: Friday's followed him twice round the shed. He keeps on saying "Excuse me". | She keeps on letting him past. She's never let ANYBODY past.
+  ask Can I have a rest here? | See you, Tess
+  if 1
+    tess: There's a good spot in the hay. Buttons'll keep you warm.
+    call mb_rest
+  end
+script mb_rest @mb_creek
+  fade out
+  rest
+  wait 30
+  fade in
+  *: You wake up. You're very warm. There's a cow on your feet.
+script mb_friday @mb_creek
+  sfx moo
+  *: She's got somebody's hat. She looks right at you, the whole time she's chewing.
+script mb_buttons @mb_creek
+  *: She's fourteen. That's a hundred, for a cow. She's asleep in the sun, and she's got her bow on.
+
+team mb_d1 "Delivery Drone" cast=sentry bg=paddock lv=24 you=-2 ai=2 money=400 music=halcyon : SENTRY@guard, SWOOP@guard, SENTRY@guard^-1
+  hail "RETURNING PARCEL TO SKY."
+  lose "SOMEBODY... HOME."
+team mb_kens "Ken & Ken" cast=farmer bg=paddock lv=25 you=-1 ai=3 money=700 : JUMBUCK@show, JUMBUCK@show, KELPA@show^-1
+  hail "One for me, and one for Ken."
+  lose "You win some, Ken. Fair's fair, Ken."
+team mb_prompt "Mr Prompt" cast=prompt bg=paddock lv=26 you=0 ai=3 money=1800 music=boss tune=3 : REDDA@ace^1, SENTRY+SWOOP.r+SWOOP.g@guard, SENTRY@guard^-1
+  hail "Payment is DUE!"
+  lose "Overdue! OVERDUE! Over..."
+
+// ================================================================ Priya: Dead Air
+job mp0 mp1 "Dead Air" "Who is Disgusted, of Port Ironbark?" port_c/J
+job mp1 mp2 "Dead Air" "Ironbark Flats. It isn't the first floor." mp_stairs/D
+job mp2 mp3 "Dead Air" "Flat Fourteen. He's listening to something." mp_flat/F
+job mp3 mp3a "Dead Air" "Department of Airwaves, in the Tower." tower1/D
+job mp3a mpw1 "Dead Air" "Form a queue at Window One." mp_dept/1
+job mpw1 mpw2 "Dead Air" "Form Nine. It's from Window Nine." mp_dept/9
+job mpw2 mpw3 "Dead Air" "It's got to be stamped, at Window Four." mp_dept/4
+job mpw3 mp4 "Dead Air" "Window Four, again. This'll take a while." mp_dept/4
+job mp4 mp_done "Dead Air" "The hearing. Somebody's got to say something." mp_dept/M
+
+script mp_hook
+  *: Priya's sitting up on the rail, with a biscuit tin in her lap. It's full of letters.
+  P: Is it FAN mail?
+  priya: Sort of. They're all from the same person. | "DEAR MADAM. YOU TALK TOO MUCH. YOURS, DISGUSTED, OF PORT IRONBARK."
+  P: ALL of them?
+  priya: There's one for every week. There's a hundred and three. | This one's longer. "DEAR MADAM. ON THURSDAY, YOU TALKED FOR ELEVEN MINUTES ABOUT A TOASTER."
+  me: Why did you KEEP them?
+  priya: ...They're the only ones I've got.
+  wait 20
+  priya: One day I'm going to find out who it is. And I'm going to give them a piece of my mind. | It'll be a LONG piece. There won't be any ads.
+  flag mp0
+
+script mp_post @port_c
+  if flag mp_done
+    clerk/Postie: There's been nothing from Flat Fourteen this week. I went up, to see if he was all right. | He said that he was BUSY.
+  elif flag mp1
+    clerk/Postie: {c:Ironbark Flats}, down at the docks. Mind the stairs. They're nearly all still there.
+  elif flag mp0
+    priya: Excuse me. Do you know who posts THESE?
+    *: She looks at the envelope. She holds it up to the light. She smells it.
+    clerk/Postie: Oh, HIM. He's never missed a Friday. Second-class stamp, and lovely handwriting. He presses very HARD.
+    clerk/Postie: It's the {c:Ironbark Flats}, down at the docks. I couldn't tell you which door. That'd be against the rules. | It isn't on the first floor.
+    priya: Right. RIGHT. I'm going to be SO polite. He's going to HATE it.
+    flag mp1
+    chapter 18
+  else
+    clerk/Postie: Letters are coming back, you know. You'd be amazed at who's writing them. You'd be amazed at what ABOUT.
+  end
+
+script mp_ip @mp_stairs
+  if flag mp_done
+    lady/Mrs Ip: I've taken my earplugs out! He's got VISITORS! I can hear him TELLING them things!
+  else
+    lady/Mrs Ip: WHAT?
+    priya: I said, "ARE YOU DISGUSTED?"
+    lady/Mrs Ip: No, love! I'm DELIGHTED! I've got earplugs in! | I can't hear a THING!
+  end
+script mp_cat @mp_stairs
+  *: {c:FLAT TWELVE.} There's a cat in the window. It looks a bit disgusted. | It hasn't got any stamps.
+script mp_lift @mp_stairs
+  *: {c:"OUT OF ORDER. SINCE FOREVER."} Somebody's put a pot plant in it. It's doing very well.
+
+script mp_door @mp_stairs
+  if !flag mp2
+    *: {c:FLAT FOURTEEN.} There's a doormat. It says {c:"NO."}
+    priya: I've got it all written down. "Dear SIR. How DARE you..."
+    *: You knock.
+    *: {c:"GO AWAY. I'M LISTENING TO SOMETHING."}
+    priya: What are you listening to?
+    *: {c:"NOTHING. SHE ISN'T ON YET."}
+    wait 40
+    *: Priya puts the page back in the tin.
+    P: Aren't you going to be polite at him?
+    priya: ...In a minute.
+    sfx door
+    *: It isn't even locked.
+    flag mp2
+    warp mp_flat/A up
+  else
+    *: The doormat says {c:"NO."} Somebody's wiped their feet on it, recently.
+  end
+
+script mp_finch @mp_flat
+  if flag mp_done
+    finch: She's late. She's ALWAYS late. | There's a cup there, if you're stopping.
+    ask I'd love one | What's wrong with the music?
+    if 1
+      *: It's very strong. You can feel it in your hair. He's given you the good cup.
+    else
+      finch: Sit down.
+      *: You sit down. It takes him eleven minutes.
+    end
+  elif flag mp3
+    finch: Well, don't just STAND there! They're in the {c:Tower}! I'd come with you, only I don't... | I don't go OUT, much.
+  else
+    follow 0
+    *: It's very tidy. There's one armchair. There's a table, with two cups on it. One of them's got dust in.
+    finch: Shut that door. You're letting the noise in.
+    *: He doesn't look round. He's got his ear right up against an old wireless. There's nothing coming out of it but air.
+    finch: You'll have to wait. She's on at nine. It'll be five past, more like. She'll have lost a pen.
+    me: Who will?
+    finch: The GIRL. On the radio. She never shuts UP.
+    *: Priya opens her mouth. Nothing happens. You've never seen that before.
+    finch: She's got a voice like a budgie in a bucket. She did eleven minutes about a toaster. She talked straight over the top of the wool prices!
+    P: If you don't like it, then why do you listen?
+    finch: Who says that I don't LIKE it? | I said that she talks too MUCH.
+    wait 40
+    music sad
+    finch: So did my {c:Vera}. Forty-four years, she talked all the way through the wireless. I never heard the end of a single programme. | I used to say, "Vera. You talk too much." And she'd say, "You'd miss it."
+    wait 50
+    finch sad: And then one night it was quiet. And I heard the whole thing, right through to the end.
+    finch: ...It was rubbish.
+    wait 60
+    finch: I had a year of that. Just the quiet. You wouldn't think that it'd be so LOUD.
+    finch: And then I was going past, on the dial, one night. And there was this GIRL. She was talking, straight through the best bit of a song. | I nearly fell off my chair.
+    wait 30
+    finch: So I wrote to her. It's what you do. You tell them that they talk too much. | And then they keep on talking.
+    wait 60
+    *: Priya's holding on to the tin, with both arms.
+    priya sad: I think... | I think she'd have liked to know that.
+    finch: Oh, she KNOWS. I tell her every week.
+    me: You put "Yours, Disgusted".
+    finch: Well. You can't just come out and SAY it.
+    wait 30
+    music halcyon
+    sfx door
+    show I
+    guard/Inspector Crisp: Mr A. Finch? Of Flat Fourteen? | Congratulations, sir! Your complaint's been UPHELD!
+    me shock: You're the bloke from the TRAIN!
+    guard/Inspector Crisp: I was TRANSFERRED. It's a step up. I'm with the {c:Department of Airwaves}. | Nobody's pinched my boots there ONCE.
+    guard/Inspector Crisp: A hundred and three complaints, sir, about the one unlicensed girl! It's a record! Under the Act, that's an "outcry"! | She'll be off the air by tonight. You'll never have to hear her again!
+    finch shock: I never said to turn her OFF!
+    guard/Inspector Crisp: You said that she talks too much.
+    finch angry: She DOES!
+    guard/Inspector Crisp: Then you're going to love tomorrow. Good day to you!
+    hide I
+    sfx door
+    music home
+    wait 40
+    *: Mr Finch turns the wireless down. It's the first time that he's looked at any of you. He looks at the tin.
+    finch: ...That's my handwriting.
+    wait 30
+    priya: It's five past nine. | I'd lost a pen.
+    wait 60
+    finch: You're smaller than I thought.
+    priya: You're LOUDER.
+    finch: ...What was wrong with the toaster? In the end? I had to go and see to the kettle.
+    priya happy: It was picking up FERNHOLLOW! On the CRUMPET setting! So I got a fork, and I...
+    me: Priya. The Department.
+    priya: Right. Yes. AFTER.
+    follow 1
+    flag mp3
+  end
+
+script mp_denise @tower1
+  clerk/Denise: The Department of Airwaves? That's the {c:fourth floor}. You'll need a form. | You'll need a form to GET the form.
+  if !flag mp3a
+    clerk/Denise: ...You're the girl off the radio. I have you on in the lift. It's the only way that I can stand the lift.
+    clerk/Denise happy: Go on up. I never saw you. | How's the TOASTER?
+    flag mp3a
+  end
+  sfx trambell
+  fade out
+  warp mp_dept/A up
+  fade in
+
+script mp_w1 @mp_dept
+  if flag mpw1
+    clerk/Window One: I can't sign it until it's been STAMPED, dear. | That's just how time works.
+  else
+    follow 1
+    clerk/Window One: Welcome to the Department of Airwaves. Please speak quietly. Please don't speak at all.
+    priya: I'm the GIRL! The one with the HEARING!
+    clerk/Window One: You'll want a Form Nine, then. That's {c:Window Nine}.
+    flag mpw1
+  end
+script mp_w9 @mp_dept
+  if flag mpw2
+    boffin/Window Nine: {c:Window Four}, for the stamp. Window One, for the signature. They don't get on.
+  elif flag mpw1
+    boffin/Window Nine: One Form Nine. There you are. It isn't any good unless it's been stamped. That's {c:Window Four}.
+    priya: And then I can go in?
+    boffin/Window Nine: Then it's got to be SIGNED. That's Window One.
+    flag mpw2
+  else
+    boffin/Window Nine: I only do nines. Have you been to Window One?
+  end
+script mp_w4 @mp_dept
+  if flag mp4
+    gent/Window Four: *(He's stamped his tie. He's stamped his sandwich. He's staring at the wall.)* | The CRUMPET setting. Who'd have THOUGHT it.
+  elif flag mpw3
+    priya: Hello! It's me again!
+    gent/Window Four: There's really no...
+    priya: So you know how a toaster's got a little lever? Well, it isn't really a lever. It's an AERIAL.
+    *: You go and sit down. {C} finds a magazine. It's from eleven years ago. There's a quiz in it.
+    wait 50
+    *: ...
+    wait 50
+    *: {c:STAMP.} {c:STAMP.} {c:STAMP STAMP STAMP.}
+    gent/Window Four: There! It's STAMPED! I've signed it as WELL! I've signed it for EVERYBODY! | Please. Go IN.
+    priya: But I haven't got to the fork yet.
+    sfx ok
+    *: The big doors swing open.
+    flag mp4
+  elif flag mpw2
+    gent/Window Four: I can't stamp it until it's been SIGNED. That's Window One.
+    priya: Window One says that she can't sign it until it's been stamped.
+    gent/Window Four happy: Yes! It's very secure.
+    *: Priya looks at the form. She looks at him. She gets up on her tiptoes, and she puts both elbows on the counter.
+    priya: Can I tell you about my toaster?
+    flag mpw3
+    call mp_w4
+  else
+    gent/Window Four: Stamps only.
+  end
+
+script mp_desk @mp_dept
+  if flag mp5
+    call mp_hear
+  else
+    guard/Inspector Crisp: Sit down. In front of the MICROPHONE. And don't touch it. It's been alphabetised.
+  end
+script mp_hear @mp_dept
+  if !flag mp5
+    follow 0
+    *: There's a long table. There's one chair in front of it, and there's a microphone.
+    guard/Inspector Crisp: The matter of {c:THE GIRL WHO NEVER SHUTS UP}. A hundred and three complaints. Has she got anything to say?
+    banjo: Oh, mate. Now you've DONE it.
+    *: Priya goes up to the microphone. She's got eleven pages. She puts them down. She takes a breath.
+    music off
+    wait 70
+    *: Nothing comes out.
+    wait 90
+    *: It's called {c:dead air}. It's the worst thing that can happen on a radio. She's told you that about a hundred times.
+    priya sad: I thought that nobody was LISTENING. | I only ever talked so that it wouldn't be quiet. I don't know how you do it, when there's SOMEBODY.
+    wait 40
+    guard/Inspector Crisp: Under the Act, a station can stay on if it'd be {c:missed}. By one member of the public. In WRITING. | I've got a hundred and three letters here. Would anybody like to read me out the nice one?
+    wait 50
+    guard/Inspector Crisp: I thought not. We'll switch it off.
+    encorec: *You'll miss it.*
+    *: It's Vera's voice. She can only have heard it the once, and it was him that was saying it. | She's got it exactly right.
+    guard/Inspector Crisp: Who said that? SECURITY!
+    flag mp5
+  else
+    guard/Inspector Crisp: That switch is going OFF! It's got a LABEL on it, and everything!
+  end
+  battle mp_crisp
+  if won
+    guard/Inspector Crisp: It doesn't MATTER! It's the RULES! You've still got to have a LETTER!
+    sfx trambell
+    *: The lift goes {c:"ding"}.
+    wait 40
+    show F
+    *: It's Mr Finch. He's got his coat on, over his pyjamas. He's got his slippers on. He's carrying the wireless. | He hasn't been outside for three years. He's walked.
+    priya shock: You came OUT!
+    finch: I'd like to make a COMPLAINT.
+    guard/Inspector Crisp: You've MADE a hundred and three!
+    finch: Then this is a hundred and four. Write it DOWN.
+    wait 20
+    finch: "Dear Sir. It has come to my attention that you're going to turn her off."
+    finch: "She's never on time. She can't read a map. She's got opinions about CHUTNEY."
+    music hope
+    finch: "And at nine o'clock tonight, if she isn't there, then there'll be nothing there. | And I've HEARD nothing. I don't care for it."
+    wait 50
+    finch: "Yours. {c:Disgusted}."
+    wait 60
+    *: The Inspector looks at the page for a long time. There are two trays on his desk. One says {c:"COMPLAINTS"}. The other one says {c:"WOULD BE MISSED"}. It's got a cobweb on it.
+    guard/Inspector Crisp: It's a complaint.
+    finch: It is.
+    guard/Inspector Crisp: It says that you'd MISS her.
+    finch: That's what I'm complaining ABOUT.
+    wait 40
+    *: He blows the cobweb off. You can tell that it hurts.
+    guard/Inspector Crisp: ...Licensed. | I had it on, in the guard's van. I never did find out about the toaster.
+    fade out
+    wait 30
+    light night
+    warp mp_flat/N up
+    fade in
+    *: It's six minutes past nine.
+    priya happy: Good EVENING, Ironbark! You're listening to... Has anybody seen my PEN?
+    finch: It's behind your ear.
+    priya: And THIS is {c:Disgusted}, of Port Ironbark! He's here to tell us what's wrong with the music!
+    finch: It's RUBBISH. Where do you want me to start?
+    *: There are two cups on the table. They've both got tea in.
+    wait 40
+    priya: ...And it's nearly ten. And I'm going to do something that I've never done before. | I'm going to shut up.
+    priya: It's only for a minute. It's for somebody called Vera. She'd have HATED it.
+    music off
+    wait 150
+    *: It goes out everywhere. It goes out in trucks, and in kitchens, and in a lift.
+    wait 60
+    *: It isn't empty at all. You can hear the kettle, and the trams. You can hear somebody breathing, and it's a bit crooked.
+    wait 120
+    finch: ...That's quite long enough, thank you.
+    music show
+    priya happy: And we're BACK! So! CHUTNEY!
+    light day
+    give part ENCORE.h
+    give money 2600
+    give scrap 50
+    give exp 1500
+    follow 1
+    flag mp_done
+    music map
+  else
+    guard/Inspector Crisp: QUIET! | ...That's better.
+    follow 1
+  end
+
+team mp_bang "Bang Bang Barry" cast=punk bg=tower lv=34 you=-1 ai=3 money=900 : HOPKINS@show, GNASHA@show^-1, CROAKA@show^-1
+  lose "That was LOUDER than ME! Respect!"
+team mp_q "Queue Marshal" cast=guard bg=tower lv=34 you=-1 ai=3 money=900 music=halcyon : SENTRY@guard, WARDEN@guard^-1
+  hail "There's a LINE, you know!"
+  lose "After you. I suppose."
+team mp_crisp "Inspector Crisp" cast=guard bg=tower lv=35 you=0 ai=3 money=2200 music=boss tune=5 : WARDEN+ENCORE.h@ace^1, CRESTA@guard, SENTRY@guard^-1
+  hail "SILENCE in the hearing!"
+  lose "I'll be WRITING to somebody!"
+
+// ================================================================ Major: The Sixty-Second Parade
+job mj0 mj1 "The Sixty-Second Parade" "It's from the enemy. It smells of wheat." mj_town/Z
+job mj1 mj2 "The Sixty-Second Parade" "There's somebody sweeping a paddock." mj_town/C
+job mj2 mj3 "The Sixty-Second Parade" "Major's behind a silo. He isn't hiding." mj_town/M
+job mj3 mjb1 "A battalion, by ten o'clock" "There's one at the crossing." mj_town/1
+job mjb1 mjb2 "A battalion, by ten o'clock" "There's one in the wheat, with a hat on." mj_town/2
+job mjb2 mjb3 "A battalion, by ten o'clock" "There's one asleep, behind the hay." mj_town/3
+job mjb3 mjb4 "A battalion, by ten o'clock" "There's one out the front of the hall." mj_town/4
+job mjb4 mj_done "The Sixty-Second Parade" "All present. Go and tell Major." mj_town/M
+
+script mj_hook
+  mum: And there's another one. "TO THE OFFICER COMMANDING, EMUS." | It smells of wheat.
+  majorc shock: Put it DOWN, madam! Step AWAY from it!
+  mum: It's a LETTER, love.
+  majorc: It comes every year. I've had sixty-one of them. I have never opened one. | It's from the {c:enemy}.
+  P: What enemy?
+  majorc: It's a long story. I shall tell it, as soon as I'm in a fit state. | I may be some time.
+  flag mj0
+
+script mj_arrive @mj_town
+  if !flag mj1
+    chapter 19
+    follow 1
+    *: {c:WHEATSTACK.} There's one street, three silos, and a very big emu. It's all been rained on. It's all come up green.
+    *: There's a banner on the fence. {c:"SIXTY-SECOND ANNUAL PARADE. ALL WELCOME."} Behind it, there's one chair.
+    majorc: I shall do some reconnaissance. From behind this {c:silo}. | I am NOT hiding.
+    banjo: Mate, you're an emu. I can see your whole NECK.
+    me: Major? What IS this place?
+    wait 30
+    majorc: This is where the war was.
+    majorc: In the year of the big wheat, there were twenty thousand emus, and they all wanted lunch. So the farmers declared war on them. They had two machine guns, and a truck.
+    priya: On EMUS?
+    majorc: It went on for a month, madam. They hit a shed. They hit the truck. They hit the OTHER truck.
+    banjo: So who WON?
+    majorc: The emus did. | Nobody's ever known what to do about it.
+    flag mj1
+  end
+
+script mj_colin @mj_town
+  if flag mj_done
+    colin: Same time next year. I've written it down. | I'm going to have to get more CHAIRS.
+  elif flag mj2
+    colin: Ten o'clock, out on the paddock. I'd better go and find my good hat. | ...This IS my good hat.
+  else
+    *: There's an old bloke here. He's sweeping a paddock.
+    colin: You're early! It doesn't start till ten. Have you come to watch, or are you lost?
+    me: Which one do you usually get?
+    colin: Lost. | I'm Colin. Wheat Board Rifles, retired. I was the youngest. So I'm the last. It's only arithmetic.
+    P: Where's the rest of the parade?
+    colin: You're looking at it. I do the marching. And then I run round, and I do the band.
+    colin: I ask the emus, every year. I write them a nice letter. They've never come. | I don't blame them. We did SHOOT at them.
+    me: Did you ever hit one?
+    colin: We hit a shed.
+    wait 30
+    colin: So then the Wheat Board had a better idea. They'd build some emus of their OWN. Forty of them. They'd walk in, looking the part, and they'd lead the whole mob out to the desert, and they'd leave them there.
+    colin: I was fifteen. I was good with a spanner. So I built the first one. I did all the feathers with my mum's nail brush. | I called him {c:Major}. I'd never met one.
+    sfx clank
+    *: Behind the silo, something drops something.
+    flag mj2
+  end
+
+script mj_major @mj_town
+  if flag mjb1 and flag mjb2 and flag mjb3 and flag mjb4
+    call mj_parade
+  elif flag mj3
+    majorc: {c:Four} of them, at least. They'll be about. One can always tell. It's the knees.
+  elif flag mj2
+    *: Major's standing up very straight. He's looking at a wall.
+    majorc: He used to have freckles. | He's gone white.
+    me: You were HIS Cobber.
+    wait 30
+    majorc: I was Number One. We trained all winter, in his mother's hallway. He held my wing. He'd say, "Left, Major. No, mate. Your OTHER left."
+    majorc: And then they sent us in. I marched straight up to the enemy. I looked him in the eye...
+    wait 20
+    majorc: They had CHICKS, {P}. They'd walked for a thousand kilometres. They'd only stopped for a drink.
+    wait 30
+    majorc: So I gave the order. "Battalion. About TURN." And we took the whole lot of them home.
+    P: That's GOOD! That's a really GOOD thing!
+    majorc: It was DESERTION, {C}. He was fifteen. He was standing on the back of a truck, and I walked off over the hill. I never even told him why.
+    wait 30
+    majorc sad: I've marched in sixty-one parades. I've looked at the crowd in every single one. I've never once been able to think what I'd say.
+    wait 30
+    me: You could start with "hello".
+    majorc: I couldn't POSSIBLY. One can't go to a parade on one's own. | One needs a {c:battalion}.
+    flag mj3
+  else
+    majorc: Carry on, {P}. I'm counting the bricks. It's vital work.
+  end
+
+script mj_b1 @mj_town
+  if flag mj_done
+    major/Corporal: *HALT. ...PROCEED.* | *I have been promoted. I have a WHISTLE.*
+  elif flag mjb1
+    major/Corporal: *I'm closing the crossing at ten. They'll just have to use their EYES.*
+  elif flag mj3
+    *: There's an emu, in a big orange vest. It's holding up a sign. {c:"STOP."}
+    major/Corporal: *HALT. ...PROCEED.*
+    me: There aren't any cars.
+    major/Corporal: *Not ONE has got past me.*
+    P: Are you from the Second Battalion?
+    major/Corporal: *Some of us got leave. They'd always told us that there was a farm. So we went to look for it.* | *There IS one. It's THIS one. We've got a BED.*
+    biscuit: ...There really was a FARM?
+    major/Corporal: *There's always a farm.*
+    *: Biscuit has to go and sit down for a minute.
+    me: Major needs you. He's got a parade.
+    major/Corporal: *With MARCHING in it?* | *I'll get my GOOD vest.*
+    flag mjb1
+  else
+    major/Corporal: *HALT.* | *...PROCEED.*
+  end
+script mj_b2 @mj_town
+  if flag mj_done
+    major/Private Reg: *They've forgiven me. One of them's getting MARRIED.*
+  elif flag mjb2
+    major/Private Reg: *I've told them that I'll be back by lunch. They're going to hold my hat.*
+  elif flag mj3
+    *: There's an emu standing in the wheat. It's got a straw hat on. There's a cockatoo on its head, and there's one on each side.
+    major/Private Reg: *I'm the scarecrow.*
+    me: Is it working?
+    major/Private Reg: *No. They tell me their PROBLEMS.*
+    cresta/Cocky: *And so I said to her, I said, "Brenda"...*
+    me: There's a parade on. Major's asked for you.
+    redda/The Other Cocky: *You can't have him! He's the only one who LISTENS!*
+    battle mj_cocky
+    if won
+      cresta/Cocky: *Fine. But he's got to come BACK. I haven't told him what BRENDA said.*
+      major/Private Reg: *What DID Brenda say?*
+      flag mjb2
+    end
+  else
+    major/Private Reg: *Shh. I'm a scarecrow.*
+  end
+script mj_b3 @mj_town
+  if flag mj_done
+    major/Private Pidge: *zzz... left... zzz... other left...*
+  elif flag mjb3
+    major/Private Pidge: *I'm awake. I'm very awake. Is there any more toast?*
+  elif flag mj3
+    *: There's a very small emu. It's asleep, standing up. There's a note pinned to its chest. {c:"WAKE ME IF ANYTHING HAPPENS."} | The note's nineteen years old.
+    :again
+    ask Say "Boo!" | Shout "ATTENTION!" | Say "Breakfast?"
+    if 1
+      *: It says "boo" back. It doesn't wake up.
+      goto again
+    elif 2
+      *: It stands to attention. It's still asleep. You've got to admit that it's very good at it.
+      goto again
+    end
+    emote 3 alert
+    major/Private Pidge: *TOAST?*
+    wait 20
+    major/Private Pidge: *...Has anything happened?*
+    me: Quite a lot.
+    major/Private Pidge: *Did I miss the PARADE?*
+    me: No. You're just in time.
+    flag mjb3
+  else
+    *: It's a very small emu. It's asleep, standing up. It looks as if it's been practising.
+  end
+script mj_b4 @mj_town
+  if flag mj_done
+    major/Lance Corporal: *And REST. And think about a swamp.* | *We've got eleven, on Tuesdays.*
+  elif flag mjb4
+    major/Lance Corporal: *The whole class wants to come. I said that they could, if they keep their KNEES up.*
+  elif flag mj3
+    *: There are nine old ladies in a row, all standing on one leg. There's an emu out the front.
+    major/Lance Corporal: *And HOLD it. And BREATHE. And think about a SWAMP.*
+    me: Are you from the Second...
+    major/Lance Corporal: *There's no TALKING in class. Get in line. LEFT LEG!*
+    :drill
+    ask Stand on your left leg | Stand on your right leg
+    if 2
+      *: You fall on Mrs Peabody. She falls on everybody. They go down like deckchairs.
+      major/Lance Corporal: *From the TOP! LEFT LEG!*
+      goto drill
+    end
+    major/Lance Corporal: *NECK!*
+    ask Stretch it up | Tuck it in
+    if 2
+      *: You look like a tortoise. | Mrs Peabody tells you so.
+      major/Lance Corporal: *From the TOP! LEFT LEG!*
+      goto drill
+    end
+    major/Lance Corporal: *And what do we THINK about?*
+    ask Lunch | A swamp | Falling over
+    if 2
+      *: You think about a swamp. It's surprisingly nice in there.
+    else
+      *: You wobble. You were so CLOSE.
+      major/Lance Corporal: *From the TOP! LEFT LEG!*
+      goto drill
+    end
+    major/Lance Corporal: *THAT'S the way. You've got the knees for it.* | *What was it that you wanted? A PARADE? Well, why didn't you SAY so?*
+    flag mjb4
+  else
+    major/Lance Corporal: *And HOLD it. And think about a swamp.*
+  end
+
+script mj_parade @mj_town
+  majorc: All present? | Then I haven't got any excuses left. Necks UP.
+  wait 30
+  majorc: ...{P}? Would you hold my wing? Only as far as the gate.
+  fade out
+  follow 0
+  warp mj_town/P right
+  fade in
+  *: It's ten o'clock. There's an old man, out in the middle of a paddock, with a broom over his shoulder. He's marching.
+  *: He gets to the fence. He runs all the way back, and he does the band.
+  wait 40
+  *: And then he stops. He can hear something. It's a long way off. It's {c:feet}.
+  sfx clank
+  wait 24
+  sfx clank
+  wait 24
+  sfx clank
+  wait 24
+  show A
+  show B
+  show D
+  show E
+  show F
+  *: They come over the rise in a line so straight that you could hang washing on it.
+  major/Corporal: *BATTALION... HALT!*
+  wait 60
+  *: Nobody says a word. A bit of wheat blows past.
+  majorc: Captain.
+  wait 70
+  colin: ...Your OTHER left, mate.
+  *: Major looks down. He's got the wrong foot forward. | He's had it forward for sixty-two years.
+  wait 40
+  majorc: Sir. I left my post, sir. I've got no excuse. They had CHICKS, sir, and I couldn't think how to...
+  colin: Did you think that I was CROSS?
+  wait 40
+  music hope
+  colin: I was up on the back of the truck. I saw the whole THING. Forty of you, dead straight, with twenty thousand emus on behind. And you were all going HOME. And the sun was coming up.
+  colin: It was the best parade that I ever SAW.
+  colin happy: I CHEERED! They threw me out of the Rifles for it! I was fifteen, and I'd been court-martialled! My mum was so PROUD!
+  wait 30
+  colin: What did you think that all THIS was for?
+  *: He points at the banner. There's some more, on the back of it. You couldn't see it from the road. | {c:"...OF THE DAY THEY TURNED ROUND."}
+  wait 60
+  colin: I've done it every year. So that you'd know that you were right.
+  wait 50
+  majorc sad: I never opened the letters.
+  colin: No. | Well, they all say the same thing. "Come home. Bring your mates. There's lunch."
+  wait 60
+  majorc: BATTALION! By the LEFT!
+  colin: HANG on. You still owe me a stoush, mate. We were eleven all.
+  battle mj_colin may
+  if won
+    colin: Twelve, eleven! Well, I'll be BLOWED! | It's going to take me another sixty-two years to get over that.
+  else
+    colin happy: HA! Twelve, eleven! I've been saving that up since I was FIFTEEN!
+  end
+  music show
+  sfx crowd
+  *: And then they march. It goes from one fence to the other fence. It takes about four minutes.
+  *: There are five emus, and there's a man with a broom. There's a ute, with its blinkers on. There are nine old ladies. And right at the back there's {C}, who's on the wrong foot, and who doesn't care.
+  P happy: I'm IN one! {P}! I'm IN it!
+  wait 30
+  *: There's lunch. It's cheese and pickle. Colin cuts one in half, and he holds out the bigger bit. He's forgotten that his sort of emu doesn't eat.
+  *: Major takes it. He holds on to it all afternoon.
+  hide A
+  hide B
+  hide D
+  hide E
+  hide F
+  give part MAJOR.h
+  give key letters
+  give money 3000
+  give scrap 60
+  give exp 3000
+  follow 1
+  flag mj_done
+  music map
+key letters "Sixty-Two Letters" "They all say the same thing. Major says that it's the way they're put."
+
+script mj_statue @mj_town
+  *: {c:THE BIG EMU. 9 METRES. "WE LOST. SORRY ABOUT THE SHED."}
+script mj_shed @mj_town
+  *: It's a shed. There's a lot of very small holes in it. There's a plaque. {c:"ENEMY CASUALTIES: 1."}
+
+team mj_cocky "The Cockies" cast=cresta bg=paddock lv=44 you=-1 ai=3 money=1200 : CRESTA@show, REDDA@show^-1, REDDA@show^-1
+  hail "He's OUR shoulder to cry on!"
+  lose "I'm telling BRENDA about this!"
+team mj_silo "The Silo Boys" cast=punk bg=paddock lv=44 you=-1 ai=3 money=1200 : HOWLA@show, GNASHA@show, KELPA@show^-1
+  lose "Mate. MATE. Can we be in the PARADE?"
+team mj_colin "Colin" cast=colin bg=paddock lv=46 you=0 ai=3 money=2400 music=rival tune=6 : JUMBUCK@ace^1, KELPA@ace, JACKO@ace
+  hail "These are Minor, Corporal and Steve."
+  lose "He's got a better eye than when he was NEW!"
+
+// ================================================================ Mac and Stripe: A House with Forty Rooms
+job mh0 mh1 "A House with Forty Rooms" "Mac's never had anybody over before." mh_out/G
+job mh1 mhs0 "A House with Forty Rooms" "The schedule's on the fridge." mh_hall/F
+job mhs0 mhs1 "A House with Forty Rooms" "One: greens." mh_hall/1
+job mhs1 mhs2 "A House with Forty Rooms" "Two: piano." mh_hall/2
+job mhs2 mhs3 "A House with Forty Rooms" "Three: teeth." mh_hall/3
+job mhs3 mh_done "A House with Forty Rooms" "Mac says that there are only thirty-nine." mh_up/X
+
+script mh_hook
+  mac: {P}? What are you doing, after this? | Only, Dad's selling the house. There's forty rooms, and we only ever use the kitchen. I've got to go and clear out my stuff.
+  mac: And I thought... I've never had anybody come over. | I don't know how it works.
+  banjo shock: You've never had a SLEEPOVER?
+  mac: Is that the one with the tent?
+  stripec: *I have read about it. There is popcorn.*
+  banjo: Right. RIGHT. This is an EMERGENCY.
+  flag mh0
+
+script mh_gate @mh_out
+  if flag mh_done
+    *: {c:"GOOD EVENING. THE HOUSE WAS EXPECTING YOU. THE HOUSE IS ALWAYS EXPECTING YOU."}
+  elif flag mh1
+    *: {c:"PLEASE WIPE YOUR FEET. PLEASE WIPE THEM AGAIN."}
+  else
+    if !flag mh_g
+      flag mh_g
+      chapter 20
+      *: It isn't a house. It's a town hall that's won something. There's a gate, with a screen on it. The screen wakes up.
+      *: {c:"GOOD EVENING. THE HOUSE REGRETS THAT YOU ARE NOT EXPECTED."}
+      mac: It's ME, House.
+      *: {c:"GOOD EVENING, MASTER MACKENZIE. YOU ARE SEVEN MONTHS LATE FOR DINNER."}
+      mac: These are my friends.
+      wait 60
+      *: {c:"THE HOUSE HAS LOOKED UP THAT WORD."}
+      wait 30
+      *: {c:"THE HOUSE HAS NO RECORD OF ANY."}
+      wait 30
+      mac: ...It does the lights, and the doors, and the meals. Dad had it put in, after Mum went. So that there'd be somebody.
+      kettlec: Hello, House.
+      *: {c:"UNIT KETTLE. YOUR POSITION HAS BEEN FILLED."}
+      kettlec: Has it, dear? Who by?
+      *: {c:"BY A SCHEDULE."}
+      kettlec: I see. And how's it getting on?
+      wait 50
+      *: {c:"...VISITORS MUST NOW LEAVE. THE HEDGE WILL SEE YOU OUT."}
+    else
+      *: {c:"THE HEDGE HAS NOT FINISHED WITH YOU."}
+    end
+    battle mh_d1
+    if won
+      *: {c:"THE HEDGE IS HAVING A SIT DOWN."} | {c:"YOU MAY WIPE YOUR FEET."}
+      sfx door
+      flag mh1
+    end
+  end
+
+script mh_enter @mh_hall
+  if !flag mh_in
+    flag mh_in
+    follow 1
+    *: It's very clean. It's very quiet. You can hear your own socks.
+    *: {c:"IT IS SIX-THIRTY. MASTER MACKENZIE MAY GO UP WHEN HE HAS DONE THE SCHEDULE."}
+    mac: It won't open the stairs till we've done it. It never does.
+    banjo: Done WHAT?
+    mac: It's on the {c:fridge}.
+  end
+script mh_fridge @mh_hall
+  *: {c:"EVENING. ONE: GREENS. TWO: PIANO. THREE: TEETH. IN THAT ORDER. THE HOUSE WILL KNOW."}
+  if flag mh_done
+    *: And underneath, in lovely straight letters: {g:"FOUR: STORY."}
+  else
+    *: There's some very old crayon, underneath. {c:"FOUR: STORY."} Somebody's crossed it out, with a ruler.
+  end
+  if flag mh1
+    flag mhs0
+  end
+script mh_late
+  *: {c:"THAT IS NOT NEXT. THE HOUSE IS NOT ANGRY. THE HOUSE IS DISAPPOINTED."}
+script mh_s1 @mh_hall
+  if flag mh_done
+    *: There are forty-eight places set. None of them match.
+  elif flag mhs1
+    *: {c:"GREENS. TICK."}
+  elif flag mhs0
+    *: It's a very long table. It's set for three. There's one plate, with one broccoli on it. It's the loneliest thing that you've ever seen.
+    ask Eat it | Offer it to Banjo | Hide it in the plant
+    if 1
+      sfx chomp
+      *: It's cold. You chew it for a very long time.
+    elif 2
+      sfx chomp
+      banjo: It's just a little TREE! | It needs chips.
+    else
+      *: {c:"THE HOUSE CAN SEE THE PLANT. THE PLANT IS WHERE THEY ALL ARE."}
+      sfx chomp
+      *: You eat it.
+    end
+    *: {c:"GREENS. TICK."}
+    flag mhs1
+  else
+    *: It's a very long table, and it's set for three. Nobody's sat at it for a while. The napkins have been ironed.
+  end
+script mh_s2 @mh_hall
+  if flag mh_done
+    *: Somebody's left the lid up. There's a bit of paper on it. {c:"PLEASE PLAY ME. - THE HOUSE"}
+  elif flag mhs2
+    *: {c:"PIANO. TICK."}
+  elif flag mhs1
+    mac: It plays itself, normally. I just had to sit there, and do the face.
+    ask Play something nice | Play something LOUD | Let {C} have a go
+    if 1
+      sfx chime1
+      sfx chime3
+      *: It's a bit wobbly. It's nearly the anthem.
+    elif 2
+      sfx chime4
+      sfx boom
+      *: A picture falls off the wall. It's of the house.
+    else
+      sfx chime2
+      *: {C} plays the one note. And then {C} listens to it, all the way to the end.
+      P: There's LOADS in there!
+    end
+    *: {c:"THE HOUSE DID NOT KNOW THAT IT COULD MAKE THAT SOUND. PIANO. TICK."}
+    flag mhs2
+  else
+    call mh_late
+  end
+script mh_s3 @mh_hall
+  if flag mh_done
+    *: There are forty-four toothbrushes. Most of them belong to people who haven't got teeth. They like to join in.
+  elif flag mhs3
+    *: {c:"TEETH. TICK."}
+  elif flag mhs2
+    *: There's a very big mirror, and there's one toothbrush. It's got a duck on it.
+    P: I haven't got any teeth.
+    *: {c:"THE HOUSE WILL WAIT."}
+    *: {C} has a go at it, anyway.
+    *: {c:"TEETH. TICK. THE SCHEDULE IS COMPLETE. MASTER MACKENZIE MAY GO UP."}
+    sfx door
+    *: The gate on the stairs goes back into the wall.
+    marnie: I LIKE it. It's got RULES. | It's got no IDEA, but it's got rules.
+    flag mhs3
+  else
+    call mh_late
+  end
+script mh_dor @mh_hall
+  swoop/Doris: *{c:"Ping."} That's Canal Street.* | *{c:"Bong."} That's the one that bites.*
+  biscuit happy: That's my ROUND! She's playing my ROUND!
+script mh_nanny @mh_hall
+  if !flag mh_n
+    warden/Night Nanny: *NO RUNNING IN THE HALL.*
+    marnie happy: FINALLY! Somebody who GETS it!
+    warden/Night Nanny: *NO YELLING IN THE HALL.*
+    marnie: ...Oh, it's ON.
+    battle mh_d2 may
+    if won
+      flag mh_n
+      warden/Night Nanny: *...YOU MAY RUN A LITTLE.*
+    end
+  else
+    warden/Night Nanny: *YOU MAY RUN A LITTLE. HOLD THE RAIL.*
+  end
+
+script mh_r9 @mh_up
+  *: {c:ROOM NINE.} It's full of towels. There must be a thousand of them. They've all been folded into swans.
+  if !flag mh_done
+    *: They've never been used.
+  end
+script mh_r12 @mh_up
+  if flag mh_done
+    *: {c:ROOM TWELVE.} {c:"NUMBER FORTY-ONE. CANAL STREET AND THE FLATS. PLEASE KNOCK. HE LIKES IT."}
+  else
+    *: {c:ROOM TWELVE.} It's full of chairs. They're all facing the wall.
+  end
+script mh_r17 @mh_up
+  if flag mh_done
+    *: {c:ROOM SEVENTEEN.} {c:"NUMBER SIXTY-SIX. THE LONG ROUTE."} There's a stool outside, for the bad knee.
+  else
+    *: {c:ROOM SEVENTEEN.} It's a room for wrapping presents in. The sticky tape's still got its plastic on.
+  end
+script mh_r23 @mh_up
+  *: {c:"MEETING ROOM THREE."} There's a big chair, and right next to it, there's a little one.
+  mac: I used to bring my homework. | He never said that I couldn't.
+script mh_r31 @mh_up
+  if flag mh_done
+    *: It's Mac's room. The trophies have gone. There are two beds in it, now. One of them's quite low down.
+  else
+    mac: That's my room. That's two hundred and twelve trophies. I can't remember any of them. | I remember that one. It's the one where I LOST. They still gave me a cup.
+    stripec: *We had chips.*
+  end
+script mh_r38 @mh_up
+  *: It's a little blue room. There's a hook on the back of the door. It's the right height for a {c:scarf}.
+  if flag mh_done
+    *: There's a scarf on it.
+  else
+    mac: I used to come and sit in here. After. It still smelled like toast.
+  end
+script mh_doris @mh_up
+  *: {c:ROOM THIRTY-THREE.} {c:"NUMBER EIGHTY. THE HILL STREETS."} The door's open. There's an old Cobber, sitting at the window, with her hands in her lap. She's been there since it got light.
+  biscuit: She isn't LOOKING at anything. | I asked. She said that she isn't looking at anything, and it's LOVELY.
+
+script mh_forty @mh_up
+  if flag mh_done
+    warp mh_40/A up
+    stop
+  end
+  if !flag mh_f
+    flag mh_f
+    *: You've come to the end of the hall. There's a bit of wall, with a lamp on it.
+    mac: That's all of them. That's thirty-nine. I counted, when I was eight. I counted EVERYTHING when I was eight.
+    priya: The brochure says forty.
+    mac: There isn't a Room Forty.
+    wait 30
+    *: {c:"ROOM FORTY IS NOT ON THE TOUR."}
+    mac shock: There's a Room FORTY?
+    *: {c:"ROOM FORTY IS THE HOUSE'S ROOM."}
+    stripec: *A house has a room?*
+    *: {c:"IT IS BEDTIME. THE HOUSE MUST INSIST."}
+  else
+    *: {c:"IT IS PAST BEDTIME. THE HOUSE MUST INSIST."}
+  end
+  battle mh_boss
+  if won
+    follow 0
+    music off
+    light night
+    *: All the lamps go out.
+    wait 60
+    *: {c:"THE HOUSE HAS... THE HOUSE DOES NOT KNOW WHAT COMES NEXT. IT IS NOT ON THE SCHEDULE."}
+    wait 50
+    kettlec: What do you need, love?
+    wait 100
+    *: {c:"NOBODY HAS ASKED THE HOUSE THAT."}
+    wait 50
+    *: {c:"THE HOUSE LIGHTS THE LAMPS AT SIX. THE HOUSE SETS THE TABLE FOR THREE. THE HOUSE PUTS IT ALL AWAY AGAIN AT EIGHT."}
+    wait 50
+    *: {c:"THE HOUSE WOULD LIKE SOMEBODY TO COME HOME."}
+    wait 80
+    sfx door
+    *: There's a click. It's only a little door. You'd thought that it was a bit of the wall.
+    warp mh_40/A up
+    music hum
+    *: It isn't a big room. It's hardly even a cupboard. There's one lamp, and it's on.
+    *: There are drawings, all the way up the walls. There's a horse that's also a bus. There's three people, and a kettle, and a sun with a face on. | They've all been screwed up, once. Somebody's ironed them.
+    mac: Those are MINE. I threw those OUT.
+    *: {c:"THE HOUSE TAKES OUT THE RUBBISH ON TUESDAYS. THE HOUSE DID NOT AGREE THAT IT WAS RUBBISH."}
+    wait 50
+    *: There's a shelf, with one bowl on it. It's got its own little light. There's a label. {c:"THE NIGHT THAT HE PUT OUT TWO."}
+    wait 50
+    stripec: *That is my bowl.*
+    mac sad: You KEPT it?
+    *: {c:"THE HOUSE HAS CHECKED AGAIN. THE HOUSE DOES HAVE A RECORD OF ONE FRIEND."}
+    *: {c:"THE HOUSE REGRETS THE ERROR."}
+    wait 70
+    sfx door
+    *: A long way down, the front door goes.
+    sterling: *(from the bottom of the stairs)* I'm HOME! | I've got CHIPS!
+    wait 30
+    *: {c:"GOOD EVENING, SIR. YOU ARE..."}
+    wait 50
+    *: {c:"YOU ARE ON TIME."}
+    fade out
+    wait 30
+    warp mh_hall/S down
+    music home
+    show M
+    show T
+    fade in
+    *: You have them out of the paper, on the stairs. There's enough for everybody. He's never bought chips before. He got one of each.
+    sterling: The man's coming on Monday. He says that he'll get us a good price. He wants to turn it into {c:offices}.
+    mac: Dad? | What if we don't?
+    *: Sterling puts down his chip.
+    sterling: What do you need, mate?
+    wait 30
+    mac: I don't want to LIVE here. Not just us. It's too big for two. | But it's got forty ROOMS, Dad. And there's all those couriers, from North Depot. They're sleeping in a tram shed.
+    biscuit: Doris has never had a window. | She's never SAID. But she looks at them.
+    wait 50
+    *: {c:"THE HOUSE HAS ONE HUNDRED AND SIX WINDOWS."}
+    wait 40
+    sterling: ...I'd have to cancel the man.
+    *: {c:"THE HOUSE HAS CANCELLED THE MAN."}
+    *: {c:"THE HOUSE WILL REQUIRE MORE TOWELS."}
+    mac: You've got a THOUSAND towels!
+    *: {c:"THE HOUSE HAS BEEN WAITING FOR SOMEBODY TO USE THEM."}
+    wait 50
+    music hope
+    fade out
+    *: They come on the last tram. There's forty-one couriers, and they've each got one bag. Doris has the one at the top, where the morning comes in.
+    flag mh_night
+    warp mh_hall/S down
+    music off
+    fade in
+    *: There's a tent up, in the front hall. There are nine of you in it. It's a two-person tent.
+    mac: Is this it? Is this what it's LIKE?
+    banjo: There's normally less ELBOWS.
+    kettlec: Budge up, dears.
+    mac happy: It's GREAT.
+    wait 50
+    *: {c:"IT IS NINE-THIRTY. LIGHTS OUT."}
+    wait 60
+    *: {c:"THE HOUSE HAS FOUND AN ERROR IN THE SCHEDULE. THERE WAS A FOUR."}
+    wait 50
+    *: Nobody says anything. You can hear the whole house, listening.
+    P: Once upon a time, there was a bloke who lost his hat.
+    music hum
+    *: It isn't a very good story. It goes on for ages. There's a pelican in it. Nobody wants it to stop.
+    wait 90
+    *: You're nearly asleep, when you hear it. It's very quiet. It's over by the door, where he always sits.
+    stripec: *Mac. I have been practising something. I have not said it, because it was not true yet.*
+    wait 90
+    stripec: *We are home.*
+    wait 90
+    mac: ...That's all your words, mate. You've got none left for the morning.
+    stripec: *Worth it.*
+    wait 60
+    fade out 24
+    *: And right up at the top of the house, where there's nobody to see, a little lamp goes off. | It doesn't need to be on.
+    wait 40
+    unflag mh_night
+    light day
+    give part STRIPE.r
+    give key housekey
+    give money 5000
+    give scrap 80
+    give exp 4000
+    flag mh_done
+    warp mh_hall/S down
+    follow 1
+    fade in
+    music map
+    *: {c:"GOOD MORNING. THERE IS TOAST. THERE IS RATHER A LOT OF TOAST."}
+  else
+    *: {c:"SLEEP WELL."} | You wake up on the front step. There's a blanket on you. It's been tucked in.
+    warp mh_out/Z
+  end
+key housekey "A Key to the House" "There's a tag on it, in lovely straight letters. {c:\"ANY TIME.\"}"
+
+script mh_bowl @mh_40
+  *: {c:"THE NIGHT THAT HE PUT OUT TWO."} | There's a second label, now. {c:"THE NIGHT THAT THERE WERE FORTY-EIGHT."} It's next to a chip wrapper.
+script mh_draw @mh_40
+  *: There's a new one. It's got forty-one couriers in it, and a tent. There's a big square thing with windows, and it's got a smile. | There's an arrow. {c:"HOUSE."}
+
+team mh_d1 "The Hedge" bg=paddock lv=46 you=-1 ai=3 money=900 : LEAFY+NIPPA.r+NIPPA.l@guard, THYLEO+NIPPA.l@guard^-1, SENTRY@guard^-1
+  hail "TRIMMING VISITORS."
+  lose "I AM... ONLY A... HEDGE."
+team mh_d2 "Night Nanny" cast=warden bg=house lv=46 you=-1 ai=3 money=1000 : WARDEN@guard, STINGA@guard^-1
+  hail "IT IS LATE. YOU ARE OVERTIRED."
+  lose "FIVE... MORE... MINUTES."
+team mh_boss "THE HOUSE" bg=house lv=47 you=1 ai=3 money=2500 music=boss tune=7 : WARDEN+GNASHA.r+GNASHA.l@ace^1, EIGHTBALL@guard, SENTRY@guard
+  hail "THE HOUSE KNOWS WHAT IS BEST."
+  lose "THE HOUSE... DOES NOT KNOW."

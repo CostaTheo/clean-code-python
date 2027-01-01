@@ -45,13 +45,13 @@ tt.::::::::::::::::..%%%%%~~~~~~
 tt.::::::::::::::::..%%%%%~~~~~~
 tt..........::.3..:..%%%%%%~~~~~
 yt..........::..l.:.%%%%%M%~~~~~
-tt....*.....::....:%%%%%%%%~~~~~
-tt..........::....:%%%%1%%%~~~~~
-tt....G.....::.CO.Q%%%%%%%%~~~~~
-tt..::::::::::::::::%%%%%%%~~~~~
+tt....*.....::....:%5%%%%%E~~~~~
+tt..........::....:%%%%1%%E~~~~~
+tt....G.....::.CO.Q%%DB%J%E~~~~~
+tt..::::::::::::::::%%Y%FF%~~~~~
 yt..::::Z:WXV:::::::%%%%%%%~~~~~
-tt..4.......::.2..e.%%%%%%~~~~~~
-tt..........::......%%%%%~~~~~~~
+tt..4.......::.2..e.9%8%76~~~~~~
+tt..........::......%7%7%~~~~~~~
 tt..*.......::......%%%%%~~~~~~~
 ttttyttttttt::tttyttt####~~~~~~~
 tyttttyttttySStttttyt####~~~~~~~
@@ -72,23 +72,38 @@ V npc gulpc up hidden
 1 npc surfer up : The sea's dead flat, hey. Nine years since a decent swell. It's like somebody let the plug out. || c2_back: My Cobber came back! He's got a starfish on. He won't say why. || c12_end: EIGHT FOOT SETS! Sorry! Can't talk!
 2 npc tourist up -> pel_eye
 3 npc granny right : Our Bert walked straight out through the flyscreen. Thirty years he's made my tea. Who just walks OUT? || c2_back: Bert's home. He made my tea. He made it with sea water, but he made it. || c12_end: Rain on the roof, Bert on the kettle. I could cry. I did.
+B npc boyd left "Mr Boyd" if +mm1 -mm2 -> mm_boyd
+B npc boyd right "Mr Boyd" if +mm2 -mm_done : Is it cold? Is it DEEP? Does it have to be so WET?
+D npc sentry left "BeachMate" if +mm1 -mm_done -> mm_boyd2
+J npc sentry down "BeachMate" if +mm1 -mm_done : *THE SAND IS IN DIFFICULTY. I AM WATCHING THE SAND.*
+Y npc marnie right "Marnie" if +mm1 -mm2
+F prop bflag if +mm1 -mm_done
+5 prop bflag if +mm_done
+6 prop bflag if +mm_done
+E exit mm_bank/S if +mm2
+7 npc kid up "Big Nipper" if +mm1 -> mm_nip2
+8 npc tot up "Smallest Nipper" if +mm1 -> mm_nips
+9 npc girl down "Tilly" if +mm_done : NO RUNNING! | I've done eleven rescues. Nine of them were Mr Boyd.
 4 look pelican : {c:THE BIG PELICAN. 11 metres. Please do not climb. Please do not feed.}
 
 map pel_club "Surf Club" theme=hallin music=reef
 ############
 ############
 ############
-#h.h...1..b#
-#..........#
+#h.hE..1..b#
+#.......3..#
 #.........B#
 #.t..t....b#
-#...2......#
+#...2.D....#
 #..........#
 ####AAA#####
 --
+3 npc surfer left "Shane" -> rg_sand
 B look -> c2_bunk
+D spot
+E look tagboard -> mm_board
 1 npc nurse down : Three hundred drownings in the olden days. None since Marnie. She once rescued a seagull. It was FLYING.
-2 npc lady right "Captain Jo" : Halcyon keep sending us letters about "automated beach solutions". I keep sending them back with sand in.
+2 npc capjo right "Captain Jo" -> mm_jo
 
 map pel_shop "Point Parts & Bait" theme=shopin music=shop
 ##########

@@ -575,7 +575,7 @@ team c10_r1 "Jono the Liftie" cast=surfer bg=snow lv=33 ai=2 money=760 : PIP, JA
 team c10_r2 "Snowboard Deb" cast=punk bg=snow lv=33 ai=3 money=780 : HOWLA, SWOOP^-1
   lose "I meant to do that."
 team c10_r3 "Ned the Ice Fisher" cast=fisher bg=icecave lv=33 ai=3 money=780 : NOAH^-1, LEAFY^-1
-  lose "I've been sitting here for three years. It's the first thing I've caught."
+  lose "Three years. It's the first thing I've CAUGHT."
 team c10_r4 "Dam Guard" cast=guard bg=snow lv=34 ai=3 money=800 music=halcyon : WARDEN@guard, SENTRY@guard, SENTRY@guard
   lose "You didn't see any water! There ISN'T any water!"
 team c10_r5 "Vegetarian Guard" cast=guard bg=lab lv=34 ai=3 money=800 music=halcyon : SENTRY@guard, GNASHA@guard, SENTRY@guard

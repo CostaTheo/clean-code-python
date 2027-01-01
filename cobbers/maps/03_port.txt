@@ -12,7 +12,7 @@ map port_s "Port Ironbark, Docks" theme=city music=port enter=c3_arrive been=por
 ..............::::............------
 ..K......K....::::..K.........~~~~~~
 ..............::::............~~~~~~
-......1.......::::.....2......~~~~~~
+......1....8..::::.....2......~~~~~~
 ..K...........::::......K.....~~~~~~
 ..............::::............~~~~~~
 .........q.q..::::...c........~~~~~~
@@ -22,11 +22,13 @@ map port_s "Port Ironbark, Docks" theme=city music=port enter=c3_arrive been=por
 .ytyt.........::::......yty~~~~~~~~~
 ##############SSSS########~~~~~~~~~~
 --
+8 npc lady down "Conductor Ruth" -> rg_tram
 let K = container
 S exit coast2/N
 N exit port_c/S
 P spot
-F door flat_red : The lift's broken. The sign says "since forever".
+F door flat_red mp_stairs/A if +mp1
+F look if -mp1 : The lift's broken. The sign says "since forever".
 G door flat_blue port_flat/A
 H door hall terminal/A
 T sign phone -> phone
@@ -83,7 +85,7 @@ map port_c "Port Central" theme=city music=port
 ::::::::::::::::::::::::::::::::::::::::::
 ..l......l......l.::::::.l......l......l..
 ..................::::::......2...........
-...1..............::::::..................
+...1........JI....::::::..................
 ....y..g.....y....::::::....y.......y.....
 ..................::::::....K.............
 .............3....::::::..........4.......
@@ -106,6 +108,8 @@ C door arena club/A
 E door shop portshop/A
 G door flat_red : {c:"NAIR AND SONS, TV REPAIRS. Back in 5 minutes."} The sign's very faded.
 K look stall -> c3_kiosk
+J npc clerk down "Postie" -> mp_post
+I look postbox : The next collection's at four. Or at half past. She's very busy.
 Q sign phone -> phone
 R obj tram
 7 npc snappa left "Mr Punch" if c7_start.. -> pt_punch
@@ -139,6 +143,7 @@ map tower1 "Halcyon Tower" theme=tech music=halcyon
 #########AAAA#########
 --
 D npc clerk down "Denise" -> c3_desk
+D link mp_dept/A if +mp3
 S npc sterling down hidden
 R npc pruitt down hidden
 1 npc tourist right : It's got sixty floors and not one window that opens. I asked.

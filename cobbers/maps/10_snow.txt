@@ -15,7 +15,7 @@ t.........:..........::::........:.........ttt
 t......::::::::::::::::::::::::::::::::......t
 t......::::::::::::::::::::::::::::::::..y..tt
 t....................::::..................ttt
-t.....6..........1...::::...2...............tt
+t.....6..........1...::::...2...0...........tt
 t....................::::...................tt
 ^^^^^^^^^^^^^^s^^^^^^----^^^^^^^^^^^^^^^^^^^^^
 ^^^^s^^^^^^^^^^^^^^^^----^^^^^^^^^^^^^^^^^^^^^
@@ -36,6 +36,7 @@ t.t.tt....tt..U...t..tt.....tZ.t.t...tbt...ttt
 ttt.tt....tt...t.tt..tt.t.t.tt.t.ttttttt...ttt
 tttttttttttttttttttttttttttttttttttttttttttttt
 --
+0 npc snowie down "Ice Ike" -> rg_ice
 let w = snowgum
 N exit slope1/S if c10_climb..
 N block if ..c10_climb : It's a mountain, and it's getting dark. You ought to ask somebody, first.

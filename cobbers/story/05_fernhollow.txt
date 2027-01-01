@@ -24,6 +24,7 @@ script c5_village @fern
     *: There's a big sign over the path: {c:"WELCOME TO FERNHOLLOW RAINFOREST."} Somebody has painted out the word {c:RAIN}.
     P: Why've they crossed that out?
     priya: It hasn't rained here in three years. I suppose it felt like false advertising.
+    call mm_hook
   end
 
 script c5_dot @fern

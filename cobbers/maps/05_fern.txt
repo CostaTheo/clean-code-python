@@ -48,7 +48,7 @@ tt..,,,,...:::::::....F1....Q.....ttttt
 tt..,,,,....:::.......:......,,,..ttttt
 tt..,,,.....:::::::::::......,,,,.ttttt
 ttt.........:::..........C..,,,,.tttttt
-tt..2....j..:::........Z.......3..ttttt
+tt..2....j..:::..8.....Z.......3..ttttt
 tt..........:::...................ttttt
 ttt.....m...:::....j..4........j.tttttt
 tttt........:::.................ttttttt
@@ -56,6 +56,7 @@ tyttttt.....:::....................tttt
 ttttytttttt.:::..bbbbbbbbbbbbbttttttttt
 ttyttttyttttSSStttttyttttyttttytttttttt
 --
+8 npc boffin down "Ranger Murray" -> rg_moon
 N exit forest1/S if c5_track..
 S exit fern_road/N
 E look : Ferns, and more ferns, and a pair of rusty rails.

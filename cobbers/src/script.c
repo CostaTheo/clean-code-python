@@ -236,10 +236,11 @@ static void chapter_card(int n) {
   cv_fill(40, 62, 160, 1, C_EDGE);
   cv_fill(40, 98, 160, 1, C_EDGE);
   char b[24];
-  if (n <= 12) {
+  if (n <= 14)
     str_num(str_cpy(b, "Chapter "), n);
-    cv_center(0, 240, 46, C_CYAN, b);
-  }
+  else
+    str_cpy(b, n > 15 ? "Mates' stories" : "");
+  cv_center(0, 240, 46, C_CYAN, b);
   cv_center(0, 240, 75, C_TEXT, chapter_names[n]);
   sfx(SFX_CHAPTER);
   fade_in();
@@ -287,6 +288,8 @@ static int test(int ty, int a, int r, int won) {
   }
   case 16: return G.wins >= a;
   case 17: return G.away;
+  case 18: return ring_ribbons() >= a;
+  case 19: return ring_total() >= a;
   }
   return 0;
 }
@@ -331,6 +334,18 @@ static void partner_away(int out) { // the partner leaves (its frame and parts s
         break;
       }
   }
+}
+
+static u8 job_new; // somebody has just asked for a hand
+
+static void job_begins(int f) { // ... unless it's only the next part of the same job
+  int first = 0;
+  if (FLAG(f)) return;
+  for (int i = 0; i < n_jobs; i++) {
+    if (jobs[i].to == f) return;
+    first |= jobs[i].from == f && !FLAG(jobs[i].to);
+  }
+  job_new |= (u8)first;
 }
 
 void script_run(u32 at) {
@@ -382,6 +397,7 @@ void script_run(u32 at) {
       p++;
       break;
     case OP_FLAG:
+      job_begins(rd16(p));
       SETFLAG(rd16(p));
       p += 2;
       world_refresh();
@@ -390,6 +406,13 @@ void script_run(u32 at) {
       CLRFLAG(rd16(p));
       p += 2;
       world_refresh();
+      break;
+    case OP_RING:
+      say_end();
+      if (p[0] == 0) ring_enter(p[1]);
+      if (p[0] == 1) ring_rank(p[1]);
+      if (p[0] == 2) ring_award();
+      p += 2;
       break;
     case OP_GIVE:
       say_end();
@@ -613,6 +636,13 @@ done:
   if (!outer) {
     world_refresh();
     guide_reset(); /* a door may have opened */
+    if (job_new) {
+      job_new = 0;
+      script_on = 1;
+      sfx(SFX_GET);
+      toast("Odd job noted. Press SELECT.");
+      script_on = 0;
+    }
     extern int autosave_due(void);
     if (G.reg & 2) {
       G.reg &= (u8)~2;

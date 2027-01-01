@@ -850,6 +850,10 @@ static int ent_reached(const Ent *e) {
       if (e->type == E_LINK)
         for (int d = 0; d < 4; d++) {
           int nx = x + DX[d], ny = y + DY[d];
+          if (attr(nx, ny) == 2) { // somebody behind a counter
+            nx += DX[d];
+            ny += DY[d];
+          }
           if (nx >= 0 && ny >= 0 && nx < 64 && ny < 64 && navmap[CELL(nx, ny)]) return 1;
         }
     }
@@ -936,6 +940,18 @@ static void route(void) {
 u8 guide_via; // the arrow is only pointing at a hint, because the real goal can't be reached yet
 
 const Ent *guide_ent(void) { return g_ok == 1 ? M->ents + g_via : 0; } // the way out the arrow points at
+
+int job_open(int i) { // somebody's asked, it isn't done, and everything that comes before it in the same story is
+  if (!FLAG(jobs[i].from) || FLAG(jobs[i].to)) return 0;
+  for (int f = jobs[i].from, n = 0; n < 20; n++) {
+    int k = 0;
+    while (k < n_jobs && jobs[k].to != f) k++;
+    if (k == n_jobs) break;
+    f = jobs[k].from;
+    if (!FLAG(f)) return 0;
+  }
+  return 1;
+}
 
 static int job_sub(void) { // where the odd job being followed leads, or -1 to follow the story
   while (G.track && (G.track > n_jobs || FLAG(jobs[G.track - 1].to))) { // finished: go on with the next part, if it has one

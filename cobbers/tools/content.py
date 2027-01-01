@@ -119,12 +119,14 @@ SHOPID = {}
 KEYS = []
 KEYID = {}
 SCRIPTS = {}
-CHAPTERS = [''] * 16
+CHAPTERS = [''] * 32  # 1-14 the story, 15 the epilogue, 16... the mates' own stories
 SUBS = []
 TRAVEL = []
 CREDITS = []
 ABSENT = []
 JOBS = []
+RINGS = []  # the Show Circuit: one show in each town
+RINGID = {}
 OPALS = []
 OPALID = {}
 FLASHES = []
@@ -251,7 +253,7 @@ def text(s, ctx='', do_wrap=True):
 
 
 # ---------------- bytecode ----------------
-OPS = 'END SAY ASK JMP JN STEP FLAG UNFLAG GIVE BATTLE WARP HIDE SHOW WALK FACE LOOK EMOTE HOP MUSIC SFX SHAKE FADE WAIT PIC SHOP REST WORKSHOP PARTNER CHAPTER CALL PAN MEMORY CREDITS SAVE TRAVEL FOLLOW PAY NAME SETLOOK AWAY TUNE WEATHER TITLE'.split()
+OPS = 'END SAY ASK JMP JN STEP FLAG UNFLAG GIVE BATTLE WARP HIDE SHOW WALK FACE LOOK EMOTE HOP MUSIC SFX SHAKE FADE WAIT PIC SHOP REST WORKSHOP PARTNER CHAPTER CALL PAN MEMORY CREDITS SAVE TRAVEL FOLLOW PAY NAME SETLOOK AWAY TUNE WEATHER TITLE RING'.split()
 OP = {n: i for i, n in enumerate(OPS)}
 CODE = bytearray([0])
 FIX = []
@@ -280,10 +282,14 @@ class Comp:
             err(s.ctx, 'number does not fit in a byte:', b)
         CODE.extend(int(x) & 255 for x in b)
 
-    def ent(s, t):
+    def ent(s, t, own=False):
         if t == 'me':
             return 255
-        if t == 'P':
+        if s.map is not None and s.map not in MAPID:
+            err(s.ctx, 'no map', s.map)
+            return 0
+        # P is your partner - but in show and hide it's whoever stands on a P in this map, if anybody does
+        if t == 'P' and not (own and s.map and any(e['mark'] == 'P' for e in MAPS[MAPID[s.map]]['ents'])):
             return 254
         if s.map is None:
             err(s.ctx, 'needs @map for', t)
@@ -338,6 +344,10 @@ class Comp:
             return (0 if k == 'key' else 7), flag('key_' + t[1])
         if k == 'away':
             return 17, 0
+        if k == 'ribbons':  # won in the ring that the script is standing in
+            return 18, int(t[1])
+        if k == 'allribbons':
+            return 19, int(t[1])
         err(s.ctx, 'bad test', c)
         return 0, 0
 
@@ -441,6 +451,18 @@ class Comp:
             if g == 4 and n == 1:
                 n = 1
             s.o(OP['GIVE'], g, *b16(v), n)
+        elif k == 'ring':  # ring ID (walk in) | ring rank 0-2 | ring award
+            if a[0] == 'rank':
+                s.o(OP['RING'], 1, int(a[1]))
+            elif a[0] == 'award':
+                s.o(OP['RING'], 2, 0)
+            elif a[0] in RINGID:
+                RINGS[RINGID[a[0]]]['used'] = True
+                s.o(OP['RING'], 0, RINGID[a[0]])
+            else:
+                err(s.ctx, 'unknown ring', a[0])
+        elif k == 'battle' and a[0] == 'ring':
+            s.o(OP['BATTLE'], 255, 255, 1 if 'may' in a[1:] else 0)
         elif k == 'battle':
             if a[0] not in TEAMID:
                 err(s.ctx, 'unknown team', a[0])
@@ -453,7 +475,7 @@ class Comp:
             s.o(OP['WARP'], p[0], p[1], p[2], d)
             s.map = MAPS[p[0]]['name']
         elif k in ('hide', 'show', 'hop'):
-            s.o(OP[k.upper()], s.ent(a[0]))
+            s.o(OP[k.upper()], s.ent(a[0], k != 'hop'))
         elif k == 'walk':
             bg = a[-1] == '&'
             a = a[:-1] if bg else a
@@ -1465,6 +1487,25 @@ def parse_story():
                     s = l[1].split(' ', 1)
                     T[s[0]] = s[1].strip('"')
 
+            elif k == 'ring':
+                head, pool = ln.split(' : ', 1)
+                T = dict(
+                    id=tk[1],
+                    name=q[0],
+                    opt=dict(t.split('=') for t in re.sub(r'"[^"]*"', '', head).split()[2:]),
+                    pool=pool.split(),
+                    who=[],
+                    ctx=ctx,
+                    used=False,
+                )
+                if tk[1] in RINGID:
+                    err(ctx, 'duplicate ring', tk[1])
+                RINGID[tk[1]] = len(RINGS)
+                RINGS.append(T)
+
+                def cur(l, T=T):  # a regular: sprite "Name" "what they say first" "what they say after"; the last one's the champion
+                    T['who'].append((l[1].split()[0], re.findall(r'"([^"]*)"', l[1]), l))
+
             elif k == 'shop':
                 SHOPID[tk[1]] = len(SHOPS)
                 SHOPS.append(dict(name=q[0], items=ln.split(' : ', 1)[1].split(), chapter=chap, ctx=ctx))
@@ -1717,12 +1758,45 @@ def reach(m, starts, npc=()):
     return seen
 
 
-def touches(S, e):
+def touches(S, e, at):
     for y in range(e['y'], e['y'] + e['h']):
         for x in range(e['x'], e['x'] + e['w']):
             if (x, y) in S or e['type'] == 'LINK' and any((x + DX[d], y + DY[d]) in S for d in range(4)):
                 return True
+            if e['type'] == 'LINK' and any(
+                (x + 2 * DX[d], y + 2 * DY[d]) in S and at[y + DY[d], x + DX[d]] == 2 for d in range(4)
+            ):
+                return True  # somebody behind a counter
     return False
+
+
+def most(act):
+    """the most different sprites that can be on a map at once: flags rule some of them out, and an odd job's flags come in order"""
+    fl = sorted({f for e in act for f in CONDS[e['cid']][2:] if f})
+    if len(fl) > 14:
+        return len({e['spr'] for e in act})
+    before = {}
+    for j in JOBS:
+        before.setdefault(flag(j[1]), set()).add(flag(j[0]))
+    after = {}  # flag -> every flag that must have come first
+    for f in fl:
+        seen, todo = set(), [f]
+        while todo:
+            for b in before.get(todo.pop(), ()):
+                if b not in seen:
+                    seen.add(b)
+                    todo.append(b)
+        after[f] = {b for b in seen if b in fl}
+    best = 0
+    for k in range(1 << len(fl)):
+        on = {f for i, f in enumerate(fl) if k >> i & 1}
+        if any(after[f] - on for f in on):
+            continue
+        sp = {
+            e['spr'] for e in act if all((c[2] in on or not c[2]) and c[3] not in on for c in [CONDS[e['cid']]])
+        }
+        best = max(best, len(sp))
+    return best
 
 
 def routes():
@@ -1755,7 +1829,7 @@ def routes():
     for e in ways:
         S = R(e['a'], e['b'], e['c'])
         T = MAPS[e['a']]
-        l = [first[e['a']] + i for i, v in enumerate(T['ways']) if touches(S, v)]
+        l = [first[e['a']] + i for i, v in enumerate(T['ways']) if touches(S, v, T['any']['lay'][4])]
         out.append((e['cid'], len(links), len(l), e['a'], e['b'], e['c']))
         links += l
     for s in STEPS + SUBS:
@@ -1822,7 +1896,7 @@ def check_maps():
                 if e['type'] in ('TRIG', 'WARP'):
                     ok = any(p in allr for p in pts)
                 elif e['type'] == 'LINK':
-                    ok = touches(allr, e)
+                    ok = touches(allr, e, at)
                 elif e['type'] == 'BLOCK' or not e['script'] and e['type'] in ('NPC',):
                     ok = True
                 else:
@@ -1850,9 +1924,9 @@ def check_maps():
                 and '+_never' not in e['cond']
                 and CONDS[e['cid']][0] <= s <= CONDS[e['cid']][1]
             ]
-            sp = {e['spr'] for e in act}
-            if len(sp) > 11:
-                err(m['name'], 'too many different sprites at step', s, len(sp))
+            n = len({e['spr'] for e in act})
+            if n > 11 and most(act) > 11:
+                err(m['name'], 'too many different sprites at step', s, most(act))
                 break
             if len(act) > 24:
                 err(m['name'], 'too many actors at step', s, len(act))
@@ -1957,6 +2031,22 @@ def compile_all():
         if not T['used']:
             warn('team never used:', T['id'])
         T['f'] = [foe(f, T) for f in T['foes']]
+        for x in (T['name'], T['hail'], T['lose']):
+            if w_of(clean(x)) > 220:
+                err(T['ctx'], 'too wide for the fight window:', x, w_of(clean(x)) - 220, 'over')
+    for r in RINGS:
+        if not r['used']:
+            warn('ring never used:', r['id'])
+        r['pool'] = [MODEL.get(m.lower(), err(r['ctx'], 'unknown model', m) if m.lower() not in MODEL else 0) for m in r['pool']]
+        r['prize'] = part(r['opt']['prize'], r['ctx'])
+        if not 4 <= len(r['pool']) <= 12 or not 4 <= len(r['who']) <= 12:
+            err(r['ctx'], 'a ring needs 4-12 models and 4-12 people', r['id'])
+        for c, q, l in r['who']:
+            if c not in CID or len(q) != 3:
+                err(l[0], 'ring people look like this: sprite "Name" "before" "after"')
+            for x in q:
+                if w_of(clean(x)) > 220:
+                    err(l[0], 'too wide for the fight window:', x, w_of(clean(x)) - 220, 'over')
     make_alts()
     check_maps()
     ROUTE[:] = routes()

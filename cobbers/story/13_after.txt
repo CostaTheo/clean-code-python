@@ -20,6 +20,7 @@ script pg_wake
   P: Do we get to do the WHOLE thing again?
   me: Only the good bits.
   P: {g:First Number One Hundred and Thirteen}. A second go.
+  call mj_hook
   step pg_final
 
 // ---- the anthem, all the way through ----
@@ -65,6 +66,7 @@ script pg_ring @stage
     step pg_done
     mc/Ringmaster: Well! That's the longest Royal Show there's ever been. It took us seven months. | There's some old champions out the back, by the way. They've been STRETCHING. Come and see me, if you fancy a go at the {g:Legends' Ladder}.
     flag lg_open
+    call mh_hook
   else
     call pg_ladder
   end

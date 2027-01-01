@@ -16,6 +16,7 @@
 // money
 EWRAM volatile u32 ap_report[16];
 static u32 t, last_move, idle_press;
+static int ap_rings; // AP_RINGS=1: measure the Show Circuit on the way
 static int last_step = -1, path[256], plen, pi, lmap = -1, wander;
 static u8 lx, ly;
 static u32 step_t, seed = 77;
@@ -51,6 +52,7 @@ void autopilot_begin(void) {
   if (s) ap_jobs = (u8)atoi(s);
   s = getenv("AP_HUMAN");
   if (s) ap_human = atoi(s);
+  ap_rings = getenv("AP_RINGS") != 0;
   s = getenv("AP_LADDER");
   if (s) ladder = atoi(s);
 #endif
@@ -382,6 +384,7 @@ static u16 person(u16 k) {
 // odd jobs that say where to go: the explorer does every one it hears about
 static u8 job_bad[128];
 static int job_on;
+static int job_wins;
 static u32 job_t;
 
 static void jobs_next(u32 *alive) {
@@ -392,11 +395,12 @@ static void jobs_next(u32 *alive) {
     } else
       LOG("t=%u job done\n", (unsigned)frames);
     job_on = G.track;
+    job_wins = G.wins;
     job_t = t;
     plen = pi = 0;
   }
-  if (!guide_job) job_t = t; // no way there yet: that time doesn't count
-  if (G.track && t - job_t > (ap_human ? 500000u : 60000u)) {
+  if (!guide_job) job_t = t, job_wins = G.wins; // no way there yet: that time doesn't count
+  if (G.track && (t - job_t > (ap_human ? 500000u : 60000u) || G.wins > job_wins + 12)) {
     LOG("JOB STUCK: %s (%s) at %s %d,%d on step %d\n", jobs[G.track - 1].name, jobs[G.track - 1].text, M->name, act[0].cx, act[0].cy, G.step);
     job_bad[G.track - 1] = 1;
     G.track = 0;
@@ -404,7 +408,7 @@ static void jobs_next(u32 *alive) {
     *alive = t;
   }
   for (int i = 0; i < n_jobs && !G.track; i++)
-    if (jobs[i].sub != 255 && FLAG(jobs[i].from) && !FLAG(jobs[i].to) && !job_bad[i]) G.track = (u8)(i + 1);
+    if (jobs[i].sub != 255 && job_open(i) && !job_bad[i]) G.track = (u8)(i + 1);
 }
 
 int ap_coach(int stop) { // is this the coach stop the arrow is leading to?
@@ -412,6 +416,34 @@ int ap_coach(int stop) { // is this the coach stop the arrow is leading to?
   const u8 *q = travel_pts + stop * 4;
   return e && e->type == E_LINK && e->a == q[0] && e->b == q[1] && e->c == q[2];
 }
+
+#if DESKTOP
+// AP_RINGS=1: at the start of each chapter, how hard would every town show be right now?
+static void try_rings(void) {
+  for (int k = 0; k < 3; k++) {
+    int w[3] = {0}, lo = 101, hi = -1, at_lo = 0, all = 0;
+    for (int r = 0; r < n_rings; r++) {
+      int won = 0;
+      for (int i = 0; i < 12; i++) {
+        ring_enter(r);
+        ring_rank(k);
+        for (int rd = 0; rd < 3; rd++) {
+          int ok = battle_sim(-1, ring_team(), (u32)(i * 7919 + r * 131 + rd * 17 + k + 1), 0);
+          w[rd] += ok;
+          won += ok;
+        }
+      }
+      all += won;
+      if (won * 100 / 36 < lo) lo = won * 100 / 36, at_lo = r;
+      hi = MAX(hi, won * 100 / 36);
+    }
+    int n = n_rings * 12;
+    printf("RINGS chapter %d lv %d rank %d: %d%% (rounds %d %d %d) from %d%% (%s) to %d%%\n", steps[G.step].chapter,
+           G.nopal ? G.opal[G.away && G.nopal > 1].lv : 0, k, all * 100 / n / 3, w[0] * 100 / n, w[1] * 100 / n, w[2] * 100 / n, lo,
+           rings[at_lo].name, hi);
+  }
+}
+#endif
 
 static u16 walk(void) {
   Actor *p = act;
@@ -437,6 +469,9 @@ static u16 walk(void) {
     }
   }
   if (G.step != last_step) {
+#if DESKTOP
+    if (ap_rings && (last_step < 0 || steps[G.step].chapter != steps[last_step].chapter)) try_rings();
+#endif
     LOG("t=%u step %d %s | map %s lv %d wins %d money %u scrap %d\n", (unsigned)frames, G.step, steps[G.step].text,
         maps[G.map].name, G.nopal ? G.opal[G.away && G.nopal > 1].lv : 0, G.wins, (unsigned)G.money, G.scrap);
     last_step = G.step;

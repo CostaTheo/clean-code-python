@@ -314,6 +314,9 @@ script hw_helm @hw_deck
       end
       swoop/Deirdre: *(from the hat)* She's KICKING.
       pearl/Captain Pearl: Is she, love? That's nice.
+      if !flag mp0
+        call mp_hook
+      end
     end
   end
 
@@ -665,7 +668,7 @@ shop hw "Chandler & Daughters" : SPURLOK.h SPURLOK.r SPURLOK.l SPURLOK.g CROAKA.
 team hw_s1 "Old Snapper" cast=fisher bg=river lv=34 ai=3 money=800 : SNAPPA, NIPPA^-1, NIPPA^-1
   lose "I had it on the LINE! It was THIS BIG!"
 team hw_s2 "Swim Team" cast=girl bg=river lv=34 ai=2 money=800 : SHELDON, GLIDA^-1, PIP^-1
-  lose "Is this what WET feels like? I thought that it'd be SADDER!"
+  lose "Is this what WET feels like? It's LOVELY!"
 team hw_s3 "Dry Martin" cast=farmer bg=house lv=34 ai=3 money=820 : SPITTA, SLINKA
   lose "That was a bit dry. Even for me."
 team hw_reloc "Relocation Consultant" cast=boffin bg=outback lv=34 ai=3 money=1300 music=halcyon : EIGHTBALL@guard, SENTRY@guard, SENTRY@guard

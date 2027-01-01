@@ -1,0 +1,205 @@
+// The Show Circuit: eight town shows that are always on. Three rounds each, and they keep up with your level (src/ring.c).
+// ring ID "Name" bg= music= prize=MODEL.slot : the models that turn up there, weakest first
+//   sprite "Name" "before" "after"      <- the regulars; the last one's the champion, who only comes out for a purple ribbon
+
+ring sand "The Sandcastle Cup" bg=beach prize=COILA.l : CHIPPA GULP NIPPA SWOOP PIP SHELDON SELFIE SNAPPA NOAH GLIDA LEAFY COILA
+  surfer "Dazza" "I've got sand in EVERYTHING." "Mate. I've got sand in my OPAL."
+  kid "Bucket Ben" "I've got a SPADE!" "I'm telling my bucket about this."
+  lady "Mrs Pym" "I only came to get my shower cap." "It's the humidity, dear."
+  fisher "Patient Pat" "Shh. You'll scare the fish." "Now the fish are laughing."
+  nurse "Sunscreen Sue" "Have you done behind your EARS?" "That's going to peel."
+  tourist "Lost Larry" "Is this the way to the airport?" "I think that was my plane."
+  gent "The Sculptor" "I once made a whole team out of SAND." "Everything washes away. I'm FINE."
+ring tram "The Tram Stop Open" bg=city prize=WARDEN.g : BINNY CHIPPA JUMPA SENTRY WHISKA HOPKINS DOZA ENCORE GALAHAD DANGLES KETTLE WARDEN
+  steelie "Two-Shift Tony" "I've got four minutes till my tram." "Well, I've missed THAT one."
+  punk "Static Steph" "I fight like I DRUM!" "I drum better than that. Honest."
+  lady "Mrs Timetable" "You're LATE. It says so here." "THAT wasn't on the schedule."
+  clerk "Nigel from Accounts" "I've done a spreadsheet about you." "There's a mistake in cell B4."
+  kid "Hopscotch Hal" "You can't stand on the LINES!" "You stood on a line. Doesn't count."
+  guard "The Ticket Inspector" "Ticket, please. No? A stoush, then." "I've been PUNCHED. Like a ticket."
+ring moon "The Moonlight Cup" bg=forest prize=DROPBEAR.r : CROAKA DIGBY QUILLA JACKO FLUTTA SPURLOK NUBBIN DANGLES GNASHA REDDA THYLEO DROPBEAR
+  girl "Torch Tess" "I've brought THREE torches!" "I've run out of batteries."
+  farmer "Quiet Keith" "..." "...Well, I'll be."
+  boffin "Professor Moth" "Turn that light off. You'll start them UP." "Fascinating. I've been flattened."
+  oldie "Grandpa Possum" "Somebody's been up in my ROOF." "It was YOU! You were in my ROOF!"
+  nurse "Night Nurse Noelle" "It's past your bedtime." "It's past MY bedtime."
+  scarfy "The Owl" "Who?" "...WHO?"
+ring smoko "The Smoko Shield" bg=mill prize=DOOMDUCK.h : TINNIE JUMPA NIPPA CRESTA HUNTSA KELPA STRIPE KETTLE REDDA HOWLA WARDEN DOOMDUCK
+  steelie "Big Denise" "I lift ovens for a living." "I'm going to go and lift something."
+  worker "Young Trent" "It's my first DAY!" "Is it always like THIS?"
+  granny "Tea Lady Joy" "You'll have a scone, AND a hiding." "You can still have the scone, love."
+  punk "Forklift Fi" "Beep. Beep. Beep. I'm REVERSING." "I should've gone forwards."
+  guard "Safety Steve" "Where's your HAT?" "That's going in the incident book."
+  steelie "Furnace Fran" "I like my lunch hot. VERY hot." "Well, that's my smoko gone."
+ring dry "The Dry River Regatta" bg=outback prize=DIPPA.h : JUMBUCK BINNY RUFFIAN KELPA SLINKA HOPKINS WHISKA SPITTA HOWLA MAJOR COILA DIPPA
+  drover "Captain Sandy" "Ahoy! Mind the... well. Mind the dirt." "We've been sunk! On LAND!"
+  oldie "First Mate Merv" "I've got my floaties on." "I can't swim. So that's lucky."
+  tourist "Sunburnt Sven" "Is it always this DRY?" "I would like to go home to the rain."
+  worker "Anchor Andy" "I've got hold of the boat. It isn't moving." "It MOVED! Did you see it MOVE?"
+  surfer "Hopeful Olly" "Surf's up! Any day now!" "Maybe tomorrow."
+  lady "The Admiral" "I've never lost a ship. I've never HAD one." "Abandon ship! Mind the step."
+ring candle "The Candle Cup" bg=mine prize=THYLEO.l : DIGBY TINNIE JUMPA QUILLA HUNTSA FLUTTA STINGA DANGLES REDDA GNASHA THYLEO DIPPA
+  digger "Deep Dougal" "I can hear you BLINKING." "I've dropped my lamp. Nobody move."
+  gent "Opal Oswald" "I've got a nose for a winner." "It must be this cold."
+  lady "Dusty Doreen" "I've just SWEPT in here." "And now it's all over the FLOOR."
+  boffin "Echo Ed" "Hello? Hello? Hello?" "Ow. Ow. Ow."
+  kid "Canary Kate" "I'm not allowed down here!" "Don't tell my MUM!"
+  digger "The Mole" "I haven't seen daylight since I was nine." "So THAT'S what people look like."
+ring ice "The Cold Feet Classic" bg=snow prize=DROPBEAR.h : JUMBUCK SWOOP CHIPPA PIP CRESTA STRIPE NUBBIN MAJOR HOWLA GNASHA DIPPA DROPBEAR
+  snowie "Frosty Fred" "I'm NOT cold." "I'm a BIT cold."
+  kid "Snowball Sal" "I've got one behind my BACK!" "It's gone all down my NECK!"
+  oldie "Thermos Ted" "There's soup in this. I think." "It isn't soup."
+  tourist "Bobble Hat Babs" "I was told that there'd be a LIFT." "I'd like to speak to the mountain."
+  nurse "Mitten Mary" "Where are your GLOVES?" "I've frozen to the floor. It happens."
+  snowie "Abominable Glenda" "RAAAAR! ...Sorry. That was my stomach." "I'm really very friendly."
+ring bucket "The Bucket Regatta" bg=river prize=DOOMDUCK.l : CROAKA GULP NIPPA SPURLOK SHELDON STINGA EIGHTBALL GLIDA LEAFY SNAPPA COILA DOOMDUCK
+  fisher "Bilge Bob" "There's a hole in my bucket." "I KNOW I should've fixed it."
+  girl "Puddle Polly" "I've never been this WET!" "I've never been THIS wet!"
+  gent "Commodore Clive" "One doesn't splash." "One has been SPLASHED."
+  kid "Yabby Yusuf" "I'm only here for the yabbies." "The yabbies were here for ME."
+  worker "Sandbag Sam" "I've built a wall. You're on that side." "I forgot to build the roof."
+  oldie "High-Water Mark" "See that line on the pub? That's ME." "Well, that's a new low."
+
+job ring_seen ring_all "The Show Circuit" "Eight shows, and three ribbons at each."
+
+script rg_sand @pel_club
+  ring sand
+  if ribbons 3
+    surfer/Shane: We've built you a statue! It's out on the sand. You'd better be quick.
+  elif ribbons 1
+    surfer/Shane: There's a new trophy! It's got a moat this time. | The moat's what got the last one.
+  else
+    surfer/Shane: You're after the {c:Sandcastle Cup}? It's the best trophy on the coast. It's got four towers, and a flag. | Well. It did. The tide came in.
+  end
+  call ring_go
+script rg_tram @port_s
+  ring tram
+  if ribbons 3
+    lady/Conductor Ruth: The 4:15 came! It CAME! And nobody got ON it. They were all watching YOU.
+  elif ribbons 1
+    lady/Conductor Ruth: It's still late. We've got time for another one.
+  else
+    lady/Conductor Ruth: Are you waiting for the 4:15? It's late. It's been late since March. | So we've started a tournament.
+  end
+  call ring_go
+script rg_moon @fern
+  ring moon
+  if ribbons 3
+    boffin/Ranger Murray: There's a moth named after you. It keeps on hitting things.
+  elif ribbons 1
+    boffin/Ranger Murray: We had a tree come third, last week.
+  else
+    boffin/Ranger Murray: It's the {c:Moonlight Cup}. We have it in the daytime. | It did use to be at night. People kept on beating TREES.
+  end
+  call ring_go
+script rg_smoko @cinder
+  ring smoko
+  if ribbons 3
+    steelie/Foreman Gav: They've started setting their ALARMS for you. Nobody's been late for smoko in a week.
+  elif ribbons 1
+    steelie/Foreman Gav: Kettle's on. Ten minutes. Let's go.
+  else
+    steelie/Foreman Gav: {c:Smoko Shield}. It's three rounds in ten minutes. Then the whistle goes, and we've all got to look as if we've been working.
+  end
+  call ring_go
+script rg_dry @tap
+  ring dry
+  if step >= rain
+    drover/Commodore Kath: It nearly got called off this year. First time ever. | There was a RIVER in the way.
+  elif ribbons 1
+    drover/Commodore Kath: The boats haven't got any bottoms. You put your legs through, and you run. It's very fast. It's terrible on the hip.
+  else
+    drover/Commodore Kath: It's the {c:Dry River Regatta}. We've got boats, and we've got a cup. We haven't got any water. | We've never let it stop us.
+  end
+  call ring_go
+script rg_candle @ridge
+  ring candle
+  if ribbons 3
+    gent/Candle Clive: I've kept the candle from your last one. It's very short.
+  elif ribbons 1
+    gent/Candle Clive: I've bought a bigger candle.
+  else
+    gent/Candle Clive: {c:Candle Cup}. It's three rounds, and it's over when the candle goes out. | We had a draught, one year. That was a quick one.
+  end
+  call ring_go
+script rg_ice @snow
+  ring ice
+  if ribbons 3
+    snowie/Ice Ike: I've lost all feeling in my EVERYTHING. It's the best show that we've ever had.
+  elif ribbons 1
+    snowie/Ice Ike: You came BACK? On PURPOSE?
+  else
+    snowie/Ice Ike: {c:Cold Feet Classic}! It's the only show in the country where the prize is that you can go back INSIDE.
+  end
+  call ring_go
+script rg_bucket @hw_town
+  ring bucket
+  if ribbons 3
+    fisher/Harbourmaster Di: We've retired your bucket. It's up on the wall, next to the line.
+  elif ribbons 1
+    fisher/Harbourmaster Di: You'll want your bucket. Don't ask. There's always one person who asks.
+  else
+    fisher/Harbourmaster Di: {c:Bucket Regatta}! Everybody gets a bucket. | Nobody's ever worked out what it's for.
+  end
+  call ring_go
+
+script ring_go
+  if !flag ring_seen
+    flag ring_seen
+    *: It's part of the {c:Show Circuit}. There's a show like this in eight towns, and they're always on. It's three rounds, and you're patched up in between. They'll find you somebody your own size.
+    *: You can win a green ribbon, and then a blue one, and then a purple one.
+  end
+  if ribbons 2 and allribbons 8
+    ask Novice (green) | Open (blue) | Champion (purple) | Not today
+    if 4
+      stop
+    end
+  elif ribbons 1
+    if ribbons 2
+      *: You need {c:eight ribbons}, from anywhere, before they'll let you have a go at a purple one.
+    end
+    ask Novice (green) | Open (blue) | Not today
+    if 3
+      stop
+    end
+  else
+    ask Novice (green) | Not today
+    if 2
+      stop
+    end
+  end
+  if 2
+    ring rank 1
+  elif 3
+    ring rank 2
+  end
+  battle ring may
+  if won
+    if chance 50
+      *: {c:"THAT'S ONE!"} They patch you up. Somebody hands you a bit of orange.
+    else
+      *: {c:"THAT'S ONE!"} They patch you up. There's a dog on the field. They wait for the dog.
+    end
+    battle ring may
+    if won
+      *: {c:"THAT'S TWO! IT'S THE FINAL! IF YOU'VE LEFT A UTE ACROSS THE GATE, IT'S BEING MOVED!"}
+      battle ring may
+      if won
+        music victory
+        ring award
+        if allribbons 24 and !flag ring_all
+          flag ring_all
+          *: There's a parcel waiting for you. It's soft, and it's been tied up with fan belt. It's from Mum.
+          *: She's sewn them all into a {c:quilt}. There are twenty-four ribbons, and there's a bit of every town. There's one square left empty, down in the corner.
+          *: {c:"THAT ONE'S FOR NEXT YEAR. IT'S COLD AT NIGHT. WEAR A JUMPER. LOVE, MUM."}
+          give key quilt
+          P: Is it mine as WELL?
+          *: There's another name on it, in the other corner. It's been sewn on twice, so that it'll stay. {c:"{C}"}.
+        end
+        music map
+        stop
+      end
+    end
+  end
+  *: You get a ribbon for turning up. It's brown. You say thank you.
+key quilt "The Ribbon Quilt" "It's got twenty-four ribbons, and one empty square. It smells of engine oil, and home."

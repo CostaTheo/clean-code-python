@@ -1,0 +1,436 @@
+// The mates' own stories: where they happen
+map mm_bank "The Sandbank" theme=reef music=reef bg=beach
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+~~~~~~~~~~%%%%%%%%~~~~~~~~~~
+~~~~~~~~~%%%%TM%%%%~~~~~~~~~
+~~~~~~~~~%%%%%%%%%%>>>>>>>}~
+~~~~~~~~~%XXXXXXXX%~~~~~~~}~
+~~~~~~~~~%%%%%%%%%%~~~~~~~}~
+~~~~~~~~~~~~~{~~~~~~~~~~~~}~
+~~~~~~~~~~~~~{~~~~~~~~~~~~}~
+~~~~~~~~~~~~~{~~~~~~~~~~~~}~
+~~~~~~~~~~~~~{~~~~~~~%%%%%}~
+~~%%%%%~~~~%%%%%%~~~~%%I%%}~
+~~%%a%O~~~~%s%%%%>>>>%%%%%}~
+~~%%%U%>>>>%%%%%%~~~~%%%%%}~
+~~%%%%%~~~~%%%%%%~~~~%%%%%}~
+~~%%%%%~~~~~~~~~~~~~~}~{~~}~
+~~~~{~~~~~~~~>>>>>}~~}~{~~}~
+~~~~{~~~~~~~~{~~~~}~~}~{~~}~
+~~~~{~~~~~~~~{~~~~}~~}~{~~}~
+~~~~{~~~%%%%%%%%%%%%<<~{~~}~
+~~~~{<<<%%%%%%%%%%%%>>>{~~}~
+~~~~~~~~%%1%%%%%%%%%<<<<<<<~
+~~~~~~~~%%%%%%%%%%%%~~~~~~~~
+~~~~~~~~~~~~SSSS~~~~~~~~~~~~
+--
+let { = curru
+let } = currd
+let > = currr
+let < = currl
+S exit pelican/E
+1 look sign -> mm_sign
+U npc sentry right "BeachMate" if -mm_u -> mm_unit
+O prop barrel -> mm_buoy
+I item part:SNAPPA.h
+X trig if +mm2 -mm_done -> mm_tilly
+T npc girl down "Tilly" if +mm2 -mm_done -> mm_tilly
+M npc marnie down if +mm2 -mm_done -> mm_tilly
+
+map mb_creek "Milk Creek" theme=coast music=home enter=mb_arrive
+tttttttttttttttttttttttttttttttttttttttt
+tttttttttttttttttttttttttttttttttttttttt
+tt....................................tt
+tt.......t............................tt
+tt..t.............................t...tt
+tt..........t..................z......tt
+tt.......................F.......v....tt
+tt.................H........J.........tt
+tt........w........T.............w....tt
+tt.t.............N.U:S.R.V............tt
+tt.....*...........::.........*.....t.tt
+tt..........*......::...'''''''.......tt
+tt.................::...'''''''.......tt
+ttfffffffffffffffffYfffffffffffffffffftt
+tt.................GE.................tt
+tt..'''''''''......::.................tt
+tt..'''''''''......::.....t...........tt
+tt......9..........::............y....tt
+tt............t....::...........3.....tt
+tt.................::...*.............tt
+tt....O............::...............t.tt
+tt...:::...........::.........8.......tt
+tt......B.5.6......::.................tt
+tt...::::::::::::::::.......*.........tt
+tt.................::..w........7.b...tt
+tt.t...........*...:::::::::::::::::..tt
+tt.................::...............w.tt
+~~~~~~~~~~~~~~~~~~~-~~~~~~~~~~~~~~~~~~~~
+~~~~~~~~~~~~~~~~~~~K~~~~~~~~~~~~~~~~~~~~
+~~~~~~~~~~~~~~~~~~~-~~~~~~~~~~2~~~~~~~~~
+tt.................::.................tt
+tt...*.............::...............*.tt
+tt...........4.....::...*........W....tt
+tt....M............::..............t..tt
+tt..::::A.X........::......hh.........tt
+tt......:::::::::::::.................tt
+ttfffffffffffffffffDfffffffffffffffffftt
+tt.................::.................tt
+tt.................::.Q..''''''''''...tt
+tt..t..w......*..C.::....''''''''''...tt
+tt.................Z:..P.'''''1''''...tt
+tt.......t.........::....''''''''''...tt
+tt..........w......::....''''''''''...tt
+tt.................::.................tt
+ttttttttttttttttttt::ttttttttttttttttttt
+tttttttttttttttttttttttttttttttttttttttt
+--
+let b = busstop
+let z = calf
+let v = calf
+Z spot
+H door house_green : There's a cake on the table. It's shaped like a cow. It's got thirteen candles.
+T npc tess down hidden
+U spot
+R npc prompt left hidden
+V npc prompt left if +mb_met -mb_done -> mb_again
+V npc prompt left if +mb_done : I've got till five. | I've had till five since Wednesday.
+N npc tess down if +mb_done -> mb_tess
+E prop buttons if +mb_done -> mb_buttons
+J door shed : It's full of calves. They all look at you at once.
+F look friday -> mb_friday
+Y prop fgate if -mbd3 : It's shut. There's a sign on it. {c:"PLEASE SHUT THE GATE."} Somebody has.
+Y prop buttons if +mbd3 -mb_up : She looks as if she's waiting for somebody.
+S prop buttons if +mb_up -mb_done : She's home. She's having a good look at who brought her.
+G trig if +mbd3 -mb_met -> mb_gate
+D prop cowf if -mbc1 -> mb_cow1
+K prop cowf if -mbc2 -> mb_cow2
+1 prop parcel if +mb1 -mbp1 -> mb_p1
+2 prop parcel if +mb1 -mbp2 -> mb_p2
+3 npc sentry down "Delivery Drone" if +mb1 -mbp3 -> mb_p3
+M door house_red : It's Old Merle's. It smells of scones.
+A npc granny down "Old Merle" -> mb_merle
+X look canbox : {c:"M. DUNN. JUST LEAVE IT ON THE CHAIR, LOVE. IF IT'S THE CAT, COME IN."}
+O door garage : {c:"KEN'S PLACE."} Underneath, it says: {c:"AND KEN'S."}
+B npc farmer down "Ken" -> mb_ken
+5 npc farmer down "The Other Ken" -> mb_ken
+6 look canbox : {c:"KEN."} There's a second one, painted on the back. {c:"KEN."}
+7 npc tot right "Bus Stop Kid" -> mb_bus
+C npc clerk right "Coach driver" -> coach
+Q sign phone -> phone
+P sign : {c:"MILK CREEK. 31 PEOPLE. 400 COWS. WE KNOW WHO'S IN CHARGE."}
+4 look cow : She's chewing. She's been on the same bit since you got here.
+8 look cow : She's wondering whether you've got any hay. She's fairly sure that you haven't.
+9 look cow : She's looking the other way. You get the feeling that she's seen you, and that she's decided not to.
+W item scrap:20
+
+map mp_stairs "Ironbark Flats" theme=shopin music=port
+##########################
+##########################
+##########################
+#.l..D...d..C..d..l....a.#
+#........................#
+#....M..............q....#
+#...........2............#
+#..q.............3.......#
+#..q...................I.#
+#.........i..............#
+#........................#
+####################^^####
+####################^^####
+####################^^####
+#.l...L...d..d..d.......a#
+#........................#
+#...........1.......S....#
+#.......i.............q..#
+#........................#
+###AAA####################
+--
+let d = idoor
+A exit port_s/F
+L look gate -> mp_lift
+D look idoor -> mp_door
+D link mp_flat/A if +mp1
+M look mat : It says {c:"NO."}
+C look idoor -> mp_cat
+1 stoush punk left mp_bang "Bang Bang Barry" : I've got the drums in the BATH. It's the only room where they FIT. Are you that girl off the radio? You're the only thing that's LOUDER than me! || I've moved the cymbals into the kitchen. I do the toast on them.
+2 npc lady down "Mrs Ip" -> mp_ip
+S look sofa : There's a note on it. {c:"FREE."} There's another note on the note. {c:"PLEASE."}
+3 npc kid left "Kid on the Stairs" : Flat Ten's got a snake. Flat Eleven's got another one. They haven't met. || +mp_done: The old bloke in Fourteen came OUT. He said "good morning" to me. I didn't know what to SAY.
+I item scrap:25
+
+map mp_flat "Flat Fourteen" theme=home music=home
+##############
+##############
+##############
+#h..fs..W..b.#
+#............#
+#.......FR...#
+#......N.....#
+#....t....I..#
+#...k..k.....#
+#o..........a#
+#............#
+######AA######
+--
+A exit mp_stairs/M
+W look wireless : It's warm. It's got a list of towns on the dial. Half of them aren't there any more.
+F npc finch up "Mr Finch" -> mp_finch
+I npc guard left "Inspector Crisp" hidden
+N spot
+R npc priya left if +mp_done ..pg_done : Shh! We're on in four minutes! | Has anybody seen my pen?
+
+map mp_dept "Department of Airwaves" theme=tech music=halcyon
+##############################
+##############################
+##############################
+#..r...r......I......r...r...#
+#...........dddddd...........#
+#............................#
+#............................#
+#..............M.............#
+#....e.........X......e......#
+#a...........F..............a#
+#............................#
+##############___#############
+##############DDD#############
+##############___#############
+#r..1....................4...#
+#.nnnnn....nnn....nnn..nnnnn.#
+#............................#
+#............................#
+#.......Q...6........5.......#
+#a..e....................e..a#
+#...e....................e...#
+#......................9.....#
+#....................nnnnn...#
+##############AAA#############
+--
+A exit tower1/D
+D block if -mp4 : {c:"HEARINGS. NO ENTRY WITHOUT A FORM. NO FORM WITHOUT A FORM."}
+1 npc clerk down "Window One" -> mp_w1
+4 npc gent down "Window Four" -> mp_w4
+9 npc boffin down "Window Nine" -> mp_w9
+Q npc oldie right "Man in the Queue" : I only came in to get out of the sun. That was March. || +mp_done: I've got to the FRONT! | I can't remember what I wanted.
+5 stoush guard left mp_q "Queue Marshal" : You were BEHIND me. Everybody's behind me. That's what a queue's FOR. || I've let somebody in front of me. It felt WONDERFUL.
+6 npc tourist up "Lost Tourist" : I think this is the wrong tower.
+I npc guard down "Inspector Crisp" -> mp_desk
+M look lamp : It's a microphone. It's been turned down to zero.
+X trig if +mp4 -mp_done -> mp_hear
+F npc finch up "Mr Finch" hidden
+
+map mj_town "Wheatstack" theme=coast music=home enter=mj_arrive
+tttttttttttttttttttttttttttttttttttttttttttttt
+t............................................t
+t.^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^.t
+t.^^^^^ffffffffffffffffffffffffffffffff^^^^^.t
+t.^^^^^^..............................^^^^^^.t
+t.^^^^^^..............................^^^^^^.t
+t.^^^^^^.........................T....^^^^^^.t
+t.^^^^^^.........FEDB..A.C............^^^^^^.t
+t.^^^^^^..*...........................^^^^^^.t
+t.^^^^^^..............................^^^^^^.t
+t.^^^^^^......................*.......^^^^^^.t
+t.^^^^^^............c.................^^^^^^.t
+t.^^^^^^............P.................^^^^^^.t
+t.^^^^^ffffffffffRRRR::ffffffffffffffff^^^^^.t
+t....................::..........M...........t
+t.t..................::....................t.t
+t....................::.................u....t
+t.....H......K.......::.....S...U...N.....5..t
+t____________________________________________t
+t============================================t
+t============================================t
+t============================================t
+t_______________________1____________________t
+t.............Q...........G..................t
+t...L.L.L.L......V..Z........................t
+t...........................^^^^^^^^^^^^^^^^.t
+t......4........*.......*...^^^^^^^^^^^^^^^^.t
+t.....................*.....^^^^^^^^^^^^^^^^.t
+t.w.....3h...w....t.........^^^^^^W2X^^^^^^^.t
+t......hhh................t.^^^^^^^^^^^^^^^^.t
+t...........................^^^^^^^^^^^^^^^^.t
+t...........*.......I.......^^^^^^^^^^^^J^^^.t
+t..t.*..................t...^^^^^^^^^^^^^^^^.t
+t.............t.........w...^^^^^^^^^^^^^^^^.t
+t............................................t
+tttttttttttttttttttttttttttttttttttttttttttttt
+--
+let ^ = dry
+R look banner : {c:"SIXTY-SECOND ANNUAL PARADE. ALL WELCOME."} You can see where it used to say "SIXTY-FIRST". You can see where it used to say all of them.
+let c = campchair
+Z spot
+V npc clerk down "Coach driver" -> coach
+Q sign phone -> phone
+C npc colin left "Colin" -> mj_colin
+P spot
+A npc majorc right "Major" hidden
+B npc major right "Corporal" hidden
+D npc major right "Private Reg" hidden
+E npc major right "Private Pidge" hidden
+F npc major right "Lance Corporal" hidden
+T obj gum2
+H door hall : {c:"WHEATSTACK HALL. TUESDAYS: BALANCE, WITH A LANCE CORPORAL."}
+K door shed -> mj_shed
+S obj silo
+U obj silo
+N obj silo
+M npc majorc up "Major" if +mj1 -mj_done -> mj_major
+G look bigemu -> mj_statue
+1 npc major down "Corporal" -> mj_b1
+2 npc major down "Private Reg" -> mj_b2
+W npc cresta right "Cocky" -> mj_b2
+X npc redda left "The Other Cocky" -> mj_b2
+3 npc major down "Private Pidge" -> mj_b3
+4 npc major up "Lance Corporal" -> mj_b4
+L npc granny down "Mrs Peabody" : Shh, love. I'm thinking about a swamp. || +mj_done: I came past the finish on one LEG, you know. It was the other one that wobbled.
+5 stoush punk left mj_silo "The Silo Boys" : There's nobody to MARCH, mate! It's just one old bloke and a BROOM! It's the saddest thing in TOWN, and we've got a three-legged DOG! || We had our blinkers on the WHOLE WAY! Did you SEE?
+I item part:JACKO.h
+J item scrap:30
+
+map mh_out "Halloran House" theme=city music=home
+tttttttttttttttttttttttttttttttttttt
+tttttttttttttttttttttttttttttttttttt
+tt................................tt
+tt................................tt
+tt................................tt
+tt................................tt
+tt................................tt
+tt................................tt
+tt...............H................tt
+tt..............____..............tt
+tt...............__...............tt
+tt...s.....1.....__.....2.....s...tt
+tt...s...........__...........s...tt
+tt...s...........__...........s...tt
+tt...sssssssssss.__.sssssssssss...tt
+tt...............__...............tt
+tt.....*******...__...*******.....tt
+tt.....***g***...__...***g***.....tt
+tt.....*******...__...*******.....tt
+tt...............__...............tt
+ttfffffffffffffffYYffffffffffffffftt
+tt...............GG...............tt
+tt.............Q.__...............tt
+tt...............__.V.............tt
+tt......w........Z_........w......tt
+tt...............__...............tt
+tt...............__.........I.....tt
+tt...............__...............tt
+tttttttttttttttttttttttttttttttttttt
+tttttttttttttttttttttttttttttttttttt
+--
+let . = grass
+Z spot
+V npc clerk left "Coach driver" -> coach
+Q sign phone -> phone
+G trig if -mh1 -> mh_gate
+Y prop gate if -mh1 -> mh_gate
+H door mansion mh_hall/A
+1 look sign : {c:"PLEASE KEEP OFF THE GRASS."} There's another one, behind it. {c:"PLEASE KEEP OFF THE SIGN."}
+2 npc leafy down "The Hedge" if +mh1 : *I'M ONLY A HEDGE.* | *IT'S NICE, WHEN PEOPLE STOP AND LOOK.*
+I item scrap:30
+
+map mh_hall "Forty Rooms, Ground Floor" theme=museum music=home enter=mh_enter
+##################################
+##################################
+##################################
+#.Fs.f.h....#........#.3.h.h..a..#
+#...........#...X....#...........#
+#...........#........#...........#
+#...........#GGGGGGGG#...........#
+#..t.1.t....#........#....2..a...#
+#..c.c.c....#.N......#..k........#
+#...........#...S....#...........#
+#...........#.M....T.#...........#
+##########..............##########
+##########..............##########
+##########..............##########
+#...............__...............#
+#.a......y....l.__.l....y......a.#
+#...............__...............#
+#...o...........__..........o....#
+#...............__...............#
+#...............__...............#
+#......R....B...__......W........#
+#...............__...............#
+#...............__...............#
+#.l.....a.......__.......a.....l.#
+#...............__...............#
+###############AAAA###############
+--
+let _ = carpet
+let y = trophy
+let v = divider
+A exit mh_out/H
+X door stairs mh_up/A
+G block if -mhs3 : {c:"MASTER MACKENZIE MAY GO UP WHEN HE HAS DONE THE SCHEDULE."}
+S spot
+M npc mac right hidden
+T npc sterling left hidden
+N npc warden right "Night Nanny" -> mh_nanny
+F look fridge -> mh_fridge
+1 look table -> mh_s1
+2 look piano -> mh_s2
+3 look display -> mh_s3
+B prop tent1 if +mh_night
+R npc swoop right "Doris" if +mh_done -> mh_dor
+W npc hopkins left "Number Sixty-Six" if +mh_done : *He lets me sit in the GOOD chair.* | *They're ALL the good chair. I've checked.*
+
+map mh_up "Forty Rooms, Upstairs" theme=home music=home
+############################################
+############################################
+############################################
+#.l.d..9..d..2..7..d..3..d..1..B..8..d...X.#
+#........................................L.#
+#..........................................#
+#__________________________________________#
+#__________________________________________#
+#..........................................#
+#.................4.......5........6.......#
+#.....a.......a.......a.......a.......a..a.#
+#.........e.........y.....y......I.........#
+#..........................................#
+##AA########################################
+--
+let _ = carpet
+let y = trophy
+let d = idoor
+A exit mh_hall/X
+9 look idoor -> mh_r9
+2 look idoor -> mh_r12
+7 look idoor -> mh_r17
+3 look idoor -> mh_r23
+1 look idoor -> mh_r31
+B look idoor if +mh_done -> mh_doris
+B look idoor if -mh_done : {c:ROOM THIRTY-THREE.} It's got the best window in the house. There's nobody in it.
+8 look idoor -> mh_r38
+X look lamp -> mh_forty
+X link mh_40/A if +mh_done
+4 npc swoop right "Number Nineteen" if +mh_done : *I've got a DRAWER. I've never had a drawer.* | *I don't know what you put in them. I keep on opening it.*
+5 npc whiska left "Number Seven" if +mh_done : *We did a roll call, this morning. It said, "ALL PRESENT. INCLUDING THE HOUSE."*
+6 npc stripec down if +mh_done : *I used all of my words.* | *I have been given some more.*
+I item scrap:35
+
+map mh_40 "Room Forty" theme=home music=hum
+############
+############
+############
+#D.F.KBE.G.#
+#..........#
+#..........#
+#..........#
+#..........#
+#l........a#
+#..........#
+#####AA#####
+--
+A exit mh_up/L
+D look drawings -> mh_draw
+E look drawings -> mh_draw
+F look drawings -> mh_draw
+G look drawings -> mh_draw
+B look display -> mh_bowl
+K look lamp : It's on. It's always on.

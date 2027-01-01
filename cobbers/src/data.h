@@ -145,10 +145,27 @@ typedef struct {
 typedef struct {
   const char *name;
   u8 cast, bg, music, n, ai, tune, might;
+  s8 you; // optional fights keep up with you: never weaker than your level plus this (-99 = as written)
   u16 money;
   Foe f[3];
   const char *lose, *hail;
 } Team;
+
+typedef struct {
+  const char *name, *hail, *lose;
+  u8 cast;
+} RingWho;
+
+typedef struct { // one town's show: three rounds against regulars, with Cobbers drawn from its own pool at your level
+  const char *name;
+  u8 bg, music, n, nwho, pool[12];
+  u16 prize, who; // the last of its people is the champion
+} Ring;
+
+extern const Ring rings[];
+extern const RingWho ring_who[];
+extern const int n_rings;
+#define TEAM_RING 0xFFFF // battle_start: whoever's next in the ring
 
 extern const Model models[];
 extern const Part parts[];
@@ -220,7 +237,8 @@ typedef struct {
   u8 own[256], tune[256];
   u8 o_speed, o_text, o_flash, o_guide, o_run, o_music, o_sfx, o_auto;
   u8 home_map, home_x, home_y, reg;
-  u8 memory, ngplus, away, track, pad[12]; // track = the odd job the arrow follows (1...), 0 = the story
+  u8 memory, ngplus, away, track; // track = the odd job the arrow follows (1...), 0 = the story
+  u8 rib[8], pad[4];              // ribbons won in each ring of the Show Circuit (0-3)
   u32 sum;
 } Save;
 

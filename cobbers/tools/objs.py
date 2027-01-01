@@ -1809,3 +1809,189 @@ def bigwheel(s):  # a paddle wheel, off its boat and propped up for painting, wi
         s.box('wood', x, 2.4, -6, 4, 2.4, 6, 0.4)
     s.cyl('tan', (0, 39.5, -8), (0, 43.5, -8), 6.4, 7.6, 0.8).cyl('brown', (0, 42.6, -8), (0, 44, -8), 5.4, rd=0.3)
     s.ell('white', 0.6, 44.4, -7.6, 2.3, 2.3, 2.3)
+
+
+# ---- the mates' own stories ----
+def _cow(s, body, patch, k=1.0, hat=False):
+    """side-on, looking left"""
+    w = lambda *a: [v * k for v in a]
+    s.ell(body, *w(2, 13, -8), *w(11.5, 7, 6))
+    for x, y, z, r in ((7, 15, -4.6, 4.6), (-2, 12, -3.8, 3.4), (11, 11, -6, 3.6)):
+        s.ell(patch, *w(x, y, z), *w(r, r * 0.9, 2.6))
+    for x, z in ((-6, -4.4), (-5, -11.6), (9, -4.4), (10, -11.6)):
+        s.cyl(body, w(x, 0, z), w(x, 9, z), 1.9 * k, rd=0.3).cyl('dark', w(x, 0, z), w(x, 1.8, z), 2.1 * k, rd=0.2)
+    s.cap(body, w(-8, 15, -7.6), w(-12, 19, -7), 4 * k).ell(body, *w(-13.6, 20, -6.4), *w(4.4, 4, 3.8))
+    s.ell('pink', *w(-17.4, 18.4, -5.8), *w(2.8, 2.4, 2.8)).sph('black', *w(-14.2, 21.6, -2.9), 0.9 * k)
+    s.ell(patch, *w(-10.2, 21.8, -3), *w(2.6, 1.3, 1.5)).cap('cream', w(-12, 23.6, -7.6), w(-11.4, 27, -8.4), 1 * k)
+    s.cap(body, w(13, 15, -8), w(16, 6, -6.4), 0.9 * k).sph(patch, *w(16.2, 4.8, -6.2), 1.7 * k)
+    s.sph('gold', *w(-9.6, 10.6, -3.6), 1.9 * k)
+    if hat:
+        s.ell('tan', *w(-19, 15.4, -4.2), *w(5, 1, 3.6)).ell('tan', *w(-19, 17, -4.4), *w(2.6, 2.2, 2.2))
+
+
+@obj(2, 1, 26, 8)
+def cow(s):
+    _cow(s, 'white', 'dark')
+
+
+@obj(2, 1, 30, 10)
+def friday(s):
+    _cow(s, 'rust', 'cream', 1.18, True)
+
+
+@obj(1, 1, 18, 6)
+def calf(s):
+    _cow(s, 'rust', 'cream', 0.62)
+
+
+@obj(1, 1, 24, 2)
+def canbox(s):  # a farm letterbox: an old milk can on a post
+    s.box('wood', 0, 6, -8, 1.6, 6, 1.6, 0.2).cyl('silver', (0, 16, -14), (0, 16, -3), 5, rd=0.8).cyl(
+        'dark', (0, 16, -3.2), (0, 16, -2.6), 3.8, rd=0.2
+    ).box('red', 6, 20, -10, 0.7, 3.6, 2.2, 0.2)
+
+
+@obj(1, 1, 40, 4)
+def bflag(s):  # the flag you swim between
+    s.cyl('sand', (0, 0, -8), (0, 2, -8), 4, 3, 0.5).cyl('white', (0, 1, -8), (0, 42, -8), 1.1, rd=0.3)
+    s.box('red', 6.2, 37, -8, 5.4, 3.4, 0.7, 0.2, (-38, 0, 0)).box('yellow', 6.2, 31.4, -4.6, 5.4, 3.4, 0.7, 0.2, (-38, 0, 0))
+
+
+@obj(1, 1, 24, 2)
+def wireless(s):
+    s.box('wood', 0, 5, -8, 6, 0.8, 5, 0.2)
+    [s.cyl('wood', (x, 0, z), (x, 5, z), 0.8, rd=0.1) for x in (-4.6, 4.6) for z in (-4.4, -11.6)]
+    s.box('rust', 0, 11.4, -8, 6.4, 5.6, 4, 2.6).box('cream', 0, 13.4, -3.9, 4.4, 2.6, 0.5, 0.6).box(
+        'glowc', 0, 8.6, -3.8, 4.2, 0.8, 0.5, 0.2
+    ).sph('gold', -3.4, 6.8, -3.6, 1).sph('gold', 3.4, 6.8, -3.6, 1)
+
+
+@obj(2, 1, 30, 2)
+def bigemu(s):  # every town's got a big one of something
+    s.box('sand', 0, 4, -8, 13, 4, 6, 0.8).box('gold', 0, 4, -1.8, 6, 1.8, 0.4, 0.2)
+    [s.cap('grey', (x, 8, -8), (x + 1, 21, -8), 1) for x in (-1.6, 4)]
+    blob(s, 'brown', [(2, 27, -8, 7), (7, 26, -8, 5), (-2, 28, -8, 5), (10, 23, -8, 3)], 2)
+    s.cap('dark', (-5, 30, -8), (-7, 43, -7), 2, 1.5).ell('dark', -8, 45, -7, 3, 2.6, 2.6).cap(
+        'black', (-10, 45, -6.4), (-14, 44, -6), 1, 0.5
+    ).sph('gold', -8.6, 45.8, -4.6, 0.9)
+
+
+@obj(9, 4, 66, 6, door=4)
+def mansion(s):  # forty rooms
+    s.box('cream', 0, 24, -36, 66, 24, 24, 0.6).box('silver', 0, 49, -36, 69, 2, 27, 0.6).box(
+        'steel', 0, 54, -38, 58, 4, 20, 1.6
+    )
+    for r, y in enumerate((11, 26, 40)):
+        for i in range(-4, 5):
+            if i == 0 and r == 0 or abs(i) == 1 and r < 2:
+                continue
+            x = i * 14.6
+            s.box('white', x, y, -12, 4.6, 5.2, 0.9, 0.2).box('sky' if (i * 3 + r) % 4 else 'glowc', x, y, -11.2, 3.4, 4, 0.6, 0.1)
+    for x in (-21, -11, 11, 21):
+        s.cyl('white', (x, 0, -5), (x, 33, -5), 2.3, 1.9, 0.3).box('white', x, 33.6, -5, 3, 1, 3, 0.2)
+    s.pri('white', [(-27, 0), (0, 12), (27, 0)], 4, (0, 35, -7), rd=0.5).box('silver', 0, 1, -5, 27, 1, 6, 0.3)
+    doorway(s, 0, -11.6, 'navy', 25, 7.4)
+    s.sph('glowc', 0, 41, -2.6, 2.4)
+
+
+@obj(2, 1, 22, 2)
+def piano(s):
+    s.box('black', 0, 9, -10, 14, 9, 4, 0.8).box('black', 0, 9, -5, 14, 1.4, 3.4, 0.4).box(
+        'white', 0, 10.8, -4.6, 12.6, 0.5, 2.4, 0.1
+    ).box('white', 0, 14.6, -5.8, 4, 2.6, 0.4, 0.1)
+    [s.box('dark', -11 + i * 2, 11.5, -5.6, 0.6, 0.4, 1.2, 0.1) for i in range(12) if i % 7 not in (2, 6)]
+
+
+@obj(1, 1, 24, 2)
+def trophy(s):
+    s.box('wood', 0, 5, -8, 6, 5, 5, 0.4).cyl('gold', (0, 10, -8), (0, 13, -8), 2.6, 1.4, 0.3).cyl(
+        'gold', (0, 13, -8), (0, 20, -8), 2, 4.4, 0.4
+    ).tor('gold', -4.4, 17, -8, 2.2, 0.7, (90, 0, 0)).tor('gold', 4.4, 17, -8, 2.2, 0.7, (90, 0, 0))
+
+
+@obj(2, 1, 32, 1)
+def drawings(s):  # pinned up on a board
+    s.box('tan', 0, 18, -12, 15, 13, 1, 0.3)
+    c = ('sky', 'yellow', 'pink', 'lime', 'orange', 'red', 'mint', 'purple')
+    for i in range(6):
+        x, y, a = -9.6 + i % 3 * 9.6, 24.4 - i // 3 * 12, (-5, 4, 7, 3, -6, 2)[i]
+        s.box('white', x, y, -10.6, 4.1, 4.9, 0.4, 0.1, (0, 0, a)).sph(c[i], x - 1, y + 1, -10.2, 1.9).box(
+            c[i + 2], x + 0.6, y - 2, -10.1, 2.4, 0.9, 0.3, 0.1
+        )
+
+
+@obj(2, 2, 24, 2)
+def tent(s):
+    s.pri('yellow', [(-14, 0), (0, 25), (14, 0)], 12, (0, 0, -15), rd=0.5).pri(
+        'dark', [(-5.4, 0), (0, 18), (5.4, 0)], 0.6, (0, 0, -2.6), rd=0.2
+    ).cap('white', (0, 25.4, -27), (0, 25.4, -3), 1)
+
+
+def _cowf(s, body, patch, lie=False, bow=False):  # facing you; one cell wide, so that she can stand in a gateway
+    y = -6 if lie else 0
+    s.ell(body, 0, 14 + y, -11, 6.8, 6.6, 7).ell(patch, 4, 17 + y, -8, 3.4, 3.4, 4).ell(patch, -5, 13 + y, -9, 2.6, 3.6, 4)
+    for x in (-4, 4):
+        s.cyl(body, (x, 0, -6 if not lie else -3), (x, 9 + y, -7), 1.8, rd=0.3).cyl(
+            'dark', (x, 0, -6 if not lie else -3), (x, 1.8, -6 if not lie else -3), 2, rd=0.2
+        )
+    h = 19 + y
+    s.ell(body, 0, h, -3.4, 4.2, 4.6, 3.6).ell('pink' if not lie else 'silver', 0, h - 3.4, -0.6, 3.2, 2.2, 2.2)
+    s.sph('black', -2, h + 1.4, 0, 0.9).sph('black', 2, h + 1.4, 0, 0.9).ell(patch, 2.6, h + 2.4, -2, 2, 2.4, 2)
+    s.ell(body, -5.6, h + 2.6, -4, 2.2, 1.2, 1).ell(patch, 5.6, h + 2.6, -4, 2.2, 1.2, 1)
+    s.cap('cream', (-2.4, h + 4, -4), (-3.4, h + 7.4, -4.4), 0.9).cap('cream', (2.4, h + 4, -4), (3.4, h + 7.4, -4.4), 0.9)
+    if bow:
+        s.ell('red', -2.6, h - 7, 0.6, 2.4, 1.5, 0.9).ell('red', 2.6, h - 7, 0.6, 2.4, 1.5, 0.9).sph('red', 0, h - 7, 1, 1.1)
+    else:
+        s.sph('gold', 0, h - 7, 0.4, 1.7)
+
+
+@obj(1, 1, 16, 0)
+def cowf(s):
+    _cowf(s, 'white', 'dark')
+
+
+@obj(1, 1, 16, 0)
+def buttons(s):
+    _cowf(s, 'silver', 'grey', True, True)
+
+
+@obj(1, 1, 30, 0)
+def idoor(s):  # a door along a hall
+    s.box('white', 0, 15, -13, 7.6, 15, 1.4, 0.3).box('wood', 0, 14, -12, 6, 13.4, 1, 0.3).box(
+        'brown', 0, 20, -11, 3.8, 4.6, 0.5, 0.2
+    ).box('brown', 0, 8, -11, 3.8, 4.6, 0.5, 0.2).sph('gold', 4.2, 13.4, -10.4, 1)
+    s.box('gold', 0, 26.4, -11, 2.2, 1, 0.5, 0.2)
+
+
+@obj(1, 1, 30, 0)
+def parcel(s):  # landed, not delivered
+    s.box('tan', 0, 5, -8, 6, 4.6, 5, 0.4, (0, 12, 8)).box('red', 0, 5.4, -8, 1, 5, 5.3, 0.2, (0, 12, 8))
+    s.cap('white', (-3, 9, -8), (-6, 20, -9), 0.4).cap('white', (3, 9, -8), (6, 20, -9), 0.4)
+    s.ell('orange', 0, 21, -9, 7.4, 4.4, 5).ell('white', 0, 21.4, -8.6, 2.4, 4.6, 5)
+
+
+@obj(1, 1, 20, 0)
+def fgate(s):  # a farm gate
+    for y in (3, 7, 11, 15):
+        s.cap('silver', (-7, y, -8), (7, y, -8), 0.8)
+    s.cap('silver', (-7, 2, -8), (-7, 17, -8), 1.1).cap('silver', (7, 2, -8), (7, 17, -8), 1.1).cap(
+        'steel', (-6.6, 3, -7.4), (6.6, 15, -7.4), 0.7
+    )
+
+
+@obj(1, 1, 30, 0)
+def tent1(s):  # pitched indoors
+    s.pri('yellow', [(-7.6, 0), (0, 21), (7.6, 0)], 7, (0, 0, -8), rd=0.4).pri(
+        'dark', [(-3.4, 0), (0, 13), (3.4, 0)], 0.5, (0, 0, -0.6), rd=0.2
+    ).cap('white', (0, 21.4, -15), (0, 21.4, -1), 0.8)
+
+
+@obj(4, 1, 34, 2)
+def banner(s):  # hand painted, every year, by the same hand
+    s.cyl('wood', (-29, 0, -8), (-29, 31, -8), 1.3).cyl('wood', (29, 0, -8), (29, 31, -8), 1.3)
+    s.box('white', 0, 21, -8, 28, 6.4, 0.7, 0.2).box('red', 0, 26.6, -7.6, 28, 0.9, 0.7, 0.1).box('red', 0, 15.4, -7.6, 28, 0.9, 0.7, 0.1)
+    for i in range(9):
+        x = -23 + i * 5.7
+        s.box('navy', x, 22.8, -7.1, 1.7 + (i % 3) * 0.3, 1.5, 0.4, 0.1)
+        if i not in (0, 8):
+            s.box('navy', x, 18.8, -7.1, 1.5 + (i * 2 % 3) * 0.3, 1.2, 0.4, 0.1)

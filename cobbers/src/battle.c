@@ -30,6 +30,21 @@ static u8 sim, terr, over, can_flee, last_act, last_pow, spd_opt, handicap, auto
 static int acts, clockt;
 static u32 srnd;
 static const Team *T;
+static Team fitted;
+
+static const Team *match_up(const Team *t) {
+  int lv = 0, top = 0;
+  if (t->you == -99) return t;
+  for (int i = 0; i < 3; i++)
+    if (G.team[i].opal != 255) lv = MAX(lv, G.opal[G.team[i].opal].lv);
+  for (int i = 0; i < t->n; i++) top = MAX(top, t->f[i].lv);
+  int up = MIN(lv + t->you, 60) - top;
+  if (up <= 0) return t;
+  mem_cpy(&fitted, t, sizeof fitted);
+  for (int i = 0; i < t->n; i++) fitted.f[i].lv = (u8)(t->f[i].lv + up);
+  fitted.money = (u16)(t->money + t->money * up / top);
+  return &fitted;
+}
 static EWRAM u8 cbuf[64 * 64], tbuf[6][64 * 64];
 
 static int R(int a, int b) {
@@ -107,7 +122,7 @@ static int team_might(void) {
     while (h && fscanf(h, "%d %d", &i, &v) == 2) m[i & 255] = v;
     if (h) fclose(h);
   }
-  int v = m[T - teams];
+  int v = T >= teams && T < teams + N_TEAMS ? m[T - teams] : -1; // not for a team made up on the spot
   return v < 0 ? T->might : v;
 } // lets the balance test try values without a rebuild
 #else
@@ -1433,15 +1448,15 @@ static void load_foes(const Team *t) {
   }
 }
 
-int battle_sim(int a, int bteam, u32 seed, int *turns) { // team a (or the player's own when a < 0) against bteam
+int battle_sim(int a, const Team *foe, u32 seed, int *turns) { // team a (or the player's own when a < 0) against foe
   sim = 1;
   srnd = seed | 1;
   over = 0;
   acts = 0;
   last_act = 0;
-  terr = back_terrain[teams[bteam].bg];
-  T = &teams[bteam];
-  load_foes(&teams[bteam]);
+  terr = back_terrain[foe->bg];
+  T = foe;
+  load_foes(foe);
   if (a >= 0) {
     Bot keep[3];
     for (int i = 0; i < 3; i++) keep[i] = B[3 + i];
@@ -1463,7 +1478,7 @@ int battle_sim(int a, int bteam, u32 seed, int *turns) { // team a (or the playe
       }
       init_bot(i, c->part, G.opal[c->opal].kind, G.opal[c->opal].lv, G.opal[c->opal].skill, 0, "", 1);
     }
-  int r = run_rules(3, teams[bteam].ai);
+  int r = run_rules(3, foe->ai);
   sim = 0;
   if (turns) *turns = acts;
   return r == 1;
@@ -1729,7 +1744,7 @@ static void rewards(void) {
 
 int battle_start(int id, int may_flee) {
   int mus = music_current();
-  T = &teams[id];
+  T = id == TEAM_RING ? ring_team() : match_up(teams + id);
   terr = back_terrain[T->bg];
   can_flee = (u8)may_flee;
   spd_opt = G.o_speed;

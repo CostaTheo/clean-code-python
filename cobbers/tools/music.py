@@ -266,6 +266,13 @@ def chirp(f0, f1, n, kind='sq', d=8):
     return tone(np.linspace(f0, f1, n), n, kind, d)
 
 
+_m = np.interp(np.arange(17000), [0, 2500, 9000, 17000], [96, 142, 134, 88]) * (1 + 0.012 * np.sin(np.arange(17000) / 900))
+sf(
+    'MOO',
+    lp(lp(tone(_m, 17000, 'saw', 0.3), np.interp(np.arange(17000), [0, 3000, 17000], [0.06, 0.2, 0.1]).mean()), 0.3)
+    * np.interp(np.arange(17000), [0, 1800, 11000, 17000], [0, 1, 0.9, 0]),
+    0.9,
+)
 sf('DOOR', seq(lp(nz(1400), 0.2) * env(1400, 30), lp(nz(1800), 0.12) * env(1800, 24)), 0.8)
 sf('STEPOUT', lp(nz(2200), 0.25) * np.hanning(2200), 0.6)
 sf('ALERT', seq(tone(880, 900, d=6), tone(1320, 2600, d=9)), 0.7)

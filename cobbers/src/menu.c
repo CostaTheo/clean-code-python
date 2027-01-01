@@ -593,6 +593,13 @@ static void quest_story(void) { // page 1: the story so far, and what is in your
   cv_wrap(18, 47, 204, C_TEXT, s->text, 3);
   cv_fill(18, 84, 204, 1, C_EDGE2);
   cv_text(18, 89, C_PALE, "Keepsakes:");
+  if (ring_total()) {
+    char b[24], *q = str_cpy(b, "Show ribbons: ");
+    q = str_num(q, ring_total());
+    q = str_cpy(q, "/");
+    str_num(q, n_rings * 3);
+    cv_right(222, 89, C_GOLD, b);
+  }
   int n = 0, x = 18, y = 101;
   for (int i = 0; i < N_KEYS; i++) {
     if (!FLAG(KEYFLAG + i)) continue;
@@ -614,7 +621,7 @@ static int quest_jobs(int page, int sel) { // the other pages: people who are st
   cv_text(18, 16, C_CYAN, "Odd jobs");
   int n = 0, y = 33, at = -1;
   for (int i = 0; i < n_jobs; i++) {
-    if (!FLAG(jobs[i].from) || FLAG(jobs[i].to)) continue;
+    if (!job_open(i)) continue;
     if (n++ / JOBPP != page) continue;
     int on = (n - 1) % JOBPP == sel;
     if (on) at = i;
@@ -636,7 +643,7 @@ void menu_quest(void) {
   sfx(SFX_OPEN);
   cv_fill(0, 0, 240, 28, 0);
   int n = 0, page = 0, sel = 0, at = -1;
-  for (int i = 0; i < n_jobs; i++) n += FLAG(jobs[i].from) && !FLAG(jobs[i].to);
+  for (int i = 0; i < n_jobs; i++) n += job_open(i);
   int pages = 2 + (n ? (n - 1) / JOBPP : 0);
   u8 was = script_on;
   script_on = 1;
@@ -890,8 +897,8 @@ int travel_menu(void) {
     if (go) {
       go = 0;
       for (int i = 0; i < n; i++) {
-        int x = n > 7 ? 8 + i / 7 * 113 : 64, y = 24 + i % 7 * 17;
-        cv_fill(x, y, 111, 15, i == sel ? C_SEL : C_WIN2);
+        int x = n > 8 ? 8 + i / 8 * 113 : 64, y = 22 + i % 8 * 15;
+        cv_fill(x, y, 111, 14, i == sel ? C_SEL : C_WIN2);
         cv_text(x + 7, y + 3, C_TEXT, travel_name[l[i]]);
       }
       foot("A hop on   B stay");
@@ -899,7 +906,7 @@ int travel_menu(void) {
     }
     mframe();
     int s = nav(sel, n);
-    if (pressed & (K_LEFT | K_RIGHT) && n > 7) s = sel < 7 ? MIN(sel + 7, n - 1) : sel - 7;
+    if (pressed & (K_LEFT | K_RIGHT) && n > 8) s = sel < 8 ? MIN(sel + 8, n - 1) : sel - 8;
     if (s != sel) {
       sel = s;
       go = 1;

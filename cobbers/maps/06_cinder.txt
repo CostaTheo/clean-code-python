@@ -48,11 +48,12 @@ t.B......:........:::......:...:::.....t
 t........:::::::::::::::::::...:::...fft
 t.................:::..........:::.....t
 t...7.......8.....:::....9.....:::.....t
-t..................................X...t
+t..............0...................X...t
 ttttttttttt...........=============:===t
 tttttttttttttttttttttt$=====&======:===t
 tttttttttttttttttttttttttttttttttttttttt
 --
+0 npc steelie down "Foreman Gav" -> rg_smoko
 let = = track
 $ thing carriage if c6_leave..
 & thing loco if c6_leave..

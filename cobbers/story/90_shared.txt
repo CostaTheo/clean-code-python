@@ -262,7 +262,7 @@ job q_post q_post_done "The postie's last three letters" "Nan Beryl, the chip sh
 job q_eye q_eye_done "The Big Pelican's other eye" "A magpie took it north, over the cliffs."
 job q_parcel q_parcel_done "An urgent parcel, two years late" "Mr Lim, Flat Nine, Port Ironbark." port_flat/1
 job q_parcel_done q_whistle_done "Mr Lim's brother" "He went out west. You'll hear him first."
-job cup_b cup_o "The Stoush Club cups" "Bronze, silver, gold and opal." club/K
+job cup_b cup_o "The Stoush Club cups" "Silver opens in chapter 6, gold in 9, opal in 13." club/K
 job q_bottle q_bottle_done "A message in a bottle" "There are three, around Lantern Reef."
 job q_frank q_frank_done "Frank the lyrebird" "Record frogs, a lullaby, and a kettle."
 job q_drop q_drop_done "Professor Pell's drop bear" "Claw marks, teeth marks, a sighting."

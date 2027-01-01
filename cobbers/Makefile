@@ -5,7 +5,7 @@
 # make webplay    -> plays the WebAssembly build from New Game to the last step in node
 CROSS ?= arm-none-eabi-
 PC = src/ppu.c src/plat_pc.c
-SRC = src/sys.c src/gfx.c src/audio.c src/world.c src/script.c src/menu.c src/battle.c src/main.c src/gen/data.c
+SRC = src/sys.c src/gfx.c src/audio.c src/world.c src/script.c src/menu.c src/battle.c src/ring.c src/main.c src/gen/data.c
 HDR = $(wildcard src/*.h) src/gen/ids.h
 GBAFLAGS = -mcpu=arm7tdmi -mtune=arm7tdmi -mthumb -mthumb-interwork -O2 -ffreestanding -fno-strict-aliasing -fomit-frame-pointer -fno-builtin -Wall -Wextra -Wno-unused-function -Wno-misleading-indentation -Wno-unused-parameter
 PCFLAGS = -std=gnu11 -g -O1 -fno-strict-aliasing -Wall -Wextra -Wno-unused-function -Wno-misleading-indentation -Wno-unused-parameter -Dmain=game_main

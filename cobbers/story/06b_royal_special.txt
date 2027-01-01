@@ -636,6 +636,8 @@ script ct_dawn @tr_dine
     biscuit: There's trams, in the Port. {c:Voula} can't get anybody who'll do the nights. | There's two hundred stops. Nobody's ever punched ANYTHING.
     snappa/Mr Punch: Two HUNDRED? | ...I do nights.
     wait 40
+    call mb_hook
+    wait 30
     P: {P}? I finished off that form. I don't think they'd left enough room.
     *: It still says {c:"PROPERTY OF"}. And then, in very wobbly capitals, it says:
     *: {c:"{P}. AND BANJO. AND PRIYA. AND BISCUIT. AND MARNIE. AND MR PUNCH. AND STUB. AND IT GOES BOTH WAYS."} | It goes on over the back.
@@ -704,5 +706,5 @@ team ct_s1 "Triangle Player" bg=carriage lv=22 ai=2 money=480 : PIP, GLIDA^-1
 team ct_s2 "Insomniac" bg=carriage lv=22 ai=2 money=480 : JUMBUCK, JUMBUCK, JUMBUCK
   lose "That's very... that's very soothing."
 team ct_s3 "Ordinary Passenger" bg=carriage lv=23 ai=3 money=600 : CRESTA@guard, STINGA@guard^-1
-  lose "I've been MADE! I mean, I've been made very TIRED, by this ordinary journey!"
+  lose "I've been MADE! I mean, I've been made TIRED!"
 team w_roof "FLUTTA" bg=roof lv=21 ai=1 money=120 : FLUTTA, FLUTTA^-2

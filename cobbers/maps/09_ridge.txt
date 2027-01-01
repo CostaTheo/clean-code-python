@@ -24,7 +24,7 @@ y......v.........v...::::........................y
 yy...................::::...7..fffffffffffffff...y
 y....................::::......n.............n...y
 yy.............I.....::::......n.L..W..R..U..n...y
-y...v................::::......n.............n...y
+y...v................::::...$..n.............n...y
 yy........v........F.::::..........E..N....0.n...y
 yy...................::A:...,,....Y.....j..k.n..yy
 yy...................::::......n.............n..yy
@@ -34,6 +34,7 @@ yy...........Z.......::::........................y
 yy...y...y.yy..yyy.y.:S::.yyyy.yy...yy..y...yy..yy
 yyyyyyyyyyyyyyyyyyyy.::::.yyyyyyyyyyyyyyyyyyyyyyyy
 --
+$ npc gent down "Candle Clive" -> rg_candle
 alt c12_end deadtree>gum earth>grass dry>grass spinifex>wattle tallr>tall crack>flower bloom=9 weather=none
 let v = mound
 let h = headframe

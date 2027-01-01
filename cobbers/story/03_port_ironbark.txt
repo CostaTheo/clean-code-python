@@ -82,7 +82,9 @@ script c3_priya @port_c
   end
 
 script c3_desk @tower1
-  if step < c3_tour
+  if flag mp3 and !flag mp_done
+    call mp_denise
+  elif step < c3_tour
     clerk: Welcome to Halcyon. Tours leave on the hour. It isn't the hour.
   elif step = c3_tour
     clerk: Welcome to Halcyon! Please take a sticker. I'm afraid today's tour is...
@@ -636,4 +638,4 @@ team cup_o1 "The Understudy" cast=punk bg=show lv=42 ai=3 money=300 tune=6 : COI
 team cup_o2 "Two-Hat Tilly" cast=girl bg=show lv=43 ai=3 money=300 tune=7 : DIPPA@ace, EIGHTBALL@show, REDDA@show
   lose "I've still got the other hat."
 team cup_o3 "The Cabinet Maker" cast=gent bg=show lv=44 ai=3 money=500 tune=8 : WARDEN@ace, DIPPA@ace, THYLEO@ace
-  lose "I built that cabinet, you know. Never thought I'd see it opened."
+  lose "I built that cabinet. It's never been OPENED."

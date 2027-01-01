@@ -586,7 +586,7 @@ def main():
         D,
         'Team teams[]',
         [
-            '{%s,%d,%d,%d,%d,%d,%d,%d,%d,{%s},%s,%s}'
+            '{%s,%d,%d,%d,%d,%d,%d,%d,%d,%d,{%s},%s,%s}'
             % (
                 cs(t['name']),
                 K.CID.get(t['opt'].get('cast', '*'), 0),
@@ -596,6 +596,7 @@ def main():
                 int(t['opt'].get('ai', 1)),
                 int(t['opt'].get('tune', 0)),
                 int(t['opt'].get('might', 100)) * bal.get(t['id'], 100) // 100,
+                int(t['opt'].get('you', -99)),
                 int(t['opt'].get('money', 0)),
                 ','.join('{%d,%d,{%s}}' % (f['opal'], f['lv'], ','.join(map(str, f['part']))) for f in t['f']),
                 cs(t['lose']) if t['lose'] else '0',
@@ -604,6 +605,32 @@ def main():
             for t in K.TEAMS
         ],
     )
+    who = [(w, r) for r in K.RINGS for w in r['who']]
+    arr(
+        D,
+        'RingWho ring_who[]',
+        ['{%s,%s,%s,%d}' % (cs(q[0]), cs(q[1]), cs(q[2]), K.CID[c]) for (c, q, _), _ in who] or ['{0}'],
+    )
+    arr(
+        D,
+        'Ring rings[]',
+        [
+            '{%s,%d,%d,%d,%d,{%s},%d,%d}'
+            % (
+                cs(r['name']),
+                K.BACKID[r['opt']['bg']],
+                K.SONGID[r['opt'].get('music', 'show')],
+                len(r['pool']),
+                len(r['who']),
+                ','.join(map(str, r['pool'])),
+                r['prize'],
+                [x[1] for x in who].index(r),
+            )
+            for r in K.RINGS
+        ]
+        or ['{0}'],
+    )
+    D.write('const int n_rings = %d;\n' % len(K.RINGS))
     shops = []
     for s in K.SHOPS:
         it = []
@@ -673,6 +700,8 @@ def main():
             N_SONGS=len(G),
             N_FLAGS=len(K.FLAGS),
             KEYFLAG=1,
+            OPAL_SHOW=K.OPALID['show'],
+            OPAL_ACE=K.OPALID['ace'],
             START_MAP=st[0],
             START_X=st[1],
             START_Y=st[2],
