@@ -313,15 +313,19 @@ def layout(m):
             if nm in objs.OBJ: obs.append([nm, x, y])
             else: err(m['ctx'], 'no object for', c, nm)
             if on: cells[y, x] = on; pend.pop()
+    B = 2 if x2 else 1      # on doubled maps, decide for whole 2x2 blocks
     for _ in range(3):      # ground under objects and markers follows its surroundings
-        nxt = []
-        for x, y in pend:
-            v = [cells[b, a] for a, b in ((x - 1, y), (x + 1, y), (x, y + 1), (x, y - 1)) if 0 <= a < w and 0 <= b < h and cells[b, a] and cells[b, a] not in ('water', 'boards') and not cells[b, a].startswith(('conv', 'curr'))]
-            nb = sum(0 <= a < w and 0 <= b < h and cells[b, a] == 'boards' for a, b in ((x - 1, y), (x + 1, y), (x, y + 1), (x, y - 1)))
-            if (x, y) in wild and v: v = [a for a in v if a in WILD and a != T['path']] or [T['base']]
-            if nb >= 3 or (nb == 2 and not v): cells[y, x] = 'boards'
-            elif v: cells[y, x] = max(sorted(set(v)), key=v.count)
-            else: nxt.append((x, y))
+        nxt = []; new = {}
+        for bx, by in dict.fromkeys((x // B, y // B) for x, y in pend):
+            at = lambda a, b: cells[b * B, a * B] if 0 <= a * B < w and 0 <= b * B < h else None
+            own = [(x, y) for y in range(by * B, by * B + B) for x in range(bx * B, bx * B + B) if cells[y, x] is None and not walls[y, x] and not void[y, x]]
+            ex, ey = bx * B + B >= w, by * B + B >= h; near = [t for t in (at(bx - 1 if bx else 1, by), at(bx - 1 if ex else bx + 1, by), at(bx, by - 1 if ey else by + 1), at(bx, by - 1 if by else 1)) if t]; nb = near.count('boards'); v = [t for t in near if t not in ('water', 'boards') and not t.startswith(('conv', 'curr'))]
+            if v and any(c in wild for c in own): v = [a for a in v if a in WILD and a != T['path']] or [T['base']]
+            if nb >= 3 or (nb == 2 and not v): t = 'boards'
+            elif v: k = max(map(v.count, v)); t = sorted((t for t in set(v) if v.count(t) == k), key=lambda t: ((t == T['base']) == (k > 1), t))[0]      # one road cell next door doesn't make it a road; two do
+            else: nxt += own; continue
+            for x, y in own: new[x, y] = t
+        for (x, y), t in new.items(): cells[y, x] = t
         pend = nxt
     for x, y in pend: cells[y, x] = T['base']
     return T, cells, walls, void, attr, obs, dec, marks

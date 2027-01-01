@@ -293,6 +293,24 @@ def ghosthouse(s):     # the Haunted Mine ride
     s.box('purple', 0, 19, -24, 37, 19, 20, .6).box('dark', 0, 40, -24, 39, 2.4, 22, .6).box('black', 0, 10, -3.6, 9, 11, 1.4, 1).box('black', 0, 44, -4, 24, 7, 1.4, 1).box('lime', 0, 44, -2.4, 21, 1, .5, .2)
     for x in (-24, 24): s.ell('white', x, 24, -3, 7, 9, 2).ell('black', x - 2.4, 26, -1, 1.4, 2, .8).ell('black', x + 2.4, 26, -1, 1.4, 2, .8).ell('black', x, 20, -1, 1.6, 2.4, .8).box('white', x, 14, -3, 7, 3, 1.6, 1)
     for x in (-14, -5, 5, 14): s.cap('white', (x, 40, -2), (x, 33, -2), 2, .5)
+@obj(2, 2, 66, 8)
+def bigtap(s):     # the Big Tap, pride of nowhere in particular
+    s.box('sand', 0, 2, -15, 15, 2, 13, 1).cyl('silver', (0, 3, -16), (0, 40, -16), 6.5, rd=1).cap('silver', (0, 38, -16), (17, 38, -12), 6.4).cap('silver', (17, 38, -12), (17, 26, -10), 6, 5.4).cyl('grey', (17, 23, -10), (17, 26, -10), 6.6, rd=.6)
+    s.cyl('silver', (0, 42, -16), (0, 52, -16), 3, rd=.5).cap('red', (-11, 54, -16), (11, 54, -16), 3).cap('red', (0, 54, -24), (0, 54, -8), 3).sph('gold', 0, 56, -16, 3)
+@obj(1, 1, 62, 8)
+def pole(s):     # telegraph pole
+    s.cyl('wood', (0, 0, -8), (0, 58, -8), 2, 1.5, .4).box('wood', 0, 50, -7.4, 11, 1.3, 1.3, .3).box('wood', 0, 42, -7.4, 8, 1.1, 1.1, .3); [s.cyl('white', (x, 51, -7.4), (x, 55, -7.4), 1.3, rd=.3) for x in (-9, -3.5, 3.5, 9)]
+@obj(2, 1, 30, 4)
+def well(s):
+    s.cyl('rock', (0, 0, -9), (0, 11, -9), 12, 12, 1).cyl('black', (0, 10.4, -9), (0, 11.4, -9), 9, rd=.1).cap('wood', (-12, 0, -9), (-12, 27, -9), 1.4).cap('wood', (12, 0, -9), (12, 27, -9), 1.4).pri('rust', [(-9, 0), (0, 7), (9, 0)], 15, (0, 26, -9), (0, 90, 0), rd=.4).cap('wood', (-12, 21, -9), (12, 21, -9), 1)
+@obj(2, 2, 118, 2)
+def mast(s):     # the nurse's old radio mast
+    P = [(-9, -6), (9, -6), (0, -24)]
+    for x, z in P: s.cap('red', (x, 0, z), (x * .1, 108, -13), 1.3, .8)
+    for i, y in enumerate(range(8, 104, 12)):
+        k = 1 - y / 118; Q = [(x * k, z * k - 13 * (1 - k)) for x, z in P]
+        for (a, b), (c, d) in zip(Q, Q[1:] + Q[:1]): s.cap('white' if i % 2 else 'red', (a, y, b), (c, y + 6, d), .8)
+    s.sph('glowr', 0, 110, -13, 3).box('steel', 0, 5, -14, 6, 5, 4, .6)
 @obj(4, 3, 40, 6)
 def harvester(s):     # Halcyon's tree harvester
     s.box('dark', -15, 6, -22, 7, 6, 21, 3).box('dark', 15, 6, -22, 7, 6, 21, 3).box('orange', 0, 18, -24, 20, 8, 17, 1.5).box('white', 5, 32, -28, 10, 8, 10, 1).box('sky', 5, 33, -17.6, 8, 5, .8, .3).box('black', 0, 13, -6.6, 19, 1.4, .8, .2)

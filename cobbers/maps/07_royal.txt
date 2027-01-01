@@ -51,7 +51,7 @@ O obj stall2
 N obj stall
 R obj stall2
 X npc shazza left "Shazza" if c7_leave.. -> c7_shazza
-X link dry1/S if c8_start..
+X link tap/S if c8_start..
 M npc mc down "Announcer" -> c7_mc
 1 npc voula up hidden if =c7_start
 1 npc voula down if c7_r1..c7_final : Forty trams, forty drivers, and one thermos. We're ready.

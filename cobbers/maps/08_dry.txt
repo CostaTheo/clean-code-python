@@ -1,0 +1,236 @@
+map tap "The Last Tap" theme=outback music=outback been=tap enter=c8_arrive
+yyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyy
+yy.y.yy.y...yyyy.yyyyyyyy.y.yyy.y..y.y..yy.y.yyy
+yy............................................yy
+y.............................................yy
+yy.............................................y
+yy.............................................y
+y..................d........b.......b.........yy
+yy.......b....................................yy
+yy.........................................d..yy
+yy....z........................................y
+y..............................................y
+yy.......................F....................yy
+yy.........i..................................yy
+yy....V........K.......T.........H.......u.....y
+yy........^^^^^^^^^^^............:.............y
+yy........^^^^^^^^^^^.....1..e...:....3.......yy
+yy.......2....::.................:............yy
+..............::.................:..............
+W===============================================
+W===============================================
+W===============================================
+................................................
+yy...d...........C..Z...........X..............y
+y............Q....................R.........g.yy
+yy....4........................S...............y
+yy......................5......................y
+y......................................6......yy
+y..,,,,.........d.............................yy
+yy..,,,.............,,,.......b..........,,....y
+y..............................................y
+yy.y.y....yyyy....yyy....y.y...yy.yy....y.yyyyyy
+yyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyy
+--
+W exit dry1/E if c8_emus..
+W block if ..c8_emus : That's the highway west. Shazza's got the keys, and a bad look on her face.
+K door servo tap_in/A
+H door house_green : The Last Tap Motel. {c:"VACANCY. VACANCY. VACANCY."}
+T look bigtap : {c:"THE BIG TAP. The largest tap in the Southern Hemisphere."} There's a smaller sign underneath. {c:"Not connected to anything."} || c12_end: It's dripping. There's a queue of people who've come to watch it drip.
+V obj windmill
+R obj roadtrain
+S spot
+Z spot
+X npc shazza down "Shazza" -> c8_shazza
+X link royal/X
+C npc clerk down "Coach driver" -> coach
+Q sign phone -> phone
+1 npc oldie right look "Old Whistler" -> sq_whistle
+2 stoush worker right c8_r1 "Truckie Trev" : I've been driving since Saturday. I don't know WHICH Saturday. || I'd better get on. I'm hauling forty tonnes of ice. I'm hauling thirty tonnes of ice.
+3 npc tourist left "Tourist" : We came to see the Big Tap. It's a tap. It's big. I'm not sure what else I was expecting. || c12_end: It DRIPPED! We got a PHOTO of it DRIPPING!
+4 stoush surfer right c8_r2 "Around-Australia Ian" : I'm walking around Australia, for charity. I set off from here eleven months ago. || It's very big. Nobody warned me how big it is.
+5 npc drover up "Water Carter" : We used to fill up at Mercy Well. Sweetest water in the country. Now we cart it in from six hundred k's away, and it tastes of truck.
+6 stray w_slinka2
+F npc whiska right "???" if -fl1 -> flick_1
+
+map tap_in "The Last Tap" theme=shopin music=shop
+##################
+##################
+##################
+#f.f.s...h.h.....#
+#............B.b.#
+#...K............#
+#nnnnnn..........#
+#................#
+#................#
+#..t....t....1...#
+#..k....k........#
+#...............a#
+########AA########
+--
+A exit tap/K
+K npc lady down "Last Tap Lil" -> tapshop
+B look bed -> rest_bed
+1 npc worker left "Truckie" : I drove past Mercy Well the other night. There's a light on. | There's nobody IN Mercy Well.
+
+map dry1 "Highway One and Only" theme=outback music=outback x2
+yyyyyyyyyyyyyyyyyyyyyyyyyyyyyy
+yy..y...y.......y..y.y..yyyyyy
+yy..........................yy
+y........g........a.........yy
+yy...........,,,,.......7...yy
+y....1.....P..,,,...V.z.....yy
+.....2........................
+W====5G======================E
+W====6=======================E
+.....3...........9............
+yy...4......8........,,,....yy
+y.........,,,...b.....,,..F.yy
+yy.o....d....................y
+yy..yy..yy.y....y..yy.yy..yy.y
+yyyyyyyyyyyyyyyyyyyyyyyyyyyyyy
+--
+W exit dry2/E if c8_poles..
+W block if ..c8_poles : There's an emu in the way. There are forty emus in the way.
+E exit tap/W
+G npc major right fixed "Sergeant" if c8_emus.. -> c8_emus
+1 npc major right fixed "Private" : *SIR. NO COMMENT, SIR.*
+2 npc major right fixed "Private" : *SIR. THERE IS SAND IN MY EVERYTHING, SIR.*
+3 npc major right fixed "Private" : *SIR. IS IT SNACK TIME, SIR?*
+4 npc major right fixed "Corporal" : *NINETEEN YEARS. I'VE STILL GOT MY SHINY BOOTS ON.*
+5 npc major right fixed "Private" if ..c8_poles : *HALT.*
+6 npc major right fixed "Private" if ..c8_poles : *HALT. (HE SAID IT FIRST. I'M ONLY BACKING HIM UP.)*
+7 stoush digger down c8_r3 "Prospector Pat" : Forty years I've been looking for opal. Forty years! And this morning, one walked up and asked me for directions. || It was VERY polite.
+8 stoush guard up c8_g1 "Halcyon Patrol" : Halt! In the name of... have you got any water? || You didn't see us. We were never here. Please tell somebody that we're here.
+9 stray w_spitta
+V obj windmill
+P stray w_howla2
+F npc whiska left "???" if +fl1 -fl2 -> flick_2
+
+map dry2 "The Dust" theme=outback music=outback x2 weather=dust enter=c8_dust
+yyyyyyyyyyy.NN.yyyyyyyyyyy
+yy.y...y........y...y.y..y
+yy.......................y
+yy.......................y
+yy......z....p...p.....J.y
+y..g.....................y
+y...................p....y
+y.....5.....F...........yy
+y.......L.....,,,.......yy
+y...I....p.......p...4...y
+yy...........p...........y
+y.....p...............o..y
+yy........b......b.......y
+yy............d.....z....y
+yy..p....3..............yy
+y....,,..........p........
+y.............p........p.E
+yy.....p............p....E
+y..k.......p......,,,.....
+y.....................a..y
+y..yyyy......yyyy.yy....yy
+yyyyyyyyyyyyyyyyyyyyyyyyyy
+--
+let p = pole
+E exit dry1/W
+N exit mercy/S
+3 stray w_patrol
+4 stray w_coila
+5 stoush lady down c8_r4 "Snake Lady Sal" : Don't move. There's a snake on your boot. He's mine. He's called Gerald. || Gerald says you've got lovely ankles.
+L look sign : {c:"MERCY WELL 2 KM. HOT SCONES."} Somebody's dusted it.
+I item scrap:45
+J item part:SPITTA.l
+F npc whiska down "???" if +fl2 -fl3 -> flick_3
+
+map mercy "Mercy Well" theme=outback music=sad enter=c8_mercy been=mercy
+dddddddddddddddddddddddddddddddddddddddddddddd
+ddddd..dd..d..d....ddd.dddddd.d.dd..ddd.dddddd
+dd...........................................d
+d............................................d
+d............................................d
+d...................d.........a....b........dd
+d............................................d
+dd..........................................dd
+d...W........................................d
+dd....P....................................Tdd
+dd..................................fffffff.dd
+dd...........................................d
+dd..........................................dd
+d.......C......D...............B.......U....dd
+dd......:......:.....V.........:.......:....dd
+d.......:......:...lM^^^^^l....:.......:....dd
+dd..::::::::::::::::^^^^^^::::::::::::::::...d
+d...::::::::::::::::^^^^^^::::::::::::::::...d
+d...........i.......^^^^^^...........H......dd
+dd...................::::..........9...K.....d
+d.................e..::::..e.................d
+dd....,,,............::::...................dd
+d....................::::...................dd
+d....................::::...................dd
+dd..........L........::::........N...........d
+dd...................::::..F.............b...d
+dd.....b.............::X:...................dd
+dd................Q..::::...,,...............d
+d..dd.d...d...ddd..d.::::..d.d.......ddd.dd.dd
+dddddddddddddddddddd..SS..dddddddddddddddddddd
+--
+S exit dry2/N
+V look well -> mercy_well
+C door shed mercy_clinic/A
+D door house_blue : The chairs are all up on the tables. There's a note on the door. {c:"Gone to the coast. Back when it rains."} || c12_end: The note's been crossed out. {c:"BACK. IT RAINED."}
+B door hall : {c:"MERCY WELL SOCIAL CLUB. BINGO CANCELLED DUE TO NO ONE."} || c12_end: {c:"BINGO TONIGHT."}
+U door house_green mercy_home/A
+L door house_red : All the curtains are shut. Somebody's watered the pot plant.
+N door house_green : There's a kid's bike on the porch. The tyres have gone flat.
+W obj mast
+P npc priya down if c8_mast..c9_start -> c8_mast
+M npc mac right if ..c8_kettle -> c8_mac
+M npc mac left hidden if c8_kettle..c8_mast
+K npc kettlec left "Kettle" hidden if =c8_raid
+H npc guard right "Collector" if =c8_raid -> c8_raid
+9 npc guard right "Keith" if =c8_raid : I only push the button.
+X npc shazza up "Shazza" if c8_leave.. -> c8_leave
+X link ridge/S if c9_start..
+T obj tank
+Q sign : {c:"MERCY WELL. POPULATION:"} The number's been scraped off. Somebody's chalked in a {c:"1"}. || c8_leave: {c:"MERCY WELL. POPULATION:"} Somebody's rubbed out the "1", and written {c:"BACK SOON"}. || c12_end: {c:"MERCY WELL. POPULATION: 31, AND A KETTLE."}
+F npc whiska up "???" if +fl3 -fl4 -> flick_4
+
+map mercy_home "The Last House" theme=homeb music=hum
+##############
+##############
+##############
+#f.s.h...B..W#
+#............#
+#............#
+#.....K......#
+#..T.....M...#
+#..k.........#
+#........o..l#
+#............#
+######AA######
+--
+A exit mercy/U
+K npc kettlec down "Kettle" if ..c8_mast -> c8_kettle
+M npc mac left hidden
+T look table -> mercy_kitchen
+W look plant -> mercy_wall
+B look bed -> rest_bed
+
+map mercy_clinic "The Clinic" theme=lab music=sad
+##################
+##################
+##################
+#.............R..#
+#.b..b..b........#
+#................#
+#...........d....#
+#................#
+#................#
+#.b..b..E.......I#
+#................#
+########AA########
+--
+A exit mercy/C
+E look bed -> mercy_bed
+R look shelf -> mercy_roster
+I item part:KETTLE.r

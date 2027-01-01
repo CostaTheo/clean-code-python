@@ -75,6 +75,7 @@ stop "Lantern Reef" reef/Z been_reef
 stop "Fernhollow" fern/Z been_fern
 stop "Cinder Creek" cinder/Z been_cinder
 stop "Royal Showgrounds" royal/Z been_royal
+stop "The Last Tap" tap/Z been_tap
 
 // ---------- credits ----------
 credits

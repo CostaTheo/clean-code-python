@@ -498,14 +498,14 @@ script c7_shazza @royal
       pic off
       step c8_start
       chapter 8
-      warp dry1/S
+      warp tap/S
     end
   else
     shazza: Doreen's fuelled up. Want to go back out?
     ask Ride to the Big Dry | Not now
     if 1
       sfx horn
-      warp dry1/S
+      warp tap/S
     end
   end
 

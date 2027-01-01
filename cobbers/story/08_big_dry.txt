@@ -1,0 +1,439 @@
+chapter 8 "The Big Dry"
+step c8_start "Priya needs something tall to put her aerial on. Ask Shazza." tap/X
+step c8_emus "There's something across the highway, to the west." dry1/G
+step c8_poles "Doreen can't do sand. Follow the telegraph poles to Mercy Well." mercy/M
+step c8_kettle "There's a light on in the last house, at the east end of Mercy Well." mercy_home/K
+step c8_raid "Halcyon's come for Kettle! They're out the front." mercy/H
+step c8_mast "Priya's at the radio mast, behind the clinic." mercy/P
+step c8_leave "Shazza's waiting at the south end of town." mercy/X
+
+script c8_arrive @tap
+  if step = c8_start and !flag tap_in
+    flag tap_in
+    *: It's forty-four degrees in the shade, and there isn't any shade.
+    biscuit: Somebody has to be in charge, so I've made a list of everything that could go wrong. | It's just the word "desert".
+    majorc: Eyes front! Necks up! We march at DAWN!
+    marnie: It's two in the afternoon.
+    majorc: Then we're LATE!
+    priya: I've still got it. It's tiny, but I've got it. I just can't tell where it's coming FROM. I need to be higher up.
+    *: There's a gap next to you, about the size of {C}. You keep leaving room for it.
+  end
+
+script c8_shazza @tap
+  if step = c8_start
+    shazza: Welcome to the {c:Last Tap}. Last pies, last shade, last toilet. After this, it's just weather.
+    priya: Is there anything really TALL out here? I mean a mast. If I can get my aerial up a mast, I can find out which way {C}'s gone.
+    *: Shazza stops wiping the windscreen.
+    shazza: There's the one. It's the old nurse's radio. Out at {c:Mercy Well}.
+    me: Can you take us there?
+    shazza: I'll take you anywhere you like, mate. I don't go there.
+    me: Why not?
+    shazza: Bad road.
+    *: She goes back to wiping the windscreen. It's already very clean.
+    biscuit: I don't think it's about the road.
+    wait 30
+    shazza: ...Tell you what. I've got a ribbon. {c:Road Ribbon}. I've never given it out. Nobody's ever come this far to ask. | You beat me, and I'll drive you to the front gate. | You won't beat me.
+    ask You're on | Not yet
+    if 1
+      battle c8_shazza
+      shazza: ...Huh.
+      give key roadr
+      shazza: Right, then. I said I would. | Get in.
+      fade out 24
+      sfx horn
+      music sad
+      wait 20
+      pic road
+      *: She doesn't say anything for forty kilometres.
+      shazza: I was there, you know. At the Well. On the last day.
+      shazza: I'd only had my truck licence a month. I had the last truck out. There was room for six in the back, and she got six in the back. She carried the last one. She did up the tailgate, and I said, "Hop up the front, love. There's a seat."
+      shazza: And she said, "There's one more house. I'll be two minutes. Don't wait for me, or you'll cook the engine." | And she hit the side of the truck, twice. You know. Like you do.
+      wait 50
+      shazza sad: So I went.
+      wait 50
+      shazza: I've been carting water ever since. I reckoned, if there'd only been one more truck. | That's eight years. I've never once been back to look.
+      marnie: Two taps means "they're safe. Go." I've done it a thousand times. | You don't do the two taps unless you mean it. You did it right, love.
+      wait 50
+      shazza: ...Flamin' dust. Gets in everywhere.
+      pic off
+      step c8_emus
+      warp dry1/E left
+      majorc: HALT! Driver, stop the VEHICLE!
+      shazza: I've STOPPED, mate. There are FORTY of them.
+    end
+  elif step < c9_start
+    shazza: Doreen's having a lie down. So's the road.
+  elif step < c12_end
+    shazza: Glimmer Ridge? Hop up. It's on the way to everywhere, if you go the long way.
+    ask Ride to Glimmer Ridge | Not now
+    if 1
+      sfx horn
+      warp ridge/S
+    end
+  else
+    shazza happy: It's MUD! I've been stuck for three days! I've never been so HAPPY! | Want a push? I mean, could I get a push?
+    ask Ride to Glimmer Ridge | Not now
+    if 1
+      sfx horn
+      warp ridge/S
+    end
+  end
+
+// ---- the Second Battalion ----
+script c8_emus @dry1
+  if step = c8_emus
+    *: Emu Cobbers, shoulder to shoulder, right across the highway. The sun's bleached them nearly white. Not one of them is out of line.
+    major/Sergeant: *HALT. WHO GOES THERE.*
+    majorc: Sergeant.
+    major/Sergeant: *...SIR?*
+    majorc: That's the Second Battalion. They told me they'd been RETIRED. They told me there was a farm.
+    biscuit: There's always a farm.
+    majorc: Report, Sergeant.
+    major/Sergeant: *Sir. Nineteen years, sir. They drove us out here, and said to hold this road until we were relieved, sir.* | *Nobody came, sir.*
+    wait 30
+    major/Sergeant: *There have been trucks, sir. At night. They go west, full of little lights, and they come back dark. We did not like it, sir. So we stopped letting them through.*
+    majorc: On whose orders?
+    major/Sergeant: *On ours, sir.*
+    *: Major doesn't say anything for a while. His neck does something complicated.
+    majorc: In sixty-one years, that is the finest thing I have ever heard.
+    major/Sergeant: *We cannot let you pass without a challenge, sir. It's regulations.*
+    majorc: Quite right. I'd have been ashamed of you. | Team! You heard the emu!
+    battle c8_emus
+    major/Sergeant: *PASS, FRIEND.*
+    majorc: Battalion! You are RELIEVED. | And I am sorry that it took so long.
+    major/Sergeant: *Permission to go on standing here anyway, sir? We've got quite good at it.*
+    majorc: Granted.
+    sfx clank
+    shake 20
+    *: Forty necks salute at once. It sounds like a deckchair factory falling down the stairs.
+    flag emus_ok
+    step c8_poles
+    shazza: Road stops just past here. It's under that big dune. Doreen doesn't do sand. | It's four k's, straight on. Follow the {c:telegraph poles}. If you can't see the next pole, don't you move till you can. I mean it.
+    me: Will you be all right?
+    shazza: I'll be right here. | I'm going to wait, this time.
+  elif step < c12_end
+    major/Sergeant: *Road is clear, friend. Nothing has come through except you, and a hat.*
+  else
+    major/Sergeant: *It is RAINING on us. Permission to enjoy it?* | majorc: ENJOY IT AT ONCE!
+  end
+
+script c8_dust @dry2
+  if step = c8_poles and !flag dust_in
+    flag dust_in
+    *: The wind comes up, and the whole sky turns the colour of rust.
+    banjo: I can't see my feet! Has anybody seen my FEET?
+    biscuit: Hold on to each other. From pole to pole. I'll go first. | I can't believe I said that.
+  end
+
+// ---- Mercy Well ----
+script c8_mercy @mercy
+  if step = c8_poles and !flag mercy_in
+    flag mercy_in
+    *: The wind drops. It isn't a scary town. That's the odd thing about it. It's very tidy.
+    *: All the curtains are shut, and all the chairs are up on the tables. Somebody's swept the front steps.
+    *: There's a sign, with the number scraped off. {c:"MERCY WELL. POPULATION:"} Under it, in chalk, somebody's written {c:"1"}.
+    biscuit: One WHAT?
+    priya: There's somebody sitting on the well.
+  end
+
+script c8_mac @mercy
+  if step = c8_poles
+    mac: I thought you'd come. I thought, if they've got any sense, they'll want something tall.
+    wait 24
+    mac: I was going to have the mast fixed for you. I got halfway up. | I'm not very good at heights, either.
+    me: How long have you been out here?
+    mac: Four days. I walked.
+    stripec: *He walked most of it. I carried the rest.*
+    wait 40
+    mac sad: It was three seconds. I've counted them. It's quite a long time, three seconds. You could do nearly anything.
+    *: Nobody says anything.
+    mac: You can yell at me. I'd rather you did. I've been practising what you'd say.
+    ask (Yell at him) | (Sit down next to him)
+    if 1
+      me angry: You had your HAND on it! It was RIGHT THERE! I thought you'd... I thought...
+      *: You run out. It turns out that you weren't really angry. It turns out that it was the other thing.
+    else
+      *: You sit down next to him. The stones are hot. You can hear the wind going round and round in the bottom of the well.
+    end
+    me sad: I had hold of {C}'s hand, Mac. I had HOLD of it. And I didn't know what to do, either.
+    wait 40
+    mac: Voss said that she'd put Stripe on the truck. I thought, if I pull it, I lose him. And if I don't, you lose {C}. And I just stood there, trying to make it come out even.
+    biscuit: Excuse me. | I froze, too. On the belt, in that mill. I was no use to anybody. And then somebody asked me where I'd start.
+    mac: Where did you start?
+    biscuit: With the first one.
+    *: Mac thinks about that for quite a while.
+    mac: I'd like to help you get {C} back. | Please.
+    me: You drop your right, you know. When you're sad.
+    mac: ...Do I?
+    me: Everybody does.
+    wait 30
+    *: He nearly smiles. He's a bit out of practice.
+    stripec: *There is a light on, in the last house. Somebody in there is singing.*
+    hide M
+    step c8_kettle
+  end
+
+script c8_kettle @mercy_home
+  if step = c8_kettle
+    kettlec: There you are! I won't be a tick. I've only got to warm the pot. | Wipe your feet, please. It's been a bit dusty.
+    biscuit: Hello. Are you... all right?
+    kettlec: I'm lovely, thank you, dear. I'm {c:Kettle}. I do for the nurse. | She's just popped out. She had six to get on the truck, and then the one more house. She'll be wanting her tea.
+    *: There's a calendar on the wall. It stops, eight years ago. Somebody's kept on going in pencil. Small, neat ticks, all the way across the wallpaper, and round the corner, and behind the door.
+    show M
+    kettlec: Oh, now. You're a Halloran. You've got the chin. | Didn't you use to be SMALLER?
+    mac: Kettle? | I had a blue cup. It had a duck on it.
+    kettlec: You did. You threw it at the Premier.
+    *: She opens a cupboard. There's the cup, with the duck. There isn't a speck of dust on it.
+    wait 50
+    kettlec: She hasn't popped out, has she, love?
+    mac sad: No.
+    wait 30
+    kettlec: No. | I did think it was a long two minutes.
+    wait 60
+    kettlec: She left something. "If I'm late," she said, "and ONLY if I'm late." I didn't like to play it. I thought I'd be rushing her. | But I think we can say that she's late.
+    *: It's a cassette. There's a label on it, in biro. {c:"FOR MY TWO HOPELESS BOYS."}
+    sfx switch
+    music hum
+    pic well
+    edie: *Is this thing... Right. It's going. Hello, possum! It's Mum. It's day eleven, and I've got sand in my sandwiches.*
+    edie: *If you're listening to this, I've been held up. So I'll be quick. Mac. Eat something green. Be nice to your father. He can't help it.*
+    edie: *Sterling. You've rung me nine times today, and you've told me nine different ways you're going to fix it. I know you will, love. You'd fix the sky, if you could find a ladder.*
+    edie: *But here's what I've learned, from nineteen years of sitting on the ends of beds. You can't fix people from the doorway. You've got to go in, and sit down, and say, {g:"What do you need, love?"}* | *And then, and this is the bit you're rotten at, you've got to SHUT UP, till they've told you.*
+    edie: *That's it. That's the whole job. You ask, and then you wait.*
+    edie: *Right! That's the truck. Two taps. Kettle, put the pot on! I'll be two minutes!*
+    sfx switch
+    pic off
+    music off
+    wait 60
+    *: For a long time, nobody says anything at all.
+    mac sad: He's never heard it. He doesn't even know that there IS one.
+    wait 30
+    mac: He was going to ask, you know. {C} told him to, and he was going to DO it. I saw his face.
+    me: Then maybe he still could.
+    mac: Yeah. | I'm going to make him listen to this. I don't care if I have to sit on him.
+    give key tape
+    kettlec: Then you'll want her scarf, as well. It gets cold, out there, at the end of a thing.
+    give key scarf
+    sfx engine
+    shake 30
+    *: There's a truck outside. Somebody's reversing it over the letterbox.
+    stripec: *Halcyon.*
+    hide M
+    step c8_raid
+    music map
+  elif step < c8_mast
+    kettlec: Would you ask those men to wipe their feet?
+  end
+
+script c8_raid @mercy
+  if step = c8_raid
+    guard/Collector: Morning, all! Don't mind us! We've only come for the teapot!
+    show K
+    show M
+    kettlec: I BEG your pardon?
+    guard/Collector: "One house unit, copper, old. Mercy Well." It's on the list. It won't take long. We've got one of them machines on the back of the truck now. It doesn't hurt. Well. Nobody's ever SAID that it hurt.
+    mac angry: You're not touching her.
+    guard/Collector: Mr Halloran! Your dad's got a hundred men out looking for you! | Only, Director Voss did say that you might be difficult. She said to carry on. Fire it up, Keith!
+    sfx rumble
+    shake 30
+    guard/Keith: {r:Carrier tone in five!}
+    *: There's a red lever, on the side of the truck. {c:EMERGENCY STOP.}
+    *: This time, you don't even get as far as "one".
+    sfx clank
+    sfx powerdown
+    *: Mac's standing next to it. He's got the handle in his hand. It isn't joined on to anything any more.
+    mac: I broke it.
+    me happy: GOOD!
+    guard/Collector: You can't DO that! That belongs to HALCYON!
+    mac: So do I, apparently. Send me the bill. | She's not a unit. She's KETTLE. She made my lunch.
+    battle c8_raid
+    guard/Collector: Keith! KEITH! Start the truck! The OTHER way, Keith!
+    hide H
+    hide 9
+    sfx engine
+    *: They go. They go back over the letterbox.
+    kettlec: Well! And they never even wiped their feet.
+    wait 40
+    kettlec: I've been keeping this house for somebody who isn't coming back. Haven't I? | I think that I'd better come, and keep it for somebody who IS.
+    me: You want to come with US?
+    kettlec: The little postman says that you've got one that's gone cold. I'm very good with things that have gone cold. You keep them company, and you keep the heat low, and you don't rush.
+    give opal kettle 28
+    give part KETTLE.h
+    give part KETTLE.r
+    give part KETTLE.l
+    give part KETTLE.g
+    *: She locks the front door. Then she thinks about it, and she unlocks it again, and leaves it open, and puts the mat straight.
+    hide K
+    hide M
+    step c8_mast
+  end
+
+script c8_mast @mercy
+  if step = c8_mast
+    priya: I went up! I came DOWN! I'm never doing that again! | But I GOT it, {P}!
+    priya: It isn't going west any more. It's gone SOUTH. Right up into the {c:Snowgum Range}. It stopped last night, and it hasn't moved since. | It's so faint. It isn't really humming. It's just sort of... there.
+    sfx static
+    wren: *(crackle) ...hello? HELLO? Is this thing... Priya, dear, which button do I...*
+    priya: I've patched her in! Dr Wren! We can hear you!
+    wren: *Good. Now, listen. I know what's up there. It's Halcyon's cold station. It's where they do the blanking. They wipe the song right out, and what they've got left is a nice clean empty drop, that'll do as it's told.*
+    me: They're going to wipe {C}?
+    wait 30
+    wren: *I think they have already, love.*
+    *: The wind goes round the mast. It makes a sort of a note.
+    me sad: ...
+    wren: *Now, don't you go quiet on me. You can't KILL a song. All you can do is make somebody forget how it goes. And what do you do, when a mate forgets how the song goes?*
+    banjo: You sing it REALLY loud until they join in?
+    wren: *Exactly! Who was that? I like that one.* | *But you'd want the whole thing, {P}. Right through to the end. And all you've got is the first line. It's all that any of us have got.*
+    me: Where's the rest of it?
+    wren: *Where we found it. Right at the bottom of {c:Glimmer Ridge}. It was singing the whole song, when we broke through that wall. We didn't know what we were listening to.* | *Have you got Alby's lamp?*
+    me: I've got it.
+    wren: *Then go and say g'day to it for me.*
+    mac: That's my dad's old mine. There's only one way in. | I know where he keeps the key. It's under a gnome.
+    step c8_leave
+  elif step < c12_end
+    priya: I'm not going back up. I can see my HOUSE from up there, and I don't live in this HALF of the country.
+  end
+
+script c8_leave @mercy
+  if step = c8_leave
+    shazza: You were taking too long. And I thought, no. I'm not going to sit in the truck. I'm not sitting in that truck again.
+    *: She looks up the street. It takes her a while to get all the way to the end of it.
+    shazza: It's so TIDY.
+    kettlec: You'll be the girl who drove the truck. | She came back in for the thermos, you know. And she said, "That kid's going to have a long drive ahead. I should've asked if she wanted a sandwich."
+    wait 50
+    kettlec: I did make it. It's eight years old. I wouldn't recommend it.
+    *: Shazza takes the sandwich. She holds it very carefully, in both hands, all the way back to the road.
+    shazza: ...Where to, mate?
+    me: Glimmer Ridge.
+    ask Let's go | Not yet
+    if 1
+      shazza: Mac can ride up the front. There's a seat. | There's always been a seat.
+      fade out 24
+      sfx horn
+      wait 30
+      step c9_start
+      chapter 9
+      warp ridge/S
+    end
+  else
+    shazza: I've been thinking I might fix up the pub. Somebody'd have to live in it, though. | I might know somebody.
+    ask Ride to Glimmer Ridge | Just saying g'day
+    if 1
+      sfx horn
+      warp ridge/S
+    end
+  end
+
+// ---- bits of Mercy Well ----
+script mercy_well @mercy
+  if step < c12_end
+    *: You drop a pebble in. You count to three. You count to ten. You never hear it land.
+  else
+    *: You drop a pebble in.
+    sfx splash
+    *: {g:Plop.}
+    *: You find another pebble.
+  end
+script mercy_roster @mercy_clinic
+  *: It's a roster, in neat blue biro. {c:"Mon: EDIE. Tue: EDIE. Wed: EDIE. Thu: Edie's day off (EDIE)."}
+script mercy_bed @mercy_clinic
+  *: There are six beds, and they're all made. There's a teddy on the last one, with a bandage on, and a note. {c:"Doing much better today."}
+script mercy_kitchen @mercy_home
+  if step < c8_mast
+    *: There are two cups out. One of them's got a duck on it.
+  else
+    *: Somebody's left the light on. It looks like a house that's expecting you.
+  end
+script mercy_wall @mercy_home
+  *: Small, neat pencil ticks. You start to count them, and you stop when you get to a thousand, because you've only got as far as the door.
+
+// ---- side quest: the whistler ----
+script sq_whistle @tap
+  if flag q_whistle_done
+    oldie/Mr Lim's Brother: I have bought a ticket. One way. I am taking the whistle. I have told him to close the windows.
+  elif flag q_parcel_done
+    *: There's an old man on the bench, whistling. It's the worst whistling you've ever heard. Birds are leaving.
+    biscuit: Excuse me. Are you Mr Lim's brother? | He said to tell you that he's worse.
+    oldie/Mr Lim's Brother: Worse? | WORSE? That is not POSSIBLE!
+    *: He laughs until he has to hold on to the bench.
+    oldie/Mr Lim's Brother: I wrote every month. And then the post stopped. I thought, well. He has heard me whistle. I cannot blame him.
+    biscuit sad: It was us. They shut the depot. I had it on my TROLLEY. I'm so...
+    oldie/Mr Lim's Brother: And then you carried it all the way to his door. And now you have carried one back. | I will tell you what this is, little one. It is called a {c:round trip}.
+    wait 30
+    biscuit: I've never done one of those before.
+    give part JACKO.l
+    give part SPITTA.r
+    give money 1000
+    flag q_whistle_done
+  else
+    *: There's an old man on the bench, whistling. It's the worst whistling you've ever heard. Birds are leaving.
+    oldie/Old Whistler: My brother says that I am improving. He lives in {c:Port Ironbark}. He cannot hear me from there. That is why he says it.
+  end
+
+// ---- side quest: something very fast ----
+script flick_1 @tap
+  sfx hop
+  *: Something small and green shoots out from behind the tap.
+  whiska/???: *Can'tstopCan'tstopCan'tstop!*
+  flag fl1
+  *: It's gone before you've finished looking at it. It went {g:west}.
+script flick_2 @dry1
+  sfx hop
+  whiska/???: *You again! I'm not STOPPING! If I stop, then I'll have to THINK about it!*
+  flag fl2
+  *: It goes twice round your legs, and off into the {g:dust}.
+script flick_3 @dry2
+  sfx hop
+  whiska/???: *Nobody's EVER caught me! Nine YEARS! Round and round and ROUND!*
+  me: Round and round WHAT?
+  whiska/???: *The TRACK! I'm the RABBIT! At the DOGS!*
+  flag fl3
+  *: It's off again. It's heading for the {g:town}.
+script flick_4 @mercy
+  whiska/???: *I'm... not... stopping... I'm just... having a... slow bit...*
+  marnie: Somebody needs a sit-down.
+  whiska/???: *I CAN'T sit down! They CHASE you! That's the whole JOB! You run, and they CHASE you! And nobody ever... nobody ever gets any CLOSER!*
+  battle c8_flick may
+  if won
+    whiska/???: *...You caught me.* | *Nobody's ever caught me. I never got up to this bit. What HAPPENS now?*
+    biscuit: Now you have a name, and a sit-down.
+    whiska/???: *A SIT-down? Just... on the GROUND?*
+    *: It sits. It looks at its feet. They've stopped. It looks at them for a long time.
+    whiska/Flick: *It's {c:Flick}. It's... hey. It's quite NICE, isn't it? Sitting.* | *All right, that's enough of that! Where are we GOING?*
+    give opal flick 27
+    give part WHISKA.r
+    give part WHISKA.l
+    give part WHISKA.g
+    flag fl4
+  else
+    whiska/???: *HA! Still got it! ...Ow. Still got... a stitch...*
+  end
+
+script tapshop
+  lady/Last Tap Lil: Pie's four dollars. Sauce is fifty cents. Water's... don't ask about the water. | I do a good line in arms.
+  shop tap
+
+shop tap "The Last Tap" : SPITTA.h SPITTA.l HOWLA.h HOWLA.r HOWLA.l REDDA.h REDDA.l REDDA.g MAJOR.r MAJOR.g WHISKA.h SNAPPA.r
+
+team c8_shazza "Shazza" cast=shazza bg=outback lv=28 ai=3 money=1500 music=boss tune=4 : GALAHAD@ace^1, SPITTA@show, GNASHA@show
+  lose "Well, strike a light."
+team c8_emus "Second Battalion" bg=outback lv=28 ai=3 money=1000 music=rival : MAJOR@guard, MAJOR@show^-1, MAJOR@show^-1
+  lose "PASS, FRIEND."
+team c8_raid "The Collector" cast=guard bg=outback lv=29 ai=3 money=1500 music=boss tune=3 : WARDEN@guard, REDDA@guard, SENTRY@guard
+  lose "It's not WORTH it for a TEAPOT!"
+team c8_flick "FLICK" bg=outback lv=28 ai=2 money=0 music=rival : WHISKA@ace^1
+team c8_r1 "Truckie Trev" cast=worker bg=outback lv=26 ai=2 money=600 : HOPKINS, SPITTA^-1
+  lose "I'll be late for Tuesday."
+team c8_r2 "Around-Australia Ian" cast=surfer bg=outback lv=26 ai=2 money=600 : STRIPE^-1, KELPA
+  lose "Am I going the wrong way round?"
+team c8_r3 "Prospector Pat" cast=digger bg=outback lv=27 ai=2 money=620 : WHISKA, SLINKA, REDDA^-1
+  lose "Thar she... goes."
+team c8_r4 "Snake Lady Sal" cast=lady bg=outback lv=27 ai=3 money=650 : COILA^-2, SLINKA
+  lose "He's only grumpy."
+team c8_g1 "Halcyon Patrol" cast=guard bg=outback lv=27 ai=2 money=600 music=halcyon : SENTRY@guard, WARDEN@guard^-3, SENTRY@guard
+  lose "We've got sand in the manual."
+team w_spitta "SPITTA" bg=outback lv=26 ai=2 money=150 : SPITTA^-1, SPITTA^-2
+team w_slinka2 "SLINKA" bg=outback lv=26 ai=2 money=150 : SLINKA, REDDA^-2
+team w_howla2 "HOWLA" bg=outback lv=27 ai=2 money=160 : HOWLA, HOWLA^-1
+team w_coila "COILA" bg=outback lv=27 ai=3 money=200 : COILA^-1
+team w_patrol "SENTRY" bg=outback lv=26 ai=2 money=150 : SENTRY@guard, SENTRY@guard, SENTRY@guard^-1
