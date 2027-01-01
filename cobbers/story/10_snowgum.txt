@@ -440,21 +440,11 @@ script c10_boat @snow
       music hope
       pic river
       *: And that's how you go down the first river in nine years. In a plywood gondola. Singing.
-      P happy: Forty-one! Forty-two! FORTY-THREE! Slow DOWN! I'm running out of LIST!
-      *: There are people on the banks, all the way down. They've come out of their houses. They don't wave. They just stand there, and look at it. Some of them have taken their shoes off.
-      wait 40
-      sterling: I didn't know that it'd look like that.
-      mac: Did nobody tell you?
-      sterling: I think somebody did. I think that I was in a meeting.
-      wait 50
-      P: {P}? In the middle, when I wasn't anybody. I could hear something. It was tiny. It was somebody singing, and it was a bit flat.
-      me: That was Encore.
-      P: No. Encore's never flat. | It was YOU.
-      wait 70
+      *: For about four hours.
       pic off
-      step c11_start
-      chapter 13
-      warp dish/S
+      step hw_start
+      chapter 12
+      warp hw_town/S
     end
   elif step < c12_end
     corella: The Venice Episodes, darling. One simply MUST keep a gondola.

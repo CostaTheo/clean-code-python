@@ -197,7 +197,7 @@ static int explore(int *tx, int *ty,
   if (ok) {
     if (chatted) {
       chatted = 0;
-      at++;
+      at += 1 + (arnd() % 7 == 0); /* a fight on the way counts as a go: slip a place now and then, or toggles never line up */
       plen = pi = 0;
     }
     think();

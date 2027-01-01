@@ -49,11 +49,13 @@ t........:::::::::::::::::::...:::...fft
 t.................:::..........:::.....t
 t...7.......8.....:::....9.....:::.....t
 t..................................X...t
-ttttttttttt.................=======:===t
-tttttttttttttttttttttt......=======:===t
+ttttttttttt...........=============:===t
+tttttttttttttttttttttt$=====&======:===t
 tttttttttttttttttttttttttttttttttttttttt
 --
-let = = asphalt
+let = = track
+$ thing carriage if c6_leave..
+& thing loco if c6_leave..
 W exit cinder_road/E
 M door mill mill1/A if c6_mill..
 G npc guard down "Gate Guard" if ..c6_mill -> c6_show

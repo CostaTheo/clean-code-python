@@ -993,7 +993,7 @@ def layout(m):
                 nm, on = m['let'][c]
             elif c.islower():
                 nm = T['leg'].get(c)
-            elif c.isalnum():
+            elif c.isalnum() or c in '$&?/()[]|':  # spare marker letters for very busy maps
                 marks.setdefault(c, []).append((x, y))
                 continue
             elif c in '\x02\x03':
@@ -1456,6 +1456,8 @@ def parse_story():
                     lose='',
                     used=False,
                 )
+                if tk[1] in TEAMID:
+                    err(ctx, 'duplicate team', tk[1])
                 TEAMID[tk[1]] = len(TEAMS)
                 TEAMS.append(T)
 

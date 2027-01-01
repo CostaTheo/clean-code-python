@@ -669,6 +669,23 @@ script trolley
   clerk/Tea Trolley: Tea? Scone? Elbow joint? | They say that you're not meant to sell parts on a train. They don't say it very loud.
   shop trolley
 
+// ---- the night trams ----
+script pt_punch @port_c
+  if step < c12_end
+    snappa/Mr Punch: Good evening. Tickets, please. | Nobody had any, the first night. There isn't a machine for it. So we've been giving them out.
+    me: Who to?
+    snappa/Mr Punch: Everybody, sir. It's Rule One.
+  else
+    snappa/Mr Punch: Two million, one hundred and nineteen thousand and six. | It's wet tickets, mostly. They bite beautifully.
+  end
+
+script pt_stub @port_c
+  if step < c12_end
+    nubbin/Stub: *I do the holes on the little ones. I've got my own door. It goes WHOOSH.* | *I get off, sometimes. I get off, and then I get on again. Nobody's ever stopped me.*
+  else
+    nubbin/Stub: *Something was falling on me. I thought that it was SNOW.* | *And then I thought, no. This one's rain. So I rang the bell, and I got off, and I stood in it.*
+  end
+
 shop trolley "The Tea Trolley" : SNAPPA.h SNAPPA.r NUBBIN.r NUBBIN.l NUBBIN.g QUILLA.h QUILLA.l QUILLA.g CRESTA.h CRESTA.r SPURLOK.l SPURLOK.g
 
 team ct_floyd "Fairy Floss Floyd" cast=gent bg=carriage lv=22 ai=2 money=700 music=rival : CRESTA@show, CHIPPA@show, BINNY@show^-1

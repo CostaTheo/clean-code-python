@@ -78,6 +78,7 @@ stop "Royal Showgrounds" royal/Z been_royal
 stop "The Last Tap" tap/Z been_tap
 stop "Glimmer Ridge" ridge/Z been_ridge
 stop "Snowgum Village" snow/Z been_snow
+stop "High Water" hw_town/Z been_hw
 stop "Dish Hill" dish/Z been_dish
 stop "Any Day Now" lake/Z been_sea
 absent nan voula kai dot sione shazza thorne pop wren opie dale c11_start..c12_end dish woolshed paddock dish_top lake eng1 eng2 eng3 core
@@ -99,6 +100,7 @@ credits
   "Foreman Grubb/makes pots. But only on a Monday."
   "@train"
   "Voula's number nineteen/stops at the sea now. Nobody will say how."
+  "Mr Punch and Stub/have done every stop. Everybody's got a ticket."
   "@road"
   "Shazza and Doreen/still do the long run. People like the company."
   "@miners"
@@ -107,6 +109,11 @@ credits
   "Opie and Dale/are at the beach. A real one. They say it's a bit sandy."
   "@river"
   "Sunset Parade/ran for nineteen more seasons. Nobody died."
+  "@steamer"
+  "P.S. Patience/goes down to the sea on Thursdays. She's never late."
+  "Wes/still looks at it, every morning. It's still there."
+  "@jetty"
+  "Deirdre's egg/has got a crack in it. Nobody's saying anything."
   "@cavalry"
   "The Second Battalion/guard a duckling. They've never been happier."
   "@rain"

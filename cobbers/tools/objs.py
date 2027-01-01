@@ -1795,3 +1795,17 @@ def ladder(s):  # up to a hatch in the roof
     for i in range(7):
         s.cap('wood', (-5, 4 + i * 6, -9.6), (5, 4 + i * 6, -9.6), 1)
     s.box('steel', 0, 46, -10, 8, 2.4, 2, 0.5)
+
+
+@obj(3, 1, 46, 2)
+def bigwheel(s):  # a paddle wheel, off its boat and propped up for painting, with a nest on top
+    s.cyl('red', (0, 20, -11), (0, 20, -5), 20, rd=0.8).cyl('white', (0, 20, -6), (0, 20, -4.4), 16.4, rd=0.3)
+    for a in range(0, 180, 30):
+        q = math.radians(a)
+        x, y = math.cos(q) * 17, math.sin(q) * 17
+        s.cap('red', (-x, 20 - y, -4), (x, 20 + y, -4), 1.3)
+    s.cyl('gold', (0, 20, -5), (0, 20, -2.6), 4, rd=0.4)
+    for x in (-13, 13):
+        s.box('wood', x, 2.4, -6, 4, 2.4, 6, 0.4)
+    s.cyl('tan', (0, 39.5, -8), (0, 43.5, -8), 6.4, 7.6, 0.8).cyl('brown', (0, 42.6, -8), (0, 44, -8), 5.4, rd=0.3)
+    s.ell('white', 0.6, 44.4, -7.6, 2.3, 2.3, 2.3)

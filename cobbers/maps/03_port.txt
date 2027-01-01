@@ -92,7 +92,7 @@ map port_c "Port Central" theme=city music=port
 ::::::::::::::::::::::Y::::::::MO:::::::::
 ::::::::::::::::::::::::::::::::::::::::::
 ..l......l......l.::::::.Q......l......l..
-..................::::::...............R..
+..................::::::..........87...R..
 .....5............::::::........6.........
 ..y......b......y.::::::.y......b......y..
 ##################::::::##################
@@ -108,6 +108,8 @@ G door flat_red : {c:"NAIR AND SONS, TV REPAIRS. Back in 5 minutes."} The sign's
 K look stall -> c3_kiosk
 Q sign phone -> phone
 R obj tram
+7 npc snappa left "Mr Punch" if c7_start.. -> pt_punch
+8 npc nubbin left "Stub" if c7_start.. -> pt_stub
 O npc stripec left hidden "Stripe"
 M npc mac left hidden
 Y npc priya down if c3_tram..c3_tour -> c3_priya

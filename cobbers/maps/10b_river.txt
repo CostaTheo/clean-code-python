@@ -1,0 +1,242 @@
+// High Water: a river town that has been waiting nine years for its river, a paddle steamer, and Number Nine Weir
+map hw_town "High Water" theme=outback music=river been=hw enter=hw_arrive
+tttttttttttttttttttttttttttttttttttttttttttttttttt
+tttt.tt...t.tt..ttt.::.tt..t..tt...t.tt..tt..ttttt
+tt..................::.........................ttt
+t...................::..........................tt
+tt..................::.........................ttt
+t.......A...........::.........B........G......ttt
+tt......:.D.........::....E....:....a...:......ttt
+t...::::::::::::::::::::::::::::::::::::::......tt
+tt..::::::::::::::::::::::::::::::::::::::.....ttt
+t..............J....::.............4.5..........tt
+tt..................::......I..................ttt
+t...................::..........................tt
+tt.......M..........::.........K......PPP......ttt
+t........:....H...1.::...2.....:................tt
+--------------------------------------------------
+------------------------------Z-------------------
+--------------------------------------------------
+######----##########----##########################
+######----##########----##########################
+^^^^^^----^^^^^^^^^^----^^^^^^^^^^^^^^^^^^^^^^^^^^
+^^^^^^-W--^^^^^^^^^^----^^^^^^^^^^^^^^^^^^^^^^^^^^
+^^^^^^^^^^^^^^^^^^^^----^^^^^^^^^^^^^^^^^^^^^^^^^^
+^^^^^^^^^^^^^^^^^^^^--C-^^^^^^^^^^^^^^^^^^^^^^^^^^
+^^^^^^^^^^^^^^^^^^^^S-3-^V^^^^^^^^^^^^^^^^^^^^^^^^
+^^^^^^^^^^^^^^^^^^^^--F-^^^^^^^^^^^^^^^^^^^^^^^^^^
+~~~~~~~~~~~~~~~~~~~~----~~~~~~~~~~~~~~~~~~~~~~~~~~
+~~~~~~~~~~~~X~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+tt.........a........t.........y...........t.....tt
+ttt..t.t....tt....tt.t......t...t.t....t.tt...tttt
+tttttttttttttttttttttttttttttttttttttttttttttttttt
+--
+let ^ = mud
+let X = gondola on water
+alt hw_deck mud>water
+alt c12_end mud>water deadtree>gum earth>grass dry>grass spinifex>wattle crack>flower bloom=9
+S spot
+Z spot
+A door house_red : It's locked. There's a note on the door. {c:"GONE TO LOOK AT THE RIVER. BACK IN NINE YEARS."} They've crossed out the last bit.
+B door house_blue hw_home/A
+G door shop : {c:"GAVEL'S REAL ESTATE. EVERYTHING MUST GO. WHERE, WE COULDN'T SAY."}
+M door hall hw_pub/A
+K door garage hw_shop/A
+V thing steamer if ..hw_deck
+P thing bigwheel if ..hw_deck
+P look if ..hw_deck -> hw_nest
+
+D look sign if ..hw_deck -> hw_sale
+E look sign if ..hw_deck -> hw_sale
+H look sign if ..hw_deck -> hw_sale
+I sign : {c:"SWIMMING LESSONS. TUESDAYS. BRING A TOWEL, AND A LOT OF IMAGINATION."}
+J look phone -> phone
+C npc pearl left "Captain Pearl" if ..hw_deck -> hw_capt
+C link hw_deck/A if hw_deck..c11_start
+3 npc sterling up hidden
+5 npc boffin left hidden
+F npc spurlok down "Mr Fathom" if ..hw_deck -> hw_fathom
+F npc spurlok down "Mr Fathom" if c12_end.. : TWENTY-ONE METRES! | ...I've run out of string. I've run OUT of it. I've never run out of string in my LIFE!
+W npc kid up "Wes" if ..hw_deck -> hw_wes
+4 npc gent down "Graham Gavel" if ..hw_deck -> hw_gavel
+W npc kid down "Wes" if c12_end.. : It's still there. | I don't need to check. I only like to.
+4 npc gent down "Graham Gavel" if hw_deck.. : Every single sign's gone. I've sold NOTHING. I've never been so happy. | I'm thinking of getting into umbrellas.
+1 stoush fisher right hw_s1 "Old Snapper" : I've been fishing off this wharf for nine YEARS, mate! I haven't had a BITE! But I'm getting CLOSER! || I think you've frightened the fish. | There's FISH, now! I've got to be CAREFUL!
+2 stoush girl left hw_s2 "Swim Team" : I'm the captain of the High Water SWIM team! We've won NOTHING! We've never been WET! || Can you swim? | I can't either. Nobody's ever checked.
+
+map hw_pub "The Plimsoll Line" theme=wood music=home
+####################
+####################
+####################
+#h.h..f.s.h....L..1#
+#...K..............#
+#nnnnnnn...........#
+#..................#
+#......t...t....2..#
+#.v....k...k.......#
+#........3.....t...#
+#.b..B.........k..a#
+#########AA#########
+--
+A exit hw_town/M
+K npc lady down "Mags" -> hw_mags
+B look bed -> rest_bed
+L look gauge : It's a post, with dates painted up it. That's how high the river's been. The top one's over your head. | The bottom one says {c:"NINE YEARS AGO"}. Somebody's drawn a little sad face. || hw_deck: There's a new line on the post. It's still wet. They've drawn a little happy face.
+3 npc pike up "Pike" if c12_end.. : Thursdays, I do the gate. The rest of the week, I do the scones. People are very kind about the scones. | I've got a new book. It's got a column for {c:fish}.
+1 npc punk left : They burnt the piano, one July. We sang the whole way through. Nobody knew when to stop, because there wasn't a last note.
+2 stoush farmer left hw_s3 "Dry Martin" : They call me {c:Dry Martin}. It's because I've got a dry sense of HUMOUR. | It's also because of EVERYTHING ELSE. || I'll have a big glass of water. On the rocks. In fact, just on the rocks. I'll lie down in it.
+
+map hw_shop "Chandler & Daughters" theme=shopin music=shop
+############
+############
+############
+#h.h..w..xx#
+#...K......#
+#nnnnn...y.#
+#..........#
+#........q.#
+#..........#
+####AA######
+--
+A exit hw_town/K
+K npc clerk down "Chandler" -> hwshop
+
+map hw_home "Number Four" theme=home music=home flags=home
+#############
+#############
+#############
+#f.s.h....b.#
+#......V....#
+#...........#
+#..t........#
+#..k....G...#
+#..........a#
+#####AA######
+--
+A exit hw_town/B
+G npc lady left "Wes's Mum" -> hw_wesmum
+V look tv : It's the news. {c:"HALCYON SAYS THE RIVER IS 'RESTING'."} || hw_deck: It's the news. There's a helicopter, and a bit of river, and somebody in a raincoat who can't stop laughing.
+
+map hw_deck "P.S. Patience" theme=deck music=river flags=moving
+..............................
+..............................
+..............................
+..............................
+...fffffffffffffffffffffff....
+..n:::::::::::::::::::::::n...
+..n:cc:::::::b::::::::::::::n.
+..n::::1:S:::::u:::H:::::::F:n
+..n::::::3:::::::K:C:::::::::n
+..n:::::::::::::::::::::4:::n.
+..n:::D:::::::::A:::::bb::n...
+...ffffffffffffffffffff:ff....
+.......................:......
+..............................
+..............................
+--
+let u = funnelr
+let H = shipwheel
+A spot
+S npc sterling right "Sterling" -> hw_mop
+3 npc mac left "Mac" : He's done that bit four times. | Don't tell him. He's having a nice time.
+D look dinghy -> hw_boat
+C npc pearl right "Captain Pearl" -> hw_helm
+C link weir/S if hw_weir..
+K npc kettlec left "Kettle" : She's a lovely old boiler. She only wanted somebody to sit with her.
+F npc spurlok right "Mr Fathom" -> hw_depth
+4 npc corella right "Corella" : *(She's got both her arms out. Her scarf's in her mouth.)* | One has WAITED for a deck like this, chicken.
+1 npc guard right hidden
+
+map weir "Number Nine Weir" theme=outback music=halcyon enter=hw_seeweir
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+~~~~B~~~~~~~~~--~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+~~~~~~~~~~~~~~--~~~~~~~~~~~~~~~~~~~~~__D__~~~~
+##wwwwwwwwwwwwSwwwwwwwwwwwwwwwwwwwwwwwwwwwww##
+##wwwwwwCwwwwwwwwww1wwwwwWwww2wwww3wwwwwwwww##
+##############################################
+##############################################
+^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+^^^^^^^^^G^^^^^^^^H^^^^^^^^I^^^^^^^^^^^^^^^^^^
+^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+tt...............a..................y.......tt
+ttt..t.t....tt....tt.t......t...t.t....t.tt.tt
+tttttttttttttttttttttttttttttttttttttttttttttt
+--
+let ^ = mud
+let w = paver
+let _ = paver
+alt hw_flow mud>water
+B thing steamer
+G thing sluice if ..hw_flow
+G thing sluice_up if hw_flow..
+H thing sluice if ..hw_flow
+H thing sluice_up if hw_flow..
+I thing sluice if ..hw_flow
+I thing sluice_up if hw_flow..
+S spot
+D door shed weir_in/S
+C npc pearl right "Captain Pearl" if ..hw_flow : I'll stay with her. She doesn't like being left with strangers. | {c:In you go}. It's the shed at the far end.
+C npc pearl right "Captain Pearl" if =hw_flow : He won't look. {c:Go and stand with him.}
+W npc kid down "Wes" if =hw_flow -> hw_look
+S link dish/S if c11_start..
+1 stoush guard left hw_g1 "Weir Guard" : This gate is closed for your CONVENIENCE! || It's not very convenient, is it?
+2 look sign : {c:"THIS GATE IS CLOSED FOR YOUR CONVENIENCE. THANK YOU FOR YOUR PATIENCE."} || hw_flow: Somebody's had a go at it with a pencil. {c:"THIS GATE IS OPEN. THANK YOU FOR THE PATIENCE."}
+3 stoush guard left hw_g2 "Weir Guard" : Halt! Have you got an APPOINTMENT with the WATER? || Well, it's got one with you, by the sound of it.
+
+map weir_in "Weir Control" theme=rust music=halcyon order=ABC
+##############################
+##############################
+##############################
+##########m.r.W.r..m##########
+##########..........##########
+##########....G.....##########
+##########.P.8.9.6.7##########
+##############1###############
+##############2###############
+##############3###############
+##############:###############
+####......####:####......#####
+####..A...####:####..B...#####
+####......####:####......#####
+####..4.......:.....5....#####
+####......::::::::::.....#####
+####..r.......:.......r..#####
+#############.:.##############
+####.h.h.####.:.####.....#####
+####.....####.:.####..C..#####
+####..K.......:..........#####
+####.d...####.:.####..I..#####
+####.....####.:.##############
+#############SSS##############
+--
+S exit weir/D
+K npc pike down "Pike" if ..hw_gate -> hw_pike
+K npc pike down "Pike" if =hw_gate -> hw_pike
+W look wheel_lock -> hw_wheel
+G npc guard down hidden
+P npc pike up "Pike" hidden
+8 npc sterling up hidden
+9 npc kid down "Wes" hidden
+6 npc pearl up hidden
+7 npc banjo up hidden
+A look lever if -wl_a -> hw_la
+A look lever_on if +wl_a -> hw_la
+B look lever if -wl_b -> hw_lb
+B look lever_on if +wl_b -> hw_lb
+C look lever if -wl_c -> hw_lc
+C look lever_on if +wl_c -> hw_lc
+1 prop gate if -wg1
+2 prop gate if -wg2
+3 prop gate if -wg3
+4 stoush guard right hw_g3 "Gauge Reader" : I read the gauges! They've all said {c:"NIL"} for nine YEARS! And now they've gone MAD! Was that YOU? || Number four's just said {c:"HELP"}.
+5 stray w_croaka5
+I item part:CROAKA.h

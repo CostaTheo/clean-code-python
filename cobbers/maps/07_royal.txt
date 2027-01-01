@@ -228,7 +228,7 @@ map royal_hall "Arts, Crafts & Sponges" theme=hallin music=show
 #........2...........#
 #...1..........3.....#
 #....................#
-#....................#
+#.5..6......7...8....#
 ##########AA##########
 --
 let t = table
@@ -236,6 +236,10 @@ let h = shelf
 let r = arcade
 A exit royal/H
 N npc nan down "Nan Beryl" -> sq_sponge
+5 obj marrow
+6 npc farmer left "Mr Pickett" : {c:Gloria}'s got a ribbon. {c:"SUPREME CHAMPION MARROW"}. She's taken it very well. | The judge said that she'd got a "lived-in" quality. That'll be the train. || c12_end: She's retired. She's got a window side, and a blanket, and it's RAINING. She's never been so big.
+7 npc lady left "Mrs Dunstable" : I made another one. I was up all night. | The judge said, "And what's it for?" I said, "It's for stopping TRAINS." || c12_end: They've put a clause in, for sponges. They've got to be able to stop a train. Nan Beryl's LIVID.
+8 npc granny left "Miss Snoad" : I'm on the {c:Case of the Flattened Sponge}. I don't want to say too much. | It was the butler. || c12_end: Nine years of drought. And who was it that STOPPED the rain? I had it narrowed down to a marrow.
 1 npc worker right "Axe Man" -> sq_axe
 2 npc gent down "Mr Tubbs" -> sq_tuba
 3 npc kid left "Little Pete" -> sq_pete

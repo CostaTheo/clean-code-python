@@ -1,0 +1,686 @@
+chapter 12 "High Water"
+step hw_start "We've landed. Downwards. There's a captain on the jetty, and she's looking at the river." hw_town/C dusk
+step hw_jobs "Patience needs wood, a wheel and a valve. Then go back to Captain Pearl." hw_town/C hw_wood=hw_town/4 hw_swoop=hw_town/P hw_tub=hw_pub/K hw_bird=hw_town/P hw_valve=hw_town/W night
+step hw_deck "The Captain says that a dry crew's no good to anybody. Take the tea round." hw_deck/C hw_t1=hw_deck/S hw_t2=hw_deck/D hw_t3=hw_deck/F dusk
+step hw_weir "Number Nine Weir. There's supposed to be a keeper. Find him." weir_in/K weir/D
+step hw_gate "Three sluices, and three levers. Get all three open, and get to the big wheel." weir_in/W weir_in/K
+step hw_flow "The river's going through. Wes still won't look at it. Go and stand with him." weir/W weir_in/S
+
+// ---- arriving downwards ----
+script hw_arrive @hw_town
+  if step = hw_start and !flag hw_in
+    flag hw_in
+    *: {c:HIGH WATER}. You can tell it's a river town. Everything's up on legs. | There's a great big wharf, nine metres up in the air. And there's a paddle steamer, sitting on the mud.
+    crumbs: Boss? My socks are wet.
+    corella: That's the AMBIENCE, chicken.
+    crumbs: It's up to my KNEES, boss.
+    squawk: It's PLYWOOD! I SAID it was plywood! It's been plywood the whole WAY!
+    corella: We are not SINKING, darlings. We are {c:arriving}. Downwards.
+    sfx splash
+    shake 20
+    *: And the gondola sits down on the bottom, quite gently, like an old dog.
+    wait 30
+    *: There are people, all along the edge of the wharf. There must be two hundred of them. They've got their best clothes on. Nobody's saying anything.
+    banjo: ...G'day?
+    *: They aren't looking at you. They're looking at what you came down on.
+  elif step >= c12_end and !flag hw_end
+    flag hw_end
+    *: The river's right up to the top step. There's washing on the lines, and there's a football in the water, and nobody's going to fetch it. They like to see it go.
+  end
+
+script hw_fathom @hw_town
+  if !flag hw_plip
+    flag hw_plip
+    *: There's a platypus, at the end of the jetty. He's got a lump of lead, on a very long string.
+    spurlok/Mr Fathom: {c:Fathom}. Leadsman. I drop the lead, and I call the depth. Every day, at six o'clock. | For nine years, it's gone {c:"tock"}.
+    *: He winds it up. He leans out. He lets it go.
+    wait 30
+    sfx splash
+    *: {c:Plip.}
+    wait 40
+    spurlok/Mr Fathom: You HEARD that, didn't you? It wasn't only me?
+    P: I heard it. It went "plip".
+    spurlok/Mr Fathom: ...Would you mind very much if I did it again?
+    P happy: Can I WATCH?
+  elif step = hw_start
+    spurlok/Mr Fathom: {c:Plip.} There! You'll want the {c:Captain}. She's behind me. She's been behind me for nine years.
+  else
+    spurlok/Mr Fathom: One metre EIGHTY! | I've had to buy a longer STRING!
+  end
+
+script hw_capt @hw_town
+  if step = hw_start
+    pearl/Captain Pearl: You're LATE.
+    me: Sorry! We only...
+    pearl/Captain Pearl: Not you.
+    *: She's looking past you. She's talking to the river.
+    wait 30
+    pearl/Captain Pearl: {c:Pearl Fairweather}. I'm the captain of the {c:P.S. Patience}. Hundred and eleven tonnes. She's been ready to go for nine years.
+    banjo: But she's on the MUD!
+    pearl/Captain Pearl: There wasn't a river. That's not HER fault. | I've done her brass, every Sunday. You don't stop doing the brass.
+    *: She's looking at the gondola. There's a man climbing out of it, with his good shoes in his hand.
+    music off
+    *: It goes very quiet, all along the wharf. Everybody in High Water knows that face. It used to be at the top of the letters.
+    pearl/Captain Pearl: Mr Halloran.
+    show 3
+    sterling: Captain.
+    pearl/Captain Pearl: You wrote to me. The day you shut the river. It said, {c:"Halcyon thanks you for your patience."} | I wrote back. I said, "You can't HAVE her."
+    wait 30
+    sterling: I don't think that there's anything I can say that's the right size.
+    pearl/Captain Pearl: No. I don't think that there is. | Can you mop?
+    sterling: ...I can learn.
+    music map
+    spurlok/Mr Fathom: ONE METRE TEN, Captain! | ...ONE METRE TWENTY!
+    pearl/Captain Pearl: It's coming up fast. That's what worries me.
+    banjo: Isn't that GOOD?
+    pearl/Captain Pearl: It's got to have somewhere to GO, love. And there's a gate. {c:Number Nine Weir}. Twelve kilometres down. They shut it the same day, and nobody's ever opened it. | So this isn't a river. It's a bath, with the tap on.
+    pearl/Captain Pearl: It'll be in the pub by midnight. It'll be in the beds by breakfast.
+    priya: Can't we ring somebody?
+    pearl/Captain Pearl: There's a keeper. Name of {c:Pike}. He doesn't pick up. And the road's gone under.
+    P: But you've got a BOAT.
+    *: The Captain looks at {C}. And then she smiles. It's a bit rusty. You can tell that it hasn't been out for a while.
+    pearl/Captain Pearl: I have, haven't I? | She wants three things. She wants {c:wood}, and there isn't a stick of it in the town. Ask Graham. | She wants her {c:wheel}. It's up on the wharf, by the shop. I took it off to paint it. There's a magpie in it.
+    pearl/Captain Pearl: And she wants a {c:valve}. It's brass. It's about as big as an apple. I put it down in March, and I've never seen it since.
+    hide 3
+    step hw_jobs
+  elif step = hw_jobs
+    if flag hw_wood and flag hw_bird and flag hw_valve
+      call hw_launch
+    else
+      pearl/Captain Pearl: {c:Wood}, {c:wheel}, {c:valve}. In any order you like. But I'd like it tonight.
+      if flag hw_bird
+        *: There's a magpie on her hat. Neither of them says anything about it.
+      end
+    end
+  end
+
+// ---- wood ----
+script hw_sale @hw_town
+  *: {c:"FOR SALE. RIVER VIEWS."} And underneath, in smaller letters: {c:"*VIEWS OF WHERE IT WAS."}
+  if step >= hw_jobs and flag hw_wood
+    *: No. It isn't. It's only a hole, now.
+  end
+
+script hw_gavel @hw_town
+  if flag hw_wood
+    gent/Graham Gavel: A hundred and six signs. Nine years' work. | I've never seen anything go up so FAST.
+  elif step < hw_jobs
+    gent/Graham Gavel: {c:Graham Gavel}, Real Estate! Are you buying? | Everybody's selling. There's a hundred and six houses in High Water, and there's a hundred and six signs. I've sold ONE. | It was mine. I had to buy it MYSELF.
+  else
+    me: Captain Pearl needs some firewood.
+    gent/Graham Gavel: There isn't any. They've burnt the fences. They've burnt the pews. One July, they burnt the PIANO.
+    P: What about those?
+    *: {C}'s pointing up the street. There's a {c:FOR SALE} sign outside every single house. They're good thick ones. They're the only things in town with any new paint on.
+    gent/Graham Gavel: You can't burn THOSE! Then nobody'd be for SALE!
+    me: Do they WANT to be?
+    *: He opens his mouth. He shuts it again. Nobody's ever asked him that.
+    music halcyon
+    show 5
+    boffin/Relocation Consultant: Nobody touches ANY signs! {c:Halcyon Relocations}! We're making everybody here a VERY fair offer!
+    lady/Number Four: It gets SMALLER every year!
+    boffin/Relocation Consultant: That's how you know that it's FAIR! Otherwise you'd all want to TAKE it!
+    me: There's a RIVER, now! They don't have to go ANYWHERE!
+    boffin/Relocation Consultant: There's a temporary WET PATCH! Sign HERE! And HERE! And INITIAL this!
+    battle hw_reloc
+    hide 5
+    music off
+    *: Nobody says anything, for a moment. | And then the lady from number four walks across the road. She gets hold of her FOR SALE sign with both hands, and she pulls.
+    sfx clank
+    *: It comes out. It makes a noise like a tooth.
+    lady/Number Four: I never even LIKED the city.
+    music hope
+    wait 20
+    *: And then there's another one. And another one. They're coming out all the way up the street. {c:Pock}. {c:Pock}. {c:Pock}.
+    fade out 16
+    wait 30
+    fade in 16
+    *: It makes a stack as high as the shop. It takes the whole town to carry it.
+    gent/Graham Gavel: That's my entire BUSINESS, that is. | ...Shall I bring the hammer?
+    flag hw_wood
+    music map
+    call hw_lot
+  end
+
+script hw_lot @hw_town
+  if flag hw_wood and flag hw_bird and flag hw_valve
+    P: That's the lot! Wood, wheel, valve! Let's tell the {c:Captain}!
+  end
+
+// ---- the wheel ----
+script hw_nest @hw_town
+  if flag hw_bird
+    *: It's a paddle wheel, and there's nobody living in it. They're going to put it on with a crane, and a lot of advice.
+  elif step < hw_jobs
+    *: It's a paddle wheel, as tall as a garage door. It's half painted. It's been half painted for nine years.
+  elif !flag hw_tub
+    flag hw_swoop
+    *: There's a nest, right at the top of the wheel. It's made out of wire, and a biro, and somebody's hearing aid.
+    sfx bird
+    shake 20
+    *: {c:CLACK!} Something goes past your ear, at about eighty kilometres an hour.
+    P shock: There's a BIRD! It HATES us!
+    banjo: It's a {c:SWOOP}! It's SPRING! Nobody go near it without a HAT! A proper one! With EYES on the back!
+    *: You need something to put on your head. Ask at the {c:pub}.
+  else
+    *: You put the tub on your head. You walk up to the wheel, backwards.
+    sfx bird
+    wait 30
+    *: Nothing happens. You can feel somebody thinking about it.
+    swoop/Deirdre: *Which way round ARE you?*
+    me: Hello. We need the wheel. Is it all right if we move your nest?
+    swoop/Deirdre: *No.*
+    P: What's in it?
+    swoop/Deirdre: *My egg.*
+    *: It's a golf ball.
+    P: That's a g...
+    *: You put your hand over {C}'s mouth. You aren't completely sure where it is. You do your best.
+    me: It's a beautiful egg.
+    swoop/Deirdre: *She's a late one. I've been sitting for nine years. They all told me to give up. But you don't, do you?*
+    biscuit: No. | No, you don't.
+    wait 30
+    swoop/Deirdre: *I'd want somewhere high. And it's got to be warm. And it's got to have a VIEW.*
+    :spot
+    ask The roof of the pub | The flagpole | The Captain's hat
+    if 1
+      swoop/Deirdre: *There's a CAT.*
+      goto spot
+    elif 2
+      swoop/Deirdre: *It WOBBLES! What kind of a mother do you think I AM?*
+      goto spot
+    end
+    swoop/Deirdre: *...Go on, then.*
+    fade out 16
+    wait 30
+    fade in 16
+    *: The Captain doesn't say a word. She only stands up very straight, while you put it on.
+    pearl/Captain Pearl: Is it level?
+    P: It's a bit to the left.
+    pearl/Captain Pearl: Good. I like it rakish.
+    flag hw_bird
+    call hw_lot
+  end
+
+script hw_mags @hw_pub
+  if step = hw_jobs and flag hw_swoop and !flag hw_tub
+    me: There's a magpie in the Captain's wheel.
+    lady/Mags: That's {c:Deirdre}. Don't you go out there with your head like that. She's had three posties. | What you want is a {c:tub}. Two-litre, Neapolitan. You put it on, and you draw a pair of eyes on the back. She won't go you, if she thinks that you're looking.
+    me: Can we have one?
+    lady/Mags: They're not EMPTY, love.
+    *: Everybody turns round, and looks at Banjo.
+    banjo: ...I've been getting ready for this my whole LIFE.
+    fade out 16
+    wait 50
+    fade in 16
+    *: It takes him four minutes. He does the chocolate first.
+    banjo: I can't feel my FACE. | It was worth it.
+    *: Priya draws the eyes. They're very good. They look a bit disappointed in you.
+    flag hw_tub
+    priya: There. Now go and walk at it BACKWARDS.
+  elif step < hw_deck
+    lady/Mags: Welcome to the {c:Plimsoll Line}. It's the line on a ship that shows you how much she can carry. | We're a good way past it.
+    if flag hw_tub and !flag hw_bird
+      lady/Mags: Have you got your eyes on? Go on, then. {c:Backwards}, mind.
+    end
+  elif step < c12_end
+    lady/Mags: It went DOWN! About two in the morning, it stopped on the top step, and it had a think. And then it went down again. | What did you DO?
+  else
+    lady/Mags: They've bought us a new piano. Nobody can play it. It sounds BEAUTIFUL.
+  end
+
+// ---- the valve ----
+script hw_wes @hw_town
+  if flag hw_valve
+    kid/Wes: I'll come. But I'm not going to LOOK. | Is it still there?
+    me: It's still there.
+  else
+    *: There's a boy, on the end of the little jetty. He's got his back to the river, and he's got his hands over his ears.
+    kid/Wes: Is it still there?
+    me: The river? It's right behind you.
+    kid/Wes: Don't LOOK at it! You'll WRECK it!
+    if step < hw_jobs
+      *: You don't look at it. You both don't look at it for a while.
+      stop
+    end
+    me: Why would I wreck it?
+    wait 30
+    kid/Wes: I'm {c:Wes}. I'm nine. | I was born the day it stopped. The actual DAY. Dad went to fill the kettle, and there wasn't any.
+    kid/Wes: Nobody ever SAYS it. They only go a bit quiet, when it's my birthday.
+    wait 40
+    *: {C} sits down next to him. It takes a while, and there's some clanking.
+    P: I had one of those. I woke up, and everything went wrong. There were trucks, and people chasing us. And I thought, it's ME. I'm the bit that's wrong.
+    kid/Wes: Were you?
+    P: I asked about it. And it turns out that if a bad thing happens on the same day as you, it doesn't mean that you DID it. | It only means that you've got the same birthday.
+    wait 60
+    *: Wes thinks about that. Then he puts his hand in his pocket. | It's a brass valve. It's about as big as an apple. It's warm. He's been holding on to it since March.
+    kid/Wes: I took it. | If she goes, and then it all stops again, they'll KNOW. So I thought that if she can't go...
+    me: You could come with us.
+    kid/Wes: I'd SEE it.
+    me: You can keep your eyes shut. I'll tell you what's there.
+    kid/Wes: ...The whole WAY?
+    me: The whole way.
+    flag hw_valve
+    *: You got {c:the valve}.
+    call hw_lot
+  end
+
+script hw_wesmum @hw_home
+  if step < hw_deck
+    lady/Wes's Mum: If you see a boy with his back to everything, that's mine. | It was the worst day of this town's life. And it was the best day of MINE. I've never known how to tell him both.
+  elif step < c12_end
+    lady/Wes's Mum: He's gone on the BOAT. He's gone on the boat, on the RIVER. | I've sat down, and I've got up, and I've sat down again.
+  else
+    lady/Wes's Mum: He goes in with his socks on. He comes out without them. I've bought eleven pairs. I don't care if I never see a dry sock again.
+  end
+
+// ---- off the mud ----
+script hw_launch @hw_town
+  pearl/Captain Pearl: Wood. Wheel. Valve. | And a hat. | Now all I need is somebody who can light a boiler that's been cold for nine years.
+  kettlec: Excuse me, dear. It's in the name.
+  fade out 16
+  *: Kettle opens the firebox. She puts in a FOR SALE sign. She shuts the little door, and she says something to it, very quietly.
+  sfx engine
+  *: It goes {c:whoomp}.
+  kettlec: They only want somebody to be nice to them.
+  spurlok/Mr Fathom: TWO METRES! TWO METRES TEN!
+  wait 30
+  shake 40
+  *: And there's a noise. It comes up through your feet. It's like somebody getting up out of a very old chair.
+  wait 40
+  pearl/Captain Pearl: ...That's her. | That's HER. She's off the mud.
+  music river
+  pic steamer
+  *: She doesn't go fast. She isn't that sort of boat. She goes {c:chuff}, and she goes {c:splosh}. And everybody in High Water walks along beside her, until there isn't any more wharf.
+  *: Nobody cheers. They've all got their hands over their mouths.
+  wait 50
+  pearl/Captain Pearl: Cast off, Mr Fathom!
+  spurlok/Mr Fathom: We HAVE cast off, Captain!
+  pearl/Captain Pearl: I know. | I only wanted to say it.
+  P: {g:First Number Forty}: a boat that's a real boat.
+  pic off
+  step hw_deck
+  warp hw_deck/A right
+
+// ---- on the river ----
+script hw_helm @hw_deck
+  if step = hw_deck
+    if flag hw_t1 and flag hw_t2 and flag hw_t3
+      call hw_land
+    else
+      if !flag hw_tea
+        flag hw_tea
+        pearl/Captain Pearl: Twelve kilometres. She'll do it by sun-up. | There's a pot of tea on. Take it round, would you? There's the bloke with the {c:mop}. There's Mr Fathom, up the {c:front}. And there's somebody in the {c:dinghy}, who thinks that I don't know he's there.
+      else
+        pearl/Captain Pearl: There's the {c:mop}, and the {c:dinghy}, and the {c:front}. Two sugars for Mr Fathom. He'll say that he doesn't. He does.
+      end
+      swoop/Deirdre: *(from the hat)* She's KICKING.
+      pearl/Captain Pearl: Is she, love? That's nice.
+    end
+  end
+
+script hw_mop @hw_deck
+  if step = hw_deck and !flag hw_t1
+    *: Sterling Halloran's got a mop. He's got his sleeves rolled up. He's being very careful.
+    sterling: I think that I'm only moving it from one end to the other.
+    mac: That's mopping, Dad.
+    wait 20
+    sterling: It's framed. My letter. It's in the engine room, next to the toilet. | I signed four hundred of those, that day. There was a little machine that did it for me.
+    mac: Did you read it?
+    sterling: It was a Thursday. | ...No. I didn't read it.
+    *: You give him the tea. He holds it in both hands.
+    sterling: Edie used to say that if our roof ever leaked, then I'd fix it by moving the RAIN.
+    *: Mac laughs. He wasn't expecting to. It comes out a bit like a hiccup.
+    flag hw_t1
+    sfx horn
+    show 1
+    guard/River Patrol: HEAVE TO! This is a NO BOATING zone!
+    me: But there's a RIVER!
+    guard/River Patrol: There's a SIGN!
+    mac: There WAS a sign. It's in the boiler.
+    battle hw_p1
+    hide 1
+    sfx splash
+    *: He goes over the side. It only comes up to his knees. He looks a bit let down.
+  else
+    sterling: I've done the left. I believe that they call it something else, on a boat.
+  end
+
+script hw_boat @hw_deck
+  if step = hw_deck and !flag hw_t2
+    *: There's a dinghy, with a cover on it. There's somebody breathing in it.
+    kid/Wes: Is it still there?
+    me: It's still there.
+    kid/Wes: What's it DOING?
+    ask There's pelicans | There's a fridge up a tree | It's very brown
+    if 1
+      kid/Wes: PELICANS? There haven't been any since before I was BORN! How do they KNOW?
+      gulpc: We always know, mate. It's sort of a smell.
+    elif 2
+      kid/Wes: What's it doing up THERE?
+      me: I think that the last river left it. I think it's been waiting to come down.
+    else
+      kid/Wes: BROWN? | ...What sort of brown?
+      me: All of them.
+    end
+    kid/Wes: Is it going to stop?
+    me: It doesn't look like it.
+    kid/Wes: You could look AWAY for a bit. Just in case.
+    wait 20
+    *: So you climb in next to him, and you shut your eyes as well. | You can hear it going past. It sounds like somebody who's got a lot to tell you, and doesn't know where to start.
+    wait 60
+    flag hw_t2
+    sfx engine
+    show 1
+    boffin/Relocation Consultant: *(on a jet ski)* FINAL OFFER! | It's gone DOWN again!
+    battle hw_p2
+    hide 1
+    sfx splash
+    kid/Wes: What was THAT?
+    me: That was a man falling in.
+    kid/Wes: ...Was it good?
+    me: It was REALLY good.
+  else
+    kid/Wes: *(from under the cover)* Is it still there?
+    me: It's still there.
+  end
+
+script hw_depth @hw_deck
+  if step = hw_deck and !flag hw_t3
+    spurlok/Mr Fathom: No sugar for me. | ...Is there sugar in it? Good. | THREE METRES! THREE AND A HA... | Captain! It SPLITS!
+    *: The river's gone wide. It's all over the paddocks. There are three ways to go, through the trees.
+    spurlok/Mr Fathom: On the LEFT, there's cows! They're standing up! They look quite pleased! | In the MIDDLE, there's a fence! I can only see the tops of the posts! | On the RIGHT, there's a NO FISHING sign! It's one of the three-metre ones! I can only see the "NO"!
+    pearl/Captain Pearl: She wants TWO METRES under her! You'll have to call it, love! I can't see past this MAGPIE!
+    :way
+    ask Left! Past the cows! | Up the middle! | Right! Past the "NO"!
+    if 1
+      sfx rumble
+      shake 40
+      *: {c:BUMP.} It's about as deep as a cow.
+      *: Everybody has to get off and push. The cows help.
+      goto way
+    elif 2
+      sfx rumble
+      shake 40
+      *: {c:TWANG. TWANG. TWANG. TWANG.} It's about as deep as a fence. You have to go back the same way. It plays the tune backwards.
+      goto way
+    end
+    wait 20
+    *: And Patience goes over the top of somebody's back paddock, as gently as a hand.
+    spurlok/Mr Fathom: FOUR METRES! | I haven't said "four" for NINE YEARS! I'd forgotten what it does to your FACE!
+    flag hw_t3
+  else
+    spurlok/Mr Fathom: FOUR METRES! | I don't need to call it. I only like saying it.
+  end
+
+script hw_land @hw_deck
+  pearl/Captain Pearl: There she is.
+  *: The sun's coming up. There's a wall, right across the river. It's very big, and it's very grey. There's a sign on it that you can read from here.
+  pearl/Captain Pearl: I used to come through on a Thursday. He'd have the gate up before I'd even blown the whistle. {c:Pike}. He'd stand up there, and he'd wave his hat. | And then one Thursday, he didn't.
+  kid/Wes: *(from under the cover)* Is it still there?
+  P: It's still there! It's just got a WALL in front of it!
+  fade out 16
+  sfx whistle
+  step hw_weir
+  warp weir/S down
+
+// ---- Number Nine ----
+script hw_seeweir @weir
+  if step = hw_weir and !flag hw_see
+    flag hw_see
+    *: {c:NUMBER NINE WEIR}. On one side of it, there's four metres of river. On the other side, there's a lizard.
+    pearl/Captain Pearl: Don't be long. It'll be on Mags's top step by now. I'd say that we've got about an hour.
+  end
+
+script hw_pike @weir_in
+  if step = hw_weir
+    music off
+    *: There's a man at a desk. He's got a very long beard, and a very short pencil. He's writing. He doesn't look up.
+    pike/???: ..."Flow". | "Nil".
+    *: He blots it. He turns the page. The book's as thick as a brick.
+    me: Hello?
+    *: He looks at you for quite a long time.
+    pike/???: ...Is it Tuesday?
+    me: It's Saturday.
+    pike/???: They said that somebody'd be back on Tuesday.
+    me: When did they say that?
+    *: He turns back the pages. He turns back a LOT of pages.
+    pike/Pike: Nine years ago.
+    wait 40
+    biscuit: Oh, mate. Didn't anybody come?
+    pike/Pike: I expect they've been busy. | {c:Pike}. I'm the keeper. Every day at six, I read the gauge, and I write it down. It says {c:"Flow"}, and then there's a gap. | I've only ever had to put the one thing.
+    banjo: Mate. Have you looked out of the WINDOW?
+    pike/Pike: They painted it. It was so that I wouldn't get distracted.
+    *: {C} goes up to the window. {C} puts one finger on it, and scratches off a little bit of paint. And then a bit more.
+    wait 30
+    sfx splash
+    *: There's a fish looking in.
+    wait 50
+    *: The pencil rolls off the desk. Nobody picks it up.
+    pike/Pike: That's. | That's a. | I haven't got a COLUMN for that.
+    me: It can't get out. It's going to go all over High Water.
+    pike/Pike: HIGH Water? | Is Pearl all right? I used to wave. They took my phone. She'll think that I didn't WANT to...
+    me: She's outside.
+    *: He gets up so fast that his chair's surprised.
+    music map
+    pike/Pike: There's three sluices, and there's three {c:levers}. They've got to be all open at once, or you can't get to the {c:big wheel}. | But some genius crossed the wires. {c:A} moves one and two. {c:B} moves two and three. {c:C} only moves two.
+    pike/Pike: I've drawn a picture of it. I've had TIME. | It's the big wheel that really does it. And there's a {c:Superintendent}. He's never been here. I've only heard him on the speaker. He sounds {r:dry}.
+    step hw_gate
+  elif step = hw_gate
+    pike/Pike: {c:A} moves one and two. {c:B} moves two and three. {c:C} moves two. | I'm just going to find a comb.
+  end
+
+script hw_la @weir_in
+  sfx clank
+  if flag wl_a
+    unflag wl_a
+  else
+    flag wl_a
+  end
+  call hw_f1
+  call hw_f2
+  *: {c:A}. Somewhere, {c:one} and {c:two} go {c:clunk}.
+
+script hw_lb @weir_in
+  sfx clank
+  if flag wl_b
+    unflag wl_b
+  else
+    flag wl_b
+  end
+  call hw_f2
+  call hw_f3
+  *: {c:B}. Somewhere, {c:two} and {c:three} go {c:clunk}.
+
+script hw_lc @weir_in
+  sfx clank
+  if flag wl_c
+    unflag wl_c
+  else
+    flag wl_c
+  end
+  call hw_f2
+  *: {c:C}. Somewhere, {c:two} goes {c:clunk}.
+
+script hw_f1 @weir_in
+  if flag wg1
+    unflag wg1
+  else
+    flag wg1
+  end
+script hw_f2 @weir_in
+  if flag wg2
+    unflag wg2
+  else
+    flag wg2
+  end
+script hw_f3 @weir_in
+  if flag wg3
+    unflag wg3
+  else
+    flag wg3
+  end
+
+script hw_wheel @weir_in
+  if step < hw_gate
+    *: It's a very big wheel, with a very small lock on it.
+  elif step = hw_gate
+    *: It's the {c:big wheel}. There's a screen next to it, and a speaker.
+    sfx scan
+    sentry/WEIR NINE: GOOD MORNING. THIS GATE IS CLOSED FOR YOUR CONVENIENCE.
+    me: Can you open it, please?
+    sentry/WEIR NINE: PLEASE STATE THE NATURE OF YOUR WATER.
+    ask It's wet | It's late | It's coming, whether you like it or not
+    sentry/WEIR NINE: THANK YOU. THAT IS NOT ON THE LIST.
+    music boss
+    show G
+    sfx door
+    guard/Supt. Drysdale: STEP AWAY FROM THE WHEEL! | {c:Drysdale}! Superintendent, Water Assets! Do you know what's BEHIND this wall? That's eleven million dollars, that is! And it's going up every MINUTE!
+    me: There's a whole TOWN back there!
+    guard/Supt. Drysdale: Director Voss doesn't WANT it in a town! If everybody's GOT some, then it isn't WORTH anything!
+    P: That's the WORST sum I've ever HEARD!
+    battle hw_boss
+    guard/Supt. Drysdale: It doesn't matter! One button! One BUTTON, and it all locks up for GOOD!
+    show 6
+    show 8
+    show 7
+    show P
+    show 9
+    *: He's running for the big red button. He's nearly there. And then, behind you, somebody clears her throat.
+    pearl/Captain Pearl: Deirdre, love? | That man's looking at your EGG.
+    wait 30
+    sfx bird
+    shake 30
+    *: {c:CLACK!}
+    hide G
+    *: You can hear him for quite a long time. You can hear him all the way along the wall, and down the steps, and out across the paddocks.
+    banjo: He didn't have a HAT. | He never had a CHANCE.
+    music off
+    sentry/WEIR NINE: GATE IS READY. AUTHORISATION REQUIRED. {c:"NAME OF CHAIRMAN"}.
+    *: Everybody looks at Sterling.
+    sterling: That's me. It only wants me to tell it to.
+    *: He goes up to the screen. He takes a breath. | And then he lets it out again.
+    wait 40
+    sterling: I've been giving this river orders for nine years. I don't think that it needs another one. | Mr Pike? You've looked after it. What would YOU like to do?
+    pike/Pike: ...Me?
+    *: He looks at the wheel. He looks at the Captain. He's found a comb. It hasn't helped.
+    pike/Pike: I'd like to write down something ELSE.
+    sterling: Then that's authorised.
+    pearl/Captain Pearl: Hello, Pike.
+    pike/Pike: Hello, Pearl. | You're early. It's only Saturday.
+    wait 40
+    music hope
+    *: They take one side of it each.
+    sfx clank
+    sfx rumble
+    shake 60
+    fade out 16
+    step hw_flow
+    warp weir/S down
+  else
+    *: It's as far open as it goes. Somebody's hung a hat on it.
+  end
+
+// ---- is it still there? ----
+script hw_look @weir
+  music off
+  *: Number one goes up. Number two goes up. Number three thinks about it, and then it goes up as well.
+  sfx rumble
+  shake 60
+  *: It goes under your feet, and it doesn't stop going. You can feel it in your teeth. | It comes out on the other side, and it stands there for a second, as if it can't believe its luck. And then it runs.
+  wait 40
+  *: The lizard leaves.
+  wait 40
+  *: Wes is holding on to the rail. His eyes are shut so tight that his ears have moved.
+  kid/Wes: Is it still there?
+  P: I think that you'd better check.
+  kid/Wes: But if I LOOK at it...
+  pearl/Captain Pearl: Wesley. | That's come down a mountain, that has. It's been through a dam, and a town, and somebody's chook shed. And it's going all the way to the sea.
+  pearl/Captain Pearl: It isn't going to stop for YOU, love. It doesn't even know that you're here. | That's the best thing about it.
+  wait 60
+  *: He opens one eye.
+  wait 60
+  *: He opens the other one.
+  music hope
+  wait 90
+  *: It doesn't stop.
+  wait 40
+  kid/Wes: ...It's BROWN.
+  me: I did SAY.
+  kid/Wes: It's the best brown I've ever SEEN!
+  wait 30
+  *: Pike's brought his book. He's got his pencil. He's got it open at today. It says {c:"FLOW"}, and then there's a gap.
+  pike/Pike: I don't know what to put. I've only ever had the one.
+  kid/Wes: Can I do it?
+  *: It takes him a while. He has to lean on the wall, and stick his tongue out. It's very big, and it goes over the line.
+  *: {c:"FLOW: YES."}
+  wait 70
+  fade out 24
+  music river
+  pic river
+  *: At the bottom of the weir, the river forks. The big water goes west. The little water goes to Dish Hill. | Patience won't fit up the little one.
+  me: Where does the big one go?
+  pearl/Captain Pearl: It used to go to the {c:Inland Sea}.
+  banjo: There ISN'T one.
+  pearl/Captain Pearl: Not YET. | I'd better go and wait for it. I'm good at that.
+  *: Pike's got his suitcase. It's only got a comb in it. Nobody asks him where he's going.
+  spurlok/Mr Fathom: *(a long way off)* FOUR METRES! | FOUR METRES, AND A BIT!
+  wait 30
+  crumbs: I've mended the gondola, boss! I've done all the holes with {c:pie tins}!
+  corella: Crumbs. It's HIDEOUS. | It's {c:"The Venice Episodes: Part Two"}. Get IN, everybody.
+  P happy: Forty-one! Forty-two! FORTY-THREE! Slow DOWN! I'm running out of LIST!
+  *: There are people on the banks, all the way down. They've come out of their houses. They don't wave. They just stand there, and look at it. Some of them have taken their shoes off.
+  wait 40
+  sterling: I didn't know that it'd look like that.
+  mac: Did nobody tell you?
+  sterling: I think somebody did. I think that I was in a meeting.
+  wait 50
+  P: {P}? In the middle, when I wasn't anybody. I could hear something. It was tiny. It was somebody singing, and it was a bit flat.
+  me: That was Encore.
+  P: No. Encore's never flat. | It was YOU.
+  wait 70
+  pic off
+  step c11_start
+  chapter 13
+  warp dish/S
+
+script lk_pearl @lake
+  if step < c12_end
+    *: It's the {c:Patience}. She's sitting on the salt, with her anchor out. There's a captain looking over the rail. There's a magpie looking over the captain.
+    pearl/Captain Pearl: We ran out of river, just about there. I SAID that I'd come and wait. | I've done the brass.
+    spurlok/Mr Fathom: {c:Tock.} | {c:Tock.} | ...I've got a good feeling about the next one.
+    swoop/Deirdre: *She's KICKING! It'll be any day now!*
+    pearl/Captain Pearl: That's what I keep telling people.
+  else
+    pearl/Captain Pearl: High Water to the sea, and home again in time for tea. Thursdays and Sundays. There's a scone included.
+    *: Something on her hat goes {c:tick}. You all look at it. | It's a golf ball. It's got a crack in it.
+    pearl/Captain Pearl: ...I'm not saying ANYTHING.
+  end
+
+// ---- shop and fights ----
+script hwshop
+  clerk/Chandler: Ropes, lamps, elbows, knees. I've had it all in the window for nine years. | I've dusted it. I'd like that to be known.
+  shop hw
+
+shop hw "Chandler & Daughters" : SPURLOK.h SPURLOK.r SPURLOK.l SPURLOK.g CROAKA.r CROAKA.l CROAKA.g SWOOP.h SWOOP.l SHELDON.l GULP.r SNAPPA.l
+
+team hw_s1 "Old Snapper" cast=fisher bg=river lv=34 ai=3 money=800 : SNAPPA, NIPPA^-1, NIPPA^-1
+  lose "I had it on the LINE! It was THIS BIG!"
+team hw_s2 "Swim Team" cast=girl bg=river lv=34 ai=2 money=800 : SHELDON, GLIDA^-1, PIP^-1
+  lose "Is this what WET feels like? I thought that it'd be SADDER!"
+team hw_s3 "Dry Martin" cast=farmer bg=house lv=34 ai=3 money=820 : SPITTA, SLINKA
+  lose "That was a bit dry. Even for me."
+team hw_reloc "Relocation Consultant" cast=boffin bg=outback lv=34 ai=3 money=1300 music=halcyon : EIGHTBALL@guard, SENTRY@guard, SENTRY@guard
+  lose "This offer is now... WITHDRAWN!"
+team hw_p1 "River Patrol" cast=guard bg=river lv=34 ai=3 money=900 music=halcyon : NOAH@guard, SENTRY@guard^-1, SENTRY@guard^-1
+  lose "There's a FORM for this! It's gone SOGGY!"
+team hw_p2 "Relocation Consultant" cast=boffin bg=river lv=35 ai=3 money=1400 music=halcyon : STINGA@guard, EIGHTBALL@guard^-1, SWOOP@guard^-1
+  lose "All right! MORE! I can go up to ELEVEN DOLLARS!"
+team hw_g1 "Weir Guard" cast=guard bg=river lv=35 ai=3 money=880 music=halcyon : WARDEN@guard, SENTRY@guard
+  lose "My convenience! My own CONVENIENCE!"
+team hw_g2 "Weir Guard" cast=guard bg=river lv=35 ai=3 money=880 music=halcyon : GNASHA@guard, SNAPPA@guard^-1
+  lose "I'll put you down as a WALK-IN."
+team hw_g3 "Gauge Reader" cast=boffin bg=mill lv=35 ai=3 money=900 music=halcyon : EIGHTBALL@guard, STINGA@guard^-1
+  lose "It's all gone to the RIGHT!"
+team hw_boss "Superintendent Drysdale" cast=guard bg=mill lv=36 ai=3 money=2600 music=boss tune=6 : WARDEN@ace, SPITTA@guard, REDDA@guard
+  hail "Water's for people who can AFFORD it!"
+  lose "You can't just let it OUT! It'll go EVERYWHERE!"
+team w_croaka5 "CROAKA" bg=mill lv=33 ai=1 money=150 : CROAKA, CROAKA^-2
