@@ -82,7 +82,7 @@ def glow(R): return [[ANIM0 + 4 + ((x + y) // 4) % 4 if (x // 2 + y // 2) % 3 ==
 def conv(dx, dy):
     def f(R): return [[I('yellow', 3) if ((abs(y % 16 - 7.5) if dx else abs(x % 16 - 7.5)) + (x * dx + y * dy)) % 16 < 3 and 2 < (y if dx else x) % 16 < 13 else I('dark', 2) for x in range(32)] for y in range(32)]
     return f
-for nm, d in (('convr', (-1, 0)), ('convl', (1, 0)), ('convu', (0, 1)), ('convd', (0, -1))): f = conv(*d); f.__name__ = nm; tex(f)
+for nm, d in (('convr', (1, 0)), ('convl', (-1, 0)), ('convu', (0, -1)), ('convd', (0, 1))): f = conv(*d); f.__name__ = nm; tex(f)
 def current(ax, sg):   # undersea currents: cycling colours make the streaks flow
     def f(R):
         a = flat(I('water', 2))
@@ -165,10 +165,12 @@ def tiled(t, H, W): T = TEX[t] if isinstance(t, str) else t; return np.tile(T, (
 RAMP_OF = {'grass': 'grass', 'dry': 'dry', 'jungle': 'jungle', 'earth': 'earth', 'sand': 'sand', 'dirt': 'tan', 'snow': 'snow', 'litter': 'jungle', 'cavef': 'rock', 'redcave': 'earth', 'coralf': 'sand', 'mud': 'wood', 'asphalt': 'grey', 'paver': 'silver', 'boards': 'wood', 'ice': 'sky', 'salt': 'white', 'brick': 'rust'}
 CRISP = {'paver', 'boards', 'asphalt', 'brick', 'carpet', 'bluec', 'greenc', 'purplec', 'metal', 'dmetal', 'grate', 'tilef', 'labf', 'kitchen', 'marble', 'woodf', 'convr', 'convl', 'convu', 'convd', 'glow', 'deepf', 'currr', 'currl', 'curru', 'currd'}
 _oc = {}
+def obj_key(n):
+    """changes whenever the drawing of this object does"""
+    import inspect; return hashlib.sha1((inspect.getsource(objs.OBJ[n]['f']) + repr({k: v for k, v in objs.OBJ[n].items() if k != 'f'}) + inspect.getsource(objs.house) + inspect.getsource(objs.render_obj)).encode()).hexdigest()[:16]
 def obj_img(n):
     if n not in _oc:
-        d = os.path.join(objs.CACHE, 'obj'); os.makedirs(d, exist_ok=True)
-        import inspect; h = hashlib.sha1((inspect.getsource(objs.OBJ[n]['f']) + repr({k: v for k, v in objs.OBJ[n].items() if k != 'f'}) + inspect.getsource(objs.house) + inspect.getsource(objs.render_obj)).encode()).hexdigest()[:16]; fn = os.path.join(d, n + '_' + h + '.npy')
+        d = os.path.join(objs.CACHE, 'obj'); os.makedirs(d, exist_ok=True); h = obj_key(n); fn = os.path.join(d, n + '_' + h + '.npy')
         if os.path.exists(fn): _oc[n] = np.load(fn)
         else: _oc[n] = objs.render_obj(n); np.save(fn, _oc[n])
     return _oc[n]

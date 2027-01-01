@@ -1,21 +1,16 @@
-chapter 5 "Fernhollow"
-step c5_start "." fern_road/S
-chapter 6 "Cinder Creek"
-step c6_start "." fern_road/S
-step c6_end "." fern_road/S
-chapter 7 "The Royal Show"
-step c7_start "." fern_road/S
-step c7_gone "." fern_road/S
+script pg_ring @stage
+  mc: The ring.
+
 chapter 8 "The Big Dry"
-step c8_start "." fern_road/S
+step c8_start "." dry1/S
 chapter 9 "Glimmer Ridge"
-step c9_start "." fern_road/S
+step c9_start "." dry1/S
 chapter 10 "Snowgum Range"
-step c10_start "." fern_road/S
+step c10_start "." dry1/S
 chapter 11 "Dish Hill"
-step c11_start "." fern_road/S
+step c11_start "." dry1/S
 chapter 12 "The Inland Sea"
-step c12_start "." fern_road/S
+step c12_start "." dry1/S
 step c12_end "."
 team pg_nan "Nan Beryl" cast=nan bg=rainpad lv=48 ai=3 tune=9 music=boss : JUMBUCK@ace^2, CRESTA@ace, REDDA@ace
   lose "Well, I'll be blowed. Again."

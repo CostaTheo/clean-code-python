@@ -72,6 +72,9 @@ stop "Saltbush Bay" bay/Z been_bay
 stop "Pelican Point" pelican/O been_pelican
 stop "Port Ironbark" port_s/P been_port
 stop "Lantern Reef" reef/Z been_reef
+stop "Fernhollow" fern/Z been_fern
+stop "Cinder Creek" cinder/Z been_cinder
+stop "Royal Showgrounds" royal/Z been_royal
 
 // ---------- credits ----------
 credits

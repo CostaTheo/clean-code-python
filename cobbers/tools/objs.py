@@ -269,6 +269,34 @@ def treehouse(s):
     s.cap('wood', (0, 0, -34), (0, 44, -34), 15, 10); doorway(s, 0, -19, 'tan', 20, 6); s.cyl('tan', (0, 34, -30), (0, 37, -30), 31, rd=.6).box('wood', 0, 46, -32, 19, 10, 13, .8)
     window(s, -9, 46, -18.6, 4, 4); window(s, 9, 46, -18.6, 4, 4); s.cyl('jungle', (0, 55, -32), (0, 72, -32), 29, 3, 2)
     for a in (200, 250, 290, 340): q = math.radians(-a); s.cap('wood', (0, 8, -34), (26 * math.cos(q), 0, -30 + 22 * math.sin(q)), 5, 2)
+@obj(7, 5, 84, 10, door=3)
+def giant(s):     # the Old Lady, four hundred years old
+    s.cap('wood', (0, 0, -42), (0, 74, -42), 27, 19)
+    for x, z, r in ((-46, -14, 7), (-30, -4, 8), (-16, -2, 7), (17, -2, 7), (32, -5, 8), (47, -16, 7)): s.cap('wood', (x * .42, 40, -38), (x, 0, z), r + 2, r - 2)
+    s.ell('black', 0, 13, -17, 8, 15, 6).ell('glowc', 0, 8, -14, 4, 5, 3); [s.ell('grass', x, y, z, 5, 3, 4) for x, y, z in ((-20, 44, -20), (19, 30, -18), (-30, 14, -6), (30, 12, -8), (10, 58, -24))]
+    blob(s, 'jungle', [(-44, 72, -42, 19), (44, 72, -42, 19), (-20, 82, -34, 20), (20, 82, -34, 20), (0, 78, -26, 17), (0, 90, -46, 20)])
+@obj(5, 2, 104, 4)
+def wheel(s):     # the big wheel at the Royal
+    for x in (-16, 16): s.cap('steel', (x, 0, -4), (0, 52, -12), 2, 1.5).cap('steel', (x, 0, -26), (0, 52, -18), 2, 1.5)
+    P = [(38 * math.cos(math.radians(a)), 52 + 38 * math.sin(math.radians(a))) for a in range(0, 360, 30)]
+    for i, (x, y) in enumerate(P): q = P[(i + 1) % 12]; s.cap('white', (x, y, -13), (q[0], q[1], -13), 1.3).cap('silver', (0, 52, -13), (x, y, -13), .7).box(('red', 'yellow', 'teal', 'magenta', 'lime', 'orange')[i % 6], x, y - 7, -12, 5, 4.4, 4.4, 1.4).box('black', x, y - 5, -7.4, 3.4, 1.6, .4, .2)
+    s.cyl('gold', (0, 52, -18), (0, 52, -9), 5, rd=1).box('navy', 0, 3, -14, 20, 3, 12, 1)
+@obj(1, 1, 64, 1)
+def striker(s): s.box('red', 0, 4, -8, 7, 4, 6, 1).box('white', 0, 30, -11, 3, 24, 1.6, .5).box('red', 0, 30, -9.2, 1, 22, .4, .2).sph('gold', 0, 57, -10, 4.6).cyl('wood', (4, 8, -4), (7, 18, -2), .8).box('brown', 7, 19, -2, 3, 2, 2, .5)
+def _crowd(s, k):
+    import random; R = random.Random(k)
+    for z, y0, n in ((-11, 5, 4), (-5, 0, 3)):
+        for i in range(n): x = -12 + i * 24 / (n - 1) + R.uniform(-1, 1); h = y0 + R.uniform(8, 11); c = R.choice(('red', 'blue', 'green', 'yellow', 'orange', 'magenta', 'white', 'teal', 'lime', 'purple')); s.cap(c, (x, y0, z), (x, h, z), 3.2).sph(R.choice(('skin', 'skin2', 'skin3', 'skin4')), x, h + 5, z, 3.3).ell(R.choice(('brown', 'black', 'gold', 'rust', 'tan', 'grey', 'red')), x, h + 7, z - .8, 3.6, 2.4, 3.4)
+for _k in (1, 2, 3): obj(2, 1, 24, 1, name='crowd%d' % _k)(lambda s, k=_k: _crowd(s, k))
+@obj(5, 3, 52, 4, door=2)
+def ghosthouse(s):     # the Haunted Mine ride
+    s.box('purple', 0, 19, -24, 37, 19, 20, .6).box('dark', 0, 40, -24, 39, 2.4, 22, .6).box('black', 0, 10, -3.6, 9, 11, 1.4, 1).box('black', 0, 44, -4, 24, 7, 1.4, 1).box('lime', 0, 44, -2.4, 21, 1, .5, .2)
+    for x in (-24, 24): s.ell('white', x, 24, -3, 7, 9, 2).ell('black', x - 2.4, 26, -1, 1.4, 2, .8).ell('black', x + 2.4, 26, -1, 1.4, 2, .8).ell('black', x, 20, -1, 1.6, 2.4, .8).box('white', x, 14, -3, 7, 3, 1.6, 1)
+    for x in (-14, -5, 5, 14): s.cap('white', (x, 40, -2), (x, 33, -2), 2, .5)
+@obj(4, 3, 40, 6)
+def harvester(s):     # Halcyon's tree harvester
+    s.box('dark', -15, 6, -22, 7, 6, 21, 3).box('dark', 15, 6, -22, 7, 6, 21, 3).box('orange', 0, 18, -24, 20, 8, 17, 1.5).box('white', 5, 32, -28, 10, 8, 10, 1).box('sky', 5, 33, -17.6, 8, 5, .8, .3).box('black', 0, 13, -6.6, 19, 1.4, .8, .2)
+    s.cap('steel', (-13, 24, -22), (-20, 46, -12), 3, 2.4).cap('steel', (-20, 46, -12), (-22, 20, 0), 2.4, 2).cyl('silver', (-23.4, 16, 1), (-20.6, 16, 1), 9, rd=.3).sph('glowr', 5, 42, -28, 2)
 @obj(5, 3, 46, 6, door=2)
 def chalet(s):
     s.box('wood', 0, 13, -25, 36, 13, 19, .4)

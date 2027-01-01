@@ -267,6 +267,7 @@ def parse_maps():
                 if ln or cur['rows']: cur['rows'].append(ln)
             elif ln.startswith('let '): m = re.match(r'let (\S) = (\w+)(?: on (\w+))?$', ln); cur['let'][m[1]] = (m[2], m[3])
             elif ln.strip(): cur['lines'].append((ctx, ln.strip()))
+WILD = {'grass', 'dry', 'jungle', 'litter', 'mud', 'dirt', 'earth', 'sand', 'snow', 'salt', 'coralf', 'cavef', 'redcave'}
 def layout(m):
     """characters -> terrain, objects, collision, marker boxes"""
     T = THEME[m['opt']['theme']]; rows = m['rows']
@@ -283,12 +284,12 @@ def layout(m):
             for c in r:
                 if c == 'f': up += '\x02\x02'; dn += 'ff'
                 elif c == 'n': up += 'n\x02'; dn += 'n\x02'
-                elif c in 'ty': up += '\x02' + c; dn += c + '\x02'                                       # trees grow in pairs
+                elif c in 'ty': up += '\x03' + c; dn += c + '\x03'                                       # trees grow in pairs
                 elif c.isalnum() and (c.islower() or cnt.count(c) == 1): up += '\x02\x02'; dn += c + '\x02'
                 else: up += c * 2; dn += c * 2
             out += [up, dn]
         rows = out; w *= 2
-    h = len(rows); cells = np.full((h, w), None, object); walls = np.zeros((h, w), bool); void = np.zeros((h, w), bool); attr = np.zeros((h, w), np.uint8); obs = []; dec = []; pend = []; m.update(w=w, h=h); marks = {}
+    h = len(rows); cells = np.full((h, w), None, object); walls = np.zeros((h, w), bool); void = np.zeros((h, w), bool); attr = np.zeros((h, w), np.uint8); obs = []; dec = []; pend = []; m.update(w=w, h=h); marks = {}; wild = set()
     def terr(c):
         if c in m['let']: a, on = m['let'][c]; return a if a in tiles.TEX else None
         return {'.': T['base'], ':': T['path'], '^': T['alt'], ',': T['base'], '*': T['base'], "'": T['base'], '!': T['base']}.get(c) or (TERR.get(c) or '').replace('conv', 'curr' if m['opt']['theme'] == 'undersea' else 'conv') or None
@@ -303,10 +304,11 @@ def layout(m):
             elif c == "'": dec.append((x, y, 'shell' if T['base'] in ('sand', 'coralf') else 'crack'))
             if t: continue
             pend.append((x, y)); on = None
+            if c in 'tyd\x03' and not T['inside'] and c not in m['let']: wild.add((x, y))      # roads don't run under trees
             if c in m['let']: nm, on = m['let'][c]
             elif c.islower(): nm = T['leg'].get(c)
             elif c.isalnum(): marks.setdefault(c, []).append((x, y)); continue
-            elif c == '\x02': continue
+            elif c in '\x02\x03': continue
             else: err(m['ctx'], 'odd map character', repr(c)); continue
             if nm in objs.OBJ: obs.append([nm, x, y])
             else: err(m['ctx'], 'no object for', c, nm)
@@ -315,7 +317,10 @@ def layout(m):
         nxt = []
         for x, y in pend:
             v = [cells[b, a] for a, b in ((x - 1, y), (x + 1, y), (x, y + 1), (x, y - 1)) if 0 <= a < w and 0 <= b < h and cells[b, a] and cells[b, a] not in ('water', 'boards') and not cells[b, a].startswith(('conv', 'curr'))]
-            if v: cells[y, x] = max(sorted(set(v)), key=v.count)
+            nb = sum(0 <= a < w and 0 <= b < h and cells[b, a] == 'boards' for a, b in ((x - 1, y), (x + 1, y), (x, y + 1), (x, y - 1)))
+            if (x, y) in wild and v: v = [a for a in v if a in WILD and a != T['path']] or [T['base']]
+            if nb >= 3 or (nb == 2 and not v): cells[y, x] = 'boards'
+            elif v: cells[y, x] = max(sorted(set(v)), key=v.count)
             else: nxt.append((x, y))
         pend = nxt
     for x, y in pend: cells[y, x] = T['base']
@@ -357,6 +362,7 @@ def parse_ents(m):
             SCRIPTS[n] = dict(map=m['name'], lines=[(ctx, l) for l in ('if flag beat_' + t, '%s: %s' % (who, post or 'Good stoush!'), 'else', '%s: %s' % (who, pre), "ask You're on! | Not right now", 'if 1', 'battle ' + t, 'if won', 'flag beat_' + t, 'end', 'end', 'end')])
             add(mark, 'NPC', spr=spr_of(k), dir=D, move=MOVE[mv[0]] if mv else 0, cond=cd, script=n, who=k, whoname=who)
         elif kind == 'prop':
+            if objs.OBJ[a[0]]['w'] > 1: err(ctx, 'only things one tile wide can come and go', a[0])
             for i in range(box[mark][2]):
                 for j in range(box[mark][3]): e = add(mark, 'NPC', spr=sprite('o:' + a[0]), dir=D, move=4, cond=cd, script=who_script('*')); e.update(x=x + i, y=y + j, w=1, h=1)
         elif kind == 'sign' or kind == 'look':
@@ -441,7 +447,7 @@ def parse_story():
             if k == 'chapter': chap = int(tk[1]); CHAPTERS[chap] = q[0]
             elif k == 'step':
                 if tk[1] in STEPID: err(ctx, 'duplicate step', tk[1])
-                STEPID[tk[1]] = len(STEPS); STEPS.append(dict(id=tk[1], text=q[0], chapter=chap, at=next((t for t in tk[2:] if '/' in t), None), light=1 if 'night' in tk[2:] else 2 if 'dusk' in tk[2:] else 0, ctx=ctx))
+                STEPID[tk[1]] = len(STEPS); STEPS.append(dict(id=tk[1], text=q[0], chapter=chap, at=next((t for t in tk[2:] if '/' in t), None), via=([t for t in tk[2:] if '/' in t] + [None, None])[1], light=1 if 'night' in tk[2:] else 2 if 'dusk' in tk[2:] else 0, ctx=ctx))
             elif k == 'script':
                 L = []; mp = next((t[1:] for t in tk[2:] if t[0] == '@'), None)
                 if tk[1] in SCRIPTS: err(ctx, 'duplicate script', tk[1])
@@ -467,7 +473,7 @@ def foe(t, T):
     return dict(opal=OPALID.get(o, 0), lv=max(1, int(T['opt'].get('lv', 3)) + int(m[4] or 0)), part=p)
 # ---------------- painting ----------------
 def paint_job(m):
-    T, cells, walls, void, attr, obs, dec, marks = m['lay']; key = hashlib.sha1(pickle.dumps((m['rows'], sorted(map(tuple, obs)), sorted(dec), m['opt'].get('theme'), sorted(m['let'].items()), 'x2' in m['opt'], open(os.path.join(os.path.dirname(__file__), 'tiles.py')).read(), open(os.path.join(os.path.dirname(__file__), 'objs.py')).read(), open(os.path.join(os.path.dirname(__file__), 'sdf.py')).read()))).hexdigest(); fn = os.path.join(objs.CACHE, 'map_' + key + '.pkl')
+    T, cells, walls, void, attr, obs, dec, marks = m['lay']; key = hashlib.sha1(pickle.dumps((m['rows'], cells.tolist(), sorted(map(tuple, obs)), sorted(dec), m['opt'].get('theme'), sorted(m['let'].items()), 'x2' in m['opt'], open(os.path.join(os.path.dirname(__file__), 'tiles.py')).read(), [tiles.obj_key(n) for n in sorted({o[0] for o in obs})], open(os.path.join(os.path.dirname(__file__), 'sdf.py')).read()))).hexdigest(); fn = os.path.join(objs.CACHE, 'map_' + key + '.pkl')
     if os.path.exists(fn): return pickle.load(open(fn, 'rb'))
     used = {c for c in cells.ravel() if c} - {T['base']}; order = [o for o in ORDER if o in used]; log = []
     for u in used - set(ORDER): err(m['name'], 'material without paint order', u)
@@ -513,10 +519,11 @@ def routes():
     for e in ways:
         S = R(e['a'], e['b'], e['c']); T = MAPS[e['a']]; l = [first[e['a']] + i for i, v in enumerate(T['ways']) if touches(S, v)]; out.append((e['cid'], len(links), len(l), e['a'], e['b'], e['c'])); links += l
     for s in STEPS:
-        s['src'] = len(src); s['nsrc'] = 0
-        if 'pos' not in s: continue
-        mi, x, y = s['pos']; near = [(x, y)] + [(x + DX[d], y + DY[d]) for d in range(4)] + [(x + 2 * DX[d], y + 2 * DY[d]) for d in range(4)]; n = [i for i, e in enumerate(ways) if e['a'] == mi and any(p in R(mi, e['b'], e['c']) for p in near)]; src += n; s['nsrc'] = len(n)
-        if not n and s is not STEPS[0]: err(s['ctx'], 'no route leads to quest target', s['at'])
+        for k in ('', '2'):
+          s['src' + k] = len(src); s['nsrc' + k] = 0
+          if 'pos' + k not in s: continue
+          mi, x, y = s['pos' + k]; near = [(x, y)] + [(x + DX[d], y + DY[d]) for d in range(4)] + [(x + 2 * DX[d], y + 2 * DY[d]) for d in range(4)]; n = [i for i, e in enumerate(ways) if e['a'] == mi and any(p in R(mi, e['b'], e['c']) for p in near)]; src += n; s['nsrc' + k] = len(n)
+          if not n and s is not STEPS[0]: err(s['ctx'], 'no route leads to quest target', s['at'])
     if len(ways) > 1020: err('too many exits', len(ways))
     return first, out, links, src
 def check_maps():
@@ -565,6 +572,7 @@ def compile_all():
                 e.update(b=i, c=n & 255, d=n >> 8)
     for s in STEPS:
         if s['at']: p = where(s['at'], s['ctx']); s['pos'] = p[:3]
+        if s['via']: p = where(s['via'], s['ctx']); s['pos2'] = p[:3]
     enter = {m['name']: m['opt']['enter'] for m in MAPS if 'enter' in m['opt']}
     for n, e in enter.items():
         if e in SCRIPTS and not SCRIPTS[e]['map']: SCRIPTS[e]['map'] = n

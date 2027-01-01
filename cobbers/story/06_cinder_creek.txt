@@ -1,0 +1,444 @@
+chapter 6 "Cinder Creek"
+step c6_start "Follow the old timber line into Cinder Creek." cinder/S
+step c6_meet "There's a meeting in the union hall, on the east side of the main street." union/S
+step c6_gate "Corella's about to start the show. Meet everyone at the mill gate, north end of town." cinder/G
+step c6_mill "Go up through the mill, past the belts, and find the jars." mill3/G
+step c6_end "Everyone's out! Go back down the main street and find Sione." cinder/S
+step c6_ribbon "Sione wants a friendly stoush, in the union hall." union/S
+step c6_leave "The Royal Special leaves from the siding, on the east side of town." cinder/X
+
+script c6_road @cinder_road
+  if step = c6_start and !flag ash_in
+    flag ash_in
+    *: Something's drifting down out of the sky. Grey flakes, soft and slow.
+    P happy: It's SNOWING! {P}! Is this snow? Is this a First?
+    me: It's ash, {C}.
+    P: Oh.
+    wait 24
+    P: Does it still count?
+    me: I don't think so.
+    P: I'll put it on the other list. It's called "Not Like That".
+  end
+
+script c6_town @cinder
+  if step = c6_start and !flag cinder_in
+    flag cinder_in
+    *: The whole town's in the main street, and the whole town's sitting down. There's a banner from one side to the other: {c:NO COBBERS, NO STEEL.}
+    banjo: Is this a party?
+    priya: It's a strike.
+    banjo: Is there a sausage sizzle?
+    priya: ...Yes. Actually, yes, there is.
+    banjo happy: Then it's a party.
+  end
+
+script c6_sione @cinder
+  if step = c6_start
+    *: An enormous person is sitting in a very small deck chair, knitting an orange scarf. It goes twice round the chair, and off down the road.
+    sione: Mind the line, mate. You're standing on it.
+    me: Sorry! Is this the picket line?
+    sione: It's only chalk. You can stand on either side of it. But you've got to mean it. | I'm {c:Sione}. I run the union. Twenty years I've worked that furnace, me and Tiny.
+    me: Who's Tiny?
+    sione: My Cobber. He did the lifting. I told him when it was lunch.
+    sione sad: Three weeks back, we turned up for the early shift, and there were drones on the line. And all our Cobbers had gone off "for a service". | So we sat down. We've been sitting down ever since. It's the hardest work I've ever done.
+    biscuit: They aren't being serviced.
+    sione: What's that, little mate?
+    me: They're melting them. The opals. They melt them down into ingots. They're lighting the big furnace on Friday.
+    music off
+    *: The knitting needles stop.
+    sione: ...It IS Friday.
+    wait 40
+    *: Sione gets up. It takes a while. There's a lot to get up.
+    sione angry: RIGHT! UNION HALL! EVERYBODY! NOW! | ...Please.
+    music map
+    step c6_meet
+  elif step = c6_meet
+    sione: In the hall, mate. We don't do anything without a meeting. That's how you can tell it's a union.
+  elif step = c6_gate
+    sione: She's gone up to the gate with a smoke machine and a feather boa. I've seen some industrial action in my time.
+  elif step = c6_mill
+    sione: We'll hold the line. You get in there, and you find Tiny. | He'll be hungry. He doesn't eat, but he'll be hungry.
+  elif step = c6_end
+    call c6_home
+  elif step < c12_end
+    sione happy: It's lunch. It's been lunch for ages. Tiny won't let me say it's over.
+  else
+    sione happy: The creek's up! There's a CREEK in Cinder Creek! I've lived here all my life, and I thought it was just a NAME!
+  end
+
+script c6_meeting @union
+  if step = c6_meet
+    sione: Order! Order! Who's got the biscuits?
+    biscuit: Present.
+    sione: Not you, mate. Sorry. | Here's how it is. Front gate's got twelve guards on it. The yard gate's welded. What else is there?
+    pruitt: There's the loading belt. It goes right through the wall. It's how they get the, um. The boxes in. | You'd fit. If you were twelve. And not very fussy.
+    sione: And the guards'd see you.
+    pruitt: They'd see you straight away, yes. It's not a good plan. I've written down that it isn't.
+    sione: What we need's a distraction.
+    sfx door
+    music flock
+    *: The doors burst open. There's a good deal of smoke. Some of it's on purpose.
+    show C
+    show Q
+    show R
+    corella: Did somebody say {c:DISTRACTION?}
+    me: How long have you been out there?
+    corella: Since "Not you, mate". One waits for one's cue, chicken.
+    squawk: We came to rob the payroll.
+    crumbs: There isn't a payroll. They're on strike. I put two dollars IN.
+    corella: I've given it up, darlings. Crime. The hours are dreadful, and nobody EVER claps. | But THIS! An honest town! A wicked mill! A dozen guards, with nothing to look at but a fence!
+    corella: I shall give them the finale of season six. The one where I die.
+    priya: How long does that take?
+    corella: How long do you NEED?
+    sione: ...All in favour?
+    *: It's the first thing the town's agreed on in three weeks.
+    hide C
+    hide Q
+    hide R
+    step c6_gate
+    music map
+  elif step = c6_ribbon
+    sione: There you are. I've moved the chairs. | I don't like fighting much. But there's fighting, and there's having a stoush with a mate. They only LOOK the same. Ready?
+    ask Ready | Not just yet
+    if 1
+      battle c6_sione
+      sione happy: HA! Oh, that was lovely. That was better than a holiday. | Here. {c:Steel Ribbon}. I made it out of steel. It's not very ribbony.
+      give key steelr
+      music victory
+      P: FIVE! {P}! That's a whole hand!
+      sfx door
+      music off
+      show D
+      clerk/Courier: Delivery for {P}? It's the gold envelope. I've been told to wait while you read it.
+      *: It's very thick paper. {c:"By invitation: THE ROYAL SHOW. Champions' Ring."} And underneath, by hand, in green ink:
+      *: {c:"I told you I'd rather ask than take. So I'm asking. Come to the Royal, and bring {C}. Let me show you what it's for, and then tell me I'm wrong. S. Halloran."}
+      biscuit: It's a trap.
+      marnie: It's OBVIOUSLY a trap.
+      pruitt: Um. It's a bit worse than that. | Ten thousand Cobbers go to the Royal. All in one place. All singing the anthem. If I wanted to do the big one...
+      wait 30
+      P: Then somebody has to go and tell them.
+      me: And Mac's there.
+      sione: There's a train. {c:The Royal Special}. It's for champions, and it's got little sandwiches. | You go and tell them, mate. And if anyone won't listen, you tell them Cinder Creek sent you. They'll have heard of us by then. I'm going to make some phone calls.
+      hide D
+      music map
+      step c6_leave
+    end
+  else
+    sione: Come in, come in. There's tea. There's always tea. It's in the rules.
+  end
+
+script c6_show @cinder
+  if step < c6_gate
+    guard/Gate Guard: Mill's closed. Town's closed. Everything's closed. I'd like to be closed.
+  elif step = c6_gate
+    music show
+    show C
+    corella: Ladies! Gentlemen! And... whatever you are, in the hats! I give you... {c:SUNSET PARADE!}
+    guard/Gate Guard: Hang on. Is that... is that VERONICA?
+    guard/Gate Guard: My mum LOVED that show! We used to watch it with fish fingers!
+    corella: "Don't weep for me, Ramon! For it was I... who was the evil twin... all along!"
+    *: She dies. It takes eleven minutes.
+    *: She gets up, and she dies again, for the people at the back.
+    *: Every guard on the gate has taken off his hat. One of them's blowing his nose on a warrant.
+    crumbs: I've seen this forty times, and I still think she might make it.
+    priya: Go. GO. Go now!
+    hide C
+    step c6_mill
+    warp mill1/A
+  end
+
+script c6_mill1 @mill1
+  if step = c6_mill and !flag mill_in
+    flag mill_in
+    *: You come down the loading belt on your stomachs, between a crate of bolts and a crate of other bolts.
+    banjo: I'm going to stay here and keep a lookout.
+    me: You're stuck, aren't you?
+    banjo: I'm going to stay here and keep a lookout.
+    P: It's too neat in here. There are two hundred machines, and nobody's humming.
+  end
+
+script lev_ml1 @mill1
+  if flag ml1
+    *: The lever's down, and the lift belt's running.
+  else
+    *: A big yellow lever. {c:"LIFT BELT. TRAINED STAFF ONLY."}
+    P: I'm very well trained. You say "don't touch that", and I stop touching it.
+    sfx switch
+    flag ml1
+    *: Clunk. Somewhere behind you, a gate rattles open.
+  end
+
+script c6_tiny @mill1
+  if step < c6_end
+    hopkins/Tiny: *Hello. I'm Tiny. I'm in the queue.*
+    me: What's the queue for?
+    hopkins/Tiny: *Nobody said. I'm being good about it.* | *Is it lunch? Only, Sione tells me when it's lunch. And Sione isn't here.*
+    P: It's nearly lunch. Hang on.
+    hopkins/Tiny: *All right.*
+  end
+
+script c6_rollcall @mill3
+  if step = c6_mill and !flag rollcall
+    flag rollcall
+    music off
+    fade out 16
+    pic mill
+    *: Jars. Hundreds of them, going past on the belt, two by two, like kids on an excursion. And at the far end there's a door, and behind the door there's a light like the inside of the sun.
+    biscuit: Those are our labels. That's our HANDWRITING. That's North Depot.
+    me: How do we stop it?
+    biscuit: I don't know. I can't... I always do this. I always just stand there, and I...
+    P: Biscuit? When you had too many letters, what did you do?
+    wait 30
+    biscuit: ...I started with the first one.
+    *: Biscuit climbs up on the rail. He's shaking so hard that he rattles. And then he puts one hand up, flat, like he's stopping the traffic.
+    biscuit: NORTH DEPOT! MORNING ROLL CALL!
+    wait 30
+    biscuit: Number forty-one! Canal Street and the flats!
+    *: Nothing. The belt goes round.
+    biscuit: Number sixty-six! The long route! You had the bad knee!
+    wait 30
+    sfx hum
+    *: A jar near the front goes a very, very faint green.
+    biscuit: Number EIGHTY! The hill streets! DORIS! It's me! It's Biscuit! You used to give me the easy letterboxes!
+    wait 60
+    kid/Doris: *...Well, then. You'd better not be late, had you, love?*
+    sfx flash
+    music hope
+    *: And the whole belt lights up. Forty. Eighty. Three hundred little lamps, in every colour there is, and every one of them shouting out its number.
+    biscuit happy: PRESENT! They're PRESENT! They're ALL PRESENT!
+    pic off
+    guard/Foreman Grubb: Who's been TALKING to the PRODUCT?
+    show G
+    emote G alert
+  end
+
+script c6_grubb @mill3
+  if step = c6_mill
+    guard/Foreman Grubb: You again. I had to fill in FORTY forms about that whistle. | That won't work in here. I've had them all fitted with ear plugs.
+    biscuit: You melted the Harbour pilots. I knew two of them. They were called Keith.
+    guard/Foreman Grubb: I melted UNITS. I had a target.
+    marnie angry: Oh, I'll give you a TARGET.
+    battle c6_grubb
+    guard/Foreman Grubb: My line! My beautiful LINE! I was four per cent AHEAD!
+    *: There's a big red button on the wall. {c:DO NOT TOUCH.}
+    P: It says "do not touch".
+    me: It does say that.
+    P: It says it in RED.
+    sfx switch
+    wait 20
+    sfx powerdown
+    shake 40
+    *: The belts stop. The furnace goes from white, to orange, to red, and then it gives a big, tired sigh, and goes out.
+    hide G
+    *: For the first time in three weeks, it's quiet enough to hear three hundred Cobbers all asking what day it is.
+    pruitt: Is it safe? I've got a trolley. I've got a LOT of trolleys.
+    show P
+    biscuit: Every jar. Every single one. By route. And nobody gets left on a shelf.
+    pruitt: There's... I have to tell you something. I looked at the dispatch sheet. | Eleven ingots went out on Tuesday. That's Pelican Point, and the Reef, and six other towns. What it took out of them. They've gone to the Royal Show.
+    me: Can you un-melt an ingot?
+    pruitt: I don't know. Nobody's ever tried. | But I weighed one, once, and I had to take it off the scale. It was humming.
+    hide P
+    step c6_end
+    music map
+  end
+
+script c6_home @cinder
+  music home
+  *: The mill gates are open. They come out in twos and threes, blinking: riggers, and sweepers, and lifters, and a canteen Cobber with the ladle still in her hand.
+  show T
+  walk T l3
+  hopkins/Tiny: *Sione? Is it lunch?*
+  *: The knitting falls down in the road. Nobody says anything. Sione's trying to, but it isn't working.
+  sione sad: ...Yeah, mate. | Yeah. It's lunch.
+  hopkins/Tiny: *Good. I was very good about it. I waited.*
+  emote T heart
+  wait 50
+  show D
+  swoop/Doris: *There he is. Number twelve. Look at you. You used to be frightened of letterboxes.*
+  biscuit: I still am.
+  swoop/Doris: *Well, you hide it lovely.* | *They're starting the depot up again. Somebody's got three weeks of parcels to shift. Your old route's going, love. If you want it.*
+  *: Biscuit looks at Doris. Then he looks round, at you, and at {C}, and at Marnie, who's pretending to check her whistle.
+  biscuit: ...I've got one more delivery.
+  swoop/Doris: *I thought you might.* | *Mind the dogs.*
+  hide D
+  P: {P}. Can I tell you something? I had a list with one thing on it that wasn't for me. And I got to cross it off.
+  me: What did it feel like?
+  P: Better than the chip. | {g:First Number Thirty-Three}. Don't tell the chip.
+  sione happy: RIGHT! Everybody eats! And YOU lot, you come and see me in the hall. I owe you more than a sausage.
+  hide T
+  music map
+  step c6_ribbon
+
+script c6_train @cinder
+  if step < c6_leave
+    *: A railway siding. Somebody's planted tomatoes between the rails.
+  elif step = c6_leave
+    *: {c:THE ROYAL SPECIAL}. It's blue and gold, and the doors are held open by somebody in white gloves.
+    ask All aboard | Not yet
+    if 1
+      fade out 24
+      sfx whistle
+      music hum
+      wait 20
+      pic train
+      *: The Royal Special takes all night. There are little sandwiches. Banjo has thirty-one of them.
+      P: {P}? What if they all say yes?
+      me: What if who says yes?
+      P: If you asked every Cobber. "Do you want there to be rain?" I think a lot of them would say yes. I think I might.
+      me: Nobody's going to make you choose that.
+      P: No. | But I'd like it if somebody ASKED.
+      pic off
+      step c7_start
+      chapter 7
+      warp royal/S
+    end
+  else
+    *: The train's in.
+    ask Ride to the Showgrounds | Not now
+    if 1
+      sfx whistle
+      warp royal/S
+    end
+  end
+
+// ---- side quest: the longest scarf ----
+script sq_wool @cinder
+  if flag q_wool_done
+    granny happy: It goes all the way round the town now. We've had to put in a zip, so the bus can get through.
+  elif flag wool1 and flag wool2 and flag wool3
+    granny: Three balls of orange! You little beauties. He'd have had to start on the curtains.
+    give part HOPKINS.r
+    give money 700
+    flag q_wool_done
+  elif flag q_wool
+    granny: Anything {c:orange}. There's a sheep out on the line with a dye job. There's a {c:safety vest} up in the loading floor. And those two nice robbers have got a {c:jumper}.
+  else
+    granny: It's for the picket line, the scarf. We're going to go right round the town with it, so that nobody can say we weren't holding hands. | But he's run out of orange. I've unpicked everything I own. Could you find me three more lots?
+    flag q_wool
+  end
+
+script sq_sheep @cinder_road
+  if flag q_wool and !flag wool1
+    jumbuck/Stray: *Baa.*
+    *: It's orange. Nobody knows why. It seems quite keen to be rid of it.
+    sfx get
+    flag wool1
+    *: You got some {c:orange wool}.
+  elif flag wool1
+    jumbuck/Stray: *Baa.* (It feels the breeze. It's having a lovely time.)
+  else
+    jumbuck/Stray: *Baa.* (It's a very orange sheep.)
+  end
+
+script sq_vest @mill1
+  if flag q_wool and !flag wool2
+    sfx get
+    flag wool2
+    *: A knitted safety vest. It's got {c:"TO TINY, LOVE SIONE"} on the collar. You take it very carefully.
+  else
+    *: A row of lockers. One's got a safety vest in it, knitted, in extra extra large.
+  end
+
+script sq_jumper @cinder
+  if step >= c6_end and flag q_wool and !flag wool3
+    crumbs: My jumper? It's orange, yeah. My nan made it. She's the one who taught me to crack a safe.
+    squawk: Give them the jumper, Crumbs.
+    crumbs: It's all right. I've got another one. It's also orange.
+    sfx get
+    flag wool3
+  elif flag q_wool and !flag wool3
+    crumbs: I can't talk now. I'm being scenery.
+  elif step < c6_gate
+    crumbs: We aren't robbing anything. We're in a PLAY.
+  elif step < c12_end
+    crumbs: She got a review in the paper! "Loud". It just said "Loud".
+  else
+    crumbs: We did the show in the rain. Nobody left. They all just stood there and got wet, and clapped.
+  end
+
+// ---- side quest: three lunch tins ----
+script sq_tins @union
+  if flag q_tins_done
+    lady: They've all had their lunches. They were three weeks old. Nobody said a word.
+  elif flag tin1 and flag tin2 and flag tin3
+    lady happy: That's Kev's, and that's Lorraine's, and... ooh. That's been open. | You're good kids. Here. It's the tip jar. We had a vote.
+    give money 900
+    give part SELFIE.l
+    flag q_tins_done
+  elif flag q_tins
+    lady: Three tins, love. One on the {c:loading floor}, one on the {c:sorting floor}, and one in the {c:coal yard}. They'd have left them where they stood.
+  else
+    lady: When they marched us out, they wouldn't even let people fetch their lunch tins. {c:Three} of them are still in there. | It's only tins. But it's THEIR tins. If you're going in...
+    flag q_tins
+  end
+
+script sq_tin1 @mill1
+  if flag tin1
+    *: You've got that one already.
+  else
+    sfx get
+    flag tin1
+    *: A dented lunch tin. {c:"KEV'S. NOT YOURS."}
+  end
+script sq_tin2 @mill2
+  if flag tin2
+    *: You've got that one already.
+  else
+    sfx get
+    flag tin2
+    *: A lunch tin with a padlock. {c:"LORRAINE. I KNOW WHO YOU ARE, KEV."}
+  end
+script sq_tin3 @yard
+  if flag tin3
+    *: You've got that one already.
+  else
+    sfx get
+    flag tin3
+    *: A lunch tin, licked clean. Something's drawn a smiley face in the coal dust.
+  end
+
+// ---- the cross little coal ----
+script sq_ember @yard
+  if flag got_ember
+    *: A slag heap. It isn't muttering any more.
+  else
+    *: The slag heap's warm. It's also muttering. Something in there is absolutely FURIOUS.
+    P: Hello? Are you an opal?
+    binny/Slag heap: *Am I a WHAT? I've been in there FOUR TIMES! They can't melt me! I WON'T!*
+    biscuit: It went through the furnace four times?
+    binny/Slag heap: *And I'll go in there again! COME ON THEN!*
+    battle c6_ember may
+    if won
+      binny/Slag heap: *...All right. You're all right. You didn't try to put me on a belt.*
+      give opal ember 21
+      *: {r:Ember} has joined you. You'll want to hold it with oven mitts.
+      flag got_ember
+    end
+  end
+
+script cindershop
+  steelie: Nuts, bolts, and arms. If it's heavy, we've got it. If it isn't, we can make it heavy.
+  shop cinder
+
+shop cinder "Nuts & Bolts" : HOPKINS.h HOPKINS.l HOPKINS.g GNASHA.r GNASHA.l GNASHA.g SPURLOK.r SPURLOK.l QUILLA.l SLINKA.l STRIPE.g REDDA.r
+
+team c6_grubb "Foreman Grubb" cast=guard bg=mill lv=22 ai=3 money=1200 music=boss : WARDEN@ace, GNASHA@guard^-1, SENTRY@guard^-1
+  lose "I'm going to need... a bigger... form..."
+team c6_sione "Big Sione" cast=sione bg=mill lv=23 ai=3 money=1300 music=boss tune=3 : HOPKINS@ace^1, GNASHA@show, JUMBUCK@show
+  lose "You little ripper!"
+team c6_ember "EMBER" bg=mill lv=21 ai=3 money=0 music=boss : BINNY+GNASHA.r+GNASHA.l@ace
+team c6_r1 "Dusty" bg=mill lv=20 ai=2 money=440 : BINNY, SLINKA, BINNY
+  lose "Dust to dust. Mostly mine."
+team c6_r2 "Trainspotter Ted" bg=mill lv=20 ai=2 money=440 : WHISKA, JACKO
+  lose "I've written down your number."
+team c6_r3 "Swagger Sal" bg=mill lv=21 ai=2 money=460 : HOWLA^-1, KELPA
+  lose "Tucker's on me, then."
+team c6_g1 "Halcyon Shift Boss" cast=guard bg=mill lv=20 ai=2 money=450 music=halcyon : SENTRY@guard, SENTRY@guard, TINNIE@guard
+  lose "That's coming out of SOMEBODY'S pay."
+team c6_g2 "Halcyon Shift Boss" cast=guard bg=mill lv=21 ai=2 money=460 music=halcyon : SENTRY@guard, HUNTSA@guard, SENTRY@guard
+  lose "I was nearly finished my crossword."
+team c6_g3 "Halcyon Shift Boss" cast=guard bg=mill lv=21 ai=2 money=460 music=halcyon : REDDA@guard^-1, SENTRY@guard, SENTRY@guard
+  lose "Six letters. Starts with D. Oh. DEFEAT."
+team w_reject "BINNY" bg=mill lv=20 ai=1 money=110 : BINNY, GNASHA^-3
+team w_drone6 "SENTRY" bg=mill lv=20 ai=2 money=110 : SENTRY@guard, SENTRY@guard^-1
+team w_howla "HOWLA" bg=outback lv=20 ai=2 money=130 : HOWLA^-1, KELPA^-2
+team w_slinka "SLINKA" bg=mill lv=19 ai=1 money=110 : SLINKA, SLINKA^-2

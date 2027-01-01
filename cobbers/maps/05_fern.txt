@@ -1,0 +1,296 @@
+map fern_road "Fern River Road" theme=forest music=forest x2 pad enter=c5_road
+tytytyNNNtytytyty
+ttyty..:..tytytty
+tyt....:....,,tyt
+tt..1..:...,,,,ty
+tyt....:...,,6,tt
+tty.,,.::...,,tty
+tt.,,,,.:..o..tyt
+tyt.,5,.:....tytt
+ttyt.,..:.2..ttyt
+tytty...::...tyty
+ttyt.....:....tty
+tyt..3...:.,,,.tt
+tt....j..:.,7,,ty
+tyt......:.,,,.tt
+tty..~~:::....tty
+tb..P~~:......bbb
+~~~bb.-.......~~~
+~~~~~~S--~~~~~~~~
+~~~~~~--B~~~~~~~~
+--
+N exit fern/S
+S spot
+B npc fisher left "Mail skipper" -> c5_boat
+B link reef/M
+P look rock -> sq_frogs
+1 stoush punk right c5_r1 "Ferny" : Shh! Listen! ...No, it's gone. Want to stoush instead? || Shh! Listen! ...No, that was my tummy.
+2 stoush tourist left c5_r3 "Lost Tourist" : Excuse me, I'm looking for the harbour. I have been looking for the harbour for eleven days. || I've decided this IS the harbour. || c12_end: There's a harbour here NOW. It filled up. I TOLD them.
+3 look fern : It curls up when you touch it. So does Biscuit.
+5 stray w_flutta
+6 stray w_quilla
+7 stray w_spurlok
+
+map fern "Fernhollow" theme=forest music=forest been=fern enter=c5_village pad
+ttyttyttytttNNNttyttytttyttyttyttytttyt
+tytttytttytt:::tttyttttyttttyttttyttttt
+ttt.......tt:::tt........ttttt....ttttt
+tt........t.:::.t..........t......ttttt
+tt..........:::...................ttttt
+tt..........:::...................ttttt
+tt.....H....:::......K.......R....ttttt
+tt.....:....:::......:.......:......ttt
+tt.....::::::::::::::::::::::::::::::::E
+tt..j......:::::::.....D.WV........::::E
+tt....*....:::::::....*.........j.bbbbb
+tt.........:::::::................bbbbb
+tt..,,,,...:::::::....F1....Q.....ttttt
+tt..,,,,....:::.......:......,,,..ttttt
+tt..,,,.....:::::::::::......,,,,.ttttt
+ttt.........:::..........C..,,,,.tttttt
+tt..2....j..:::........Z.......3..ttttt
+tt..........:::...................ttttt
+ttt.....m...:::....j..4........j.tttttt
+tttt........:::.................ttttttt
+tyttttt.....:::....................tttt
+ttttytttttt.:::..bbbbbbbbbbbbbttttttttt
+ttyttttyttttSSStttttyttttyttttytttttttt
+--
+N exit forest1/S if c5_track..
+S exit fern_road/N
+E look : Ferns, and more ferns, and a pair of rusty rails.
+E trig if c5_leave.. -> c5_trolley
+E link cinder_road/W if c6_start..
+H door treehouse fern_home/A
+K door treehouse fern_shop/A
+R door shed fern_hut/A
+D npc dot down -> c5_dot
+F npc encore right "Frank" : (Frank does a car alarm.) || +q_frank_done: (Frank does a kitchen, with the window open.)
+1 npc girl left "Juniper" -> sq_frank
+2 npc farmer right "Old Bill" : I used to grow bananas. You need rain for bananas. Now I grow chairs. Don't ask me how it's going. || c12_end: BANANAS! I'm back in BANANAS!
+3 npc boffin left "Mycologist" : See this mushroom? It's called a Dead Man's Ankle. Don't eat it. See THIS one? It's called Dave. Don't eat Dave either.
+4 npc kid up "Scout" : I've got nine badges. I've got one for knots, and one for getting out of knots.
+C npc clerk down "Coach driver" -> coach
+Z spot
+Q sign phone -> phone
+W npc wren down hidden
+V npc pruitt down hidden
+
+map fern_shop "The Dry Sock" theme=shopin music=shop
+##########
+##########
+##########
+#h.h...xx#
+#..K.....#
+#nnnn..y.#
+#........#
+#.1....q.#
+#........#
+###AA#####
+--
+A exit fern/K
+K npc punk down "Sock" -> fernshop
+1 npc snowie right "Hiker" : I bought nine pairs of socks. I've got two feet. But one day I might NOT.
+
+map fern_home "Nan Juniper's" theme=homeb music=home
+##########
+##########
+##########
+#h.f.s..B#
+#........#
+#..t.....#
+#..k..1..#
+#......a.#
+#........#
+###AA#####
+--
+A exit fern/H
+B look bed -> rest_bed
+1 npc granny left "Nan Juniper" -> sq_lullaby
+
+map fern_hut "Ranger Station" theme=home music=home
+##########
+##########
+##########
+#d.u.h..B#
+#........#
+#........#
+#..t...1.#
+#..c.....#
+#........#
+###AA#####
+--
+A exit fern/R
+B look bed -> rest_bed
+1 npc jumpa left "Trainee" : *There are four hundred of us in my family. I got the quiet job.*
+
+map forest1 "The Singing Track" theme=forest music=forest x2 pad enter=c5_maze flags=maze
+tttttttNNNtttttttt
+tytttttt:ttttttytt
+ttt....b:2.....ttt
+tt....,,:,,.....tt
+Wt...,,,:,,,...3EE
+W:::::::::::::::EE
+bb1..,,,:,,,..5.bb
+bbb...,,:,,....bbb
+tttb...a:....ttttt
+ttbb.4..:..ttttttt
+ttttbbb.:.tttttttt
+tttttttSSStttttttt
+--
+S exit fern/N
+W trig -> mz_wrong
+N trig -> mz_wrong
+E trig if -mz1 -> mz_1
+E exit forest2/W if +mz1
+1 npc encore right "Lyrebird" -> lb_phone
+2 npc encore down "Lyrebird" -> lb_chain
+3 npc encore left "Lyrebird" -> lb_horse
+4 npc boffin up "Professor Pell" -> sq_drop
+5 stoush kid left c5_r6 "Jess and Jess" : I'm Jess. So's she. We came here for a school excursion, and nobody's noticed we're still here. || Our Cobbers are called Jess, too.
+
+map forest2 "The Singing Track" theme=forest music=forest x2 pad weather=mist enter=c5_mac flags=maze
+tytttttttNNNtttttttt
+ttttttttt.:.tttyttt
+ttt..,,...:1....ttt
+tt..,,,,..:......tt
+tt..,,5,..:......2EE
+WW::::::::::::::::EE
+WW...,,...:......bb
+bb...kG...:..,,..tt
+tty...M...:.,,,,.tt
+bb..X...3.:.,6,,ttt
+tbbbbb....:...ttttt
+tttttttt.SSS.tttttt
+--
+W exit forest1/E
+N trig -> mz_wrong
+E trig -> mz_wrong
+S trig if -mz2 -> mz_2
+S exit forest3/N if +mz2
+1 npc encore down "Lyrebird" -> lb_tv
+2 npc encore left "Lyrebird" -> lb_alarm
+3 npc encore right "Lyrebird" -> lb_axe
+G look : It's Graham. He's a log.
+M npc mac down if -maze_mac
+X look rock -> db_boot
+5 stray w_huntsa
+6 stray w_quilla
+
+map forest3 "The Singing Track" theme=forest music=forest x2 pad weather=mist flags=maze
+ttttttttNNNttttttttt
+tttyttttt:.ttttyttt
+ttt..m...:......ttt
+tt...,,..:..,,...tt
+Wt1..,,,.:.,,,,..3EE
+W:::::::::::::::::EE
+bb..7,5,.:.,,6,..bb
+ttt..,,..:..,,..ttt
+ttty...m.:2....yttt
+tttbb..X.:...tttttt
+tttttbbb.:.tttttttt
+ttttttttSSStttttttt
+--
+N exit forest2/S
+W trig -> mz_wrong
+S trig -> mz_wrong
+E trig if -mz3 -> mz_3
+E exit canopy/S if +mz3
+1 npc encore right "Lyrebird" -> lb_train
+2 npc encore up "Lyrebird" -> lb_radio
+3 npc encore left "Lyrebird" -> lb_hum
+X look log -> db_look
+7 stoush oldie right c5_r4 "Old Man Moss" : I've been sitting so still that something's started growing on me. Shall we? || It's a fern. I'm going to let it finish.
+5 stray w_dangles
+6 stray w_flutta
+
+map canopy "The Canopy Walk" theme=forest music=forest weather=mist pad
+bbbbbbbbbbbbbbbbbbbbbbbbbbbbb
+bbbbbbbbbbb-------bbbbbbbbbbb
+bbbbbbbbbbb-------bbbbbbbbbbb
+bbbbbbbbbbb-------bbbbbbbbbbb
+bbbbbbbbbbb-------bbbbbbbbbbb
+bbbbbbbbbbb---W---bbbbbbbbbbb
+bbbbbbbbbbb-------bbbbbbbbbbb
+bbbbbbbbbbbb-----bbbbbbbbbbbb
+bbbbbbbbbbbbb---bbbbbbbbbbbbb
+bbbb-----bbbb---bbbb-----bbbb
+bbbb--C-----------------bbbbb
+bbbb-----bbbb---bbbb--3--bbbb
+bbbbb---bbbbbbbbbbbb-----bbbb
+bbbbb---bbbbbbbbbbbbbb--bbbbb
+bbbbb---bbbbbbbbbbbbbb--bbbbb
+bbb-------bbbbbbbbbb------bbb
+GG----Y-------1-----------bbb
+GG--------bbbbbbbbbb------bbb
+bbb-------bbbbbbbbbbbb--bbbbb
+bbbbbbbbbbbbbbbbbbbbb----bbbb
+bbbbbbbbbbbbbbbbbbb-------bbb
+bbbbbbbbbbbbbbbbbbb--5----bbb
+bbbbbbbbbbbbbbbbbbb-------bbb
+bbbbbbbbbbbbbbbbbbbbSSSbbbbbb
+--
+S exit forest3/E
+W door treehouse wren/A
+G exit giant/E if c5_raid..
+G look : A rope ladder goes down and down into the green.
+C look rock -> db_claw
+Y item part:SPURLOK.r
+1 stoush sione left c5_r5 "Rope Access Ross" : Don't look down. Whatever you do. I've looked down, and now I live here. || I looked up. It's the same, but backwards.
+3 stoush lady left c5_r2 "Birdwatcher Bruce" : Shh. Forty-one species before breakfast. Forty-two, if you count that flying thing with a propeller. || Forty-three.
+5 stray w_dangles
+
+map wren "Dr Wren's Treehouse" theme=homeb music=home
+################
+################
+################
+#h.h.w..h.K.f.y#
+#..............#
+#..t.....W...a.#
+#..k...........#
+#......M...P...#
+#a.............#
+#.......F......#
+#B.............#
+#..............#
+#......AA......#
+################
+--
+A exit canopy/W
+W npc wren down -> c5_wren
+K look stove -> sq_kettle
+M npc mac up hidden
+P npc priya up hidden
+F look -> c5_photo
+B look bed -> rest_bed
+
+map giant "The Old Lady" theme=forest music=forest bg=forest pad
+tttttttttttttttttttttttttttttttttttttttttt
+tttttttttttttttttttttttttttttttttttttttttt
+tttttttttttt................tttttttttttttt
+ttttttttt.......................tttttttttt
+ttttttt...........................tttttttt
+tttttt.............................ttttttt
+ttttt...............................tttttt
+ttttt..................O............tttttt
+ttttt...,,..........................tttttt
+ttttt..,,,,........T................tttttt
+tttttt..,,............M.........,,,.tttttt
+ttttttt........................,,,,ttttttt
+tttttt....V.....................,,..tttttt
+tttttt..............................tttttt
+ttttttt............................ttttttt
+tttttttt.......2............1.......EEEEEE
+ttttttttt...........................EEEEEE
+ttttttttttb.......................bbbbbbbb
+tttttttttttttbbbbbbbbbbbbbbbbbbbbbbbbbbbbb
+tttttttttttttttttt........tttttttttttttttt
+tttttttttttttttttttttttttttttttttttttttttt
+--
+E exit canopy/G
+O look giant -> c5_oldlady
+T npc guard down "Foreman Grubb" if =c5_raid -> c5_grubb
+M npc mac left hidden
+V look harvester : It's as big as a house, and it's ticking as it cools down. || c5_tree: Somebody's already planted a fern in the driver's seat.
+1 stoush guard right c5_g1 "Halcyon Logger" if =c5_raid : Site's closed. Go home. Ooh, is that a chip? || I'm on my break. I'm on my break FOREVER.
+2 stoush guard right c5_g2 "Halcyon Logger" if =c5_raid : I'm meant to stop you. Consider yourselves... about to be stopped. || Honestly, good luck to you.

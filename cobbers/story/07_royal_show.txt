@@ -1,0 +1,696 @@
+chapter 7 "The Royal Show"
+step c7_start "Sign in at the big tent, just inside the gate." royal/M
+step c7_r1 "Win the Ring, and you get the microphone. Tell the announcer in the arena you're ready." stage/M
+step c7_box "Mr Halloran would like a word, up in the champions' box." royal_box/S
+step c7_under "Priya's found a hatch behind the big wheel. See what's under the ring." under2/M
+step c7_banjo "The semi-final's next: you, and Banjo. He's in the sheep pavilion." royal_shed/B
+step c7_final "The grand final. Win, and the whole country will hear you." stage/M night
+step c7_gone "It's very quiet." royal_shed/Q night
+step c7_leave "A road train leaves for the Big Dry from the loading dock, at the east end." royal/X
+
+script c7_royal @royal
+  if step = c7_start and !flag royal_in
+    flag royal_in
+    *: Ten thousand people. Ten thousand Cobbers. Four hundred kinds of jam.
+    banjo happy: It SMELLS like the Show! It smells like the Show, only BIGGER! | DAGWOOD DOGS! I'll see you in there! I've got to see a man about a sausage!
+    P: What's a dagwood dog?
+    priya: It's a sausage that's made some bad choices.
+    *: There's bunting on everything. If you look closely, every single flag has got a very small {c:H} on it.
+  end
+
+script c7_mc @royal
+  if step = c7_start
+    mc: Name? | Hang on. MARLOW! Jo's kid! From the Bay! It's ME! I've been PROMOTED!
+    me: You've got to stop the Show!
+    mc: Stop the... mate, I've got a marrow in there the size of a CANOE.
+    me: Halcyon's going to still every Cobber here! Tonight! We've seen them do it!
+    mc: Halcyon's the SPONSOR. It's on the bunting. It's on my HAT. | Tell you what. You put that in writing, and hand it to Security.
+    *: You look at Security. Security's wearing a Halcyon badge. Security waves.
+    mc: ...Ah.
+    wait 30
+    mc: Look, I only read out what's on the card. But I'll tell you who DOES get to say what they like. The {c:Champion}. | You win the Ring, and they hand you the microphone. Live, on every telly in Ironbark. It's tradition. Last year's champion thanked his mum for nineteen minutes.
+    P: So if we win...
+    me: ...we can tell everyone at once.
+    mc: You've only got to get past seven other champions. And one of them's EIGHT.
+    show 1
+    show 2
+    show 3
+    show 4
+    voula: You forgot to say "and my friends will help".
+    me: Voula? Kai? What are you all DOING here?
+    sione: I rang around. I said, "Do you remember Cinder Creek?" Turns out everybody does, now.
+    voula: I've got forty trams out the back, with their doors open. If it goes bad, I can get a thousand Cobbers out of here every six minutes. I've timed it.
+    kai: I've got lifeguards on all the gates. They've got flags. Nobody argues with flags.
+    dot: And I've got a very loud bird.
+    sione: So you've only got the one job, mate. Get to that microphone.
+    P: {P}? There are six of us, and ten thousand of them, and you look like you've swallowed a frog.
+    me: I'm all right.
+    P: You're holding my hand really hard.
+    me: ...Is that all right?
+    P happy: It's GOOD. It's how I know where you are.
+    step c7_r1
+  elif step < c7_gone
+    mc: The Ring's straight up the middle, and through the big doors. You can't miss it. People have TRIED.
+  elif step < c8_start
+    mc sad: They've told me to say it was the speakers. It's on the card. "A fault with the speakers". | I read out cards for a living, mate. I'm not reading that one.
+  elif step < c12_end
+    mc: I've still got your name down. The final's never been settled, you know. Not properly. I've kept the ring just how it was.
+  else
+    mc happy: It's the WET SHOW! Everybody's SOAKED! The marrow's FLOATING!
+  end
+
+// ---- the Ring ----
+script c7_ring @stage
+  if step < c7_r1
+    mc/Ringmaster: Champions only past this point. And sheep.
+  elif step = c7_r1
+    mc/Ringmaster: {P} Marlow! Round one! Are you ready?
+    ask Ready | Hang on
+    if 1
+      music show
+      mc/Ringmaster: LADIES and gentlemen! In the blue corner, from Saltbush Bay, they've beaten champions in FIVE towns... {P} MARLOW!
+      mc/Ringmaster: And in the red corner! He's eight years old! He's been eight since TUESDAY! And he is STILL not sorry...
+      kid/Little Pete: Hello again.
+      me: PETE?
+      kid/Little Pete: This is {c:Killer Bum TEN Thousand}. I've been training. I don't even have a nap any more.
+      battle c7_pete
+      mc/Ringmaster: {P} MARLOW goes through!
+      kid/Little Pete: I let you win. | I'm going to get a showbag.
+      P: I like him. He's going to run the country.
+      music map
+      wait 20
+      show D
+      clerk/Steward: {P} Marlow? Mr Halloran's compliments. He's got a box upstairs. There are sandwiches. | It's up the stairs, at the side of the ring.
+      hide D
+      me: ...We can't not.
+      biscuit: We could very easily not.
+      P: I want to hear him ask.
+      step c7_box
+    end
+  elif step < c7_final
+    mc/Ringmaster: Your next match isn't till later. Have a look round! Pat a sheep! Win a marrow!
+  elif step = c7_final
+    call c7_finale
+  elif step < c8_start
+    mc/Ringmaster: I can't look at it. All those lights went out, and then they all came back on, and I never even saw who did it. Then I saw who did it.
+  elif step < c12_end
+    *: An empty ring. Somebody's put a jam jar of flowers in the middle of it, and a little card. {c:"Thanks, {C}."}
+  else
+    call pg_ring
+  end
+
+// ---- upstairs ----
+script c7_sterling @royal_box
+  if step = c7_box
+    music home
+    sterling: You came. I wasn't sure. I had a speech ready either way.
+    me: We saw the mill.
+    sterling sad: ...Yes.
+    me: Those were people's mates.
+    sterling: I signed something that said "reclaim inactive units". I've read it a good many times since. It's remarkable what a man will sign, if the letters are small enough. | I'm not saying it to be let off.
+    P: Doris is a person.
+    sterling: Who's Doris?
+    P: She's number eighty. She does the hill streets. She gives people the easy letterboxes.
+    *: He takes out a pen, and writes it down.
+    sterling: Doris. Thank you.
+    wait 30
+    sterling: Can I show you something? It isn't a map, this time.
+    music sad
+    pic well
+    *: It's a photo. There's a woman in a nurse's hat, next to a dry well, laughing at whoever's holding the camera.
+    sterling: Edie. That's Mercy Well, the week before. | She rang me on the ninth day. It was a terrible line. She said, "Don't fuss, love. I've got six more to get on the truck, and then I'm coming home."
+    sterling sad: I'd known for twenty years how to bring the water back. And I'd let Alby tell me he'd dropped it down a shaft, because it was easier than calling him a liar. | She got all six on the truck.
+    pic off
+    *: Nobody says anything. Down in the ring, a brass band's warming up. It's missing a tuba.
+    sterling: So that's what it's for. Every tank. Every river. And nobody, ever again, on the end of a bad line, telling somebody not to fuss. | You came here to say I'm wrong. So tell me.
+    P: You aren't wrong.
+    me: {C}!
+    P: He isn't. It'd be good, if there was rain. | But you keep asking ME. I'm only one. There are ten thousand of us down there, and you haven't asked any of them.
+    sterling: There isn't time to...
+    P: There was time for sandwiches.
+    wait 40
+    sterling: And if they say no?
+    P: Then it's no. That's what asking IS.
+    *: Sterling Halloran looks out of the window for a long time.
+    sterling: ...Edie used to do that. She'd let me go on for an hour, and then she'd say one thing.
+    wait 30
+    sterling: All right. Tonight, after the final. I'll stand up on that stage, and I'll tell them the lot. And then I'll ask them. Every one. | You have my word, {C}.
+    *: It's the first time he's ever said {C}'s name.
+    show V
+    voss: Sir? The Premier's waiting. | ...Was that wise, sir?
+    sterling: I've no idea, Director. It felt like it.
+    voss: I see. | I'll make the arrangements.
+    hide V
+    music map
+    step c7_under
+  else
+    sterling: After the final. I've got it written down. I keep crossing out the good bits. They sound like somebody else's.
+  end
+
+script c7_mac @stage
+  if step = c7_under and !flag c7_macmet
+    flag c7_macmet
+    show C
+    face me left
+    mac: You talked to him.
+    me: He's going to ask them, Mac. All of them. He gave his word!
+    mac: He gave ME his word, too.
+    wait 24
+    mac: I did it. I went up there, and I put the list on his desk. And then I put Stripe on the list. I mean, he was STANDING on it. He had mud on his feet.
+    P happy: Good!
+    mac: He went white. He said he never knew there was only one. He said he'd fix it. | And then Voss said, if I win today, Stripe's "exempt". She said it like it was a PRIZE.
+    me: You shouldn't have to win that!
+    mac: I know. I KNOW that. But I can't not win. Do you see?
+    stripec: *I said that I would rather not be a prize.*
+    mac: So if it's you and me, in the final. Don't go easy.
+    me: We need that microphone, Mac.
+    mac: Yeah. | I really hope somebody else knocks you out.
+    *: He goes. STRIPE looks back, once.
+    P: That's the nicest thing he's ever said to us.
+    hide C
+    sfx static
+    priya: *(crackle) {P}? I followed the big cable! It goes round the back of the Ferris wheel, and then it goes DOWN! There's a hatch! It says "DANGER, KEEP OUT", so I think we're really close!*
+  end
+
+// ---- under the ring ----
+script c7_hatch @under1
+  if step = c7_under and !flag under_in
+    flag under_in
+    *: It's hot down here, and it smells of dust and oranges. Three fat cables run off into the dark. One's {c:blue}, one's {r:red}, and one's {n:green}.
+    priya: *(crackle) It's whichever one goes to the STAGE. That's the one that matters. The others are only for the rides and the sausages.*
+    pruitt: *(crackle) Red for the rides. It's in the manual. I wrote the manual. Nobody's ever said they liked it.*
+    priya: *(crackle) Oh, and green's got sauce on it.*
+  end
+
+script under_red @under1
+  *: {c:"RIDES."} You can hear somebody being sick on the teacups.
+script under_green @under1
+  *: {c:"CATERING."} There's a guard in here, asleep, with a dagwood dog in each hand. He looks so happy that you shut the door again.
+
+script c7_engine @under2
+  if step = c7_under
+    jules/Engineer: Ah. Nope. You can't be in here. I've only just got them lined up.
+    *: Eleven bars of gold are standing in a ring, right underneath the stage. Only they aren't gold. They've got colours moving in them.
+    P: That's Pelican Point. That's the Reef. I can hear the lifeguards. | They melted them, {P}, and they're still HUMMING.
+    me: What does it do?
+    jules/Engineer: It's only a speaker, mate. It's a great big speaker. What goes in the top comes out ten thousand times louder. | And I've been told that nobody touches it. So.
+    battle c7_eng
+    jules/Engineer: Fine! FINE! I don't get paid enough for THIS!
+    hide M
+    show Q
+    pruitt: There's the plug. That's the mains. It's, um. It's the size of my head.
+    me: So we pull it out?
+    pruitt: It's only that there's nothing on the label about PULLING it.
+    P: I'll do it. I'm good with labels.
+    sfx powerdown
+    shake 30
+    *: The lights go out. The fans stop. A big needle swings all the way back down to nothing, and stays there.
+    priya happy: *(crackle) It's DEAD! It's stone cold DEAD! We did it! We beat them with a PLUG!*
+    *: You dance. Pruitt dances. It isn't good dancing, but it comes from the heart.
+    P: {P}? They're still humming. The gold ones.
+    me: They must be dreaming. We'll come back for them, {C}. I promise.
+    P: It isn't their tune, though. | It's the anthem.
+    hide Q
+    step c7_banjo
+  else
+    *: The machine's dead. Eleven gold bars, humming along to themselves in the dark.
+  end
+
+// ---- the semi ----
+script c7_semi @royal_shed
+  if step = c7_banjo
+    banjo: I've been sitting with the sheep. They're really good at not asking questions.
+    me: Are you all right?
+    banjo: It's you and me. In the semi. At the ROYAL. | I've wanted that since I was FOUR. I used to practise the walk-on, in the hallway, with a saucepan.
+    me: We don't have to...
+    banjo: Yeah, we DO. We said. If we ever get drawn against each other, we go flat out, and we shake hands after.
+    wait 30
+    banjo sad: And there's this. Gulp doesn't remember the day I got him. I've told it to him nine times. He does the face, but he's only being nice. | So I want to make him a new one. A really, REALLY good one. So good that nobody could ever suck it out with a machine.
+    gulpc: *I don't mind if we lose. I asked. It's allowed.*
+    P: Then we'll be the best ones you ever lost to.
+    banjo happy: Who says I'M going to lose? | You ready?
+    ask Flat out | Give me a minute
+    if 1
+      fade out 16
+      music show
+      warp stage/R
+      show B
+      mc/Ringmaster: The SEMI-FINAL! They've come all the way from Saltbush Bay! They share a fence, a seagull, and a bucket of chips! It's MARLOW, versus REYES!
+      banjo angry: FLAT OUT!
+      me: FLAT OUT!
+      battle c7_banjo
+      mc/Ringmaster: And the winner is... hang on. Hang on. They're HUGGING.
+      banjo happy: Did you SEE him? Did you see him do the THING?
+      gulpc: *I DID THE THING!*
+      wait 20
+      gulpc: *...Banjo? I'm going to remember that one.*
+      emote B heart
+      banjo: Yeah, mate. Me too. | Oi. Marlow. Go and win it. I want to tell people I lost to the CHAMPION.
+      hide B
+      mc/Ringmaster: And in the other semi, with a time of FORTY-ONE SECONDS... it's {c:MAC HALLORAN}. | The grand final's tonight, folks! Under the LIGHTS!
+      step c7_final
+      music map
+    end
+  elif step < c7_gone
+    banjo: I'll be down the front! I'll be the one yelling! Well. I'll be the LOUDEST one yelling!
+  end
+
+// ---- the grand final ----
+script c7_finale @stage
+  mc/Ringmaster: This is it, {P}. It's the big one. Every telly in Ironbark's on. Are you ready?
+  ask I'm ready | Not yet
+  if 2
+    stop
+  end
+  music rival
+  show C
+  mc/Ringmaster: FRIENDS! COBBERS! IRONBARK! | On my left, twelve years old, from the city! He's NEVER been beaten in this ring... {c:MAC HALLORAN!}
+  mc/Ringmaster: And on my right, from a town so small that the WHOLE TOWN'S watching on ONE TELLY...
+  nan/Somebody up the back: GO THE BAY!
+  mc/Ringmaster: ...{c:{P} MARLOW!}
+  mac: Don't go easy.
+  me: I won't.
+  stripec: *Nor will I.* | *It is an honour, {C}.*
+  P: It's the best First I've had all day.
+  battle c7_mac may
+  music off
+  if won
+    flag royal_won
+    *: STRIPE goes down on one knee. The whole crowd's on its feet, and it takes you a moment to hear it.
+    mac: ...That's it, then. I've lost him.
+    me: You haven't lost anybody. Nobody's a PRIZE, Mac. We'll say it on the microphone. You and me.
+    *: You hold out your hand. He looks at it like it might be a trick. Then he takes it.
+  else
+    *: {C} sits down in the sand with a bump. The whole crowd's on its feet.
+    mac: We won. Stripe. We WON. You're... | Why doesn't it feel like anything?
+    *: He looks at the microphone. He looks up at the box. And then he holds it out to you.
+    mac: You have it. You said it mattered. I haven't got anything to say.
+  end
+  mc/Ringmaster: Your ROYAL CHAMPION, ladies and gentlemen! And now, a few words...
+  me: EVERYBODY, LISTEN! You've got to...
+  mc/Ringmaster: ...right after the ANTHEM! All rise!
+  me: No, NOW! We've got to do it NOW!
+  mc/Ringmaster: Anthem first, mate. It's on the card.
+  show S
+  walk S r1
+  sterling: I've come to keep my word. | After the anthem. I've got it all written down.
+  *: Ten thousand Cobbers stand up, and breathe in. They don't need to. They do it to be polite.
+  music hum
+  *: And they sing.
+  *: You've never heard it all at once before. It isn't a song with ten thousand voices. It's one voice. It's been one voice all along.
+  sfx static
+  priya: *(crackle) {P}? The needle's moving. There isn't any POWER. We pulled the PLUG. It CAN'T be...*
+  priya shock: *Oh. Oh, no. It doesn't NEED any power. It's running on THEM. It's running on the SONG!*
+  sfx rumble
+  shake 40
+  voss: {r:*Carrier tone in five. Four.*}
+  sterling shock: Voss? What is this? I haven't ASKED them yet!
+  voss: {r:*No, sir. You were going to. They might have said no.*}
+  sterling angry: SWITCH IT OFF!
+  voss: {r:*Two.*}
+  music off
+  fade out 30
+  pic still
+  *: All round the ring, the little lamps begin to go out.
+  *: Row by row, and very gently. Like somebody going round a house at bedtime.
+  hopkins/Tiny: *Sione? I'm a bit...*
+  gulpc: *Banjo? Not ag...*
+  banjo shock: NO! No no no! Gulp! Look at me! LOOK at me!
+  biscuit sad: {P}, I can't feel my...
+  light night
+  pic off
+  me: There's got to be a switch! There's ALWAYS a switch!
+  *: There's a red lever, at the side of the stage. {c:EMERGENCY STOP.} Mac's standing right beside it.
+  me: MAC! THE LEVER!
+  voss: {r:*I'd think carefully, Master Halloran. Touch that, and your Stripe goes on the first truck. Leave it alone, and he walks out of here tonight. You have my word.*}
+  *: Mac puts his hand on the lever.
+  wait 50
+  *: One.
+  wait 50
+  *: Two.
+  wait 50
+  *: Three.
+  wait 50
+  P: {P}.
+  P: It's all right. I know what this is.
+  me: {C}, get BACK from it!
+  P: It's only a song. It's asking everybody to go back to being the sea. And they don't know how to say no. They've never had to. | But I'm not a drop. I'm the bit from the middle. If I sing it, then they don't have to.
+  me: What'll happen to YOU?
+  P: I don't know! Nobody's ever done it before. | It's a {g:First}.
+  wait 40
+  P: {P}? You can hold my hand, if you want to. I don't need you to.
+  me: I want to.
+  P: Good. | I was fibbing. I do need you to.
+  fade white 30
+  light day
+  pic shield
+  music hum
+  *: And {C} sings.
+  *: It's the tune from Pop's shed. It's the first thing that the two of you ever said to each other.
+  *: {n:"Hmm mm mm, hmmm..."}
+  *: It goes out like a ring on a pond. And everywhere it goes, the lamps come on again. Row after row after row of them. Ten thousand little lights.
+  gulpc: *...Banjo? Why are you crying? Did we lose?*
+  wait 30
+  pic off
+  music off
+  wait 50
+  me happy: You did it. {C}! You DID it! Did you SEE? They're all... | They're all...
+  wait 50
+  me: What number was that one?
+  wait 90
+  me: ...{C}?
+  fade out 30
+  pic lost
+  wait 60
+  *: There isn't any light in the middle of {C}'s chest.
+  wait 90
+  light night
+  pic off
+  show V
+  walk V l2
+  voss: Well. It took the whole load. Ten thousand units' worth, and it isn't even cracked.
+  *: She reaches down, as if she was picking up a dropped glove.
+  sfx powerdown
+  hide P
+  me angry: GIVE IT BACK! That's {C}! GIVE {C} BACK!
+  *: Nobody can help. Biscuit can't stand up. Marnie can't. Not one Cobber in the whole arena can stand up yet.
+  voss: It isn't a pet, child. It's a keystone.
+  sterling: That was a... Voss. It was holding that child's HAND.
+  voss: Yes, sir. And now you have your Heart. After thirty years. | It would be a shame, wouldn't it, to have done all that for nothing?
+  wait 40
+  *: Sterling Halloran looks at the opal. It isn't shining. He looks at Mac, and at the lever. He looks about a hundred years old.
+  sterling sad: ...Then it had better be for something.
+  mac: Dad? | DAD!
+  *: He doesn't turn round.
+  hide V
+  hide S
+  sfx engine
+  shake 60
+  *: There's a noise like the end of the world, and a great long shadow goes over the showground, with lights all down its side. And then it's gone. And so are they.
+  wait 50
+  mac sad: I was going to... I had my hand on it. I was GOING to. | It was only three seconds.
+  ask (Say nothing) | Why didn't you PULL it?
+  if 1
+    *: You look for something to say to him. There isn't anything there.
+  else
+    me angry: Why didn't you PULL it? You were RIGHT THERE! Why didn't you just PULL it?
+    *: He opens his mouth. Nothing comes out.
+  end
+  *: When you look up again, he isn't there.
+  hide C
+  wait 40
+  away 1
+  step c7_gone
+  fade out 40
+  warp royal_shed/S down
+
+// ---- afterwards ----
+script c7_after @royal_shed
+  if step = c7_gone and !flag c7_sat
+    flag c7_sat
+    music sad
+    *: Somebody's put a blanket round you. Somebody's put a blanket round {C}'s frame, too. They've tucked it in.
+    *: Banjo's asleep, sitting up, with both arms round Gulp. The sheep are being very quiet.
+    *: There's a light on, down the end.
+  end
+
+script c7_pop @royal_shed
+  if step = c7_gone
+    pop: Sprout.
+    me: ...Pop?
+    pop: I was in the queue for a parking ticket. I heard it from out there. I'd know that tune anywhere. | And then I heard it stop.
+    *: He sits down in the hay. He's got his good shirt on. It's got a stain.
+    pop: I've had a speech ready for thirty years. It's a rotten speech. It's all about how it wasn't my fault.
+    wait 40
+    pop sad: I told them I'd dropped it. Then I put it in a tin, and I put the tin under a bench, and I put a note on it that said NO. And I told everyone I was keeping it safe. | I wasn't. I was scared. I didn't know what the right thing was, so I did nothing. I did nothing as hard as I could, for thirty years.
+    pop: If I'd told Wren the truth. If I'd told Edie. If I'd told YOU, sprout. Even last week.
+    me: If you hadn't hidden it, I'd never have met {C}.
+    wait 50
+    pop: ...That's a kinder way round to look at it than I've got coming.
+    show K
+    biscuit: Excuse me. I don't want to interrupt. | I was scared as well. I was scared the whole way through that mill. I think it still counts, if you get there in the end. It's only late.
+    pop: Brave, but late.
+    biscuit: I've delivered a lot of things late. Somebody was always still glad to get them.
+    wait 40
+    show A
+    priya: Shh. Everybody. SHH. Listen to this.
+    sfx static
+    wait 40
+    sfx hum
+    priya: It's tiny. It's the tiniest hum I've ever picked up. It's hardly there. And it's... | It's a bit FLAT.
+    me shock: {C}?
+    priya: It hasn't gone OUT, {P}! It's gone SMALL! It's so quiet that I nearly missed it. But it's there, and it's going west!
+    pruitt: The Stillwater Engine. It's out past Dish Hill, under the Big Dry. But it isn't ready. They've got to line up the dish first. It'll take them weeks. Two, at the least.
+    *: You stand up. The blanket falls off. Your knees don't feel like yours, but they're working.
+    me: Then we've got two weeks.
+    banjo: Was asleep. 'M awake. I'm coming. Where are we going?
+    biscuit: I'll look after the frame. I'm good with parcels. | Only, somebody'd have to sign for it.
+    *: You sign. Your hand's almost steady.
+    sfx door
+    show J
+    majorc: STAND BY YOUR HAY!
+    *: Every sheep in the building stands to attention.
+    majorc: {c:Major}. Grand Parade, sixty-one consecutive years. I was in row four tonight, when the lights went out. | I have seen a great many parades. I have never seen a recruit do THAT.
+    majorc: It went dark, so that I didn't. That's a debt. I'm told you're heading west. And I'm told that you're one short.
+    marnie: Can you swim?
+    majorc: I am an EMU, madam.
+    marnie: That's not a no.
+    give opal major 26
+    give part MAJOR.r
+    give part MAJOR.h
+    give part MAJOR.l
+    give part MAJOR.g
+    hide J
+    pop: Here. Take my {c:lamp}. There were three of these, one each. Sterling's got his in a glass case. Mine's been holding the shed window open. | It was the first light {C} ever saw. It might like to see it again.
+    give key torch
+    give key photo
+    pop: I'd come with you, but this knee wouldn't make it to the car park. | Bring our mate home, sprout.
+    hide K
+    hide A
+    music map
+    step c7_leave
+  else
+    pop: Go on. I'll be all right. I've got the sheep.
+  end
+
+// ---- heading west ----
+script c7_shazza @royal
+  if step < c7_leave
+    shazza: Loading dock, mate. Watch your toes. That's sixty-two wheels, and she doesn't care for toes.
+  elif step = c7_leave
+    shazza: Are you the kid? With the hum?
+    me: ...Yeah.
+    shazza: I'm {c:Shazza}. I cart water. Past the last tap, and then keep going. This is {c:Doreen}. Fifty-three metres, three trailers, one windscreen wiper. | My offsider was in row nine last night. Galah. Loud. He went dark, and then somebody sang to him, and he came back on. He hasn't shut up since. | So. Where are you going?
+    me: West.
+    shazza happy: Mate. There isn't anything out there BUT west.
+    ask Climb up | Not yet
+    if 1
+      fade out 24
+      sfx horn
+      wait 20
+      music outback
+      pic road
+      *: Doreen goes all day, and all night. The towns get smaller. Then there aren't any. Then there aren't any fences, either.
+      shazza: You can ride up top, if you like. It's the best seat in the country. Hang on to something.
+      *: There are more stars than you remembered. You start to count the ones that {C} would have asked about.
+      *: You run out of numbers before you run out of questions.
+      biscuit: I've given the frame the window side. | I know it isn't a window. I just thought.
+      pic off
+      step c8_start
+      chapter 8
+      warp dry1/S
+    end
+  else
+    shazza: Doreen's fuelled up. Want to go back out?
+    ask Ride to the Big Dry | Not now
+    if 1
+      sfx horn
+      warp dry1/S
+    end
+  end
+
+// ---- side quest: who sat on the sponge? ----
+script sq_sponge @royal_hall
+  if flag q_sponge_done
+    nan happy: Second prize! For a sponge with a HOLE in it! The judge said it was "brave".
+  elif flag q_sponge and flag sp1 and flag sp2 and flag sp3
+    nan: You've talked to all three? Right. Who sat on my sponge?
+    ask The axe man | The tuba player | Little Pete
+    if 2
+      me: Nobody SAT on it. Somebody put a {c:tuba} down on it.
+      *: Everybody in the hall turns round. The tuba player goes as red as a fire engine, and tips his tuba up. A slice of sponge falls out.
+      gent/Mr Tubbs: It was only for a MINUTE! It looked like a stool!
+      nan: Well. At least it's had an outing. | You've got a good nose, love. Your mother's the same. Here.
+      give part KELPA.h
+      give money 1000
+      flag q_sponge_done
+    else
+      nan: *She looks them up and down.* No. No, I don't see it, love. That dent's as round as a dinner plate. Have another think.
+    end
+  elif flag q_sponge
+    nan: It's a perfectly round dent, and it smells of {c:brass polish}. Talk to the {c:axe man}, the {c:tuba player}, and that {c:Pete}. One of them did it.
+  else
+    nan angry: {P}! Come here. LOOK at this.
+    *: It's a beautiful sponge cake, with a great big dent in the middle.
+    nan: Six hours, that took. I turn my back for one cup of tea, and somebody's SAT on it! | There were only three people in here. Find out who it was, will you, love? I'd do it myself, only I'd enjoy it too much.
+    flag q_sponge
+  end
+script sq_axe @royal_hall
+  if flag q_sponge
+    flag sp1
+    worker/Axe Man: SIT on it? I don't sit, mate. I haven't sat down since the nineties. My knees only go the one way.
+  else
+    worker/Axe Man: I can chop through a log in nine seconds. It's a good skill. It doesn't come up much at weddings.
+  end
+script sq_tuba @royal_hall
+  if flag q_sponge_done
+    gent/Mr Tubbs: I've said I'm sorry. I've also said it was delicious.
+  elif flag q_sponge
+    flag sp2
+    gent/Mr Tubbs: I never touched it! I've been far too busy polishing. | The old girl's been sounding a bit... moist, since lunch. I can't think why.
+  else
+    gent/Mr Tubbs: Oom pah. That's the whole part. I'm in the band. I'm most of the band.
+  end
+script sq_pete @royal_hall
+  if flag q_sponge
+    flag sp3
+    kid/Little Pete: That's MY jam on my face. I brought it from HOME.
+  elif step < c7_gone
+    kid/Little Pete: This hall is full of cakes that nobody's allowed to eat. It's the worst place in the world.
+  else
+    kid/Little Pete: Killer Bum went dark, and then he came back on. He says somebody held the door open. | I'm not sorry about much. But I'm sorry about that.
+  end
+
+// ---- side quest: the showbag swap ----
+script bag_1 @royal
+  if flag bag1
+    clerk/Halcyon Stall: One each! There's a sticker in it! You LOVE stickers!
+  else
+    clerk/Halcyon Stall: Free {c:Halcyon Showbag}! There's a balloon, a sticker, and a four-page waiver!
+    give scrap 2
+    flag bag1
+    *: You got a showbag. Maybe somebody'd {g:swap} you for it.
+  end
+script bag_2 @royal
+  if flag bag2
+    tot: It's got a BALLOON in it! I called it Kevin!
+  elif flag bag1
+    tot sad: My balloon went up. It's gone to live with the birds.
+    me: Here. There's one in this.
+    tot happy: You can have mine! It's {c:yeast spread}! It makes my face go funny!
+    flag bag2
+    *: You swapped for a {c:Yeast Spread Showbag}.
+  else
+    tot sad: My balloon went up. It's gone to live with the birds.
+  end
+script bag_3 @alley
+  if flag bag3
+    tourist: I ate it with a spoon. I've been told that was a mistake. I can still taste Tuesday.
+  elif flag bag2
+    tourist happy: Is that the famous YEAST SPREAD? I've come nine thousand miles for that! That's fourteen thousand kilometres! Please! Take this yo-yo!
+    flag bag3
+    *: You swapped for a {c:Jumbo Yo-Yo}.
+  else
+    tourist: Everybody says that I have to try the black stuff on toast. Nobody will tell me what it is.
+  end
+script bag_4 @alley
+  if flag bag4
+    punk: Walk the dog. Round the world. Rock the baby. I've FOUND myself.
+  elif flag bag3
+    punk: Whoa. Is that a JUMBO? I used to be regional champion. Before the string thing. | I'll swap you. This one's a {c:Mystery Showbag}. It says "do not open near cats".
+    flag bag4
+    *: You swapped for a {c:Mystery Showbag}.
+  else
+    punk: I had a yo-yo once. We don't talk about it.
+  end
+script bag_5 @alley
+  if flag bag5
+    granny: Forty-one catnip mice. Mr Whiskers isn't going to come down off the curtains till MAY.
+  elif flag bag4
+    granny: "Do not open near cats"? Ooh, is that CATNIP? | I'll swap you, love. I've got a signed photo of {c:Veronica}, off the telly. She's the evil twin, in this one.
+    flag bag5
+    *: You swapped for a {c:signed photo}.
+  else
+    granny: I'm looking for a present for my cat. He's got everything. He's got my chair.
+  end
+script bag_6 @royal
+  if flag bag6
+    guard/Security: Mum's put it over the mantelpiece. She's moved Dad.
+  elif flag bag5
+    guard/Security shock: Is that... is that VERONICA? Is it SIGNED? | It's my mum's birthday! She watched every episode! Look, take this. It's from my locker. They gave it to me for Employee of the Month. It's not even my SIZE.
+    give part GALAHAD.r
+    flag bag6
+  else
+    guard/Security: Keep moving, please. Thank you. Mind the sheep. | It's Mum's birthday, and I've got to work. I haven't even got her a present.
+  end
+
+// ---- sideshow alley ----
+script striker @alley
+  *: {c:TEST YOUR STRENGTH! $20 a go!} A little chart goes from "WET SOCK", up through "HAVE YOU EATEN?", to "STRUTH!"
+  if money 20
+    sfx tick
+  else
+    *: You haven't got twenty dollars. That makes you a "WET WALLET".
+    stop
+  end
+  ask Have a go ($20) | No thanks
+  if 1
+    pay 20
+    sfx boom
+    shake 8
+    if chance 20
+      sfx trambell
+      *: DING! {g:"STRUTH!"} The whole alley goes quiet. A man drops his pie.
+      give money 150
+    elif chance 40
+      *: {c:"NOT BAD FOR A THURSDAY."}
+      give scrap 3
+    elif chance 50
+      *: {c:"HAVE YOU EATEN?"} A lady gives you a sandwich, just in case.
+    else
+      *: {c:"WET SOCK."} The bell doesn't even look up.
+    end
+  end
+
+script ghost_boo1 @ghost
+  sfx flash
+  gent/Ghost: BOO! | ...Not even a bit? I've got a mortgage, you know.
+script ghost_boo2 @ghost
+  sfx thunder
+  lady/Ghost: WOOOOO! I am the GHOST of the DEEP MINE! Woooo! | Keep your arms inside the cart. Woooo.
+  P: She's very professional.
+script ghost_real @ghost
+  *: There's an old miner sitting here, in the dark, with no costume on. He's just watching people go by.
+  digger/Old Miner: They've got the hats wrong.
+  me: Are you part of the ride?
+  digger/Old Miner: I was the first one down Glimmer Ridge. Nobody ever asks. | It sings, down there. You tell Alby I said g'day.
+  hide 4
+  *: You look away for a second. When you look back, there's nobody there. There isn't even a chair.
+  P: {P}? Was that one a First?
+  flag ghost_met
+
+script royalshop
+  clerk/Showbag Sue: Arms, legs, a head, and a bag of lollies! Every bag's a winner! Some are bigger winners than others!
+  shop royal
+
+shop royal "Showbag Pavilion" : GALAHAD.h GALAHAD.l GALAHAD.g CRESTA.r CRESTA.l CRESTA.g KELPA.l JACKO.g DANGLES.h DANGLES.g STRIPE.h HOWLA.g
+
+team c7_pete "Little Pete" cast=kid bg=show lv=24 ai=2 money=900 music=rival : TINNIE+CHIPPA.r+HOWLA.g@ace, KELPA@show^-2, JUMBUCK@show^-2
+  lose "I let you win."
+team c7_eng "Halcyon Engineer" cast=jules bg=engine lv=25 ai=3 money=1000 music=boss : REDDA@guard, SENTRY@guard, SENTRY@guard
+  lose "I only do the WIRING!"
+team c7_banjo "Banjo" cast=banjo bg=show lv=25 ai=3 money=1000 music=rival tune=3 : GULP+SNAPPA.r+SNAPPA.l@ace^1, TINNIE+GNASHA.l@show, SHELDON@show
+  lose "Gulp! GULP! That was AMAZING!"
+team c7_mac "Mac" cast=mac bg=shownight lv=27 ai=3 money=0 music=rival tune=4 : STRIPE@lone^1, HOWLA@show^-1, GALAHAD@show^-1
+  lose "..."
+team c7_s1 "Baton Babs" cast=girl bg=show lv=23 ai=2 money=520 : GALAHAD^-2, SELFIE
+  lose "I dropped it. I never drop it."
+team c7_s2 "Fairy Floss Floyd" cast=gent bg=show lv=23 ai=2 money=520 : CRESTA, BINNY, CHIPPA
+  lose "It's all sticky now."
+team c7_s3 "Axe Man Alf" cast=worker bg=show lv=24 ai=2 money=540 : GNASHA, JACKO
+  lose "TIMBER!"
+team c7_s4 "Sheepdog Kel" cast=drover bg=show lv=24 ai=3 money=560 : KELPA, KELPA^-1, JUMBUCK
+  lose "That'll do. That'll do."
+team c7_s5 "Halcyon Usher" cast=guard bg=engine lv=24 ai=2 money=500 music=halcyon : SENTRY@guard, SENTRY@guard, CRESTA@guard
+  lose "Please enjoy the rest of the Show."
+team w_bolts "SENTRY" bg=engine lv=23 ai=2 money=130 : SENTRY@guard^-1, SENTRY@guard^-1

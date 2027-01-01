@@ -171,18 +171,26 @@ void nav_flood(void) { // marks every cell the player can get to from here
   while (a < b) { int c = nq_[a++], x = c & 63, y = c >> 6; if (blk[c] & 2) continue; for (int d = 0; d < 4; d++) { int nx = x + DX[d], ny = y + DY[d]; if (nx < 0 || ny < 0 || nx >= w || ny >= h || (blk[CELL(nx, ny)] & 1)) continue; slide(&nx, &ny, d, nav_pass); int k = CELL(nx, ny); if (navmap[k] && navmap[k] != 16) continue; navmap[k] = (u8)(1 + d); nav_from[k] = (u16)c; nq_[b++] = (u16)k; } }
 }
 static int ent_reached(const Ent *e) { for (int y = e->y; y < e->y + e->h; y++) for (int x = e->x; x < e->x + e->w; x++) { if (navmap[CELL(x, y)]) return 1; if (e->type == E_LINK) for (int d = 0; d < 4; d++) { int nx = x + DX[d], ny = y + DY[d]; if (nx >= 0 && ny >= 0 && nx < 64 && ny < 64 && navmap[CELL(nx, ny)]) return 1; } } return 0; }
-static int step_has(const Step *s, int way) { for (int i = 0; i < s->nsrc; i++) if (step_src[s->src + i] == way) return 1; return 0; }
-static void route(const Step *s) {
-  g_map = (u8)mapid; g_step = G.step; g_ok = 0; nav_flood(); mem_set(wayvia, 255, sizeof wayvia); int a = 0, b = 0, k = way_first[mapid];
-  if (s->map == mapid) for (int y = s->y ? s->y - 1 : 0; y <= s->y + 1; y++) for (int x = s->x ? s->x - 1 : 0; x <= s->x + 1; x++) if (navmap[CELL(x, y)]) { g_ok = 2; return; }
-  if (s->map == mapid) for (int d = 0; d < 4; d++) { int x = s->x + DX[d], y = s->y + DY[d], nx = x + DX[d], ny = y + DY[d]; if (attr(x, y) == 2 && nx >= 0 && ny >= 0 && nx < 64 && ny < 64 && navmap[CELL(nx, ny)]) { g_ok = 2; return; } } // across a counter
+static struct { u8 map, x, y, n; u16 src; } goal;
+static int goal_has(int way) { for (int i = 0; i < goal.n; i++) if (step_src[goal.src + i] == way) return 1; return 0; }
+static u8 g_tx, g_ty;
+static void aim_at(const Ent *e) { // the reachable bit of an exit closest to its middle
+  int mx = e->x + e->w / 2, my = e->y + e->h / 2, best = 999; g_tx = (u8)mx; g_ty = (u8)my; if (e->type != E_WARP) return;
+  for (int y = e->y; y < e->y + e->h; y++) for (int x = e->x; x < e->x + e->w; x++) { int d = ABS(x - mx) + ABS(y - my); if (navmap[CELL(x, y)] && d < best) { best = d; g_tx = (u8)x; g_ty = (u8)y; } }
+}
+static void route(void) {
+  g_ok = 0; mem_set(wayvia, 255, sizeof wayvia); int a = 0, b = 0, k = way_first[mapid];
+  if (goal.map == mapid) for (int y = goal.y ? goal.y - 1 : 0; y <= goal.y + 1; y++) for (int x = goal.x ? goal.x - 1 : 0; x <= goal.x + 1; x++) if (navmap[CELL(x, y)]) { g_ok = 2; return; }
+  if (goal.map == mapid) for (int d = 0; d < 4; d++) { int x = goal.x + DX[d], y = goal.y + DY[d], nx = x + DX[d], ny = y + DY[d]; if (attr(x, y) == 2 && nx >= 0 && ny >= 0 && nx < 64 && ny < 64 && navmap[CELL(nx, ny)]) { g_ok = 2; return; } } // across a counter
   for (int i = 0; i < M->ne; i++) { const Ent *e = M->ents + i; if (e->type != E_WARP && e->type != E_LINK) continue; if (cond_ok(e->cond) && ent_reached(e)) { wayvia[k] = (u8)i; wayq[b++] = (u16)k; } k++; }
-  while (a < b) { int c = wayq[a++]; const Way *q = ways + c; if (q->map == mapid && navmap[CELL(q->x, q->y)]) continue; /* leads straight back to where we already are */ if (step_has(s, c)) { g_ok = 1; g_via = wayvia[c]; return; } for (int i = 0; i < q->n; i++) { int v = way_links[q->first + i]; if (wayvia[v] == 255 && cond_ok(ways[v].cond)) { wayvia[v] = wayvia[c]; wayq[b++] = (u16)v; } } }
+  while (a < b) { int c = wayq[a++]; const Way *q = ways + c; if (q->map == mapid && navmap[CELL(q->x, q->y)]) continue; /* leads straight back to where we already are */ if (goal_has(c)) { g_ok = 1; g_via = wayvia[c]; aim_at(M->ents + g_via); return; } for (int i = 0; i < q->n; i++) { int v = way_links[q->first + i]; if (wayvia[v] == 255 && cond_ok(ways[v].cond)) { wayvia[v] = wayvia[c]; wayq[b++] = (u16)v; } } }
 }
 int guide(int *tx, int *ty, int *kind) { // kind 1 = the goal itself, 2 = an exit on the way, 3 = someone who takes you there
-  const Step *s = steps + G.step; if (s->map == 255) return 0; if (g_map != mapid || g_step != G.step) route(s); if (!g_ok) return 0;
-  if (g_ok == 2) { *tx = s->x; *ty = s->y; *kind = 1; for (int i = 0; i < M->ne; i++) if (M->ents[i].type == E_NPC && M->ents[i].x == s->x && M->ents[i].y == s->y && cond_ok(M->ents[i].cond)) { Actor *a = actor_of(i); if (a) { *tx = a->cx; *ty = a->cy; } } return 1; }
-  const Ent *e = M->ents + g_via; *tx = e->x + e->w / 2; *ty = e->y + e->h / 2; *kind = e->type == E_LINK ? 3 : 2; return 1;
+  const Step *s = steps + G.step; if (s->map == 255) return 0;
+  if (g_map != mapid || g_step != G.step) { g_map = (u8)mapid; g_step = G.step; nav_flood(); goal.map = s->map; goal.x = s->x; goal.y = s->y; goal.n = s->nsrc; goal.src = s->src; route(); if (!g_ok && s->map2 != 255 && !(M->flags & 32)) { goal.map = s->map2; goal.x = s->x2; goal.y = s->y2; goal.n = s->nsrc2; goal.src = s->src2; route(); } }
+  if (!g_ok) return 0;
+  if (g_ok == 2) { *tx = goal.x; *ty = goal.y; *kind = 1; for (int i = 0; i < M->ne; i++) if (M->ents[i].type == E_NPC && M->ents[i].x == goal.x && M->ents[i].y == goal.y && cond_ok(M->ents[i].cond)) { Actor *a = actor_of(i); if (a) { *tx = a->cx; *ty = a->cy; } } return 1; }
+  const Ent *e = M->ents + g_via; *tx = g_tx; *ty = g_ty; *kind = e->type == E_LINK ? 3 : 2; return 1;
 }
 void actor_tick_ext(int i) { if (act[i].on) actor_tick(act + i); }
 void world_draw_ext(void) { if (shake_t) shake_t--; draw_bg(); draw_actors(); if (wthr) { wx = (u16)(wx + weather_dx[wthr]); wy = (u16)(wy + weather_dy[wthr]); scroll[6] = (u16)(cam_x + (s16)wx / 4); scroll[7] = (u16)(cam_y + (s16)wy / 4); } }

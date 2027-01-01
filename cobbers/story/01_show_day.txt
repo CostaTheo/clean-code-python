@@ -438,7 +438,6 @@ team c1_nan "Nan Beryl" cast=nan bg=show lv=4 ai=1 money=400 music=boss : JUMBUC
   lose "Lovely. Now who wants a scone?"
 team w_chippa "CHIPPA" lv=2 ai=0 money=20 bg=beach : CHIPPA
 team w_nippa "NIPPA" lv=3 ai=0 money=25 bg=beach : NIPPA
-team w_binny "BINNY" lv=3 ai=0 money=25 : BINNY
 
 // ----- side quest: the post -----
 script bay_post

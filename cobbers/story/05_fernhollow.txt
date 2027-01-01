@@ -1,0 +1,508 @@
+chapter 5 "Fernhollow"
+step c5_start "Walk up the river road to Fernhollow, and ask after Dr Wren." fern/D
+step c5_track "Take the Singing Track, north of the village. Follow the oldest sound." wren/W via fern/N
+step c5_raid "Halcyon's cutting down the Old Lady! Get there by the west end of the Canopy Walk." giant/T
+step c5_tree "The Old Lady's humming. Have a look inside her." giant/O
+step c5_ribbon "Ranger Dot owes you a proper stoush, down in the village." fern/D
+step c5_leave "The old timber line runs to Cinder Creek. It starts on the east side of the village." fern/E
+
+script c5_road @fern_road
+  if step = c5_start and !flag fern_road
+    flag fern_road
+    P: {P}. The trees are touching each other.
+    me: It's a rainforest.
+    P: Do they know we're here?
+    marnie: HUP TWO! Mind the roots! Nobody sprains anything on MY watch!
+    biscuit: Are there leeches? I've read about leeches.
+    marnie: You haven't got any blood.
+    biscuit: THEY don't know that.
+  end
+
+script c5_village @fern
+  if step = c5_start and !flag fern_in
+    flag fern_in
+    *: There's a big sign over the path: {c:"WELCOME TO FERNHOLLOW RAINFOREST."} Somebody has painted out the word {c:RAIN}.
+    P: Why've they crossed that out?
+    priya: It hasn't rained here in three years. I suppose it felt like false advertising.
+  end
+
+script c5_dot @fern
+  if step = c5_start
+    dot: Boots. Show me your boots. | Muddy. Good, you can come in. People with clean boots never stay.
+    dot: I'm {c:Ranger Dot}. I run the park. Since they cut the money, I AM the park. What are you after?
+    me: We're looking for Dr Wren Abernathy.
+    dot: Never heard of her.
+    wait 30
+    dot: She told me to say that. I'm a shocking liar. What do you want with her?
+    me: I've got a letter from my pop. Alby Marlow.
+    dot shock: ALBY? With the hat? | Well, that's different. She's got a photo of him on the wall. There's a dart in it.
+    dot: She lives up in the canopy, past the {c:Singing Track}. Nobody finds it unless they know how to listen.
+    sfx engine
+    *: Somewhere in the trees, a chainsaw starts up. Then it turns into a camera. Then it turns into somebody's ringtone.
+    emote P alert
+    P shock: What was THAT?
+    dot: Lyrebird. They don't just sing their own songs. They sing everybody else's. | And they learn them from their parents, who learned them from THEIR parents. So the further in you go, the OLDER the sounds get.
+    dot: And that's how you find the way. Wherever the track splits, there's a lyrebird on every path. Have a listen to each one. {g:Follow the oldest sound.} The new ones'll only walk you round in a circle.
+    priya happy: It's a recording. The whole forest is a RECORDING. I think I'm going to cry.
+    encorec: *I think I'm going to cry.*
+    P: I like it here.
+    step c5_track
+  elif step = c5_track
+    dot: North gate, and follow the {g:oldest sound}. If you hear a phone, you're going the wrong way. That's good advice in general.
+  elif step < c5_ribbon
+    dot angry: They've got a HARVESTER up there. I've rung everyone I can ring. It's a short list. | I'll hold the south gate. You get up there and make a nuisance of yourselves.
+  elif step = c5_ribbon
+    dot happy: Here they are! The nuisances! | Four hundred years old, she is, and she'll see four hundred more. I've had a cry, and I've had a biscuit.
+    biscuit: You've had a WHAT?
+    dot: And I've got something in my pocket for you. But I don't hand it out for being brave. Any galah can be brave. I want to see if you can LISTEN. Ready?
+    ask Ready | Just a minute
+    if 1
+      battle c5_dot
+      give key fernr
+      music victory
+      dot happy: There! You waited. You saw what I was going to do, and you WAITED. Nobody your age waits. | That's {c:ribbon four}. One more, and they'll HAVE to ask you to the Royal Show.
+      P: Four! We need a bigger bag.
+      music map
+      call c5_plan
+    end
+  else
+    dot: I've got the lyrebirds doing "no littering" now. It took me a fortnight. They do my voice. It's very unsettling.
+  end
+
+script c5_plan @fern
+  wren: There you all are. Budge up.
+  show W
+  wren: I've been through that foreman's clipboard. They aren't only cutting trees. Everything they've taken, from everywhere, is going to one place. {c:Cinder Creek Mill}.
+  show V
+  pruitt: It's true. I, um. I resigned. By running away.
+  biscuit: PRUITT!
+  pruitt: They moved the jars. All of them, off Level B2. They went up on the coal train last week. | They don't store the opals there. They melt them. Into {r:ingots}. It saves space.
+  wait 40
+  biscuit shock: The North Depot jars?
+  pruitt sad: Shelf nine. Yes.
+  biscuit: That's Doris. That's everybody. That's... When?
+  pruitt: They light the big furnace on Friday.
+  P: {P}. I've got a list. There's only one thing on it that's just for somebody else. It says {g:"Get them out of the jars."}
+  me: Then we'd better get them out of the jars.
+  biscuit: ...I'd like to go NOW, please. I'm aware that I'm usually the one who says we shouldn't.
+  dot: There's the old {c:timber line}, on the east side. Hasn't run in sixty years, but there's a pump trolley. Downhill all the way to the Creek.
+  hide W
+  hide V
+  step c5_leave
+
+// ---- the Singing Track ----
+script lb_phone
+  sfx tick
+  *: The lyrebird looks you right in the eye, and goes: {c:"Bip, bip, bip. Your call is important to us."}
+script lb_chain
+  sfx engine
+  *: The lyrebird throws back its head and does a {c:chainsaw}. It's so good that you look around for the tree.
+script lb_horse
+  *: The lyrebird does a {c:horse and cart}. Clip, clop, clip, clop, and one wheel that wants oil.
+script lb_tv
+  *: The lyrebird does a {c:washing powder ad}, with all the harmonies. "Whiter than white, and brighter than bright!"
+script lb_alarm
+  sfx alert
+  *: The lyrebird does a {c:car alarm}. All of it. Even the bit at the end where somebody finds the keys.
+script lb_axe
+  *: The lyrebird does an {c:axe}. Chock. Chock. And a man singing a sailing song, badly, two hundred years ago.
+script lb_train
+  sfx whistle
+  *: The lyrebird does a {c:steam train} going round a bend. It even does the man who's missed it.
+script lb_radio
+  *: The lyrebird does an old {c:wireless}. "And that's tea, with the score at four for two hundred and six."
+script lb_hum
+  sfx hum
+  *: The lyrebird doesn't do a machine. It sings something long, and slow, and low, with no words in it at all. {n:"Hmm mm mm, hmmm..."}
+  P: That's MINE.
+  me: How old's that one?
+  priya sad: Older than people. Older than the trees. They've been passing it on all this time.
+
+script mz_wrong
+  warp forest1/S up
+  if chance 25
+    *: You walk for a while, and come out exactly where you went in. The lyrebird does an impression of you sighing.
+  elif chance 33
+    *: You've walked in a big circle. It was a very scenic circle.
+  elif chance 50
+    *: You come out where you started. There are footprints here. They're yours. There are quite a lot of them.
+  else
+    *: The path turns left. And left. And left. And left.
+  end
+
+script mz_1
+  flag mz1
+  warp forest2/W
+script mz_2
+  flag mz2
+  warp forest3/N
+script mz_3
+  flag mz3
+  warp canopy/S up
+
+script c5_maze @forest1
+  if step = c5_track and !flag maze_in
+    flag maze_in
+    *: The track splits three ways. On every path, there's a lyrebird, sitting there like it's waiting for a bus.
+    P: I'll listen with you. You do left ears, I'll do right ears.
+  end
+
+script c5_mac @forest2
+  if step = c5_track and !flag maze_mac
+    *: There's somebody sitting on a log, with a head in two hands.
+    emote M alert
+    mac shock: I'm not lost.
+    me: Nobody said you were.
+    mac: I'm being THOROUGH. I've been past this log nine times. I know it quite well. This is {c:Graham}.
+    stripec: *We are lost.*
+    mac angry: STRIPE.
+    stripec: *Since yesterday.*
+    P happy: Hello, Stripe! We're lost as well! We've only just started!
+    me: What are you doing up here, Mac?
+    mac: My father's got a file on someone called Wren Abernathy. It's the only file in his office with a lock on it. | I want to know why.
+    P: You could ask him.
+    mac: You haven't met many dads.
+    wait 30
+    mac: ...I could walk along with you. In case you get lost.
+    me: That'd be a big help, Mac.
+    *: Mac falls in behind you. STRIPE falls in beside {C}. After a while you can hear two of them humming.
+    hide M
+    flag maze_mac
+  end
+
+// ---- Dr Wren ----
+script c5_wren @wren
+  if step = c5_track
+    wren: If you're selling something, I've already got one. If you're from Halcyon, I've got a bucket.
+    me: Dr Abernathy? I've got a letter. It's from Alby Marlow.
+    *: There's a very long silence. A kettle boils, and goes on boiling.
+    wren: Is he dead?
+    me: What? No! He's got a crook knee!
+    wren: Pity. I'd written a speech. | Give it here, then.
+    *: She reads it. It isn't a long letter. She reads it again.
+    wren: {c:"Wren. You were right, and I've been a coward. I said it broke. It didn't break. I put it in a biscuit tin. Now it's woken up, and it's called {C}, and it bit me. Please help. Alby. PS: Sorry about your boat."}
+    P: I didn't BITE him. I was finding out what he was made of.
+    *: Dr Wren takes her glasses off, and cleans them, and puts them on again. Then she gets down on both knees, until she's looking {C} in the eye.
+    wren happy: Hello. We've met. You were the size of a football, and you were singing. | I've thought about it every single day for thirty years.
+    P: Was I good?
+    wren: You were a bit flat.
+    show M
+    show P
+    mac: What's this got to do with my father?
+    wren: And you're Sterling's boy. You've got Edie's chin. Well, sit down. Not there, that's a possum.
+    wren: Sit down, all of you. I'm going to tell you something I should've told everybody thirty years ago.
+    music hum
+    pic miners
+    wren: There were three of us. Alby dug. I measured things. Sterling talked people into it. We were the worst opal miners on Glimmer Ridge, and I've never been so happy.
+    wren: They'll have told you an opal's a sort of battery. That's what it says on the box. It's rubbish.
+    pic sea
+    wren: A hundred million years ago, the middle of this country was a sea. A real one. Warm, and shallow, and full of things with too many teeth.
+    wren: It dried up. But it didn't all GO. Bits of it soaked down through the cracks, into the dark, and set hard. And every drop of it remembered being a sea.
+    wren: That's what an opal is. That's what's inside every Cobber there is. It's a drop of water that {g:remembers}.
+    biscuit shock: I'm WATER?
+    marnie happy: I KNEW it!
+    wren: And that's why you all hum. It's one song. It's the noise a sea makes when it's talking to itself.
+    pic opal
+    wren: Then we found the big one. We called it the {c:Opalheart}. It isn't a drop at all. It's the middle. It's the part that remembers how to be a SEA.
+    P: ...
+    wren: And Sterling was always quick. He worked it out before I'd got my boots off. Take every opal there is. Melt them all together, with the Heart in the centre, to show them how it goes. And the sea would come back. | Rivers. Rain. No drought, ever again, for anybody.
+    pic off
+    mac: So that's Stillwater. He's ending the drought. That's GOOD. That's a good thing to do.
+    wren: Ask me what happens to the drops, love.
+    wait 40
+    mac: ...What happens to the drops?
+    wren: What happens to a cup of tea, when you tip it in the ocean?
+    *: Nobody says anything. STRIPE is standing very close to Mac.
+    stripec: *There would be rain. And there would be nobody called Stripe.*
+    wren sad: Every Cobber in the country. Every mate, and every postie, and every lifeguard. All gone into one big quiet. | When Alby heard that, he picked up the Heart, and he walked out of the mine. And he told us he'd dropped it down a shaft.
+    me: Did you believe him?
+    wren: Not for a second. His ears go red. But Sterling did. Sterling HAD to. | And we all stopped speaking, and I came up a tree.
+    wren: Then there was the summer at {c:Mercy Well}. Forty-nine degrees, for eleven days, and the bores ran dry. Edie was the nurse out there. She wouldn't leave till everybody else was on the trucks.
+    mac: That's my mum.
+    wren: I know, love.
+    mac: They said it was her heart. He never told me it was the WATER.
+    wren: He isn't a wicked man. It'd be a lot simpler if he was. He watched the water run out, and he swore it'd never happen to anybody else. He just stopped counting what it cost.
+    wait 40
+    P sad: So I'm not a Cobber.
+    me: {C}...
+    P: I'm a bit of a sea. I'm a bit that got left over. I thought I was ME.
+    wren: Come here, you. What's the best thing you've ever done?
+    P: ...I had a chip, on the jetty. I can't eat them. I just held it.
+    wren: Did the sea ever do that?
+    P: No. | It hasn't got a jetty. I mean, it HAS, but it only sees the underneath.
+    wren: Then that one's yours. A drop isn't a leftover, love. It's the only place the sea ever gets to be {g:somebody}.
+    *: {C} thinks about that for a long time.
+    P: {P}? You can keep holding my hand if you want to. I don't need you to. I'm just saying you can.
+    music off
+    sfx engine
+    *: Outside, there's a chainsaw.
+    wren: That's only the lyrebirds.
+    sfx engine
+    shake 10
+    *: Two chainsaws. A truck, backing up. Somebody shouting about a clipboard.
+    wren: They've come on a lot this year.
+    priya: Doctor? That lyrebird's got a hard hat on.
+    sfx rumble
+    shake 30
+    wren angry: They're at the {c:Old Lady}! She's the oldest tree on the coast! Her roots go down a hundred metres, and they're WRAPPED around wild opal! They'll pull her down to get at it!
+    mac: That's Dad's harvester. That's his number on the side.
+    me: Are you coming?
+    mac: ...Stripe. Come on.
+    hide M
+    hide P
+    music map
+    step c5_raid
+  elif step < c5_ribbon
+    wren: West end of the walk, and down the ladder! I'd come with you, but I'm seventy-one, and I'm looking for my bucket!
+  elif step < c9_start
+    wren: I've taken the dart out of the photo. I've put it in the calendar, instead. | He could've just RUNG.
+  else
+    wren: Alby came to see me. He brought a boat. It was a very small one. It was in a bottle. | I've put it where the dart was.
+  end
+
+script c5_photo
+  *: A photo of three young miners in a doorway, squinting at the sun. One of them has a great many small holes in the hat.
+
+// ---- the Old Lady ----
+script c5_grubb @giant
+  if step = c5_raid
+    music boss
+    guard/Foreman Grubb: Oi, oi, OI! This is a hard hat area! Where's your hard hats? Where's your hi-vis? Where's your INDUCTION?
+    me: You can't cut her down! She's four hundred years old!
+    guard/Foreman Grubb: Then she's had a good innings. | {c:Grubb}'s the name. I run the mill at Cinder Creek. I've got two hundred tonnes of wild opal under this tree, and a furnace that's getting cold.
+    dot/Lyrebird: *I've got a furnace that's getting cold.*
+    guard/Foreman Grubb: Will somebody shut those BIRDS up!
+    show M
+    mac: Stop the machine, Mr Grubb.
+    guard/Foreman Grubb: Well, well. Young Mr Halloran! Does your father know you're up a tree?
+    mac: I said stop it. That's an order. From a Halloran.
+    guard/Foreman Grubb: It's a Halloran I GOT it from, sunshine. It's all signed. See for yourself.
+    *: He holds out the clipboard. Mac reads it. Mac reads it again, more slowly, and then goes the colour of paper.
+    mac: "Units for processing." There's a list. | "...Security drones, two hundred. Harbour pilots, sixteen. Thylacine type, one."
+    wait 30
+    mac: There's only one Stripe.
+    stripec: *That is his handwriting.*
+    mac angry: I'll take the ones on the left. You take HIM.
+    battle c5_grubb
+    guard/Foreman Grubb: You think that's stopped it? I've got forty drones in that tree line! All I've got to do is...
+    priya: ENCORE! That whistle from the mill, the one on the radio! Knock-off time! As loud as you can!
+    sfx whistle
+    *: ENCORE does the Cinder Creek knock-off whistle. And then every lyrebird in the forest does it, too.
+    sfx whistle
+    shake 20
+    *: All along the tree line, forty drones put down their chainsaws, and line up, and go to lunch.
+    guard/Foreman Grubb: Come BACK! It's only TEN O'CLOCK!
+    sentry/Drone: *Smoko.*
+    guard/Foreman Grubb: This is going in my report! It's going in RED!
+    hide T
+    music map
+    *: It's very quiet, without the machines. Mac is still holding the clipboard.
+    mac: He signed it. He sat at his desk, with his good pen, and he wrote Stripe on a list.
+    me: Come with us, Mac.
+    mac: No. He's going to say it to my face. He's going to have to look at Stripe, and SAY it.
+    P: Mac? You can be angry and still be one of us. You can be it at the same time. I checked.
+    wait 30
+    mac: ...You don't drop your left any more. I noticed.
+    *: STRIPE puts his forehead against {C}'s, just for a second. Then the two of them walk off down the track.
+    hide M
+    step c5_tree
+  end
+
+script c5_oldlady @giant
+  if step < c5_raid
+    *: She's the biggest tree you've ever seen. She makes you feel like you should lower your voice.
+  elif step = c5_raid
+    *: The bark's humming under your hand. It's humming faster than it should.
+  elif step = c5_tree
+    *: There's a hollow at the bottom of the trunk, big enough to walk into. Inside, it's glowing.
+    fade out 20
+    music hum
+    pic tree
+    *: The roots come down through the roof like the pillars of a church. And all the way down, between them, there's opal. Blue, and green, and gold, and not one bit of it's ever been dug up.
+    P: They're humming. They aren't scared, and they aren't sad. They're just... telling each other where the water is.
+    sfx hum
+    *: {C} hums along. {n:"Hmm mm mm, hmmm. Hm mm, hm hmmm..."} And then stops.
+    P: {P}. It KEEPS GOING. There's another bit. I've only ever known the first bit!
+    me: What's the rest of it?
+    P: I don't know. She's only got a little piece. It goes up at the end, like a question. | {g:First Number Thirty-One}: finding out there's more of me.
+    wren: It'd be a long song, wouldn't it? For a whole sea. | The rest's wherever the water went. Out in the middle. Under the {c:Big Dry}.
+    pic off
+    music map
+    step c5_ribbon
+    me: We should tell Ranger Dot she's all right.
+  else
+    *: She's humming. You put your ear against the bark, and it goes right through to your feet.
+  end
+
+// ---- down the timber line ----
+script c5_boat @fern_road
+  fisher: Back to the Reef? There's a letter for Kai. It's from his nan. She lives next door to him.
+  ask All aboard | Not today
+  if 1
+    sfx horn
+    warp reef/M
+  end
+
+script c5_trolley @fern
+  if step < c5_leave
+    *: A set of rails, going off into the ferns. Nothing's been along here in a very long time.
+  elif step = c5_leave
+    *: There's an old pump trolley. {c:"CAPACITY: 4 MEN OR 1 HORSE."}
+    ask All aboard | Not yet
+    if 1
+      P: I'm the horse.
+      biscuit: I'll drive. I'd like to drive. I need something to do with my hands.
+      banjo happy: WAIT FOR US! WAIT!
+      *: Banjo comes crashing out of the bushes, with one arm round Gulp and the other round a family-size bucket of chips.
+      banjo: I'm coming too. You went and saved my best mate's brain. I'm not staying home for the BORING bit. | Gulp's caught up on everything. I've done him a scrapbook.
+      gulpc: *I had one foot! It's very moving.*
+      fade out 24
+      sfx whistle
+      wait 30
+      pic mill
+      *: The line goes down, and down, out of the green. First there are fewer trees. Then there aren't any.
+      *: The sky ahead is orange. It isn't the sunset.
+      biscuit: Hold on, Doris.
+      pic off
+      step c6_start
+      chapter 6
+      warp cinder_road/W
+    end
+  else
+    *: The pump trolley's here. It's rolled all the way back up by itself. Nobody's going to ask.
+    ask Ride to Cinder Creek | Leave it
+    if 1
+      sfx whistle
+      warp cinder_road/W
+    end
+  end
+
+// ---- side quest: Frank ----
+script sq_frank @fern
+  if flag q_frank_done
+    girl happy: Nan cried! In the GOOD way! And then Frank did the car alarm, but he did it as a LULLABY.
+  elif flag snd1 and flag snd2 and flag snd3
+    girl: You got them? All three? Play them! Play them for Frank!
+    sfx hum
+    *: You play the frogs. You play the lullaby. You play the kettle. Frank puts his head on one side. He thinks about it.
+    sfx bird
+    *: And then he does the whole lot at once. The pond, and the song, and the kettle coming to the boil. It sounds like a kitchen with the window open, a long time ago.
+    encorec: *...Encore.*
+    girl happy: He DID it! Nan's going to go to PIECES! Here, I've been saving this up!
+    give part FLUTTA.l
+    give money 600
+    flag q_frank_done
+  elif flag q_frank
+    girl: I need three old, nice sounds. {c:Frogs}, like when there was rain. Nan's {c:lullaby}, but don't tell her why. And a {c:kettle}. Dr Wren's got the best kettle.
+  else
+    girl: That's Frank. He's my lyrebird. He can only do car alarms.
+    sfx alert
+    *: Frank does a car alarm.
+    girl sad: It's Nan's birthday. I want him to learn her something NICE. Something from when she was little. | Could you find me some old sounds? You've got that radio with the tape in it.
+    priya: I've got ALL the tapes in it.
+    flag q_frank
+  end
+
+script sq_frogs @fern_road
+  if flag q_frank and !flag snd1
+    *: The pond's nearly dry, but there's one frog left. You hold up the recorder. He sings like he's filling in for forty others.
+    sfx get
+    flag snd1
+    *: You recorded: {c:frogs}.
+  else
+    *: A puddle where there used to be a pond. One frog's holding down the whole job by himself.
+  end
+
+script sq_lullaby @fern_home
+  if flag q_frank and !flag snd2
+    granny: A lullaby? What do you want a lullaby for, a big thing like you? | Well. My mother used to sing one. It hasn't got words. It's just "hmm".
+    sfx hum
+    granny: Hmm mm mm, hmmm. Hmm mm mm, hmmm...
+    P shock: {P}. That's...
+    me: I know.
+    sfx get
+    flag snd2
+    *: You recorded: {c:a lullaby}.
+  elif flag q_frank_done
+    granny happy: That bird sang me my mother's kitchen. I had to sit down. I was already sitting down.
+  elif step >= c12_end
+    granny: It rained on my roof, and I lay there and listened to it all night. At my age! I'm a wreck. It was wonderful.
+  else
+    granny: It used to rain so hard here that you had to shout at dinner. Now I can hear my own clock. I've never liked that clock.
+  end
+
+script sq_kettle @wren
+  if flag q_frank and !flag snd3
+    *: The kettle's got a whistle shaped like a wren. It starts low, and it goes up, and it ends on a wobble.
+    sfx get
+    flag snd3
+    *: You recorded: {c:a kettle}.
+  else
+    *: A very old kettle. It's been mended so often that it's mostly mends.
+  end
+
+// ---- side quest: proof of the drop bear ----
+script sq_drop @forest1
+  if flag q_drop_done
+    boffin: I've sent it to the journal. They've written back. They say it's "a koala on a bad day". They'll SEE.
+  elif flag db1 and flag db2 and flag db3
+    boffin: Well? Well? WELL?
+    me: Claw marks. A chewed boot. And something looked at us.
+    boffin happy: LOOKED at you! How did it look?
+    P: Down.
+    boffin: It's REAL. I KNEW it. {c:Ursus plummetus}. The drop bear. Nineteen years they've laughed at me! | Take this. It's what I wear up here. It's yeast spread, behind the ears. And this. It fell on me.
+    give part DOZA.r
+    give scrap 20
+    flag q_drop_done
+  elif flag q_drop
+    boffin: {c:Claw marks}, {c:teeth marks}, and a {c:sighting}. Try the forest further in. And up in the canopy. And don't forget to look UP.
+  else
+    boffin: Shh. Don't look up. | I'm Professor Pell, from the university. Not the good one. I'm here to prove that the {c:drop bear} is real.
+    banjo/Tour Guide: *(It isn't. We made it up for the tourists.)*
+    boffin: That's what they WANT you to think. I need three things. {c:Claw marks}. {c:Teeth marks}. And one good {c:sighting}. Will you help me?
+    me: What does it do?
+    boffin: It DROPS.
+    flag q_drop
+  end
+
+script db_claw @canopy
+  *: There are claw marks in the bark, as deep as your hand, and about four metres up. They all go the same way. Down.
+  flag db1
+script db_boot @forest2
+  *: It's half a hiking boot. The other half's been... enjoyed.
+  flag db2
+script db_look @forest3
+  *: You look up. Something big, high up in the leaves, looks down. | You both decide not to make a thing of it.
+  flag db3
+
+script fernshop
+  punk: Welcome to The Dry Sock. Everything in here is dry. That's the whole pitch.
+  shop fern
+
+shop fern "The Dry Sock" : FLUTTA.r FLUTTA.g QUILLA.r QUILLA.g HUNTSA.h HUNTSA.r HUNTSA.g SPURLOK.h SPURLOK.g DOZA.h DOZA.l JACKO.r
+
+team c5_grubb "Foreman Grubb" cast=guard bg=forest lv=18 ai=2 money=900 music=boss : GNASHA@ace, SENTRY@guard, SENTRY@guard^-1
+  lose "That's NOT in the schedule!"
+team c5_dot "Ranger Dot" cast=dot bg=forest lv=19 ai=3 money=1000 music=boss tune=2 : DOZA@ace^1, QUILLA@show, FLUTTA@show
+  lose "Well, I'll be a blue-tongue's uncle."
+team c5_r1 "Ferny" bg=forest lv=16 ai=1 money=320 : FLUTTA, HUNTSA
+  lose "I was listening to the birds."
+team c5_r2 "Birdwatcher Bruce" bg=forest lv=16 ai=2 money=340 : JACKO, SWOOP, SWOOP
+  lose "And another one for the notebook."
+team c5_r3 "Lost Tourist" bg=forest lv=16 ai=1 money=340 : SELFIE, TINNIE
+  lose "Is THIS the way to the harbour?"
+team c5_r4 "Old Man Moss" bg=forest lv=17 ai=2 money=380 : SLINKA, QUILLA
+  lose "I've got a mushroom older than you."
+team c5_r5 "Rope Access Ross" bg=forest lv=18 ai=2 money=400 : GLIDA^-1, SPURLOK
+  lose "Don't look down. I looked down."
+team c5_r6 "Jess and Jess" bg=forest lv=17 ai=2 money=380 : HUNTSA, HUNTSA, FLUTTA^-1
+  lose "We're both called Jess. It saves time."
+team c5_g1 "Halcyon Logger" cast=guard bg=forest lv=17 ai=2 money=350 music=halcyon : SENTRY@guard, TINNIE@guard, SENTRY@guard
+  lose "I only came for the sandwiches."
+team c5_g2 "Halcyon Logger" cast=guard bg=forest lv=17 ai=2 money=350 music=halcyon : SENTRY@guard, CRESTA@guard
+  lose "I don't even LIKE trees being cut down."
+team w_flutta "FLUTTA" bg=forest lv=15 ai=1 money=90 : FLUTTA, CROAKA^-1
+team w_huntsa "HUNTSA" bg=forest lv=16 ai=1 money=100 : HUNTSA, JUMPA, JUMPA
+team w_quilla "QUILLA" bg=forest lv=16 ai=1 money=100 : QUILLA, QUILLA^-2
+team w_dangles "DANGLES" bg=forest lv=17 ai=2 money=120 : DANGLES
+team w_spurlok "SPURLOK" bg=forest lv=16 ai=1 money=100 : SPURLOK, CROAKA

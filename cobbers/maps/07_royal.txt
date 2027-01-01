@@ -1,0 +1,352 @@
+map royal "Royal Showgrounds" theme=coast music=show been=royal enter=c7_royal
+tttttttttttttttttttttttttttttttttttttttttt
+tttttttttttttttttttttttttttttttttttttttttt
+tt......................................tt
+tt......................................tt
+tt......................................tt
+tt..w.........b.............b........w..tt
+tt......................................tt
+tt...................W..................tt
+tt................_______...............tt
+tt...............i_______e..............tt
+tt................_______...............tt
+tt................._____................tt
+tt................._____................tt
+tt......P.........._____.........H......tt
+tt......_.........._____........._......tt
+tt.______________________________________E
+tt.______________________________________E
+tt.______________________________________E
+tt.__.............._____.............__.tt
+tt.__........G....._____.............__.tt
+tt.__.....**....F.l_____l.....**.....__.tt
+tt.__5............._____.............__.tt
+tt.__.............._____.............__.tt
+tt.__...Y...O......_____...N...R.....__.tt
+tt.__.............._____.............__.tt
+tt.__.............._____.............__.tt
+tt.____________________________________.tt
+tt.____________________________________.tt
+tt................._____................tt
+tt................l_____l...............tt
+tt................._____........6.......tt
+tt...bb............_____................tt
+tt..........T......_____....Q...........tt
+tt............M...._____..C......===X=====
+tt..w.............._____.........=========
+tt..........1.2.3.4_____..Z......=========
+tt................._____................tt
+tt................._____................tt
+ttttttttttttttttttt_____tttttttttttttttttt
+tttttttttttttttttttSSSSStttttttttttttttttt
+--
+S exit cinder/X
+E exit alley/W
+W door arena stage/A
+P door shed royal_shed/A
+H door hall royal_hall/A
+T obj bigtop
+Y obj stall
+O obj stall2
+N obj stall
+R obj stall2
+X npc shazza left "Shazza" if c7_leave.. -> c7_shazza
+X link dry1/S if c8_start..
+M npc mc down "Announcer" -> c7_mc
+1 npc voula up hidden if =c7_start
+1 npc voula down if c7_r1..c7_final : Forty trams, forty drivers, and one thermos. We're ready.
+1 npc voula down if c7_final..c8_start : Win it. And KEEP YOUR LEFT UP. || c7_gone: We got them all out, in the end. Nobody was hurt. They all kept asking us who'd been singing.
+2 npc kai up hidden if =c7_start
+2 npc kai down if c7_r1..c8_start : I've got a flag on every gate. Weedy's holding one. It's his first flag. || c7_gone: Weedy says it was like going under a wave, and then somebody grabbed his hand.
+3 npc dot up hidden if =c7_start
+3 npc dot down if c7_r1..c8_start : All these clean boots are making me nervous. || c7_gone: You walk it off, love. That's what I do. And when you've walked far enough, you'll be somewhere.
+4 npc sione up hidden if =c7_start
+4 npc sione down if c7_r1..c8_start : Tiny's in the stand, in row six. I've told him when it's lunch. He's allowed to clap. || c7_gone: Tiny won't sit down. He says somebody stood up for HIM. | If you need anything out there, you ring. I've got four thousand members, and every one of them owes you a Cobber.
+C npc clerk left "Coach driver" -> coach
+Z spot
+Q sign phone -> phone
+5 stoush drover right c7_s4 "Sheepdog Kel" : I talk to them in whistles. This one's "left". This one's "right". And this one's "stop chewing the judge". || That last whistle was "well played".
+6 npc tot down "Littlie" -> bag_2
+G npc clerk down "Halcyon Stall" -> bag_1
+F npc guard down "Security" -> bag_6
+
+map alley "Sideshow Alley" theme=coast music=show
+tttttttttttttttttttttttttttttttttttttttttttt
+tttttttttttttttttttttttttttttttttttttttttttt
+tt........................................tt
+tt...........b............................tt
+tt.w.........................w.........b..tt
+tt........................................tt
+tt........................................tt
+tt............**..........................tt
+tt..................;U;;..................tt
+tt..................;;;;......**..........tt
+tt........................................tt
+tt........................................tt
+tt......K..........V...............G......tt
+tt......_....B.............J......._..e...tt
+W_________________________________________tt
+W_________________________________________tt
+W_________________________________________tt
+tt..i.......l...............l.............tt
+tt....................................bb..tt
+tt...7.........8.........9.....D..........tt
+tt........................................tt
+tt.......Y..........O..............N......tt
+tt........................................tt
+tt........................................tt
+tttttttttttttttttttttttttttttttttttttttttttt
+tttttttttttttttttttttttttttttttttttttttttttt
+--
+let ; = grate
+W exit royal/E
+K door garage royal_shop/A
+G door ghosthouse ghost/A
+V obj wheel
+U exit under1/A if c7_under..
+U block if ..c7_under : It's a hatch. {c:"DANGER. KEEP OUT."} It's padlocked.
+J look striker -> striker
+Y obj stall
+O obj stall2
+N obj stall
+7 npc tourist right "Tourist" -> bag_3
+8 npc punk down "Punk" -> bag_4
+9 npc granny down "Cat Lady" -> bag_5
+B stoush girl down c7_s1 "Baton Babs" : I can throw this forty metres, straight up. It comes down when it's ready. || ...It STILL hasn't come down.
+D stoush gent down c7_s2 "Fairy Floss Floyd" : It's only sugar and air. So's most of show business. || I've got pink in places you wouldn't believe.
+
+map stage "The Champions' Ring" theme=hallin music=show bg=show enter=c7_mac
+##################################
+##################################
+##################################
+#................................#
+#.w.u.v.w.u.v.w.u.v.w.u.v.w.u.v..#
+#.u.v.w.u.v.w.......u.v.w.u.v.w..#
+#.v.w.u.v.w.u.......v.w.u.v.w.u..#
+#................................#
+#w.v....^^^^^^^^^^^^^^^^^^...u.w.#
+#v.u....^%%%%%%%%%%%%%%L%^...w.v.#
+#u.w....^%%%%S%%M%%%V%%%%^...v.u.#
+#w.v....^%%%%%%%%%%%%%%%%^...u.w.#
+#v.u....^%%%%%%%%%%%%%%%%^...w.v.#
+#u.w....^%%%%D%%%%B%C%%%%^...v.u.#
+#w.v....^%%%%%%%%%%%%%%%%^...u.w.#
+#v.u....^%%%%%%%R%%%%%%%%^...w.v.#
+#u.w....^%%%%%%%%%%%%%%%%^...v.u.#
+#w.v....^^^^^^^^^^^^^^^^^^...u.w.#
+#v.u...........::::..........w.v.#
+#..............::::..............#
+#..............::::..............#
+#.......2......::::.......1......#
+#..............::::..............#
+#..U...........::::..............#
+#..............::::..............#
+################AA################
+--
+let u = crowd1
+let v = crowd2
+let w = crowd3
+A exit royal/W
+U door stairs royal_box/A
+R spot
+M npc mc down "Ringmaster" -> c7_ring
+C npc mac left hidden
+S npc sterling down hidden
+V npc voss down hidden
+B npc banjo left hidden
+D npc clerk right "Steward" hidden
+L look lever : {c:EMERGENCY STOP.} There's a little sign. "For emergencies. This means you, Keith."
+1 stoush worker left c7_s3 "Axe Man Alf" if ..c7_gone : I chop logs. Logs never see it coming. Will you? || I'll stick to logs.
+2 npc oldie right "Sponge Judge" : I judged the sponges this morning. I've had to move house.
+
+map royal_box "The Champions' Box" theme=museum music=home
+##################
+##################
+##################
+#................#
+#n.::::::::::::.n#
+#..::::::::::::..#
+#..:::t::S:::::..#
+#..::::::::V:::..#
+#..P:::::::::o:..#
+#..::::::::::::..#
+#..::::::::::::..#
+#................#
+########AA########
+--
+let t = table
+let n = plant
+let o = sofa
+A exit stage/U
+S npc sterling down "Sterling Halloran" if c7_box..c7_final -> c7_sterling
+V npc voss left hidden
+P look table : Sandwiches. Somebody's cut all the crusts off, and then arranged the crusts on another plate, in case you wanted those.
+
+map royal_shed "Sheep Pavilion" theme=rust music=show bg=show enter=c7_after
+##########################
+##########################
+##########################
+#%%%%%%%%%%%%%%%%%%%%%%%%#
+#%%%%%%%%%%%%%%%%%%%%%%%%#
+#%js%%%js%%%js%%%js%%%js%#
+#%%%%%%%%%%%%%%%%%%%%%%%%#
+#%%%%%%%%%%%%%%%%%%%%%%%%#
+#%js%%%%s%Q%%%%%%%s%%%%s%#
+#%%%%%%%%%%%%P%%%%%%%%%%%#
+#%%%%%%%K%%%%%%%%%%%%%%%%#
+#%%%%%jj%%%%%%%J%%%%jj%%%#
+#%%%1%%%%%%%%S%%%%B%%%%%%#
+#q%%%%%%%%%%%%%%%%%%%%%F%#
+#%%%%%%%%%%%%%%%%%%%%%%%%#
+#############AA###########
+--
+let s = sheep
+A exit royal/P
+S spot
+B npc banjo left if c7_under..c7_final -> c7_semi
+B npc banjo down if =c7_final -> c7_semi
+Q npc pop right if c7_gone..c8_start -> c7_pop
+K npc biscuit up hidden
+P npc priya left hidden
+J npc majorc left "Major" hidden
+F look hay if =c7_gone : {C}'s frame, under a tartan blanket. Somebody's put a cushion under the head.
+F look hay if ..c7_gone : A sheep's asleep on this one. It's wearing a ribbon that says {c:"THIRD"}.
+F look hay if c7_leave.. : There's a dent in the hay, about the size of a Cobber. Nobody's moved it.
+1 npc farmer right "Farmer Col" if ..c7_gone : Gary the ram's in the Supreme Champion ring at four. He's got stage fright. I've told him to picture the judges shorn. || =c7_final: FOURTH! He got FOURTH! Out of FOUR!
+
+map royal_hall "Arts, Crafts & Sponges" theme=hallin music=show
+######################
+######################
+######################
+#h.h...............r.#
+#....................#
+#.t.t..t.t..t.t.N....#
+#....................#
+#....................#
+#.t.t..t.t..t.t....4.#
+#....................#
+#........2...........#
+#...1..........3.....#
+#....................#
+#....................#
+##########AA##########
+--
+let t = table
+let h = shelf
+let r = arcade
+A exit royal/H
+N npc nan down "Nan Beryl" -> sq_sponge
+1 npc worker right "Axe Man" -> sq_axe
+2 npc gent down "Mr Tubbs" -> sq_tuba
+3 npc kid left "Little Pete" -> sq_pete
+4 npc lady left "Jam Judge" : I've had four hundred jams. I can't feel my face. | Number two hundred and six was very good. I think. It may have been Wednesday.
+
+map royal_shop "Showbag Pavilion" theme=shopin music=shop
+##############
+##############
+##############
+#h.h.h...xx..#
+#............#
+#..K......y..#
+#nnnnnn......#
+#.........y..#
+#............#
+#............#
+######AA######
+--
+A exit alley/K
+K npc clerk down "Showbag Sue" -> royalshop
+
+map ghost "The Haunted Mine" theme=redcave music=mine
+############################
+############################
+############################
+#   c...m.                 #
+#   ..1...                 #
+# >>>>>>>>>>}              #
+# {         }              #
+# {         }              #
+# {         } ...          #
+# {         } .2.  ...4    #
+# {         >>>>>>>..I.    #
+# {                ....    #
+# {.m..             } ...  #
+# {..c.             } .c.  #
+# {                 >>>>>} #
+# {                      } #
+# {        ..3...        } #
+# {<<<<<<<<......<<<<<<<<< #
+#          ......          #
+#############AA#############
+--
+let m = skeleton
+let c = crystal
+A exit alley/G
+1 npc gent down "Ghost" still -> ghost_boo1
+2 npc lady down "Ghost" still -> ghost_boo2
+3 npc clerk down "Ride Attendant" : It's a {c:cart} ride. You get on over there, on the left, and you get off over here, on the right. If you meet anybody in the middle who isn't on the payroll, don't tell me.
+4 npc digger left "Old Miner" still if -ghost_met -> ghost_real
+I item part:DANGLES.r
+
+map under1 "Under the Ring" theme=dtech music=halcyon bg=engine enter=c7_hatch
+################################
+################################
+################################
+#..............................#
+#xx........Rr.....Ng......Ub...#
+#...........r......g.......b...#
+#...........r......g.......b...#
+#.q.....bbbbrbbbbbbgbbbbbbbb...#
+#.......b...r......g...........#
+#.......b...rrrrrrrgrrr........#
+#.......b..........g..r........#
+#..2....bbbbbbbb...gggggggg....#
+#..............b......r...g..3.#
+#.....rrrrrrrrrrrrrrrrr...g....#
+#.....r........b..........g....#
+#...bbrbbbbbbbbb.......1..g....#
+#...b.r...................g....#
+#...b.r.ggggggggggggggggggg....#
+#...b.r.g.....................x#
+#.............q.....I........x.#
+#....A.........................#
+################################
+--
+let b = bluec
+let r = carpet
+let g = greenc
+A exit alley/U
+R door stairs -> under_red
+N door stairs -> under_green
+U door stairs under2/A
+1 stoush guard left c7_s5 "Halcyon Usher" : Sorry, this row's for ticket holders. || Mind your step on the way out.
+2 stray w_bolts
+3 stray w_bolts
+I item scrap:40
+
+map under2 "The Big Speaker" theme=dtech music=halcyon bg=engine
+########################
+########################
+########################
+#......................#
+#mm.........c.....mm...#
+#......c........c......#
+#......................#
+#....c..@@@@@@@@..c....#
+#.......@@@@@@@@.......#
+#...c...@@E@@@@@...c...#
+#.......@@@@@@@@.......#
+#......................#
+#.....c....M.Q...c.....#
+#........c....c........#
+#......................#
+#...................xx.#
+#.A....................#
+########################
+--
+let c = tube
+let m = machine
+A door stairs under1/U
+E look engine -> c7_engine
+M npc jules down "Halcyon Engineer" if ..c7_banjo -> c7_engine
+Q npc pruitt left hidden

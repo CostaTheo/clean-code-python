@@ -15,9 +15,9 @@ def tile8(a): h, w = a.shape; return a.reshape(h // 8, 8, w // 8, 8).transpose(0
 def reduce(ims, n=15):
     """fewest-visible-change reduction of master indices to n colours -> (images 0..n, palette)"""
     v, c = np.unique(np.concatenate([i.ravel() for i in ims]), return_counts=True); cnt = {int(a): float(b) for a, b in zip(v, c) if a > 0}; lut = {a: a for a in cnt}
-    d = lambda a, b: float(((MASTER[a] - MASTER[b]) ** 2 * (2, 4, 3)).sum())
-    while len(cnt) > n:
-        _, a, b = min((d(a, b) * cnt[a], a, b) for a in cnt for b in cnt if a != b); cnt[b] += cnt.pop(a)
+    ks = sorted(cnt); w = np.array([cnt[k] for k in ks]); M = np.asarray(MASTER)[ks].astype(np.float64); C = (((M[:, None] - M[None]) ** 2) * (2, 4, 3)).sum(-1); np.fill_diagonal(C, np.inf); left = len(ks)
+    while left > n:
+        i, j = divmod(int((C * w[:, None]).argmin()), len(ks)); w[j] += w[i]; C[i, :] = C[:, i] = np.inf; left -= 1; a, b = ks[i], ks[j]; cnt.pop(a)
         for k in lut:
             if lut[k] == a: lut[k] = b
     pal = sorted(cnt); T = np.zeros(len(MASTER) + 1, np.uint8)
@@ -26,13 +26,21 @@ def reduce(ims, n=15):
 # ---------------- workers ----------------
 POSE = [(-46, 6, 2.35, 11.6, 59.5), (-30, -7, 2.3, 11.8, 58.5), (-24, 9, 2.62, 9.6, 58), (-56, 25, 2.35, 10.5, 60), (-12, 4, 2.5, 12.4, 58)]   # calm, happy, cross, sad, startled
 def face_poses(i): return [models.pixelize(*models.whole_scene(i).gbuf(64, 64, p, y, t, cx, cy, 3), ss=3) for y, t, p, cx, cy in POSE]
-import hashlib, pickle
-_src = {k: ''.join(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), f)).read() for f in fs) for k, fs in dict(model=('models.py', 'parts.py', 'sdf.py', 'sdf.c'), people=('people.py', 'sdf.py', 'sdf.c'), scene=('scenes.py', 'models.py', 'parts.py', 'people.py', 'objs.py', 'sdf.py', 'sdf.c')).items()}
+import hashlib, pickle, re
+_src = {k: ''.join(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), f)).read() for f in fs) for k, fs in dict(model=('models.py', 'parts.py', 'sdf.py', 'sdf.c'), people=('people.py', 'sdf.py', 'sdf.c'), scene=('models.py', 'parts.py', 'people.py', 'sdf.py', 'sdf.c')).items()}
+_sc = open(scenes.__file__).read(); _fn = {m[1]: m[0] for m in re.finditer(r'^def ([bp]_\w+)\(.*?(?=^\S|\Z)', _sc, re.M | re.S)}; _common = re.sub(r'^(BACKS|PICS|VARY) = .*$', '', re.sub(r'^def [bp]_\w+\(.*?(?=^\S|\Z)', '', _sc, flags=re.M | re.S), flags=re.M)
+def scene_key(a):
+    """source of this picture and everything it draws with, so adding a picture doesn't redraw the others"""
+    L = scenes.BACKS if a[0] == 'b' else scenes.PICS; n = L[a[1]][0]; todo = re.findall(r'\b[bp]_\w+', re.search(r"\('%s', .*?\)(?=, \('|\])" % n, re.search(r'^%s = .*$' % ('BACKS' if a[0] == 'b' else 'PICS'), _sc, re.M)[0])[0]); got = {}
+    while todo:
+        f = todo.pop()
+        if f in _fn and f not in got: got[f] = _fn[f]; todo += re.findall(r'\b[bp]_\w+', _fn[f])
+    t = ''.join(got[k] for k in sorted(got)); return repr((n, a[2])) + t + _common + _src['scene'] + ''.join(tiles.obj_key(o) for o in sorted(set(re.findall(r"'(\w+)'", t)) & set(objs.OBJ)))
 def work(j):
     """render one picture, remembering the result until the code that draws it changes"""
     k, a = j
     if k in ('map', 'obj'): return draw(j)
-    fn = os.path.join(objs.CACHE, 'job_%s.pkl' % hashlib.sha1((repr(j) + _src[dict(walk='people', port='people', scene='scene').get(k, 'model')]).encode()).hexdigest())
+    fn = os.path.join(objs.CACHE, 'job_%s.pkl' % hashlib.sha1((scene_key(a) if k == 'scene' else repr(j) + _src[dict(walk='people', port='people').get(k, 'model')]).encode()).hexdigest())
     if os.path.exists(fn): return pickle.load(open(fn, 'rb'))
     r = draw(j); pickle.dump(r, open(fn + str(os.getpid()), 'wb')); os.replace(fn + str(os.getpid()), fn); return r
 def draw(j):
@@ -121,7 +129,7 @@ def main():
     # ---- audio ----
     S, I_, G, sn, sb = music.build(); arr(D, 'Sample samples[]', ['{%d,%d,%d,%d}' % (put(s[0].tobytes() + bytes(4)), len(s[0]), s[1], s[2]) for s in S], 4); arr(D, 'Instr instrs[]', ['{%s}' % ','.join(map(str, i)) for i in I_]); arr(D, 'Song songs[]', ['{%d,%d,{%s}}' % (t, len(tr), ','.join(str(put(x)) for x in tr)) for _, t, tr in G]); arr(D, 'u32 note_inc[129]', [int(round(65536 * 2 ** ((n - 60) / 12))) for n in range(129)], 12); print('audio: %d KB' % (len(BLOB) // 1024))
     # ---- maps ----
-    rows = []; log = []; FLAGBIT = dict(home=1, nofollow=2, night=8)
+    rows = []; log = []; FLAGBIT = dict(home=1, nofollow=2, night=8, maze=32)
     for mi, m in enumerate(K.MAPS):
         r = R[('map', m['name'])]; log.append((r['n'], m['name'], r['log'])); ents = []; ENT = ['NPC', 'SIGN', 'TRIG', 'ITEM', 'WARP', 'STRAY', 'BLOCK', 'LINK']; o = m['opt']
         for e in m['ents']: ents.append('{%d,%d,%d,%d,%d,%d,%d,%d,%d,%d,%d,%d,%d,%d,%d}' % (ENT.index(e['type']), e['x'], e['y'], e['w'], e['h'], e['spr'], e['dir'], e['move'], e['cid'], K.SADDR[e['script']] if e['script'] else 0xFFFFFF, e['a'], e['b'], e['c'], e['d'], e['e']))
@@ -133,7 +141,7 @@ def main():
                 if c > 250: print('  note: %s %s is hidden behind scenery (%d%%)' % (m['name'], e['mark'], c * 100 // 384))
         rows.append('{%s,%d,%d,%d,%d,%d,%d,%d,%d,%d,%d,%d,%d,%d,%d,%d,0,ents_%d}' % (cs(m['title']), m['w'], m['h'], len(r['pal']), K.SONGID[o.get('music', 'road')], K.BACKID[o.get('bg', T['bg'])], K.WEATHER[o.get('weather', 'none')], fl, len(m['ents']), r['n'], put(r['tiles']), put(b''.join(pal16([tiles.MASTER[c] for c in p]) for p in r['pal'])), put(r['ground']), put(r['over']), put(m['lay'][4].tobytes()), put(r['anim']), mi))
     arr(D, 'Map maps[]', rows); print('maps: %d KB; busiest: %s' % (len(BLOB) // 1024, sorted(log, reverse=True)[:4])); arr(D, 'u32 enter_scripts[]', [K.SADDR[enter[m['name']]] if m['name'] in enter else 0xFFFFFF for m in K.MAPS], 12); arr(D, 'Cond conds[]', ['{%d,%d,%d,%d}' % c for c in K.CONDS], 12)
-    arr(D, 'u8 scripts[]', list(K.CODE), 40); arr(D, 'char texts[]', list(K.TEXT), 40); arr(D, 'Step steps[]', ['{%s,%d,%d,%d,%d,%d,%d,%d}' % (cs(s['text']), s['chapter'], *(s.get('pos') or (255, 0, 0)), s['src'], s['nsrc'], s['light']) for s in K.STEPS]); wf, ws, wl, sr = K.ROUTE; arr(D, 'Way ways[]', ['{%d,%d,%d,%d,%d,%d}' % w for w in ws], 16); arr(D, 'u16 way_first[]', wf, 24); arr(D, 'u16 way_links[]', wl or [0], 24); arr(D, 'u16 step_src[]', sr or [0], 24); arr(D, 'char *const chapter_names[]', [cs(c) for c in K.CHAPTERS])
+    arr(D, 'u8 scripts[]', list(K.CODE), 40); arr(D, 'char texts[]', list(K.TEXT), 40); arr(D, 'Step steps[]', ['{%s,%d,%d,%d,%d,%d,%d,%d,%d,%d,%d,%d,%d}' % (cs(s['text']), s['chapter'], *(s.get('pos') or (255, 0, 0)), s['src'], s['nsrc'], s['light'], *(s.get('pos2') or (255, 0, 0)), s['nsrc2'], s['src2']) for s in K.STEPS]); wf, ws, wl, sr = K.ROUTE; arr(D, 'Way ways[]', ['{%d,%d,%d,%d,%d,%d}' % w for w in ws], 16); arr(D, 'u16 way_first[]', wf, 24); arr(D, 'u16 way_links[]', wl or [0], 24); arr(D, 'u16 step_src[]', sr or [0], 24); arr(D, 'char *const chapter_names[]', [cs(c) for c in K.CHAPTERS])
     bal = json.load(open(BALANCE)) if os.path.exists(BALANCE) else {}   # written by tests/balance.py --tune
     arr(D, 'Team teams[]', ['{%s,%d,%d,%d,%d,%d,%d,%d,%d,{%s},%s}' % (cs(t['name']), K.CID.get(t['opt'].get('cast', '*'), 0), K.BACKID[t['opt'].get('bg', 'paddock')], K.SONGID[t['opt'].get('music', 'battle')], len(t['f']), int(t['opt'].get('ai', 1)), int(t['opt'].get('tune', 0)), int(t['opt'].get('might', 100)) * bal.get(t['id'], 100) // 100, int(t['opt'].get('money', 0)), ','.join('{%d,%d,{%s}}' % (f['opal'], f['lv'], ','.join(map(str, f['part']))) for f in t['f']), cs(t['lose']) if t['lose'] else '0') for t in K.TEAMS])
     shops = []

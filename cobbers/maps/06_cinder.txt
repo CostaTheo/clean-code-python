@@ -1,0 +1,272 @@
+map cinder_road "The Timber Line" theme=mill music=mill x2 pad weather=ash enter=c6_road
+ttyttttttttytttttttttttt
+ttt....ttttt....tttttttt
+tt...1..ttt..,,,...ttttt
+WW:::.......,,,,,...gttt
+WW::::......,,5,......tt
+tt...:::.....,....2....t
+ttt....:::::::::.......t
+ttt.,,...:::::::::::::EE
+tt.,,,,.....o...::::::EE
+tt.,6,,......M3......sss
+ttt.,,...gttt.......tttt
+tttt....ttttttt...tttttt
+tttttttttttttttttttttttt
+--
+W exit fern/E
+E exit cinder/W
+M npc jumbuck left "Stray" -> sq_sheep
+1 stoush punk down c6_r1 "Dusty" : I used to be a chimney sweep. Now there's too MANY chimneys. Stoush? || It doesn't wash out, you know. I've tried.
+2 stoush boffin left c6_r2 "Trainspotter Ted" : The last train came along here sixty-one years ago. I'm not giving up. || Something rolled past! Just now! With a ROBOT on it! Best day of my LIFE!
+3 stoush drover left c6_r3 "Swagger Sal" : Walked here from the other side. Took four months. I heard there was a sausage sizzle. || Worth it, and all.
+5 stray w_howla
+6 stray w_slinka
+
+map cinder "Cinder Creek" theme=mill music=mill been=cinder weather=ash enter=c6_town pad
+tttttttttttttttttttttttttttttttttttttttt
+tttt...............................ttttt
+tttt................................tttt
+tttt................................tttt
+tttt................................tttt
+tttt...g...................g........tttt
+tttt...............M................tttt
+tttt..............:::...............tttt
+ffffffffffffffffff:::ffffffffffffffffffff
+t...............2.:G:.3.C..............t
+t.................:::..................t
+t.................:::..................t
+t.................:::..................t
+t......H..........:::......U.....K.....t
+t......:..........:::......:.....:.....t
+WW::::::::::::::::::::::::::::::::::...t
+WW::::::::::::::::::::::::::::::::::...t
+t.................:::..........:::.....t
+t..1.4...l........:S:.5.l......:::.6...t
+t.................:::.T.D......:::.....t
+t.Q.Z....J........:::......N...:::.....t
+t.B......:........:::......:...:::.....t
+t........:::::::::::::::::::...:::...fft
+t.................:::..........:::.....t
+t...7.......8.....:::....9.....:::.....t
+t..................................X...t
+ttttttttttt.................=======:===t
+tttttttttttttttttttttt......=======:===t
+tttttttttttttttttttttttttttttttttttttttt
+--
+let = = asphalt
+W exit cinder_road/E
+M door mill mill1/A if c6_mill..
+G npc guard down "Gate Guard" if ..c6_mill -> c6_show
+2 npc guard right "Gate Guard" if ..c6_mill : I'm meant to look stern. My feet hurt.
+3 npc guard left "Gate Guard" if ..c6_mill : Nobody in, nobody out. I haven't been home since Tuesday.
+C npc corella down hidden
+H door house_red cinder_home/A
+J door house_red : There's a sign on the door: {c:"OUT ON STRIKE. KEY'S UNDER THE OTHER STRIKE."}
+N door house_green : A cat looks out of the window. The cat's on strike, too.
+U door hall union/A
+K door garage cinder_shop/A
+S npc sione down "Big Sione" if c6_start..c6_meet -> c6_sione
+S npc sione down "Big Sione" if =c6_gate -> c6_sione
+S npc sione down "Big Sione" if c6_mill..c6_ribbon -> c6_sione
+S npc sione down "Big Sione" if c7_start.. -> c6_sione
+T npc hopkins left "Tiny" hidden
+T npc hopkins left "Tiny" if c6_ribbon.. : *It's lunch!* || c12_end: *It's WET lunch!*
+D npc swoop left "Doris" hidden
+Z spot
+B npc clerk down "Coach driver" -> coach
+Q sign phone -> phone
+1 npc steelie right "Rigger" : Three weeks I've been sitting on this kerb. I know every stone in it. That one's Gavin. || c6_end: My Cobber's home! He's reorganised my whole shed! I can't find ANYTHING! It's WONDERFUL!
+4 npc granny left "Mrs Tau" -> sq_wool
+5 npc squawk down "Squawk" if c6_gate.. : She's asked me to hold the smoke machine. I'm in SHOW BUSINESS. || c6_end: I've never been on the side that WON before. What do we do with our hands?
+6 npc kid left "Strike Kid" : My sign says "WHAT DO WE WANT?" My brother's got the other half. He's at the dentist.
+7 npc crumbs up "Crumbs" if c6_gate.. -> sq_jumper
+8 npc punk up "Busker" : I know three chords, and two of them are about wages.
+9 npc lady up "Sausage Sizzle" : Onions or no onions? | That's not small talk, love. Around here, it's a position. || c12_end: The fire keeps going out! I've never been so happy to see a soggy snag!
+X look busstop -> c6_train
+X link royal/S if c7_start..
+
+map cinder_home "Mrs Tau's" theme=home music=home
+##########
+##########
+##########
+#h.f.s..B#
+#........#
+#..t...o.#
+#..k..1..#
+#........#
+#........#
+###AA#####
+--
+let o = sofa
+A exit cinder/H
+B look bed -> rest_bed
+1 npc oldie left "Mr Tau" : She's unpicked my jumper. She's unpicked my OTHER jumper. I've hidden the bedspread.
+
+map cinder_shop "Nuts & Bolts" theme=shopin music=shop
+############
+############
+############
+#h.h..w..xx#
+#...K......#
+#nnnnn...y.#
+#..........#
+#........q.#
+#..........#
+####AA######
+--
+A exit cinder/K
+K npc steelie down "Bolts" -> cindershop
+
+map union "Union Hall" theme=hallin music=home bg=mill
+####################
+####################
+####################
+#h.h............s.f#
+#..................#
+#.........S.......2#
+#..................#
+#..p............p..#
+#..c.c.c....c.c.c..#
+#..................#
+#..c.c.c....c.c.c..#
+#......Q.C.R.......#
+#.........D........#
+#..................#
+#........AA........#
+####################
+--
+let p = plant
+A exit cinder/U
+S npc sione down "Big Sione" if =c6_meet -> c6_meeting
+S npc sione down "Big Sione" if c6_ribbon..c7_start -> c6_meeting
+2 npc lady left "Canteen Lorna" -> sq_tins
+C npc corella up hidden
+Q npc squawk up hidden
+R npc crumbs up hidden
+D npc clerk up "Courier" hidden
+
+map mill1 "Mill, Loading Floor" theme=rust music=mill bg=mill enter=c6_mill1
+##############################
+##############################
+##############################
+#............................#
+#..U........q.q..........x.x.#
+#............................#
+#.....1..............{{......#
+#####################{{#######
+#...................#{{#.....#
+#...................#GG#.....#
+#..L.........................#
+#...<<<<<<<<<<<<<<<<<<<<.....#
+#...<<<<<<<<<<<<<<<<<<<<.....#
+#########################....#
+#............................#
+#.x.T....2...............x...#
+#............................#
+#...>>>>>>>>>>>>>>>>>>>>.....#
+#...>>>>>>>>>>>>>>>>>>>>.....#
+#...#################........#
+#............................#
+#..V...3.............x...4...#
+#..............AA............#
+##############################
+--
+A exit cinder/M
+U door stairs mill2/A
+L look lever -> lev_ml1
+G prop gate if -ml1 : The lift belt's shut off. There must be a lever somewhere.
+T npc hopkins down "Tiny" if ..c6_end -> c6_tiny
+V look rack -> sq_vest
+4 look crate -> sq_tin1
+1 stoush guard down c6_g1 "Halcyon Shift Boss" if ..c6_end : This is a RESTRICTED... is that a pelican stuck in the belt? || I'm not paid enough for pelicans.
+2 stray w_drone6
+3 stray w_reject
+
+map mill2 "Mill, Sorting Floor" theme=rust music=mill bg=mill
+##############################
+##############################
+##############################
+#....                   .....#
+#....                   ..U..#
+#....>>>>>>>>>>>>>>>>>>>.....#
+#....                   .1...#
+#....<<<<<<<<<<<<<<<<<<<.....#
+#....                        #
+#....>>>>>>>}                #
+#....       }                #
+#....<<<<<<<<                #
+#....        .....           #
+#....>>>>>>>>..3..           #
+#....        ..X..           #
+#....<<<<<<<<.....           #
+#....                        #
+#....>>>>>>>>>>>>>>>}        #
+#....               }        #
+#.S..<<<<<<<<<<<<<<<<        #
+#....                        #
+#.A..                        #
+#....                        #
+##############################
+--
+A door stairs mill1/U
+U door stairs mill3/A
+S sign : {c:"LINE A: FURNACE DECK. LINE B: LOST PROPERTY. LINE C: TRAINING LOOP. LINE D: SCENIC ROUTE."} Somebody's painted over the letters on the actual lines.
+X look crate -> sq_tin2
+1 stoush guard left c6_g2 "Halcyon Shift Boss" if ..c6_end : How'd you get up here? That belt's for BOXES. || Are you a box? Be honest.
+3 item scrap:30
+
+map mill3 "Mill, Furnace Deck" theme=rust music=mill bg=mill enter=c6_rollcall
+########################
+########################
+########################
+#mm.mm.mm......mm.mm.mm#
+#mm.mm.mm......mm.mm.mm#
+#......................#
+#......................#
+#.>u>u>u>u>u>u>u>u>u>u.#
+#......................#
+#...........G..........#
+#..........P...........#
+#......................#
+#......................#
+#.............2........#
+#..x................x..#
+#......................#
+#.A...................Y#
+#.....................Y#
+########################
+--
+let u = tube on convr
+A door stairs mill2/U
+G npc guard down "Foreman Grubb" if =c6_mill -> c6_grubb
+P npc pruitt up hidden
+Y exit yard/W if c6_end..
+Y block if ..c6_end : It's locked from the other side. Somebody's written {c:"SMOKO SPOT"} on it.
+2 stoush guard up c6_g3 "Halcyon Shift Boss" if ..c6_end : Seven letters. "Unwelcome visitor". || Starts with a V. Oh, it's US? No. It's you.
+
+map yard "Coal Yard" theme=mill music=mill weather=ash bg=mill pad
+tttttttttttttttttttttttttttt
+tttttttttttttttttttttttttttt
+t..........................t
+t....r...............r.....t
+t..........................t
+W...................,,.....t
+W:::::..............,,,....t
+t....::.....E........,,....t
+t.....:....................t
+t.....:........4...........t
+t..g..:............2.......t
+t.....::::::::::::.........t
+t..........,,,...:...g.....t
+t...3......,,,...:.........t
+t................:.........t
+tttttttttttt.....:...ttttttt
+ttttttttttttttt..S..tttttttt
+--
+let r = redboulder
+W exit mill3/Y
+S exit cinder/Z
+E look redboulder -> sq_ember
+4 look crate -> sq_tin3
+2 stray w_drone6
+3 stray w_reject
