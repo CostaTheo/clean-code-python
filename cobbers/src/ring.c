@@ -45,7 +45,7 @@ static int best_level(int *n) {
 const Team *ring_team(void) {
   static Team t;
   static const s8 up[3][3] = {{-2, -2, -1}, {-1, 0, 0}, {0, 0, 1}};
-  static const u8 tune[3] = {0, 1, 3}, might[3] = {90, 97, 88}; // measured with AP_RINGS=1 (see src/autopilot.c)
+  static const u8 might[3] = {88, 94, 90}; // measured with tests/rings.py
   const Ring *r = rings + at;
   int n, lv = best_level(&n), rd = MIN(round_, 2);
   int cap = MIN(1 + lv / 9 + (rank == 2), 5), L = CLAMP(lv + up[rank][rd], 2, 60);
@@ -60,7 +60,7 @@ const Team *ring_team(void) {
   t.music = r->music;
   t.n = (u8)MAX(n, 1);
   t.ai = rank ? 3 : 2;
-  t.tune = tune[rank];
+  t.tune = (u8)(rank == 2 ? lv / 8 : rank ? lv / 16 : 0); // you get better at the workshop, and so do they
   t.might = might[rank];
   t.you = -99;
   t.money = (u16)(L * (5 + 2 * rank));

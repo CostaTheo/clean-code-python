@@ -519,7 +519,7 @@ def main():
                     for b in ((y - 1, y, y + 1) if y else (y, y + 1))
                     if b < m['h'] * 2
                 )
-                if c > 250:
+                if c > (250 if T['inside'] else 170) and not e.get('behind'):
                     unseen.append('%s/%s is hidden behind scenery (%d%%)' % (m['name'], e['mark'], c * 100 // 384))
         rows.append(
             '{%s,%d,%d,%d,%d,%d,%d,%d,%d,%d,%d,%d,%d,%d,%d,%d,0,ents_%d}'

@@ -371,7 +371,7 @@ script pg_bear @canopy
         dropbear/The Drop Bear: *THIS ONE WON'T STAY IN THE TREE. ALWAYS WANTS TO KNOW WHAT'S ON THE GROUND.* | *TAKE IT FOR A WALK. MIND THAT IT EATS.*
         give opal midnight 50
         dropbear/Midnight: *I was coming down ANYWAY.*
-        boffin shock: It's REAL! It's REAL, and it's got a KID!
+        boffin/Professor Pell shock: It's REAL! It's REAL, and it's got a KID!
         flag bear_won
       else
         dropbear/The Drop Bear: *NOT BAD. MY TURN TO PICK THE TREE NEXT TIME.*

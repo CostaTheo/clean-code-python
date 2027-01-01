@@ -49,9 +49,9 @@ tt....*.....::....:%5%%%%%E~~~~~
 tt..........::....:%%%%1%%E~~~~~
 tt....G.....::.CO.Q%%DB%J%E~~~~~
 tt..::::::::::::::::%%Y%FF%~~~~~
-yt..::::Z:WXV:::::::%%%%%%%~~~~~
-tt..4.......::.2..e.9%8%76~~~~~~
-tt..........::......%7%7%~~~~~~~
+yt..::::Z:WXV:2:::::%9%%%%%~~~~~
+tt..4.......::....e..%8%76~~~~~~
+tt..........::......%%%77~~~~~~~
 tt..*.......::......%%%%%~~~~~~~
 ttttyttttttt::tttyttt####~~~~~~~
 tyttttyttttySStttttyt####~~~~~~~
@@ -116,7 +116,7 @@ map pel_shop "Point Parts & Bait" theme=shopin music=shop
 #.....1..#
 ###AA#####
 --
-K npc lady down -> pelshop
+K npc lady down "Shopkeeper" -> pelshop
 1 npc fisher left : The bait's on the left. The parts are on the right. Get it wrong once and you never forget.
 
 map coast2 "Cliff Road" theme=coast music=road x2

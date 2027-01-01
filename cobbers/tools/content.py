@@ -269,6 +269,9 @@ def b24(n):
     return [n & 255, n >> 8 & 255, n >> 16 & 255]
 
 
+CALLER = {}  # script -> {person: 'person/Name' of the one on the map who starts it, or None if there are several}
+
+
 class Comp:
     def __init__(s, name, lines, mp):
         s.name, s.lines, s.map = name, lines, mp
@@ -277,6 +280,7 @@ class Comp:
         s.stack = []
         s.before = ''
         s.ctx = name
+        s.names = {k: n for k, n in CALLER.get(name, {}).items() if n}  # whoever you're talking to goes by the name on the map
 
     def o(s, *b):
         if any(not -128 <= int(x) <= 255 for x in b):
@@ -387,7 +391,7 @@ class Comp:
                 k = b
                 c = alias(b, n) if b in CID else 0
             else:
-                c = CID[k]
+                c = alias(*s.names[k].split('/', 1)) if k in s.names else CID[k]
             # more than 256 people talk in this game
             s.o(OP['SAY'], c & 255, EXPR.index(m[2] or 'open') | c >> 8 << 4, *b24(text(m[3], s.ctx)))
             return
@@ -1158,6 +1162,9 @@ def parse_ents(m):
             i = a.index('if')
             cd = a[i + 1 :]
             a = a[:i]
+        peek = 'behind' in a  # meant to be half hidden
+        if peek:
+            a.remove('behind')
         if 'hidden' in a:
             a.remove('hidden')
             cd = cd + ['+_never']
@@ -1199,7 +1206,7 @@ def parse_ents(m):
                         who=k,
                         whoname=who,
                     ).update(
-                        x=px, y=py
+                        x=px, y=py, behind=peek
                     )  # several cells with one letter: one of them on each
         elif kind == 'stoush':  # friendly challenger: 'X stoush person dir team : before || after'
             k = a[0]
@@ -1978,6 +1985,11 @@ def compile_all():
                     err(e['ctx'], 'unknown key', v)
                     n = 0
                 e.update(b=i, c=n & 255, d=n >> 8)
+    for m in MAPS:
+        for e in m['ents']:
+            if e.get('script') and '/' in (e.get('whoname') or ''):
+                c = CALLER.setdefault(e['script'], {})
+                c[e['who']] = e['whoname'] if c.get(e['who'], e['whoname']) == e['whoname'] else None
     for s in STEPS:
         if s['at']:
             p = where(s['at'], s['ctx'])

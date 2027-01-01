@@ -53,7 +53,7 @@ map terminal "Coach Terminal" theme=hallin music=port
 #....3...i.#
 ####AAA#####
 --
-1 npc clerk down -> sq_parcel1
+1 npc clerk down "Lost Property" -> sq_parcel1
 4 npc clerk down "Coach driver" -> coach
 2 npc tourist left : I'm seeing the whole country by coach. So far I've seen the back of a very tall man's head.
 3 npc granny up : My ferry's cancelled, my coach is late, and my sandwich is warm. I'm having a marvellous time.
@@ -70,7 +70,7 @@ map port_flat "Flat Nine" theme=home music=home
 #........#
 ###AAA####
 --
-1 npc oldie down -> sq_parcel2
+1 npc oldie down "Mr Lim" -> sq_parcel2
 
 map port_c "Port Central" theme=city music=port
 ##################HHHHHH##################
@@ -214,7 +214,7 @@ L look display : {c:A MAP OF IRONBARK, LONG AGO.} There's a great blue shape in 
 O look opalcase : {c:WAKING OPALS.} Nobody knows why some wake and some don't. They all hum. Ask any Cobber, and they'll tell you it's "just a tune".
 M look machine : {c:HALCYON WATER CANNON, Mark One.} Kindly donated by S. Halloran. It was meant to make rain. It made a very surprised pigeon.
 B look skeleton : {c:GIANT WOMBAT.} Lived here when the sea did. As big as a ute, and about as hard to argue with.
-1 npc boffin down -> sq_quiz
+1 npc boffin down "Curator" -> sq_quiz
 3 npc pruitt down "Curator Pruitt" if rain.. -> pg_alm
 2 npc oldie up : I come for the air conditioning, and I stay for the wombat.
 
@@ -231,7 +231,7 @@ map portshop "Ironbark Parts" theme=shopin music=shop
 #..........#
 ####AAA#####
 --
-K npc steelie down -> portshop
+K npc steelie down "Sparks" -> portshop
 1 npc kid left : I've got eight arms at home, and I want another one.
 
 map club "The Stoush Club" theme=hallin music=show

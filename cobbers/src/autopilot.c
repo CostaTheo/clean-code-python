@@ -462,8 +462,8 @@ static u16 walk(void) {
   if (ap_show) {
     extern void ap_stop(int);
     if (FLAG(KEYFLAG + KEY_QUILT)) {
-      LOG("DONE %s: %d ribbons in all, %d wins, %u losses, %u frames\n", rings[ap_show - 1].name, ring_total(), G.wins,
-          (unsigned)ap_report[8], (unsigned)frames);
+      LOG("DONE %s: %d ribbons in all, %d wins, %u losses, %.2f h\n", rings[ap_show - 1].name, ring_total(), G.wins,
+          (unsigned)ap_report[8], frames / 215019.0 + ap_orders / 720.0);
       ap_stop(0);
     }
     static int fights = -1;

@@ -53,7 +53,7 @@ Q sign phone -> phone
 4 stoush surfer right c8_r2 "Around-Australia Ian" : I'm walking around Australia, for charity. I set off from here eleven months ago. || It's very big. Nobody warned me how big it is.
 5 npc drover up "Water Carter" : We used to fill up at Mercy Well. Sweetest water in the country. Now we cart it in from six hundred k's away, and it tastes of truck.
 6 stray w_slinka2
-F npc whiska right "???" if -fl1 -> flick_1
+F npc whiska right behind "???" if -fl1 -> flick_1
 
 map tap_in "The Last Tap" theme=shopin music=shop
 ##################
@@ -108,7 +108,7 @@ G npc major right fixed "Sergeant" if c8_emus.. -> c8_emus
 9 stray w_spitta
 V obj windmill
 P stray w_howla2
-F npc whiska left "???" if +fl1 -fl2 -> flick_2
+F npc whiska left behind "???" if +fl1 -fl2 -> flick_2
 
 map dry2 "The Dust" theme=outback music=outback x2 weather=dust enter=c8_dust
 yyyyyyyyyyy.NN.yyyyyyyyyyy
@@ -144,7 +144,7 @@ N exit mercy/S
 L look sign : {c:"MERCY WELL 2 KM. HOT SCONES."} Somebody's dusted it.
 I item scrap:45
 J item part:SPITTA.l
-F npc whiska down "???" if +fl2 -fl3 -> flick_3
+F npc whiska down behind "???" if +fl2 -fl3 -> flick_3
 
 map mercy "Mercy Well" theme=outback music=sad enter=c8_mercy been=mercy
 dddddddddddddddddddddddddddddddddddddddddddddd
@@ -204,7 +204,7 @@ X npc shazza up "Shazza" if c8_leave.. -> c8_leave
 X link ridge/S if c9_start..
 T obj tank
 Q sign : {c:"MERCY WELL. POPULATION:"} The number's been scraped off. Somebody's chalked in a {c:"1"}. || c8_leave: {c:"MERCY WELL. POPULATION:"} Somebody's rubbed out the "1", and written {c:"BACK SOON"}. || c12_end: {c:"MERCY WELL. POPULATION: 31, AND A KETTLE."}
-F npc whiska up "???" if +fl3 -fl4 -> flick_4
+F npc whiska up behind "???" if +fl3 -fl4 -> flick_4
 
 map mercy_home "The Last House" theme=homeb music=hum
 ##############

@@ -366,9 +366,9 @@ script c3_ferry @port_n
   end
 
 script c3_kiosk @port_c
-  lady happy: Dim sims! Steamed, fried, or emotional!
+  lady/Dim Sim Lady happy: Dim sims! Steamed, fried, or emotional!
   P: What's an emotional dim sim?
-  lady: You'll find out about four o'clock.
+  lady/Dim Sim Lady: You'll find out about four o'clock.
 
 // ---- side quest: the last parcel ----
 script sq_parcel1 @port_s
@@ -488,14 +488,14 @@ script cups @club
 script cup_b @club
   battle cup_b1 may
   if won
-    clerk: One down! Next!
+    clerk/Cup steward: One down! Next!
     battle cup_b2 may
     if won
-      clerk: Two down! Last one!
+      clerk/Cup steward: Two down! Last one!
       battle cup_b3 may
       if won
         music victory
-        clerk happy: That's the {g:Bronze Cup}!
+        clerk/Cup steward happy: That's the {g:Bronze Cup}!
         give money 300
         if flag cup_b
           give scrap 12
@@ -508,19 +508,19 @@ script cup_b @club
       end
     end
   end
-  clerk: Bad luck! No harm done. Come back any time.
+  clerk/Cup steward: Bad luck! No harm done. Come back any time.
 
 script cup_s @club
   battle cup_s1 may
   if won
-    clerk: One down! Next!
+    clerk/Cup steward: One down! Next!
     battle cup_s2 may
     if won
-      clerk: Two down! Last one!
+      clerk/Cup steward: Two down! Last one!
       battle cup_s3 may
       if won
         music victory
-        clerk happy: That's the {g:Silver Cup}!
+        clerk/Cup steward happy: That's the {g:Silver Cup}!
         give money 600
         if flag cup_s
           give scrap 20
@@ -533,19 +533,19 @@ script cup_s @club
       end
     end
   end
-  clerk: Bad luck! No harm done. Come back any time.
+  clerk/Cup steward: Bad luck! No harm done. Come back any time.
 
 script cup_g @club
   battle cup_g1 may
   if won
-    clerk: One down! Next!
+    clerk/Cup steward: One down! Next!
     battle cup_g2 may
     if won
-      clerk: Two down! Last one!
+      clerk/Cup steward: Two down! Last one!
       battle cup_g3 may
       if won
         music victory
-        clerk happy: That's the {g:Gold Cup}!
+        clerk/Cup steward happy: That's the {g:Gold Cup}!
         give money 1000
         if flag cup_g
           give scrap 30
@@ -558,19 +558,19 @@ script cup_g @club
       end
     end
   end
-  clerk: Bad luck! No harm done. Come back any time.
+  clerk/Cup steward: Bad luck! No harm done. Come back any time.
 
 script cup_o @club
   battle cup_o1 may
   if won
-    clerk: One down! Next!
+    clerk/Cup steward: One down! Next!
     battle cup_o2 may
     if won
-      clerk: Two down! Last one!
+      clerk/Cup steward: Two down! Last one!
       battle cup_o3 may
       if won
         music victory
-        clerk happy: That's the {g:OPAL CUP}! I've never had to open that cabinet before!
+        clerk/Cup steward happy: That's the {g:OPAL CUP}! I've never had to open that cabinet before!
         give money 2000
         if flag cup_o
           give scrap 45
@@ -583,7 +583,7 @@ script cup_o @club
       end
     end
   end
-  clerk: Bad luck! No harm done. Come back any time.
+  clerk/Cup steward: Bad luck! No harm done. Come back any time.
 
 script portshop
   steelie: Parts, paint, and the odd bit of advice. The advice is free, and it's worth it.

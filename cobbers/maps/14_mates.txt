@@ -283,7 +283,7 @@ G look bigemu -> mj_statue
 2 npc major down "Private Reg" -> mj_b2
 W npc cresta right "Cocky" -> mj_b2
 X npc redda left "The Other Cocky" -> mj_b2
-3 npc major down "Private Pidge" -> mj_b3
+3 npc major down behind "Private Pidge" -> mj_b3
 4 npc major up "Lance Corporal" -> mj_b4
 L npc granny down "Mrs Peabody" : Shh, love. I'm thinking about a swamp. || +mj_done: I came past the finish on one LEG, you know. It was the other one that wobbled.
 5 stoush punk left mj_silo "The Silo Boys" : There's nobody to MARCH, mate! It's just one old bloke and a BROOM! It's the saddest thing in TOWN, and we've got a three-legged DOG! || We had our blinkers on the WHOLE WAY! Did you SEE?
