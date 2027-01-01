@@ -1,0 +1,748 @@
+chapter 12 "The Inland Sea"
+step c12_start "It's tomorrow. There's an old jetty, and everybody's on it." lake/P dusk
+step c12_hatch "The Engine's under the jetty. There's a hatch." lake/H dusk
+step c12_top "Three locks. The first one's at the far end of the jar line." eng1/L dusk
+step c12_mid "The second lock's past the speakers. Cover your ears." eng2/L dusk
+step c12_low "One more lock. Mac's looking for the lever." eng3/V dusk
+step c12_voss "There's only one way left, and it's down." office/V dusk
+step c12_engine "It doesn't need anybody. Turn it off." core/E night
+step c12_end "{C} hasn't woken up." lake/C dusk
+
+// ---- the jetty in the middle of nowhere ----
+script c12_arrive @lake
+  if step = c12_start and !flag lake_in
+    flag lake_in
+    fade out 1
+    light day
+    music hope
+    pic lake
+    *: It's a lake. It's white, all the way out to the edge of the world. There isn't any water in it.
+    *: And right out in the middle, going nowhere, there's a {c:jetty}.
+    wait 50
+    *: You thought that you'd be the first ones here.
+    *: There are about four hundred people. They've all brought a chair, and they've all brought a plate. | There are ninety-one potato salads.
+    *: And there are Cobbers. You've never seen so many Cobbers. They've come up out of the sea, and down out of the snow. They've come on the 5.15 from Port Ironbark. | Nobody called them. They walked here, because they {g:wanted} to.
+    P: They CAME. | We said please, and they CAME.
+    wait 30
+    priya: And she's sitting right underneath them. Waiting for it to get dark.
+    pic off
+    light dusk
+    music map
+  elif step >= rain and !flag been_sea
+    flag been_sea
+    *: There's a town here now. It wasn't here last month. It's got a chip shop, and a tap, and a bit of a queue.
+    P: They've put it on a SIGN and everything!
+  end
+
+script c12_jetty @lake
+  if step = c12_start
+    pop: There she is. Thirty years, and she's hardly moved.
+    me: You BUILT this? Out HERE?
+    pop: We reckoned that if you put up a jetty, then the sea'd have to turn up sometime.
+    wren: That was ALBY'S science. I did the other kind.
+    sterling: I did the nails.
+    *: There are three letters, cut into the top of the last post. {c:"A. W. S."} And under that, somebody's cut {c:"ANY DAY NOW"}.
+    wait 40
+    P: It's a place to get on a boat, where there aren't any boats. | It's the most hopeful thing that I've ever stood on. {g:First Number Ninety}.
+    wait 20
+    me: So where's the Engine?
+    *: Nobody says anything. Sterling Halloran looks at his shoes.
+    sterling: We're standing on it.
+    wren: Sterl. You NEVER.
+    sterling: I could've put it anywhere. I told them that it was the geology. | I only wanted it to be here. When it came back. So that there'd be somewhere to stand.
+    wait 50
+    pop: ...Yeah. All right.
+    priya: It's humming. The whole floor's humming. What does it do?
+    sterling: It waits for moonrise. They'll all start singing, and they'll mean it. They'll open right up. | And then it breathes in.
+    me: How do you turn it off?
+    sterling: From the bottom. And there are three locks on the way down. You can't just open them. They've each got to be {g:held}. The whole time. By somebody who's not going to let go.
+    mac: Who'd build a thing like THAT?
+    sterling: I did. | I thought that if I ever had to go down there, then I oughtn't to be able to do it on my own.
+    wait 40
+    sterling: It's the only good idea that I had.
+    banjo: So it's three locks. That's me, and Priya, and Mac. | And then who goes to the...
+    *: He stops. They're all looking at you. They've really got to stop doing that.
+    P: It's all right. {P} isn't going on their own. | {P}'s going with ME.
+    step c12_hatch
+  elif step = c12_hatch
+    pop: I'd come with you, sprout. It's the stairs. They're murder on the knees. | So I'm going to stand right here, on top of you, and I'm going to worry. I'm very good at it.
+  end
+
+script c12_wren @lake
+  if step < c12_end
+    wren: I had a theory, when I was forty. I wrote it all up. It had eleven graphs in it. | It said that the sea would come back if you were NICE to it. They laughed me out of the building.
+  end
+script c12_ster @lake
+  if step = c12_start
+    sterling: Go and see Alby. He's at the end, by the post. He's got something to show you.
+  else
+    sterling: Mac. Your shoelace.
+    mac: It's FINE, Dad.
+    sterling: I know that it's fine. I just wanted to say it.
+  end
+
+script c12_down @lake
+  if step = c12_hatch
+    *: It's a hatch, in the end of the jetty. {c:"MAINTENANCE ONLY. NO SWIMMING."}
+    *: There's somebody standing on it.
+    mum: I'm not going to say anything.
+    me: Mum...
+    mum: I'm NOT. I'm only going to stand here, and do up your top button.
+    me: I haven't got a top button.
+    mum: Well, I'll do up something else, then.
+    wait 50
+    mum: You said you'd ring.
+    me: It's at the bottom of a lake, Mum. There won't be any reception.
+    mum: Then you can ring me when you get BACK. | I'm putting the kettle on. I'm putting it on NOW. So you'd better not be long.
+    kettlec: I'm already on, dear.
+    wait 30
+    *: She lets go of your collar. It takes her two goes.
+    step c12_top
+    warp eng1/A up
+    music halcyon
+    *: It's very big, and it's very clean. There are belts going off in every direction. There's nothing on any of them except for {c:jars}.
+    *: There are thousands of them. They're all empty. They've all got a label on, and nobody's written on the labels yet.
+    biscuit sad: They're for US.
+    mac: Where IS everybody? There ought to be a hundred guards.
+    *: There's a note on the wall. {c:"BOSS. THERE'S GOING TO BE A SEA. GONE TO GET MY TOWEL. DARREN."} | A lot of other people have signed it.
+  end
+
+// ---- who came ----
+script lk_nan @lake
+  nan: There are ninety-one potato salads. NINETY-ONE. You'd think that somebody would've RUNG somebody. | You go on down and sort it out, pet. I'll be up here, putting some of them in a bin.
+script lk_dad @lake
+  fisher/Banjo's Dad: We've been on the coast for thirty years, and we've never had a sea view. There was a shed in the way. | And now we've come all the way out here, and there's no SEA.
+  banjo: It's coming, Dad.
+  fisher/Banjo's Dad: Well, the oil's hot.
+script lk_pete @lake
+  kid/Little Pete: I've brought my FLOATIES. I've got them ON. | They're a bit tight. I got them when I was four.
+script lk_emus @lake
+  major/Lance Corporal: *THE SECOND BATTALION IS GUARDING THE POTATO SALAD, SIR!*
+  majorc: From whom?
+  major/Lance Corporal: *...EACH OTHER, SIR.*
+script lk_banjo @lake
+  banjo: Three locks, three of us. I've been doing the sums. They keep on coming out the same.
+  gulpc: *I have eaten a potato salad. For courage.*
+script lk_priya @lake
+  priya: Everybody's humming. They don't even know that they're doing it. It's like standing on top of a beehive. | A really, really NICE beehive.
+script lk_mac @lake
+  mac: Dad's shown me where he dropped his hammer. In the year that they built this. | It's still THERE. Nobody's been out here in thirty years.
+  stripec: *I like this jetty. It is patient.*
+
+// ---- lock one: the jar line ----
+script c12_lock1 @eng1
+  if step = c12_top
+    *: It's a wheel, as big as a tractor tyre. {c:"LOCK ONE. TURN, AND HOLD. KEEP HOLDING."}
+    mac: When you let go, it'll shut. Not just this one. It'll shut everything. | So somebody's got to stay here.
+    banjo: Yeah. That'll be me.
+    me: Banjo, we don't even know how long it's going to...
+    banjo: I've carried a deep fryer up four flights of stairs. I can hold a WHEEL.
+    sfx clank
+    shake 30
+    *: He leans on it. It groans. And a door opens, on the other side.
+    banjo: Go ON, then! It's HEAVY!
+    gulpc: *I am helping. I have got hold of his belt.*
+    me: Banjo? That thing you said, last night...
+    banjo: Don't make a THING of it! I'm holding up a DOOR!
+    wait 40
+    banjo: Hey. {P}? | Save me a chip.
+    P: {g:First Number Ninety-One}. A door, with a mate on the other end of it.
+    step c12_mid
+  elif step < c12_end
+    banjo: I'm FINE! I'm FINE! Why are you still HERE? | Gulp, that isn't my belt. That's my SHORTS.
+  else
+    *: It's the wheel. Somebody's put a little brass plate on it. {c:"BANJO HELD THIS."}
+  end
+
+// ---- lock two: the speakers ----
+script c12_listen @eng2
+  if step = c12_mid and !flag sp_in
+    flag sp_in
+    music off
+    sfx chime1
+    wait 16
+    sfx chime3
+    wait 16
+    sfx chime2
+    wait 16
+    sfx chime4
+    *: It's so loud that you can feel it in your fillings. It's the same four notes. It's the start of the song. It goes up, and then it stops, and then it starts again, and again, and again.
+    marnie: My legs are doing that thing. I don't LIKE it when they do that thing.
+    P: It's like somebody knocking on your door. And every time you open it, they've gone round the back.
+    priya: It's only ever got the first line. It doesn't KNOW any more. | If we could play it the REST, it'd have to shut up. You can't keep on asking, once you've been answered!
+    me: With what?
+    priya: There's four little speakers. They've all got a lamp on. Encore! What comes NEXT?
+    call sp_hint
+  end
+script sp_hint
+  *: Encore puts her head on one side, and she sings it. And the little lamps come on, as she goes.
+  sfx chime2
+  *: {g:Gold.}
+  sfx chime3
+  *: {c:Blue.}
+  sfx chime1
+  *: {r:Red.}
+  sfx chime4
+  *: {n:Green.}
+script sp_chat @eng2
+  if step = c12_mid and !flag sp_done
+    priya: There's four of them. You've just got to hit them in the right order. Ready? Encore, give us it again.
+    call sp_hint
+  elif step = c12_mid
+    priya: That's SO much better. My eyebrows have stopped shaking. | It's through there. The lock's right at the back.
+  end
+script sp_bad
+  unflag sq1
+  unflag sq2
+  unflag sq3
+  wait 10
+  sfx static
+  *: The big speakers start again, from the beginning. They sound a bit smug.
+script sp_y @eng2
+  sfx chime2
+  if flag sp_done
+    *: It's got a gold lamp. It's only humming now.
+  elif !flag sq1
+    flag sq1
+    *: {g:Gold.} All the big speakers stop, just for a second. It's as if they're listening.
+  else
+    call sp_bad
+  end
+script sp_b @eng2
+  sfx chime3
+  if flag sp_done
+    *: It's got a blue lamp. It's only humming now.
+  elif flag sq1 and !flag sq2
+    flag sq2
+    *: {c:Blue.} The floor's stopped shaking.
+  else
+    call sp_bad
+  end
+script sp_r @eng2
+  sfx chime1
+  if flag sp_done
+    *: It's got a red lamp. It's only humming now.
+  elif flag sq2 and !flag sq3
+    flag sq3
+    *: {r:Red.} Somewhere up in the roof, something says, {c:"oh"}.
+  else
+    call sp_bad
+  end
+script sp_g @eng2
+  sfx chime4
+  if flag sp_done
+    *: It's got a green lamp. It's only humming now.
+  elif flag sq3
+    *: {n:Green.}
+    wait 40
+    *: It's quiet. | It's so quiet that you can hear a tap dripping.
+    flag sp_done
+    sfx door
+    music deep
+    priya happy: They only wanted somebody to finish the SENTENCE!
+  else
+    call sp_bad
+  end
+
+script c12_lock2 @eng2
+  if step = c12_mid
+    *: There isn't a wheel. There's only a wire, sticking out of the wall. {c:"LOCK TWO. HOLD THIS. DO NOT LET GO OF THIS."}
+    priya: That's the signal for the whole floor. If it drops out, then all of those speakers come back on. | It wants an aerial. It's got to be something tall, that doesn't mind waiting.
+    *: She looks all round the room for one. Then she sighs, and she takes hold of the wire.
+    sfx zap
+    *: Every single hair on her head stands straight up.
+    priya: Don't. Say. ANYTHING.
+    mac: I wasn't going to.
+    stripec: *You look like a dandelion.*
+    priya: STRIPE!
+    mac: That was FIVE words. He's never done FIVE.
+    wait 30
+    priya: {P}? I've spent my whole life listening in on things. | I'm not listening in on this one. I'm IN it. So go on. I'll be on channel nine.
+    encorec: *{g:"Go on, love. I've got the kettle on."}*
+    *: It's your mum. She's got her exactly right.
+    P: {g:First Number Ninety-Two}. A dandelion.
+    step c12_low
+  elif step < c12_end
+    priya: I can hear EVERYTHING. I can hear a man in Port Ironbark ordering a pizza. | Don't touch me. You'll go off.
+  else
+    *: It's the wire. There's a brass plate. {c:"PRIYA HELD THIS. SO DID A MAN WHO WANTED A PIZZA."}
+  end
+
+// ---- lock three: the pump floor ----
+script lev_a @eng3
+  sfx clank
+  if flag pf1
+    unflag pf1
+    *: The {r:red} gates open, and the {c:blue} ones shut.
+  else
+    flag pf1
+    *: The {c:blue} gates open, and the {r:red} ones shut.
+  end
+script lev_b @eng3
+  if flag pf2
+    *: It won't go any further. It's already as {g:"ON"} as it gets.
+  else
+    sfx clank
+    flag pf2
+    *: There's a clunk, a long way off. That'll be the {g:big} gate.
+  end
+script c12_mac @eng3
+  if step = c12_low
+    mac: It's two sets of gates, and they're never open at the same time. He does that. He did it with my toy cupboard. | There's a lever at each end.
+  end
+
+script c12_lock3 @eng3
+  if step = c12_low
+    *: There's a red lever. {c:"LOCK THREE. PULL, AND..."}
+    sfx clank
+    shake 20
+    *: You haven't finished reading it. Mac's already pulled it.
+    me: You didn't even read the SIGN!
+    mac: It's a lever. I know what they're for.
+    wait 40
+    *: It's a very big lever. It's got a handle on each side. You can see that, now. He's only got one of them, and it's starting to lift him off the floor.
+    me: Mac! Hang on! I'll get the other...
+    mac: NO! You've got to go DOWN there! GO!
+    *: There's somebody on the stairs. He's out of breath. He's still got a tea towel over his shoulder.
+    show S
+    sterling: There are four hundred and twelve steps. | I signed for them. Four hundred and twelve STEPS. I never once walked down them.
+    mac: Dad? What are you DOING?
+    walk S Rl2
+    *: Sterling Halloran takes hold of the other handle.
+    sterling: I built it so that it needed two.
+    wait 50
+    sterling: You were standing next to one of these, in June. And you got as far as "three". | I ought to have been on the other side of it.
+    wait 60
+    mac: ...You're holding it wrong.
+    sterling: Show me, then.
+    wait 30
+    stripec: *Go on, {P}. We have got this one.*
+    P: That's EIGHT, Stripe!
+    stripec: *I am not counting any more.*
+    wait 20
+    P: {g:First Number Ninety-Three}. Two people, on the same end of something.
+    step c12_voss
+  elif step < c12_end
+    mac: We're all right. He's only dropped it once.
+    sterling: I did not DROP it. I ADJUSTED it.
+  else
+    *: It's the lever. There's a brass plate. {c:"MAC AND HIS DAD HELD THIS."}
+  end
+
+// ---- down ----
+script dp_1 @deep
+  flag dp1
+  *: And then it's only you.
+  *: Well. It's you, and {C}. And it's everybody else in your bag, because they've all refused to stay upstairs.
+  marnie: I'm a LIFEGUARD. It's under a LAKE. I don't see what's confusing about that.
+  biscuit: I've brought the form. I don't know which form. So I've brought all of them.
+  *: The walls are jars, from the floor up to the ceiling. Somebody's been round, and dusted them.
+script dp_2 @deep
+  flag dp2
+  P: {P}? I've been working out which one.
+  me: Which what?
+  P: Which one I'm going to give it.
+  me: You don't have to give it ANYTHING. You said so. You told the whole COUNTRY.
+  P: I know. I'm allowed to keep them. | That's what makes it a present.
+  wait 40
+  P: I've been right through the list. You can't give somebody a bin. You can't give them a handshake, if it was sticky. | It's got to be a good one. You don't take a rubbish plate to somebody's house.
+script dp_3 @deep
+  flag dp3
+  me: What if it's the wrong one?
+  P: What do you mean?
+  me: What if you give it one, and then... | What if you wake up, and you don't know who I am?
+  wait 40
+  P: Then you'll have to tell me.
+  me: That's IT? That's the whole PLAN?
+  P: You were THERE, {P}. You've got all the same ones that I've got. | So it won't be gone. It'll only be round at YOUR place.
+  wait 60
+  P: {g:First Number Ninety-Four}. Being scared. | I've been scared before. I always thought that there was something wrong with my knees.
+  *: There's a light on, at the bottom.
+
+script c12_voss @office
+  if step = c12_voss
+    *: It's an office. It's small, and it's very tidy. There's one desk, and there's one chair.
+    *: There's a {c:bucket} on the desk. It's an old tin one, with a dent in it. It's the only thing down here that hasn't been polished.
+    voss: You've left the door open. | I'd ask you to sit down. But I've only ever needed the one chair.
+    me: Turn it off.
+    voss: Do you know what this is?
+    me: It's a bucket.
+    voss: I was nine.
+    fade out 16
+    music sad
+    pic queue
+    voss: There was one tap, in our town. They turned it on for an hour, on a Sunday. So you got there early.
+    voss: I stood in that queue for four hours. I had my mother's bucket, and I had mine. | And I was next. There wasn't anybody in front of me at all.
+    voss: And the man who ran the tap looked up, and he saw a mate of his. So he let him in. And then he let in his mate's mate. And then it was somebody's cousin. | And then it was twelve o'clock, and he turned it off.
+    voss: He said, "Sorry, love. You know how it is." He was smiling. He was a lovely bloke. You ask anybody. | He was everybody's {r:mate}.
+    wait 50
+    pic off
+    music off
+    voss: So don't you tell me about mates. | A meter hasn't got any mates. You put your money in, and you get your water out, and it doesn't matter whose cousin you are. It's the only fair thing that anybody's ever built.
+    wait 50
+    *: You try to think of something to say. It's hard, because she isn't wrong. Not all the way.
+    P: What did you do?
+    voss: I beg your pardon?
+    P: After. When he'd turned it off. What did you do?
+    wait 40
+    voss: ...I walked home.
+    P: With both of the buckets?
+    voss: It's a long way, with two empty buckets. They bang on your legs.
+    P: Did anybody ask you about it?
+    wait 80
+    voss: No. | You're the first.
+    wait 60
+    *: And just for a second, you think that that might be the end of it.
+    voss: And it's a bit late. | Warden? Show them out.
+    battle c12_voss
+    *: She doesn't shout. She straightens up the blotter, until it's square with the edge of the desk.
+    voss: You think that you've won something. You think that I was in the WAY. | It doesn't need me. I designed it so that it wouldn't need anybody. That's what's GOOD about it.
+    P sad: That's the saddest thing that I've ever heard.
+    sfx rumble
+    shake 50
+    *: Somewhere under the floor, something enormous starts to breathe in.
+    voss: That'll be the moon.
+    me: How do we stop it?
+    *: She doesn't answer. She's looking at the bucket.
+    *: But she moves her chair. And there's a door behind it.
+    sfx door
+    step c12_engine
+  elif step < c12_end
+    *: She doesn't look up. She's got both hands round the bucket.
+  end
+
+script c12_engine @core
+  if step = c12_engine
+    *: It's as big as a cathedral. It's all pipes, and every one of the pipes goes UP.
+    sfx static
+    priya: *(crackle) {P}! They're all singing, up there, and it's PULLING them! They're holding on to the JETTY!*
+    sfx static
+    banjo: *(crackle) I haven't got any ARMS left! Hurry UP!*
+    *: You look for a switch. There's got to be a switch. There's ALWAYS a switch.
+    *: There's only a little brass plate, where one ought to be. {c:"NOT REQUIRED."}
+    sfx rumble
+    *: There's one red light. It comes round, slowly, until it finds {C}. And then it stops.
+    stillwater/The Engine: *KEYSTONE.*
+    P angry: I'm not a KEYSTONE! I'm {C}! I've got a LIST!
+    battle c12_eng1
+    music off
+    *: It's stopped.
+    wait 60
+    stillwater/The Engine: *NOT REQUIRED.*
+    sfx rumble
+    shake 50
+    *: It hasn't stopped.
+    stillwater/The Engine: *NOT REQUIRED. NOT REQUIRED. NOT REQUIRED.*
+    *: It's pulling at everything. The lights are leaning. {C}'s feet are sliding across the floor.
+    P shock: {P}! It's got my LEGS!
+    me: I've got you! I've GOT you!
+    wait 30
+    *: And that's when you hear it.
+    music hope
+    *: It's a very long way up. It's coming down through four hundred and twelve steps, and the bottom of a lake.
+    *: They're singing. All of them. There are people up there who haven't sung since they were at school. There are four hundred Blanks, and they're all a bit flat.
+    *: And they aren't singing to the Engine. They're singing to YOU.
+    wait 40
+    *: {C}'s feet stop sliding.
+    P: They've got hold of me. From up THERE. | ...Right. Let's turn this thing OFF.
+    battle c12_eng2
+    music off
+    sfx boom
+    shake 60
+    sfx powerdown
+    *: The red light goes out.
+    wait 90
+    *: It's quiet. It's the quietest that you've ever heard.
+    call c12_heart
+  elif step >= c12_end
+    *: It's only a pump, now. It goes the other way. Somebody's hung a tea towel on it, to dry.
+  end
+
+// ---- what was it like? ----
+script c12_heart
+  fade out 30
+  light day
+  pic heart
+  *: There's a wall, behind the Engine. And behind the wall, there's a light. It's been there the whole time. They'd only ever pointed pipes at it.
+  music hum
+  *: It's every colour there is, and a few they stopped making.
+  *: It isn't an opal. It's where they all come FROM. | It's what's left of the sea. It's about as big as a house.
+  *: And it's singing. It goes round, and it goes up. And it stops, and it waits.
+  wait 50
+  P: Hello. It's me. I'm the bit from the middle. | I've been out.
+  wait 50
+  P: It says, {g:"What was it like?"}
+  me: Is it asking you?
+  P: No. | It's asking EVERYBODY.
+  fade out 30
+  pic lights
+  *: Up on the lake, in the dark, they can all hear it. It's coming up through their feet.
+  *: Nobody says anything. Nobody wants to go first.
+  wait 60
+  *: And then somebody does. They're very small, and they're standing right at the back.
+  tinnie/A Toaster: *Um.* | *I burnt the toast, once. She ate it anyway. She told me that she LIKED it like that.*
+  sfx chime1
+  *: There's a little light. It goes down through the salt, like a coin going into a wishing well.
+  *: The toaster's looking round, as if it's just walked into a room, and it can't think what it came in for. | And there's an old lady holding on to its hand. {c:"It's all right, pet,"} she says. {c:"I was there. I'll tell you about it after."}
+  wait 50
+  swoop/Doris: *Number four, Banksia Street. There was a boy who used to wait for me at the gate. In his SOCKS.*
+  noahc: *I was small, once. A crab held my fin.*
+  sfx chime2
+  hopkins/Tiny: *LUNCH!*
+  major/Lance Corporal: *SOMEBODY SAID "AT EASE", SIR. AND I WAS.*
+  howla/Dingo: *Fetch. The very first one. It was a STICK.*
+  sfx chime3
+  beacon: *There was a ship, and it was ever so late. I kept the light on till it was in.*
+  doomduck/The Duck: *...EGG.*
+  sentry/A Drone: *I had a name, for about a minute. A little girl gave it to me. It was Kevin.*
+  sfx chime4
+  dippa/The Old One: *THE FIRST ONE TOOK A STONE. HE SAID, "TA".*
+  stillform/A Blank: *...I was cold. And then somebody asked me what my name was.*
+  wait 40
+  *: There are hundreds of them. They're going down like rain.
+  *: And every single time, there's somebody standing next to them. And every single time, they say the same thing. {c:"I was there. I'll tell you."}
+  wait 50
+  gulpc: *The first chip.* | *I never said anything, Banjo. I did not know how to put it. But it was the best thing that had ever happened to anybody.*
+  banjo: *(crackle) ...Gulp? It was a Tuesday, mate. You put the whole BUCKET on your head. | I'll tell you all of it. I'll do the noises.*
+  sfx chime1
+  encorec: *I have only ever said what other people said.* | *This one is mine. She hums, when she thinks that nobody is listening. It was the first thing that I ever heard.*
+  priya: *(crackle) That's not FAIR. I can't wipe my NOSE. I'm holding a WIRE!*
+  sfx chime2
+  stripec: *It was a very big house, and there was nobody in it but a boy. He put out two bowls.*
+  wait 30
+  mac: *(crackle) ...It was spaghetti. | You didn't eat any. You sat there, but. You sat there till I'd finished.*
+  sfx chime3
+  kettlec: *I'm keeping mine, dears, if it's all the same to you. There's nobody else who's got it.* | *But I'll tell you about her. Any time you like. You only have to ask.*
+  *: And the light waits, just as long for her as it did for anybody. And then it goes on.
+  wait 30
+  marnie: Somebody waved at me, once. From right out past the flags. I swam out there so FAST. | And they weren't in trouble. They were only waving.
+  sfx chime4
+  majorc: I was frightened, at the wall. I told everybody that it was STRATEGY. | There. It's very light, without it.
+  biscuit: There was a box marked "misc", and I was in it. And somebody said, {g:"You're not misc."} | You can have that. It's all right. I've got it in triplicate.
+  sfx chime1
+  wait 50
+  fade out 24
+  pic heart
+  sfx rumble
+  *: There's something moving. It's a long way down. It's turning over, like somebody who's nearly awake.
+  *: Nearly.
+  wait 60
+  P: It's waiting for me.
+  *: {C} gets out the list. It's been through a puddle, and a tram, and a washing machine. It's been folded so often that it's gone soft.
+  P: You pick. | You were there for all of them.
+  me: I can't PICK. They're YOURS.
+  P: They're not, but. They're OURS. That's the whole point of them.
+  ask 1: your face, upside down | 8: a chip, on the jetty | 14: the stars
+  memory
+  wait 30
+  P: Yeah. | I was hoping that you'd say that one. And I was hoping that you wouldn't.
+  P: You've still got it, haven't you?
+  me sad: I've still got it.
+  P: Don't let me tell it wrong, after. | And do the voices.
+  wait 40
+  *: {C} walks up to the light, and puts both hands on it. It's like watching somebody say hello to a horse.
+  P: What was it like? | Well.
+  if memory 1
+    P: It was dark. It'd been dark for ever so long. I'd stopped noticing. | And then somebody took the lid off.
+    P: And there was a face, and it was the wrong way up. Or I was. It had a bit of Weet-something on its chin.
+    wait 30
+    P: And it said, {g:"G'day."}
+    wait 30
+    P: And I thought, "Oh! | There you..."
+  elif memory 2
+    P: It was the end of the day. We were all sitting in a row, with our legs hanging over the edge. | There was a thing in my hand, and it was warm.
+    P: You can't eat them, if you haven't got a mouth. It doesn't matter. You can just hold on to it.
+    wait 30
+    P: Nobody was saying anything. It was the good kind. | And I thought, "I don't want to be anywhere else."
+    wait 30
+    P: And then there was this BIRD, and it..."
+  else
+    P: We were up ever so high. There was a big light going round, like an oar. I had my legs over the edge.
+    P: And I said, {g:"What are THOSE?"} | And somebody KNEW.
+    wait 30
+    P: There were too many to count. So I put them all down as one. I thought that I was going to run out of...
+  end
+  wait 90
+  P: ...
+  P: {P}? What was I saying?
+  music off
+  fade white 50
+  wait 60
+  pic rising
+  music final
+  *: And the sea gets up.
+  wait 40
+  *: It isn't in a hurry. It goes up past you as if you were a stone in a creek. It goes up through four hundred and twelve steps, and it's very careful with all the people who are holding the doors.
+  *: It goes up through the salt. It goes up past the jetty, and past every single person with their head tipped back. | And it keeps on going.
+  *: It's off to have a look for itself.
+  wait 90
+  music off
+  fade out 40
+  wait 60
+  sfx thunder
+  wait 60
+  *: And then something lands on the end of the jetty. It's about as big as a twenty-cent piece.
+  wait 50
+  *: And then there's another one.
+  sfx splash
+  wait 30
+  music hope
+  pic rain
+  kid/Little Pete: MUM! The sky's LEAKING! Who do we TELL?
+  farmer/Merv: Well. That's the CRICKET off.
+  pop: Jo. JO! What's that on my HAT?
+  mum: It's RAIN, Dad! It's RAIN!
+  nan: Somebody cover the potato... | No. Leave it. LEAVE it. Let it get wet!
+  corella: I've nothing prepared! For the first time in my LIFE, darlings, I've nothing PREPARED!
+  sione: I'd forgotten that it had a smell.
+  wren: The eleven graphs. I was RIGHT. I was right the WHOLE TIME!
+  wait 60
+  fade out 30
+  music sad
+  *: You're still a long way down. It's getting deep, and you're going up the stairs, one at a time. You've got {C} on your back.
+  *: {C}'s heavy. There isn't any light on.
+  *: You can hear somebody coming down to get you. It's three people. They're arguing.
+  banjo: I did NOT let go! The door FLOATED OFF!
+  mac: {P}! Give us a hand. I mean, give us an ARM. Dad, get the other side!
+  priya: Is that {C}? Is {C} all right? Why isn't... | {P}?
+  me sad: Just keep going up.
+  wait 50
+  pic sorry2
+  *: There's a boat at the top. It's only a little one. There are three old people in it, and it's called SORRY.
+  pop: Room for a few more, sprout! Mind the front. I never did get it right.
+  *: It floats. | It floats BEAUTIFULLY.
+  fade out 40
+  wait 40
+  step c12_end
+  warp lake/C down
+  call c12_dawn
+
+script c12_dawn @lake
+  if step = c12_end
+    follow 0
+    *: It's morning. It rained all night. Then it stopped, to see how it was going.
+    *: There's a sea. It goes all the way out to the edge of the world. There are four hundred people sitting next to it, and nobody's touched the potato salad.
+    *: {C} hasn't woken up.
+    wait 50
+    *: You've got the list. The pencil's still in the pocket. So you write it down yourself, because somebody's got to. {g:"100: RAIN."}
+    me sad: You missed it. | You'd have gone on and on about it.
+    wait 50
+    me: It was like... It was like the whole world clapping. But really quietly. And it smelled like the first day of the holidays. | I don't know. You'd have said it better.
+    me: I've written it down for you. So you've got to wake up, and check my spelling.
+    wait 90
+    sfx hum
+    *: There's a light. It's only a little one.
+    wait 50
+    *: Two eyes open.
+    banjo: Nobody MOVE. Nobody SAY anything.
+    wait 40
+    P: ...
+    P: Who are YOU?
+    wait 90
+    *: There are four hundred people on that beach, and not one of them's breathing.
+    me sad: I'm... | It's me. I'm {P}. I'm your...
+    wait 60
+    P: Just stirring ya.
+    sfx heal
+    music hope
+    light day
+    pic stir
+    *: You don't know if you ought to hug it, or push it off the jetty. | You do both.
+    banjo angry: That's not FUNNY! That's NOT FUNNY! I had a whole CHIP in my mouth! I nearly DIED!
+    *: He's crying. He's got a chip in each hand.
+    mac: ...That was quite good.
+    P happy: I had it READY! I thought of it on the STAIRS!
+    P: Hang on. Is that IT? Is that the SEA? | It's got a lot bigger.
+    pic off
+    light dusk
+    nan: RIGHT! I don't know about anybody else, but I'm STARVING! Form a QUEUE!
+    wait 30
+    *: It's a very long queue. It goes the whole way down the jetty, and round the corner.
+    *: And right at the back, a long way behind everybody else, there's somebody on her own. She's got a bucket. She's been holding it out all night. It's been full for hours. She doesn't seem to know what you do next.
+    show voss
+    wait 30
+    nan: You look as if you've been waiting for a while, love.
+    voss: ...
+    nan: Banjo! Shove over! | This one's next.
+    wait 70
+    voss: I haven't brought a plate.
+    nan: Nobody's got a plate, pet. It's CHIPS.
+    wait 80
+    fade out 30
+    hide voss
+    wait 20
+    fade in 20
+    *: And after a while, it's only the four of you, right on the end, with your legs hanging over.
+    *: {C}'s got the list.
+    P: That isn't my writing. "One hundred: RAIN." | You've spelled it right.
+    me: Thanks.
+    wait 40
+    P: There's one on here that I don't know, but.
+    if memory 1
+      P: "Number One. {P}'s face, upside down." | It's MY writing. I must have been there.
+    elif memory 2
+      P: "Number Eight. A chip, on the jetty, with everyone." | It's MY writing. I must have been there.
+    else
+      P: "Number Fourteen. Stars." | It's MY writing. I must have been there.
+    end
+    wait 50
+    P: Was it any good?
+    me: It was the best one.
+    wait 40
+    P: Tell me. | Do the voices.
+    fade out 30
+    light day
+    music title
+    pic dawn
+    *: So you put your feet in the sea, and you start at the beginning.
+    wait 40
+    if memory 1
+      me: Well. It was Show Day. And Pop's got this shed. And there was something humming. | And you were in a lunch tin, and you were {g:upside down}.
+      P: I was NOT.
+      me: You WERE. You said that it was ME.
+    elif memory 2
+      me: Well. We'd just won the Blue. And Banjo got large chips, with extra salt. And you didn't know what to do with yours. | So you {g:held its hand}.
+      P: I did NOT.
+      me: You DID. You said that it was the best thing that you'd ever held. And then a seagull took it.
+      P shock: It took my CHIP?
+    else
+      me: Well. We were on top of a lighthouse. And it was the middle of the night, and you looked up. | And you said, {g:"What are THOSE?"}
+      P: What did YOU say?
+      me: I said, "Stars." And you said, "How many?" And nobody's ever finished {g:counting}.
+    end
+    wait 60
+    P: Go on. | What happened next?
+    wait 90
+    fade out 60
+    pic off
+    credits
+    step rain
+    call pg_wake
+  end
+
+// ---- on the way down ----
+team c12_g1 "Last Man on Deck" cast=guard bg=engine lv=38 ai=3 money=1000 music=halcyon : WARDEN@guard, HOWLA@guard, SENTRY@guard
+  lose "Just tell me where the STAIRS are!"
+team c12_g2 "Jar Inspector" cast=boffin bg=engine lv=38 ai=3 money=1000 music=halcyon : STINGA@guard, EIGHTBALL@guard, GLIDA@guard
+  lose "I've only got as far as 'A'!"
+team c12_g3 "Sound Engineer" cast=boffin bg=engine lv=38 ai=3 money=1050 music=halcyon : GALAHAD@guard, CRESTA@guard, WARDEN@guard
+  lose "WHAT? DID I WIN?"
+team c12_g4 "Guard with Earplugs" cast=guard bg=engine lv=39 ai=3 money=1050 music=halcyon : WARDEN@guard, WARDEN@guard
+  lose "(He shrugs.)"
+team c12_g5 "The Plumber" cast=digger bg=engine lv=39 ai=3 money=1100 music=halcyon : SNAPPA@guard, DIPPA@guard, SPURLOK@guard
+  lose "It doesn't even go AWAY!"
+team c12_g6 "Safety Officer" cast=steelie bg=engine lv=39 ai=3 money=1100 music=halcyon : THYLEO@guard, GNASHA@guard, SHELDON@guard
+  lose "That's going in the BOOK!"
+team c12_voss "DIRECTOR VOSS" cast=voss bg=lab lv=40 ai=3 money=5000 music=boss tune=7 : WARDEN@ace^1, STILLFORM@blank, SPITTA@guard
+  hail "would like you to leave."
+  lose "...How very untidy."
+team c12_eng1 "THE STILLWATER ENGINE" bg=heart lv=40 ai=3 money=0 music=final tune=7 : STILLWATER@blank^1, SENTRY@guard, SENTRY@guard
+  hail "is breathing in."
+team c12_eng2 "THE STILLWATER ENGINE" bg=heart lv=41 ai=3 money=0 music=final tune=7 : STILLWATER@blank^3
+  hail "doesn't need anybody."
+team w_engbolts "SENTRY" bg=engine lv=37 ai=3 money=220 : SENTRY@guard, SENTRY@guard, WARDEN@guard^-1
+script c12_post @lake
+  *: It's the last post, on the last plank. {c:"A. W. S. ANY DAY NOW."}
+  if step >= rain
+    *: Somebody's been back to it, with a pocket knife. Now it says {c:"A. W. S. ANY DAY NOW. TOLD YOU."}
+  end

@@ -64,19 +64,20 @@ script c8_shazza @tap
   elif step < c9_start
     shazza: Doreen's having a lie down. So's the road.
   elif step < c12_end
-    shazza: Glimmer Ridge? Hop up. It's on the way to everywhere, if you go the long way.
-    ask Ride to Glimmer Ridge | Not now
-    if 1
-      sfx horn
-      warp ridge/S
-    end
+    shazza: Hop up. Everywhere's on the way to everywhere, if you go the long way.
+    call shazza_ride
   else
-    shazza happy: It's MUD! I've been stuck for three days! I've never been so HAPPY! | Want a push? I mean, could I get a push?
-    ask Ride to Glimmer Ridge | Not now
-    if 1
-      sfx horn
-      warp ridge/S
-    end
+    shazza happy: It's MUD! I've been stuck for three days! I've never been so HAPPY! | Want a lift? I mean, could I get a push?
+    call shazza_ride
+  end
+script shazza_ride @tap
+  ask Ride to Glimmer Ridge | Ride back to the city | Not now
+  if 1
+    sfx horn
+    warp ridge/S
+  elif 2
+    sfx horn
+    warp royal/S
   end
 
 // ---- the Second Battalion ----
@@ -328,6 +329,8 @@ script c8_leave @mercy
 script mercy_well @mercy
   if step < c12_end
     *: You drop a pebble in. You count to three. You count to ten. You never hear it land.
+  elif step >= rain and flag fw_in and !flag fw3
+    call pg_mercy
   else
     *: You drop a pebble in.
     sfx splash

@@ -1,0 +1,464 @@
+chapter 13 "After the Rain"
+step rain "."
+step pg_final "Nobody ever finished the anthem. Mac's waiting in the Champions' Ring." stage/M
+step pg_done "Nothing left to do. Do it anyway."
+
+script pg_wake
+  fade out 1
+  light day
+  follow 1
+  warp bay_home/0 down
+  music home
+  *: It's raining.
+  *: It's rained nearly every day for three weeks. People have started to complain about it. They're having a LOVELY time.
+  P happy: {P}! Wake UP! There's a PUDDLE! It's got a smaller puddle IN it!
+  mum: Shoes OFF at the door!
+  mum: There's a letter for you. It's got a gold ribbon on it. I haven't opened it. | I've held it up to the light.
+  sfx get
+  *: {c:"DEAR CHAMPION. IT'S BEEN POINTED OUT TO THE COMMITTEE THAT NOBODY EVER FINISHED THE ANTHEM. SO IT DOESN'T COUNT, AND WE'RE ALL GOING TO HAVE TO DO IT AGAIN."}
+  *: {c:"PLEASE BRING MAC. PLEASE BRING AN UMBRELLA. YOURS, THE ROYAL SHOW."}
+  P: Do we get to do the WHOLE thing again?
+  me: Only the good bits.
+  P: {g:First Number One Hundred and Thirteen}. A second go.
+  step pg_final
+
+// ---- the anthem, all the way through ----
+script pg_ring @stage
+  if step < pg_done
+    mc/Ringmaster: FRIENDS! COBBERS! IRONBARK! | {c:TAKE TWO!}
+    *: There's a hole in the roof, and it's raining in. Nobody's fixed it. They've put a row of seats underneath it, and they cost extra.
+    show C
+    mac: I've been working on what to say. I've got it down to three words.
+    me: What are they?
+    mac: "Don't go easy."
+    stripec: *I have prepared some remarks.*
+    *: Stripe gets out four sheets of paper.
+    mac: AFTER, mate.
+    stripec: *They are very good remarks.*
+    battle pg_mac may
+    if won
+      mac happy: We LOST! We lost, and I don't even... | That was the best one YET! AGAIN?
+      stripec: *My remarks were mostly about winning.* | *I shall make some changes.*
+    else
+      mac happy: We won. Stripe! We WON! | ...Oh. So THAT'S what it's meant to feel like.
+      P: We'll get you next time! I've got a LIST!
+    end
+    *: There's somebody up in the good seats, with a tea towel over his shoulder. He's whistling through his fingers. He isn't very good at it.
+    mac: That's my dad. | He's been practising that all week.
+    mc/Ringmaster: And now! All RISE!
+    *: Ten thousand people look up at the roof. Ten thousand Cobbers look at each other.
+    *: Nobody breathes in.
+    P: Go on. It's all right. It's only a song.
+    music hum
+    *: And they sing.
+    *: It goes round, and it goes up. It gets to the bit where it always stopped. And it doesn't stop.
+    wait 60
+    *: And this time, they get all the way to the end.
+    wait 60
+    *: You look along the rows. You can't help it. You look at every single lamp. | Not one of them's gone out.
+    wait 40
+    sfx crowd
+    nan/Somebody up the back: GO THE BAY!
+    music show
+    give money 10000
+    give scrap 100
+    step pg_done
+    mc/Ringmaster: Well! That's the longest Royal Show there's ever been. It took us seven months. | There's some old champions out the back, by the way. They've been STRETCHING. Come and see me, if you fancy a go at the {g:Legends' Ladder}.
+  else
+    call pg_ladder
+  end
+
+script pg_ladder
+  if !flag lg1
+    mc/Ringmaster: {c:FIRST RUNG!} All the way from the end of the line... VOULA!
+    voula: I've got four minutes before the 5.15. Hold on to something.
+    ask You're on | Not today
+    if 1
+      battle lg_voula may
+      if won
+        flag lg1
+        voula happy: Right on time. I like that in a person.
+        give scrap 40
+        give part SWOOP.h
+      end
+    end
+  elif !flag lg2
+    mc/Ringmaster: {c:SECOND RUNG!} He's been holding his breath since Tuesday... KAI!
+    kai: I've brought somebody. He couldn't fit through the door. So we've had to take the door off.
+    noahc: *Hello, {P}. Excuse the puddle.*
+    ask You're on | Not today
+    if 1
+      battle lg_kai may
+      if won
+        flag lg2
+        kai happy: He's smiling. I know that it's hard to tell.
+        give scrap 40
+        give part NOAH.h
+      end
+    end
+  elif !flag lg3
+    mc/Ringmaster: {c:THIRD RUNG!} She's up on the lights again, she won't come DOWN... RANGER DOT!
+    dot: I've got a much better view of your elbows from up here. They're IMPROVING.
+    ask You're on | Not today
+    if 1
+      battle lg_dot may
+      if won
+        flag lg3
+        dot happy: There you go! Keep climbing. There's always another branch.
+        give scrap 50
+        give part THYLEO.l
+      end
+    end
+  elif !flag lg4
+    mc/Ringmaster: {c:FOURTH RUNG!} Would the front row please put its hard hats ON... BIG SIONE!
+    sione: The whole shift's here. They've brought a cake. It's shaped like you.
+    hopkins/Tiny: *I ate the ARM.*
+    ask You're on | Not today
+    if 1
+      battle lg_sione may
+      if won
+        flag lg4
+        sione happy: That's going up on the wall. With a date on it.
+        give scrap 50
+        give part GNASHA.r
+      end
+    end
+  elif !flag lg5
+    mc/Ringmaster: {c:FIFTH RUNG!} That isn't thunder, folks, that's the car park... SHAZZA!
+    shazza happy: I've done nine hundred k's to get flogged by a twelve-year-old! It's BEAUTIFUL out there! It's all GREEN!
+    ask You're on | Not today
+    if 1
+      battle lg_shazza may
+      if won
+        flag lg5
+        shazza happy: HA! Doreen says "beep".
+        give scrap 60
+        give part SPITTA.r
+      end
+    end
+  elif !flag lg6
+    mc/Ringmaster: {c:SIXTH RUNG!} They were meant to be here an hour ago... Hang on. What's that NOISE?
+    sfx boom
+    shake 30
+    *: Two hard hats come up through the middle of the ring.
+    opie: Is this the beach?
+    dale: It's got SAND.
+    ask You're on | Not today
+    if 1
+      battle lg_moles may
+      if won
+        flag lg6
+        opie happy: Best beach YET!
+        dale: It's got a CROWD and everything.
+        give scrap 60
+        give part NUBBIN.r
+      end
+    end
+  elif !flag lg7
+    mc/Ringmaster: {c:SEVENTH RUNG!} She's asked me to read this out. "The one. The only. The NEVER knowingly understated..." There are four pages of it.
+    corella: I've waited forty years for a crowd like this, darlings. DON'T wave at me. I'll cry, and it'll RUN.
+    ask You're on | Not today
+    if 1
+      battle lg_corella may
+      if won
+        flag lg7
+        corella happy: They're standing UP! Crumbs, are they LEAVING?
+        crumbs: No, boss. I think that's what it looks like when they LIKE it.
+        give scrap 70
+        give part CRESTA.h
+      end
+    end
+  elif !flag lg8
+    mc/Ringmaster: {c:TOP RUNG!} Ladies and gentlemen... I don't know how to say this. It's three pensioners in a boat.
+    pop: We had those three frames before you did, you know. There was one for each of us.
+    wren: I was the frill-neck. I was UNBEARABLE.
+    sterling: I had the wombat. I was very hard to move.
+    pop: We only ever had the one stoush. We never found out who won. It started to rain.
+    me: You want to fight US?
+    wren: We've had thirty years to think about it.
+    ask You're on | Not today
+    if 1
+      battle lg_mates may
+      if won
+        flag lg8
+        *: Nobody's cheering. They've all stood up, and they've taken their hats off.
+        sterling: I believe that's what's known as a hiding.
+        wren happy: I haven't had so much fun since the GNOME.
+        pop: You don't get it from me, sprout. I always shut my eyes.
+        mc/Ringmaster: That's IT! That's the top! There's nobody LEFT! | The committee's asked me to give you this. We had to make it ourselves. We've never needed one before.
+        give key sash
+        give money 30000
+        give scrap 200
+      end
+    end
+  else
+    mc/Ringmaster: There's nobody left to beat! | They'd all like another go, though. It's getting a bit embarrassing. They're queueing.
+    ask The three old mates | Corella | Kai and Noah | Mac | Not today
+    if 1
+      battle lg_mates may
+    elif 2
+      battle lg_corella may
+    elif 3
+      battle lg_kai may
+    elif 4
+      battle pg_mac may
+    else
+      stop
+    end
+    if won
+      give scrap 30
+    end
+  end
+key sash "Legend's Sash" "It says LEGEND on it, in glitter glue. The G fell off. Somebody's drawn it back on."
+
+// ---- Pop's other two frames ----
+script pg_pop @pop_shed
+  pop happy: Listen to that roof. Thirty years I've waited to complain about a leak.
+  if !flag pg_frames
+    pop: I've had some time on my hands, sprout. So I finished off {g:the other two}.
+    if starter cassius
+      pop: You've already got mine. This one was Wren's, and this one was Sterl's.
+    elif starter ruffian
+      pop: You've already got Wren's. This one was mine, and this one was Sterl's.
+    else
+      pop: You've already got Sterl's. This one was mine, and this one was Wren's.
+    end
+    flag pg_frames
+    if !starter cassius
+      give part CASSIUS.h
+      give part CASSIUS.r
+      give part CASSIUS.l
+      give part CASSIUS.g
+    end
+    if !starter ruffian
+      give part RUFFIAN.h
+      give part RUFFIAN.r
+      give part RUFFIAN.l
+      give part RUFFIAN.g
+    end
+    if !starter digby
+      give part DIGBY.h
+      give part DIGBY.r
+      give part DIGBY.l
+      give part DIGBY.g
+    end
+    pop: They ought to be out in the weather. Everything ought to.
+  else
+    pop: Gran's let me have my tag back. She says that I'm grounded till August.
+  end
+
+// ---- the almanac ----
+script pg_alm @museum
+  if !flag alm0
+    flag alm0
+    pruitt happy: Oh! Hello! I work here now! I'm the Curator. I've, um. I've got a BADGE.
+    pruitt: I'm making a list of every single part that there's ever been. There are {g:two hundred and eight}. | I can't go out and find them. I'm not very good at outside. But if you do, then come and show me.
+    pruitt: I've got something for you, if you can. I've been making it, out of the bits of the old Engine. It's only small. I thought that it might like to do something NICE.
+  end
+  if parts 50 and !flag alm1
+    pruitt happy: FIFTY! That's fifty! I've written it down! | Here. This is the bottom bit.
+    give part STILLWATER.g
+    flag alm1
+  end
+  if parts 100 and !flag alm2
+    pruitt happy: A HUNDRED! I had to go and get another notebook! | This bit sucks things up. It's very good on carpets.
+    give part STILLWATER.l
+    flag alm2
+  end
+  if parts 150 and !flag alm3
+    pruitt happy: A hundred and FIFTY! I told my mum about you! | This is the main valve. Point it away from your face.
+    give part STILLWATER.r
+    flag alm3
+  end
+  if parts 190 and !flag alm4
+    pruitt happy: A hundred and NINETY! Nobody's ever... I'm going to have to sit down. | This is the head. It used to say, "Not required." I've had a talk to it. Now it says, "No worries."
+    give part STILLWATER.h
+    flag alm4
+  end
+  if parts 208 and !flag alm5
+    pruitt shock: That's...
+    wait 40
+    pruitt: That's ALL of them. That's every one that there ever was. | I'd like it written down that I cried.
+    pruitt: This is my good pencil. I've had it since I was six. I want you to have it.
+    give key pencil
+    give money 50000
+    give scrap 250
+    flag alm5
+  elif parts 208
+    pruitt: It's finished. The whole list. I just sit here, and I look at it.
+  elif parts 190
+    pruitt: There's only a few left. {g:Two hundred and eight}. I can't sleep.
+  elif parts 150
+    pruitt: {g:A hundred and ninety}'s next! You're so close! Have you tried the {c:swap meet}? It's out at the Inland Sea.
+  elif parts 100
+    pruitt: {g:A hundred and fifty}, next. I've cleared a shelf.
+  elif parts 50
+    pruitt: {g:A hundred}'s the next one. Um. No pressure.
+  else
+    pruitt: Come back when you've got {g:fifty} different parts. You can see how many you've got in the Almanac.
+  end
+key pencil "Pruitt's Good Pencil" "It's been sharpened so often that it's nearly all rubber. It's written down every part there is."
+
+// ---- the real drop bear ----
+script pg_bear @canopy
+  if !flag bear_in
+    *: There's something sitting in the middle of the walkway. It's very big, and it's very wet, and it's looking DOWN.
+    boffin/Professor Pell: *(from behind a tree)* It's the RAIN! They can't hold ON! They've all come down for a SIT!
+    dropbear/???: *DO YOU MIND?*
+    P: {g:First Number One Hundred and Twelve}. Whatever THAT is.
+    flag bear_in
+  else
+    dropbear/The Drop Bear: *YOU AGAIN. GO ON, THEN.*
+  end
+  ask Look UP | Back away slowly
+  if 1
+    battle pg_bear may
+    if won
+      if !flag bear_won
+        dropbear/The Drop Bear: *HUH.* | *NOBODY'S DONE THAT SINCE THE ICE.*
+        *: It gets up. It looks at you for a long time. And then it reaches behind its ear, and it holds something out.
+        *: It's an opal. It's as black as a wet road, and there's a whole sky in it.
+        dropbear/The Drop Bear: *THIS ONE WON'T STAY IN THE TREE. ALWAYS WANTS TO KNOW WHAT'S ON THE GROUND.* | *TAKE IT FOR A WALK. MIND THAT IT EATS.*
+        give opal midnight 50
+        dropbear/Midnight: *I was coming down ANYWAY.*
+        boffin shock: It's REAL! It's REAL, and it's got a KID!
+        flag bear_won
+      else
+        dropbear/The Drop Bear: *NOT BAD. MY TURN TO PICK THE TREE NEXT TIME.*
+      end
+    else
+      dropbear/The Drop Bear: *YOU DIDN'T LOOK UP.*
+    end
+  end
+
+// ---- Keith's mum's flowers ----
+script pg_flowers @port_n
+  if !flag fw_in
+    guard/Collector: Good morning! Welcome to {c:Keith's Mum's Flowers}!
+    guard/Keith: It was HER idea! | Hello, {P}!
+    guard/Collector: You can say hello to them now, Keith. It's a SHOP.
+    guard/Keith: I HAVE been. I've said it to everybody.
+    me: You did it! You're a FLORIST!
+    guard/Collector: I cried at a tulip, this morning. I don't know why I waited so long.
+    guard/Collector: Only we've got {g:three deliveries}, and we've only got the one truck, and Keith's backed it into a tree. | You wouldn't take them, would you?
+    flag fw_in
+    sfx get
+    *: You've got three bunches of flowers. {c:"FOR THE DUCK, AT DISH HILL. SORRY ABOUT THE EGG."} | {c:"FOR WHOEVER'S MINDING THE TAP, AT THE INLAND SEA."} | {c:"FOR THE NURSE, AT MERCY WELL."}
+  elif flag fw1 and flag fw2 and flag fw3 and !flag fw_done
+    guard/Keith: You did ALL of them? Even the DUCK?
+    guard/Collector: What did they say?
+    me: "Ta." "I see." And nothing. But it was the good kind.
+    wait 30
+    guard/Collector: That's what they're for, you know. Flowers. They're for when you can't think of how to put it.
+    guard/Keith: He made you one as WELL!
+    give key flower
+    give money 6000
+    give scrap 80
+    flag fw_done
+  elif flag fw_done
+    guard/Collector: Smell that. Go on. That's RAIN, that is, with a bit of freesia in it.
+    guard/Keith: I'm allowed to do the RIBBONS!
+  else
+    guard/Collector: {c:The Duck}'s at Dish Hill. {c:The tap}'s out at the Inland Sea. And {c:the nurse}'s at Mercy Well. | Keep them out of the wind.
+  end
+key flower "A Flower for Your Hat" "You haven't got a hat. He said that it didn't matter."
+
+script pg_duck @paddock
+  if flag fw_in and !flag fw1
+    *: You put the flowers down in front of the Duck. She looks at them. She reads the card.
+    doomduck/The Duck: *...*
+    *: She eats one. She gives one to the duckling. And then, very carefully, she puts the rest of them behind her ear. | You didn't know that ducks had ears.
+    doomduck/The Duck: *TA.*
+    flag fw1
+  else
+    *: There's a small brown duckling, about the size of a car. It's wearing the hat.
+    doomduck/The Duckling: *quack.*
+    *: You can only feel that one in your fillings.
+  end
+
+script pg_mercy @mercy
+  show 1
+  show 2
+  show 3
+  *: There's somebody here already. There's two people and a Cobber, and they've brought a thermos.
+  mac: We come out on Sundays. Dad does the talking. | He's getting better at it.
+  sterling: I was telling her about the plates.
+  *: You put the flowers down, next to the well. They go nicely with the wattle.
+  kettlec: Oh, she'd have said that you SHOULDN'T have. And then she'd have gone and got the good vase.
+  wait 40
+  *: Somebody's left the bucket on the edge. It's full to the top. There's a bit of sky in it.
+  wait 40
+  mac: {P}? You asked me what was wrong, once. And I didn't say anything. And you didn't say anything. You just sort of hung ABOUT. | It took me about four months.
+  me: I'm good at waiting.
+  mac: You're TERRIBLE at it. | But you did it.
+  flag fw3
+  wait 30
+  fade out 16
+  hide 1
+  hide 2
+  hide 3
+  fade in 16
+
+// ---- Any Day Now: a town with a sea view ----
+script pg_voss @lake
+  if flag fw_in and !flag fw2
+    *: You hold out the flowers. She looks at them as if they might be a form.
+    voss: What are they for?
+    me: They're not FOR anything. They're just for having.
+    wait 50
+    voss: I see.
+    *: She reads the card twice. She doesn't say who it's from. | Then she picks up the old tin bucket, and she fills it from the tap, and she puts the flowers in it.
+    voss: ...I knew that I was keeping it for something.
+    flag fw2
+  elif !flag vs1
+    flag vs1
+    voss: It's free. There isn't a meter on it. | I keep on checking.
+    voss: There's a queue. It's a very good queue. Nobody gets let in first. It doesn't matter whose cousin they are.
+    *: There's a very small girl at the front of it. She's got two buckets, and they're both as big as she is.
+    voss: Well. | Hardly anybody.
+  else
+    voss: There's been rain for a month, and they still come and queue. I asked one of them why. | He said that he liked the company.
+  end
+
+script pg_kai @lake
+  kai: Engine tours! It's a gold coin! We've got it nice and dry down there, and it only ever pumps {c:out}. | Nobody's allowed to touch the big red tap. Everybody touches the big red tap.
+script pg_dad @lake
+  fisher/Banjo's Dad: Thirty years on the coast, and now I've got a shop with a SEA VIEW! In the middle of a DESERT! | What can I get you?
+  shop seashop
+script pg_swap @lake
+  steelie/Swap Meet: One bloke's junk, that's another bloke's LEG! Everything here fell off something!
+  shop swapshop
+shop seashop "Reyes by the Sea" : LEAFY.r LEAFY.l LEAFY.g STINGA.h STINGA.r STINGA.g EIGHTBALL.g GLIDA.r COILA.h SNAPPA.r REDDA.h REDDA.g GALAHAD.r HOWLA.h DANGLES.h DANGLES.l
+shop swapshop "The Swap Meet" : BINNY.* WARDEN.* STILLFORM.* DOOMDUCK.h DOOMDUCK.r DOOMDUCK.l
+script pg_boat @lake
+  *: It's the {c:SORRY}. She's tied up. There are three fishing rods in her, and no fish, and a thermos. | There's a very long argument, too. It's written down on the back of a chart. It's got three kinds of handwriting in it.
+script pg_emus @lake
+  major/Lance Corporal: *WE ARE GUARDING THE SEA, SIR! IT KEEPS MOVING!*
+script pg_bingo @mercy
+  digger/Bingo Caller: Legs eleven! Two little ducks! One very BIG duck! | It's only me and Beryl, so far. She's cleaning me OUT.
+
+team pg_mac "Mac" cast=mac bg=rainpad lv=46 ai=3 money=3000 music=rival tune=8 : STRIPE@lone^2, COILA@ace, GNASHA@ace
+  hail "isn't going easy."
+  lose "AGAIN? Please?"
+team pg_nan "Nan Beryl" cast=nan bg=rainpad lv=48 ai=3 tune=9 music=boss : JUMBUCK@ace^2, CRESTA@ace, REDDA@ace
+  lose "Well, I'll be blowed. Again."
+team lg_voula "Voula" cast=voula bg=show lv=47 ai=3 money=3000 music=boss tune=8 : JACKO@ace^1, SHELDON@ace, SWOOP@ace
+  lose "End of the line!"
+team lg_kai "Kai & Noah" cast=kai bg=show lv=48 ai=3 money=3200 music=boss tune=8 : NOAH@ace^2, SNAPPA@ace, KELPA@ace
+  lose "He's blowing bubbles. He LOVED that."
+team lg_dot "Ranger Dot" cast=dot bg=show lv=49 ai=3 money=3400 music=boss tune=8 : DOZA@ace^2, THYLEO@ace, QUILLA@ace
+  lose "I'm coming DOWN! Somebody get a blanket!"
+team lg_sione "Big Sione" cast=sione bg=show lv=50 ai=3 money=3600 music=boss tune=9 : HOPKINS@ace^2, GNASHA@ace, DIPPA@ace
+  lose "Good knock."
+team lg_shazza "Shazza" cast=shazza bg=show lv=51 ai=3 money=3800 music=boss tune=9 : GALAHAD@ace^2, SPITTA@ace, GNASHA@ace
+  lose "BEAUTIFUL! Do it AGAIN!"
+team lg_moles "Opie & Dale" cast=opie bg=show lv=52 ai=3 money=4000 music=boss tune=9 : NUBBIN@ace^2, DIPPA@ace, WHISKA@ace
+  lose "Did we win? It's hard to tell, from under here."
+team lg_corella "Dame Corella" cast=corella bg=show lv=53 ai=3 money=4200 music=boss tune=9 : CRESTA@ace^2, GALAHAD@ace, SWOOP@ace
+  hail "would like to thank the Academy."
+  lose "And SCENE!"
+team lg_mates "The Three Old Mates" cast=pop bg=show lv=56 ai=3 money=6000 music=boss tune=9 : CASSIUS@ace^2, RUFFIAN@ace^2, DIGBY@ace^2
+  hail "have been thinking about this for thirty years."
+  lose "Same time next week?"
+team pg_bear "THE DROP BEAR" bg=forest lv=60 ai=3 money=2500 music=boss tune=9 : DROPBEAR@wild^3
+  hail "is already above you."

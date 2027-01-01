@@ -2,7 +2,7 @@
 import math, random, numpy as np
 from PIL import Image
 from sdf import *
-import people, models, tiles
+import people, models, tiles, objs
 MP = np.array(tiles.MASTER, np.float32)
 BAY = np.array([[0, 8, 2, 10], [12, 4, 14, 6], [3, 11, 1, 9], [15, 7, 13, 5]]) / 16 - .47
 def C(h): h = h.lstrip('#'); return np.array([int(h[i:i + 2], 16) for i in (0, 2, 4)], np.float32)
@@ -325,6 +325,79 @@ def p_river():     # the first river in nine years, by gondola
     for k in range(26): w = 4 - k // 9; im[86 - k:88 - k, 8 - k // 6 + 0:8 - k // 6 + w + 2] = C('#1c1430' if k < 20 else '#d8a040')
     for x in range(4, 236): h = int(3 + 1.5 * math.sin(x * .7)); u = (x - 120) / 112; b = int(108 - 13 * min(1, abs(u)) ** 2.4); im[b:b + h, x] = im[b:b + h, x] * .3 + C('#fff0e0') * .7
     return im
+def thing(n): a = tiles.obj_img(n); return a[0] if isinstance(a, tuple) else a
+def p_cavalry():   # everybody they ever helped, and a tram
+    im = new(240, 128); grad(im, 0, 66, ['#3c4c94', '#a878a8', '#ff9c70', '#ffe0a0']); glow(im, 206, 60, 90, '#fff0c0', .8); circ(im, 206, 60, 12, '#fffbe0'); hills(im, 62, 7, '#8c4c4c', 3, None, 40); turf(im, 68, '#c8683c', '#94442c', '#74342c', '#e89058', 4, 150); R = random.Random(21)
+    a = thing('ute'); put(im, a, 208, 76 - a.shape[0]); r, t = thing('roadtrain'), thing('tram'); y = 96
+    for n, x in (('steelie', 36), ('kai', 50), ('sione', 64)): put(im, person(n, 0, 34), x, y - 62)
+    for n, x in (('opie', 172), ('dot', 186), ('voula', 200), ('nan', 214)): put(im, person(n, 0, 34), x, y - 40)
+    im[y - 9:y - 3, 84:238] = C('#4c5068'); im[y - 9:y - 8, 84:238] = C('#8c94b0')
+    for x in (96, 110, 150, 168, 206, 222): circ(im, x, y - 2, 4.4, '#181820'); circ(im, x, y - 2, 2, '#a8b0c0')
+    put(im, t, 92, y - 7 - t.shape[0]); put(im, r, 6, y + 3 - r.shape[0])
+    for _ in range(60): x = R.randint(90, 239); circ(im, x, R.randint(92, 104), R.randint(3, 9), '#e8b080', .3, 2.5)
+    for i in range(6): shade(im, 20 + i * 40, 123, 9); put(im, bot('MAJOR', -46, 38, 0, i % 2), 2 + i * 40, 85)
+    return im
+def p_sorry(wet=0):  # three old mates, one boat
+    im = new(240, 128); R = random.Random(5)
+    if wet: grad(im, 0, 70, ['#4c74c4', '#a8b0e0', '#ffc8b0', '#fff0c8']); clouds(im, 5, 8, 30, 8, '#ffe0d0', '#d8a8b8'); glow(im, 60, 66, 80, '#fff6d0', .8); circ(im, 60, 64, 12, '#fffbe8'); hills(im, 66, 3, '#8c6c98', 9, None, 50); sea(im, 68, ['#ffd0b0', '#6cb4d0', '#2c6c9c'], '#ffffff', n=240, sx=60)
+    else: grad(im, 0, 84, ['#080c24', '#1c2454', '#4c4480']); stars(im, 130, 78); hills(im, 76, 6, '#2c2444', 9, None, 50); turf(im, 82, '#5c3440', '#40243c', '#301c34', '#7c4848', 4, 120); glow(im, 30, 104, 70, '#ffb060', .5); c = thing('campfire'); put(im, c, 22, 112 - c.shape[0])
+    for n, x, f in (('wren', 74, 0), ('pop', 106, 0), ('sterling', 138, 0)): put(im, person(n, f, 56), x, 40)
+    for x in range(46, 198):
+        u = (x - 122) / 76; t = 84 - 9 * abs(u) ** 2.2; b = 114 - 12 * abs(u) ** 3.4; im[int(t):int(b), x] = C('#b06840') * (1 - .1 * ((x // 19) % 2)); im[int(t):int(t) + 3, x] = C('#f0c890')
+        for k in (11, 19): im[int(t) + k:int(t) + k + 1, x] = C('#783c2c')
+    for i, c in enumerate('SORRY'):
+        for k, b in enumerate(objs.FONT35[c]):
+            if b == '1': im[97 + k // 3 * 2:99 + k // 3 * 2, 100 + i * 9 + k % 3 * 2:102 + i * 9 + k % 3 * 2] = C('#ffe068')
+    if wet:
+        for x in range(40, 204): h = int(4 + 1.5 * math.sin(x * .6)); u = (x - 122) / 82; b = int(109 - 9 * abs(u) ** 3); im[b:b + h, x] = im[b:b + h, x] * .3 + C('#e8f8ff') * .7
+    return im
+def sepia(im, c='#e8b878', a=.34): g = im.mean(2, keepdims=True); im[:] = (im * .45 + g * .55) * (1 - a) + C(c) * a
+def frame(im, c='#f4e8d0'): im[:4] = im[-4:] = C(c); im[:, :4] = im[:, -4:] = C(c)
+def boards(im, y0, x0, x1, col='#a8744c', dark='#6c4430', lit='#d8a470'):   # a jetty in perspective, going away to the middle of the picture
+    H = im.shape[0]
+    for y in range(y0, H):
+        k = (y - y0) / (H - y0); a, b = int(120 - 9 - (120 - 9 - x0) * k), int(120 + 9 + (x1 - 129) * k); u = 1 / (k + .06); im[y, max(a, 0):b] = C(dark) if int(u * 9) != int(1 / ((y - 1 - y0) / (H - y0) + .06) * 9) else C(col) * (1 - .1 * (int(u * 9) % 2)); im[y, max(a, 0):max(a, 0) + 2] = C(lit)
+def p_lake():     # a jetty, going out to nowhere, and everybody came
+    im = new(240, 128); grad(im, 0, 62, ['#3c4c9c', '#b080b0', '#ffa078', '#ffe4b0']); clouds(im, 5, 8, 26, 12, '#ffd8c0', '#c890a8'); glow(im, 60, 60, 80, '#fff0c0', .7); circ(im, 60, 58, 11, '#fffbe0'); hills(im, 58, 3, '#9c7c9c', 3, None, 50); grad(im, 60, 128, ['#ffeede', '#f0e4ec', '#c8c0dc']); R = random.Random(4)
+    for _ in range(46):   # cracks in the salt
+        x, y = R.randrange(240), R.randint(64, 126)
+        for _ in range(R.randint(6, 16)): x += R.choice((-1, 1)); y += R.choice((0, 0, 1)); im[min(y, 127), x % 240] = C('#a89cc0')
+    boards(im, 64, 84, 156)
+    for y, h in ((70, 10), (82, 16), (102, 24)):
+        k = (y - 64) / 64
+        for sx in (-1, 1): x = int(120 + sx * (11 + 27 * k)); im[y - h // 2:y + h // 3, x:x + 2 + int(k * 3)] = C('#6c4430')
+    far = [q[0] for q in models.ROWS[:44]]
+    for i in range(26): x = R.randint(2, 232); x = x if abs(x - 112) > 26 else x + 60; put(im, bot(R.choice(far), R.choice((-38, 40)), 15), x % 232, R.randint(56, 64))
+    ppl = ['kid', 'girl', 'farmer', 'fisher', 'lady', 'gent', 'surfer', 'steelie', 'granny', 'punk', 'snowie', 'digger', 'scarfy', 'drover']
+    for i in range(11): x = R.choice((R.randint(0, 74), R.randint(146, 224))); shade(im, x + 8, 92 + i % 3, 7); put(im, person(R.choice(ppl), R.choice((0, 1, 2)), 27), x, 66 + i % 3)
+    for n, x, f in (('corella', 2, 0), ('sione', 30, 0), ('nan', 54, 0), ('voula', 164, 0), ('dot', 188, 0), ('kai', 212, 0)): shade(im, x + 13, 125, 11); put(im, person(n, f, 42), x, 85)
+    return im
+def p_queue():    # nine years old, and next
+    im = new(240, 128); grad(im, 0, 74, ['#c8b088', '#f0dcb0']); circ(im, 200, 22, 12, '#fff8e0'); hills(im, 70, 4, '#b89870', 6, None, 60); turf(im, 74, '#c8a070', '#987048', '#886040', '#e0c090', 4, 120)
+    a = thing('bigtap'); a = a[:, :]; put(im, a, 176, 104 - a.shape[0]); put(im, person('gent', 0, 54), 156, 52); put(im, person('drover', 2, 54), 126, 54)
+    b = thing('bucket'); put(im, person('girl', 2, 42), 84, 68); [put(im, b, x, 112 - b.shape[0]) for x in (74, 106)]
+    for i, n in enumerate(('lady', 'farmer', 'oldie')): put(im, person(n, 2, 54), 48 - i * 24, 52)
+    sepia(im); frame(im); return im
+def p_lights():   # everybody, in the dark, telling it
+    im = new(240, 128); grad(im, 0, 64, ['#04061a', '#10184a', '#2c2c6c']); stars(im, 150, 58, 8); circ(im, 190, 26, 15, '#f8f4e0'); circ(im, 185, 22, 4, '#e0dcc8'); circ(im, 195, 31, 3, '#e0dcc8'); glow(im, 190, 26, 46, '#c8d0ff', .3); hills(im, 62, 2, '#181c40', 3, None, 50); grad(im, 64, 128, ['#4c5490', '#343c78', '#20244c']); boards(im, 66, 92, 148, '#4c4064', '#2c2440', '#7c6c94'); R = random.Random(12); cols = ('#8cf8f0', '#ffb8e0', '#fff0a0', '#b8a8ff', '#a8ffb0', '#ffc890')
+    for _ in range(190):
+        y = 64 + int(60 * R.random() ** 1.5); k = (y - 64) / 60; x = R.randrange(240)
+        if abs(x - 120) < 11 + 20 * k: continue
+        c = R.choice(cols); glow(im, x, y, 3 + 6 * k, c, .5); circ(im, x, y, .8 + 1.5 * k, '#ffffff' if R.random() < .5 else c)
+        if R.random() < .3: im[max(0, y - R.randint(8, 30)):y, x] = im[max(0, y - 0):y + 1, x][:1] * .5 + C(c) * .5
+    return im
+def p_rising():   # the sea gets up
+    im = new(240, 128); grad(im, 0, 84, ['#0a1030', '#243468', '#5c6ca8']); stars(im, 70, 50, 5); hills(im, 82, 3, '#1c2448', 3, None, 50); grad(im, 84, 128, ['#4c78b8', '#2c4c8c', '#1c2c60']); R = random.Random(6); glow(im, 120, 60, 110, '#8cf0f8', .55)
+    for y in range(0, 112):
+        u = y / 112; w = 20 + 58 * u ** 3 + 46 * (1 - u) ** 4; cx = 120 + 9 * math.sin(y * .06); x0, x1 = int(cx - w), int(cx + w)
+        for x in range(max(0, x0), min(240, x1)):
+            v = (x - cx) / w; l = .55 + .45 * math.cos(v * 1.5) + .1 * math.sin(x * .35 + y * .22 + 3 * math.sin(y * .05)); c = C('#2c70c0') * (1 - l) + C('#a8f4f8') * l; im[y, x] = im[y, x] * .12 + c * .88
+            if abs(abs(v) - 1) < .07: im[y, x] = C('#f4ffff')
+    for _ in range(170): y = R.randrange(112); u = y / 112; w = 20 + 58 * u ** 3 + 46 * (1 - u) ** 4; x = int(120 + 9 * math.sin(y * .06) + R.uniform(-.9, .9) * w); circ(im, x, y, R.choice((.8, .8, 1.6)), R.choice(('#ffffff', '#ffd8f0', '#fff4b0', '#c8b8ff')))
+    for _ in range(60): a = R.random() * 6.28; r = R.uniform(40, 96); circ(im, 120 + r * math.cos(a), 108 + r * .16 * math.sin(a), R.uniform(1, 3.4), '#e8fcff', .8)
+    im[118:] = C('#1c1830')
+    for i, n in enumerate(('banjo', 'priya', 'kid', 'nan', 'mum', 'sione', 'pruitt', 'corella', 'mac')): silh(im, person(n, 1, 30), 4 + i * 26, 97, '#1c1830', '#8cd8f0')
+    return im
 def p_dish():
     im = new(240, 128); grad(im, 0, 96, ['#0a0e2c', '#1c2860', '#5c4490', '#c86890']); stars(im, 170, 70, 12); hills(im, 92, 4, '#1c1c44', 6, '#3c3468', 60)
     for r in range(3): [glow(im, 120 + math.cos(a) * (40 + r * 26), 44 + math.sin(a) * (22 + r * 15), 3, '#9cfff0', .9) for a in np.linspace(3.3, 6.1, 26)]
@@ -416,7 +489,7 @@ def p_shield():     # ten thousand little lights
             if r > 0 and abs(x + 10 - 120) < 34: continue
             b = bot(n, -90 if x < 110 else 90, h); silh(im, b, x - h // 5, y - h + 14, c, '#58c8d8'); glow(im, x + h // 4, y - h // 3 + 14, 7, R.choice(('#7cfff0', '#ffe890', '#ffb0e0', '#b0ffa0')), 1)
     glow(im, 120, 84, 34, '#ffffff', .85, 40); b = bot(HERO[0], -90, 66, aim=1); put(im, b, 120 - b.shape[1] // 2, 52, '#ffffff', .18); put(im, person(HERO[1], 2, 42), 78, 78, '#a0fff4', .2); return im
-PICS = [('title', p_title), ('sea', p_sea), ('opal', p_opal), ('flash', p_flash), ('miners', p_miners), ('still', p_still), ('lost', p_lost), ('well', p_well), ('heart', p_heart), ('dish', p_dish), ('rain', p_rain), ('dawn', p_dawn), ('stir', p_stir), ('snow', p_snow), ('fish', p_fish), ('tree', p_tree), ('mill', p_mill), ('jetty', p_jetty), ('stars', p_stars), ('road', p_road), ('train', p_train), ('shield', p_shield), ('hollow', p_hollow), ('mates', p_mates), ('dam', p_dam), ('river', p_river)]
+PICS = [('title', p_title), ('sea', p_sea), ('opal', p_opal), ('flash', p_flash), ('miners', p_miners), ('still', p_still), ('lost', p_lost), ('well', p_well), ('heart', p_heart), ('dish', p_dish), ('rain', p_rain), ('dawn', p_dawn), ('stir', p_stir), ('snow', p_snow), ('fish', p_fish), ('tree', p_tree), ('mill', p_mill), ('jetty', p_jetty), ('stars', p_stars), ('road', p_road), ('train', p_train), ('shield', p_shield), ('hollow', p_hollow), ('mates', p_mates), ('dam', p_dam), ('river', p_river), ('cavalry', p_cavalry), ('sorry', p_sorry), ('sorry2', lambda: p_sorry(1)), ('lake', p_lake), ('queue', p_queue), ('lights', p_lights), ('rising', p_rising)]
 def quant(im, n=222):
     """-> index image (1..n), 15-bit palette"""
     q = np.clip(im, 0, 255); h, w = q.shape[:2]; B = np.tile(BAY, (h // 4 + 1, w // 4 + 1))[:h, :w, None]; q5 = np.clip(np.floor(q / 8 + B * .5 + .5), 0, 31).astype(np.uint8); P = Image.fromarray((q5 * 8 + (q5 >> 2)).astype(np.uint8)).quantize(n, Image.MEDIANCUT, dither=Image.NONE, kmeans=2)

@@ -191,8 +191,10 @@ script c9_board @ridge
     give scrap 60
     flag tags_off
     hide G
-  else
+  elif step < rain
     *: The board's empty. That means that everybody's home.
+  else
+    *: The board's empty. Well, it is, nearly. There's an old green tag, up on a nail all by itself. {c:"A. MARLOW."} | Somebody's written next to it, in chalk. {c:"HOME. FINALLY. GROUNDED."}
   end
 
 // ---- down the mine ----

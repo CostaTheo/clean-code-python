@@ -18,8 +18,8 @@ t....................::::..................ttt
 t.....6..........1...::::...2...............tt
 t....................::::...................tt
 ^^^^^^^^^^^^^^s^^^^^^----^^^^^^^^^^^^^^^^^^^^^
-^^^^s^^^^^^^^^^^^^^^^----^^^^^^Y^^^^^^^^^^^^^^
-^^^^^^^^^^^^^^^^^^^^^----^^^^^^^^G^^^^^^^^^^^^
+^^^^s^^^^^^^^^^^^^^^^----^^^^^^^^^^^^^^^^^^^^^
+^^^^^^^^^^^^^^^^^^^^^----^^^^^^Y^G^^^^^^^^^^^^
 ttt..................::::..................ttt
 t............3.......::::....................t
 tt................4..::::....E..........5....t
@@ -47,12 +47,14 @@ P door shop snow_shop/A
 H door chalet snow_home/A
 I door chalet snow_inn/A
 U obj umbrella
-O npc opie up -> c10_moles
-D npc dale up -> c10_moles
+O npc opie up if ..c10_boat -> c10_moles
+O npc opie up if c12_end.. -> c10_moles
+D npc dale up if ..c10_boat -> c10_moles
+D npc dale up if c12_end.. -> c10_moles
 G obj gondola
 Y link dish/S if c11_start..
 alt c10_boat ice>water
-E npc corella left if c10_boat.. -> c10_boat
+E npc corella left if =c10_boat -> c10_boat
 W look snowman -> sq_snowman
 J npc kid left -> sq_snowman
 1 npc snowie down "Ski Instructor" : It's been good snow for nine years. It never melts. It can't. It hasn't got anywhere to go. || c10_boat: It's MELTING! It's going DOWNHILL! That's what it's SUPPOSED to do!
@@ -83,11 +85,13 @@ map snow_cafe "The Golden Ute" theme=wood music=flock
 #########AA#########
 --
 A exit snow/K
-C npc corella down -> c10_flock
+C npc corella down if ..c10_boat -> c10_flock
+C npc corella down if c12_end.. -> c10_flock
+C npc surfer down "Temp" if c10_boat..c12_end : They've all gone off in a BOAT. Down a HILL. | I'm minding the soup. I don't know how to make soup. I've just been adding water.
 Q npc squawk down if ..c10_climb : Forty pies! I've robbed BANKS! I've robbed a CASINO! And now I do {c:PASTRY}!
 R npc crumbs down if ..c10_climb : I put a bit of cinnamon in. Nobody's ever noticed. I'm still glad that I did it.
-Q npc squawk down if c10_boat.. : I've been offered a job. An HONEST one. As a PILOT. | Don't tell the boss. She'll CRY, and then she'll make it LONGER.
-R npc crumbs down if c10_boat.. : I've started writing a new season. Veronica opens a soup kitchen. Nobody dies. | One bloke gets a bit of a burn.
+Q npc squawk down if c12_end.. : I've been offered a job. An HONEST one. As a PILOT. | Don't tell the boss. She'll CRY, and then she'll make it LONGER.
+R npc crumbs down if c12_end.. : I've started writing a new season. Veronica opens a soup kitchen. Nobody dies. | One bloke gets a bit of a burn.
 P look sign : A poster. {c:"SUNSET PARADE: ON ICE! STARRING DAME CORELLA. ALSO STARRING DAME CORELLA. WITH CRUMBS, AS 'THE SEA'."}
 1 npc snowie left "Regular" : I've seen it nine times. There's a bit where she falls through a trapdoor. | There isn't a trapdoor.
 2 npc punk down : I'm only here for the soup. | I've cried at the ending twice.

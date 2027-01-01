@@ -230,7 +230,13 @@ script partner_chat
     if chance 20
       P happy: {g:First Number One Hundred and Four}: a puddle! {g:First Number One Hundred and Five}: being IN a puddle!
     elif chance 25
-      P: Tell me the story again. The one I gave away. Start with the chin.
+      if memory 1
+        P: Tell me the story again. The one I gave away. Start with the chin.
+      elif memory 2
+        P: Tell me the story again. The one I gave away. Start with the salt.
+      else
+        P: Tell me the story again. The one I gave away. Start with the stairs.
+      end
     elif chance 33
       P: Everybody's gone soft and green. Even the rocks.
     elif chance 50

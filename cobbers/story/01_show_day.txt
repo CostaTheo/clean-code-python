@@ -85,7 +85,7 @@ script c1_pop
   elif step < c12_end
     pop sad: I keep the kettle on. Silly. You're not due back for ages.
   else
-    pop happy: Listen to that roof. Thirty years I've waited to complain about a leak.
+    call pg_pop
   end
 
 script c1_opal @pop_shed

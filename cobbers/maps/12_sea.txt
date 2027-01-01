@@ -1,0 +1,350 @@
+map lake "The Inland Sea" theme=outback music=hope been=lake enter=c12_arrive
+tttttttttttttt!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
+tttttttttttttt.!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
+tt.............%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%!!!!
+t................%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%!!!!
+ttt............%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%!!!!
+tt.............%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%!!!!
+t.........a...%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%!!!!
+ttt..........%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%!!!!
+tt...a.......%%%%%%%%%u%%%%%%%%%%%%%%%%%%%%%%c%%%%%%%%%%!!!!
+t...........%%%%%%%%%%%%%%%%c%%%%%%%%%%%%%i%%%%%%%%%%%%%!!!!
+ttt..........%%%%%%k%%%%%i%%%%%%%%%%%k%%%%%%%%%j%%%%%%%%!!!!
+tt......o....%%%%%%%%%%%%%%%%%%j%%%%%%%%c%%%%%%%%%%%%%%%!!!!
+t.............%%%%%%%%%%%%%%%%%%%%u%%%%%%%%%%%%%%%%%%%%%!!!!
+ttt...........%%%%%%%c%%u%%%%%%%%%%c%%%%%%%%%%%%%%%%%%%%!!!!
+tt.............%%%i%%%%%%%%k%%%%%%%%%j%%%%%----------%%%!!!!
+t...........3...%%%%%%j%%%%%%c%%i%%%%%%%%%%--B--R----%%%!!!!
+ttt.Q.Y.........%%%%%%%%%%%%%%%%%%%%%%%%%%%----------%%%!!!!
+tt.7....F.4.....%%%%%%%%%%%%%%%%%%%%%%%%%%%-K-L---H--%%%!!!!
+W:::::Z:::::::-------------------------------------M-%%%!!!!
+W:::::::::::::---S-----------------------------C-----%%%!!!!
+W:::::::::::::-------------------------------5----PJ-%%%!!!!
+W::::::::::::::::%%%%%%%%%%%%%%%%%%%%%%%%%%-O--------%%%!!!!
+ttt.........%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%--E---N---%%%!!!!
+tt.........T.U%%%%%%%%%%%%%%%%%%%%%%%%%6%%A----------%%%!!!!
+t..X..........%%%%%%%%%%%i%%%%%%%%%k%%%%%%%----------%%%!!!!
+ttt......G..2.%%%%%%k%%%%%%%%%j%%c%%%%c%%%%%%%%%%%%%%%%%!!!!
+tt.....9.......%%%%%%%%c%%%%u%%%%%%%%%%%%%%%%%%%%%%%%%%%!!!!
+t........8.....%j%%%%%%%%%%%%%%%%%%%%%%%i%%%%%%%%%%%%%%%!!!!
+ttt.............%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%k%%%%%%%%%!!!!
+tt.......0..1..%%%%%%%k%%%%%%%%c%%j%%%%%%%%%%%%%%%%i%%%%!!!!
+t......a.......%%%c%%%%%%%%%i%%%%%%%%u%%%%%%%%%%c%%%%%%%!!!!
+ttt.......I....%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%!!!!
+tt............%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%!!!!
+t...o........%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%!!!!
+ttt........a%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%!!!!
+tt..........%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%!!!!
+t............%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%!!!!
+ttt..........%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%!!!!
+tttttttttttttt.!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
+tttttttttttttt.!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
+--
+let % = salt
+let ! = salt
+let - = boards
+let i = crowd1 on salt
+let j = crowd2 on salt
+let k = crowd3 on salt
+let c = campchair on salt
+let u = umbrella on salt
+alt c12_end crowd1>none crowd2>none crowd3>none campchair>none umbrella>none salt>water earth>grass dry>grass spinifex>wattle deadtree>gum tallr>tall crack>flower bloom=9
+W exit dish/X
+S spot
+C spot
+Z spot
+H door stairs if ..c12_hatch : It's a hatch. {c:"MAINTENANCE ONLY. NO SWIMMING."}
+H door stairs if =c12_hatch -> c12_down
+H door stairs if =c12_end : It's full of sea, all the way up to the top step.
+H door stairs eng1/A if c12_top..
+J look sign -> c12_post
+P npc pop right if ..c12_top -> c12_jetty
+R npc wren down if ..c12_top -> c12_wren
+E npc sterling up if ..c12_top -> c12_ster
+M npc mum left if =c12_hatch -> c12_down
+B npc nan down if ..c12_top -> lk_nan
+K npc banjo down if ..c12_top -> lk_banjo
+L npc priya down if ..c12_top -> lk_priya
+O npc mac up if ..c12_top -> lk_mac
+F look stall if ..c12_end -> lk_dad
+F look stall if c12_end.. : The oil's still warm. There's a note. {c:"GONE FOR A PADDLE. HELP YOURSELF. LEAVE SOME FOR THE PELICAN."}
+T npc kid down "Little Pete" if ..c12_end -> lk_pete
+G npc majorc right "Second Battalion" if ..c12_end -> lk_emus
+P npc pop up if =c12_end
+N npc banjo up if =c12_end
+K npc nan right if =c12_end
+L npc mac right if =c12_end
+O npc priya up if =c12_end
+M npc mum left if =c12_end
+B npc sterling down if =c12_end
+R npc wren down if =c12_end
+E npc voss up hidden if =c12_end
+6 obj dinghy
+A look if rain.. -> pg_boat
+7 look sign if rain.. : {c:"ANY DAY NOW. POPULATION: TURNED UP."}
+8 npc voss down if rain.. -> pg_voss
+9 thing bigtap if rain..
+0 npc girl left if rain.. : I'm NEXT! | It's not that I'm thirsty. I just like the bit where it comes OUT.
+5 npc kai down if rain.. -> pg_kai
+4 npc fisher down "Banjo's Dad" if rain.. -> pg_dad
+3 npc steelie down "Swap Meet" if rain.. -> pg_swap
+2 npc majorc down "Second Battalion" if rain.. -> pg_emus
+1 npc granny down if rain.. : It wasn't here last month! It's a TOWN! It's got eleven people in it, and four of them are called Glenda.
+Q sign phone -> phone
+Y npc clerk down "Coach driver" if c12_end.. -> coach
+U thing eski if ..c12_end
+X item part:THYLEO.g
+I item scrap:120
+
+map eng1 "The Jar Line" theme=rust music=mill bg=engine
+####################################
+####################################
+####################################
+#                                  #
+# u.....u               .......... #
+# ...I...>>>>>>>>}      ......L..u #
+# .......        }      .U..B..... #
+# .......        }      .......... #
+#  {   }         }      .......... #
+#  {   }         }      .......... #
+#  {   }     ........       {   }  #
+# .......    .u.....u       {   }  #
+# .r.....>>>>....3...       {   }  #
+# .......    ........       {   }  #
+# .......<<<<.....u..       {   }  #
+# u......    ........       {   }  #
+#   { }        }            {   }  #
+#   { }        }            {   }  #
+#   { }        }         ......... #
+#   { }      ......      ........u #
+# .......    .....u      ......... #
+# .....S.    ......>>>>>>.....2... #
+# .......>>>>...1..      ......... #
+# .A.....    ......<<<<<<......... #
+# .......<<<<q.....      .u....J.u #
+# ......u    ......      ......... #
+#                                  #
+####################################
+--
+let u = tube
+A door stairs lake/H
+S sign : {c:"JAR LINE. EMPTIES GO OUT. FULL ONES COME BACK."} Under it, in biro: {c:"don't like this sign. Darren"}
+L look wheel_lock -> c12_lock1
+U door stairs if ..c12_mid : It's shut. There's a great big wheel next to it.
+U door stairs eng2/A if c12_mid..
+B npc banjo up if c12_mid..c12_end -> c12_lock1
+1 stoush guard left c12_g1 "Last Man on Deck" if ..c12_end : Everybody else has gone up. I'm only still here because I can't find the STAIRS! || Left, and up, and left again? | You've been down here for five MINUTES!
+2 stoush boffin down c12_g2 "Jar Inspector" if ..c12_end : Eleven thousand jars, and I've got to write a name on every one. | What's yours called? How are you SPELLING that? || I've written "NO THANKS" on all of them. I feel much better.
+3 stray w_engbolts
+I item part:GLIDA.h
+J item scrap:110
+
+map eng2 "The Listening Floor" theme=dtech music=halcyon bg=engine enter=c12_listen order=YBRN
+################################
+################################
+################################
+#..............................#
+#..m...........L...............#
+#.......U........Q.......I..m..#
+#..............................#
+#..............................#
+##############GGGG##############
+#..............................#
+#..............................#
+#.v....v....v......v....v....v.#
+#..............................#
+#...........^^^^^^^^...........#
+#...........^^^^^^^^...........#
+#........Y..^^^^^^^^..R........#
+#..............................#
+#.....2........................#
+#.v......................1...v.#
+#...........B......N...........#
+#..............................#
+#.v............P.............v.#
+#..A...........................#
+################################
+--
+let v = tube
+let m = machine
+A door stairs eng1/U
+G prop gate if -sp_done : It's shut. The speakers are so loud that the gate's rattling.
+Y look spk2 -> sp_y
+B look spk3 -> sp_b
+R look spk1 -> sp_r
+N look spk4 -> sp_g
+P npc priya up if =c12_mid -> sp_chat
+L look sign -> c12_lock2
+Q npc priya left if c12_low..c12_end -> c12_lock2
+U door stairs if ..c12_low : It's shut. There's a wire sticking out of the wall next to it.
+U door stairs eng3/A if c12_low..
+1 stoush boffin left c12_g3 "Sound Engineer" if ..c12_end : WHAT? I can't HEAR you! Is it about the FRIDGE? || PARDON? WELL PLAYED? THANK YOU! IT'S ONLY A HAT!
+2 stoush guard right c12_g4 "Guard with Earplugs" if ..c12_end : (He's got earplugs in. He points at you, and then he points at the door.) || (He gives you a thumbs up.)
+I item part:NOAH.g
+
+map eng3 "The Pump Floor" theme=dtech music=mine bg=engine order=MNML
+######################################
+######################################
+######################################
+######################################
+##..........####........####........##
+##........m.####........####........##
+##..M.......####....N...####...V....##
+##..........####........####.....HS.##
+##...........Y..........####........##
+##...........Y..........####........##
+##..........####........####........##
+##......2...####........####..v...v.##
+##.J........####.....I..####........##
+##..........####.e......####........##
+##..........####........####...3....##
+######..####################........##
+######..####################........##
+######XX####################........##
+######..####################..v.....##
+######..########.........###.....m..##
+##..........####..v....v.###........##
+##.m........####.........###........##
+##.......L..####....1.....Z.........##
+##...........W............Z.........##
+##......K....W...........###........##
+##..........####.........###.....m..##
+##.A........####.m....m..###.U......##
+##..........####.........###........##
+######################################
+######################################
+--
+let m = machine
+let v = vent
+A door stairs eng2/U
+L look lever -> lev_a
+M look lever -> lev_a
+N look lever -> lev_b
+X prop gate if +pf1 : It's a {r:red} gate. It's shut.
+Y prop gate if -pf1 : It's a {c:blue} gate. It's shut.
+W prop gate if -pf1 : It's a {c:blue} gate. It's shut.
+Z prop gate if -pf2 : It's a very {g:big} gate. There's a wire going away from it, over the wall.
+K npc mac right if ..c12_voss -> c12_mac
+V look sign -> c12_lock3
+H npc mac left if c12_voss..c12_end -> c12_lock3
+S npc sterling left hidden if ..c12_voss
+S npc sterling left if c12_voss..c12_end -> c12_lock3
+U door stairs if ..c12_voss : It's shut. There's a big red lever, up at the other end.
+U door stairs deep/A if c12_voss..
+1 stoush digger left c12_g5 "The Plumber" if ..c12_end : I'm only the PLUMBER! I keep on TELLING them! It's all going UP! Water doesn't go UP! || I said so when they built it. I said, "Where does it come OUT?" | And they said, "It doesn't."
+2 stoush steelie right c12_g6 "Safety Officer" if ..c12_end : I'm not even with THEM. I just can't let anybody through without a HARD HAT. || Fair enough. Mind your head, though.
+3 stray w_engbolts
+I item part:EIGHTBALL.h
+J item scrap:110
+
+map deep "The Long Way Down" theme=dtech music=deep weather=lamp bg=engine
+##############
+##############
+##############
+####..^^..####
+####u.U^.u####
+####..^^..####
+####u.^^.u####
+####..^^..####
+####u.^^.u####
+####..^^..####
+####u.^^.u####
+####..^^..####
+####u3333u####
+####..^^..####
+####u.^^.u####
+####..^^..####
+####u.^^.u####
+####..^^..####
+####u.^^.u####
+####..^^..####
+####u.^^.u####
+####..^^..####
+####u.^^.u####
+####..^^..####
+####u2222u####
+####..^^..####
+####u.^^.u####
+####..^^..####
+####u.^^.u####
+####..^^..####
+####u.^^.u####
+####..^^..####
+####u.^^.u####
+####..^^..####
+####u.^^.u####
+####.1111.####
+####u.^^.u####
+####..^^..####
+####u.^^.u####
+####..^^..####
+####u.^^.u####
+####..^^..####
+####u.^^.u####
+####..A^..####
+####..^^..####
+##############
+--
+let u = tube
+A door stairs eng3/U
+1 trig if -dp1 -> dp_1
+2 trig if -dp2 -> dp_2
+3 trig if -dp3 -> dp_3
+U door stairs office/A
+
+map office "The Office" theme=lab music=deep bg=lab
+################
+################
+################
+#.E........f.h.#
+#..............#
+#.......V......#
+#......D.B.....#
+#..............#
+#..............#
+#..n........n..#
+#..............#
+#..............#
+######AA########
+--
+A exit deep/U
+D obj desk
+B look bucket : It's an old tin bucket, with a dent in it. Somebody's scratched a name on the bottom. {c:"VOSS. HANDS OFF."} It's a kid's writing.
+V npc voss down if ..c12_end -> c12_voss
+E door stairs if ..c12_engine : It's a cupboard. It's locked.
+E door stairs core/A if c12_engine..
+
+map core "The Stillwater Engine" theme=dtech music=deep weather=ash bg=heart
+##############################
+##############################
+##############################
+##############################
+###........................###
+###..m.................m...###
+###....^^^^^^^^^^^^^^^^....###
+###....^^^^^^^^^^^^^^^^....###
+###.u..^^^^^^^^^^^^^^^^..u.###
+###....^^^^^M^^^^^^^^^^....###
+###....^^^^^^^^^^^^^^^^....###
+###....^^^^^^^^^^^^^^^^....###
+###.u..^^^^EEEEEEEE^^^^..u.###
+###....^^^^^^^^^^^^^^^^....###
+###....^^^^^^^^^^^^^^^^....###
+###....^^^^^^^^^^^^^^^^....###
+###.u....................u.###
+###........................###
+###........................###
+###........................###
+###..m..u............u.m...###
+###........................###
+###...........A............###
+##############################
+##############################
+##############################
+--
+let u = tube
+let m = machine
+A door stairs office/E
+M obj stillwater
+E trig if =c12_engine -> c12_engine
+E look if c12_end.. -> c12_engine

@@ -1,4 +1,4 @@
-"""The 51 original Cobber models: heads, colours, weapons, moves and stats."""
+"""The 52 original Cobber models: heads, colours, weapons, moves and stats."""
 import math
 from sdf import Scene, pixelize, np, rot, RID, RNAMES, GLOW
 from parts import *
@@ -115,6 +115,9 @@ MODELS = []
 def M(name, animal, tier, head, r, l, legs, names, acts, blurb, hp=1.0, kw=None):
     MODELS.append(dict(name=name, animal=animal, tier=tier, head=head, r=r, l=l, legs=legs, names=names, acts=acts, blurb=blurb, hp=hp))
 G_ = globals()
+def h_stillwater(s):   # one red light, a tap on top, and a pipe for every town
+    s.cyl('steel', (0, 36, 0), (0, 49, 0), 11, rd=1.6).cyl('navy', (0, 37.5, 0), (0, 41, 0), 11.5, rd=.5).ell('steel', 0, 49, 0, 10.4, 5, 10.4).cyl('dark', (8, 44.5, 0), (12.4, 44.5, 0), 5.2, 4.6, .6).sph('glowr', 11.4, 44.5, 0, 3.7)
+    s.cyl('silver', (0, 52, 0), (0, 57, 0), 2.4, rd=.4).cap('red', (-7, 58.5, 0), (7, 58.5, 0), 1.9).cap('red', (0, 58.5, -7), (0, 58.5, 7), 1.9).sph('gold', 0, 59.6, 0, 2); s.both(lambda q: q.cap('gold', (-4, 40, 10), (-9, 54, 11), 2).cap('gold', (-9, 54, 11), (-15, 50, 11), 2).cyl('dark', (-15, 51, 11), (-16.4, 48.6, 11), 2.6, rd=.3))
 ROWS = [
  ('CASSIUS', 'Cassowary', 1, ('blade', 'blue', 'silver'), ('claw', 'blue', 'cream'), ('raptor', 'black', 'steel', dict(claw='cream', tail='black')), 'Casque Ram|Dagger Claw|Talon Jab|Striders', 'SMASH SLASH JAB', 'Struts like a champion. Usually is one.', 1.05),
  ('RUFFIAN', 'Frill-neck', 1, ('rifle', 'orange', 'grey'), ('gatling', 'lime', 'dark'), ('biped', 'lime', 'green', dict(foot='brown')), 'Frill Array|Sun Rifle|Spitfire|Dash Boots', 'SCAN RIFLE BURST', 'All frill, all skill.', 1.0),
@@ -167,6 +170,7 @@ ROWS = [
  ('DOOMDUCK', 'Thunder bird', 5, ('beam', 'plum', 'gold', dict(glow='glowr')), ('wing', 'plum', 'gold'), ('raptor', 'plum', 'gold', dict(claw='gold', tail='plum')), 'Quack of Doom|Demon Ray|Dread Wing|Doom Stompers', 'BLAST LASER SLASH', 'Scientists really call it the Demon Duck.', 1.25),
  ('DROPBEAR', 'Drop bear', 5, ('claw', 'dark', 'red', dict(L=12)), ('claw', 'dark', 'red', dict(L=12)), ('biped', 'dark', 'black', dict(chunky=1.35, foot='black')), 'Look Up|Plummet Claw|Bark Ripper|Tree Grip', 'SMASH SLASH DRAIN', 'Totally real. Ask any local.', 1.35),
  ('STILLFORM', 'Blank vessel', 5, ('beam', 'white', 'silver'), ('tent', 'white', 'silver', dict(tip='glowc')), ('hover', 'white', 'silver', {}), 'Still Mind|Null Beam|Hush Coil|Quiet Ring', 'BLAST LASER DRAIN', 'Perfect. Silent. Lonely.', 1.3),
+ ('STILLWATER', 'The Engine', 5, ('cannon', 'steel', 'gold'), ('tent', 'steel', 'gold', dict(tip='glowr')), ('tread', 'steel', 'gold', {}), 'Not Required|Main Valve|Intake Hose|Foundations', 'BLAST CANNON DRAIN', 'A very small one. It only does the garden.', 1.4),
 ]
 HPB = (31, 25, 25, 29)
 def build_table():

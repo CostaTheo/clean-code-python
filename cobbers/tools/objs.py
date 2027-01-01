@@ -344,6 +344,50 @@ def chime4(s): _chime(s, 'magenta', 14, 3.2)
 @obj(3, 2, 22, 4)
 def hollow(s):     # where the Opalheart used to sit
     s.cyl('purple', (0, 0, -14), (0, 10, -14), 21, 17, 2).cyl('glowc', (0, 9.6, -14), (0, 10.6, -14), 13.5, rd=.1).cyl('black', (0, 10, -14), (0, 11, -14), 10, rd=.1); [s.cyl(c, (x, 2, z), (x * 1.25, h, z + 1), 3, .5, .1) for x, z, h, c in ((-19, -8, 17, 'magenta'), (19, -9, 15, 'glowc'), (-15, -3, 11, 'glowc'), (15, -3, 12, 'purple'))]
+FONT35 = {'S': '111100111001111', 'O': '111101101101111', 'R': '110101110101101', 'Y': '101101010010010'}
+@obj(4, 3, 78, 8)
+def bigduck(s):    # three metres of extinct bird
+    for x in (-10, 10): s.cap('gold', (x, 2, -18), (x, 20, -22), 3.4, 4.2).box('gold', x, 1.6, -13, 5, 1.6, 7, 1)
+    s.ell('brown', 0, 32, -24, 25, 17, 17).ell('tan', 0, 28, -13, 17, 12, 8); [s.ell('wood', x, 34, -20, 6, 13, 14) for x in (-22, 22)]; [s.cap('tan', (i * 7 - 10, 44, -38), (i * 9 - 14, 54, -44), 3.4, 1.4) for i in range(4)]
+    s.cap('brown', (0, 42, -18), (0, 62, -13), 8.4, 7).ell('brown', 0, 66, -12, 11, 9.6, 10).tor('steel', 0, 48, -15, 8.6, 1.8, (76, 0, 0)).ell('gold', 0, 62, -1, 8.4, 5, 9).box('orange', 0, 59, -1, 7.4, 1, 8, .8)
+    for x in (-5.6, 5.6): s.sph('white', x, 70, -4, 3).sph('black', x, 70, -1.8, 1.7).cap('wood', (x - 2.6 * (1 if x > 0 else -1), 72, -1.4), (x + 3 * (1 if x > 0 else -1), 75, -2.4), 1.2)
+@obj(1, 1, 22, 2)
+def campfire(s):
+    for a in range(0, 360, 60): s.cap('wood', (7 * math.cos(math.radians(a)), 1.4, -8 + 6 * math.sin(math.radians(a))), (0, 4, -8), 1.5)
+    s.cap('orange', (0, 3, -8), (0, 14, -8), 5, 1).cap('yellow', (0, 3, -6), (0, 10, -6), 3.2, .7).cap('orange', (-4, 3, -8), (-5, 10, -8), 2.4, .5).cap('orange', (4, 3, -8), (5.4, 11, -8), 2.4, .5)
+@obj(2, 1, 12, 3)
+def swag(s): s.box('green', 0, 3, -8, 14, 2.8, 6.4, 2).box('cream', -9, 5.6, -8, 4, 1.6, 5, 1.2).box('sand', 3, 5.4, -8, 9.4, 1, 6.6, .8)
+@obj(3, 2, 26, 4)
+def dinghy(s):
+    s.pri('coral', [(-22, 15), (23, 15), (17, 2), (-19, 2)], 9, (0, 0, -14), rd=1).box('tan', 0, 14.6, -14, 19, 1.2, 7, .4).box('wood', -7, 15.4, -14, 2, 1, 8, .3).box('wood', 7, 15.4, -14, 2, 1, 8, .3).cap('tan', (-14, 16, -8), (15, 21, -6), .9).box('tan', 15, 21, -6, 4, .6, 1.6, .4)
+    for x in (-15, 15): s.box('wood', x, 1.6, -14, 2, 1.6, 8, .3)
+    for i, c in enumerate('SORRY'):
+        for k, b in enumerate(FONT35[c]):
+            if b == '1': s.box('yellow', -11 + i * 5 + k % 3 * 1.1, 11.4 - k // 3 * 1.25, -4.7, .62, .7, .5, .05)
+@obj(6, 3, 44, 6, door=2)
+def woolshed(s): house(s, 'silver', 'rust', 6, 3, 2, ver=False, rise=20, hgt=24); s.box('wood', 20, 9, -5.4, 12, 9, 1, .3); [s.box('tan', 10 + i * 4, 9, -4.6, .5, 8.6, .5, .1) for i in range(6)]
+@obj(1, 1, 52, 3)
+def searchlight(s): s.cyl('steel', (0, 0, -8), (0, 40, -8), 2, 1.2, .3); [s.cap('grey', (-4, 6 + i * 9, -8), (4, 11 + i * 9, -8), .6) for i in range(4)]; s.cyl('dark', (0, 43, -10), (0, 43, -4), 6.4, rd=.6).cyl('glowc', (0, 43, -4), (0, 43, -3), 5.2, rd=.2)
+@obj(1, 1, 18, 2)
+def campchair(s): s.box('blue', 0, 8, -7, 6, .8, 5, .4).box('blue', 0, 13, -11, 6, 4.4, .8, .4); [s.cap('steel', (x, 0, z), (x, 9, z), .7) for x in (-6, 6) for z in (-3, -11)]
+def speaker(s, lamp): s.box('dark', 0, 20, -8, 7.4, 20, 6, 1).cyl('black', (0, 10, -3), (0, 10, -1.4), 5.4, rd=.4).cyl('grey', (0, 10, -2), (0, 10, -1), 2.2, rd=.3).cyl('black', (0, 24, -3), (0, 24, -1.4), 5.4, rd=.4).cyl('grey', (0, 24, -2), (0, 24, -1), 2.2, rd=.3).box('steel', 0, 35, -2, 4.6, 2.4, .8, .3).sph(lamp, 0, 35, -1, 1.9)
+for _n, _c in (('spk1', 'red'), ('spk2', 'yellow'), ('spk3', 'glowc'), ('spk4', 'lime')): obj(1, 1, 42, 2, name=_n)(lambda s, c=_c: speaker(s, c))
+@obj(1, 1, 18, 2)
+def bucket(s): s.cyl('steel', (0, 1, -8), (0, 12, -8), 4.6, 6.4, .5).cyl('dark', (0, 11, -8), (0, 12.6, -8), 5.4, rd=.3).tor('silver', 0, 12, -8, 6.3, .7).tor('silver', 0, 13, -8, 6, .6, (60, 0, 0)).box('silver', 2, 6, -2.4, 1.6, 2.2, .7, .3)
+@obj(2, 1, 40, 4)
+def wheel_lock(s):
+    s.box('steel', 0, 16, -9, 15, 16, 5, 1).box('navy', 0, 30, -4, 12, 1.6, .8, .3).tor('red', 0, 16, -2, 10, 1.9, (90, 0, 0)).cyl('gold', (0, 16, -4), (0, 16, 0), 3, rd=.5); [s.cap('red', (-9 * math.cos(a), 16 - 9 * math.sin(a), -2), (9 * math.cos(a), 16 + 9 * math.sin(a), -2), 1.1) for a in (0, 1.05, 2.1)]
+@obj(5, 3, 96, 10, name='stillwater')
+def stillwater(s):
+    s.box('steel', 0, 6, -22, 38, 6, 20, 2).box('gold', 0, 12, -3.4, 36, 1, 1.4, .4).cyl('steel', (0, 10, -22), (0, 54, -22), 21, rd=2).cyl('navy', (0, 18, -22), (0, 24, -22), 21.8, rd=.6).cyl('navy', (0, 44, -22), (0, 49, -22), 21.8, rd=.6).ell('steel', 0, 54, -22, 20, 10, 18)
+    s.cyl('dark', (0, 35, -5), (0, 35, -.6), 10.4, 9.4, .8).sph('glowr', 0, 35, -3, 7.2).cyl('silver', (0, 62, -22), (0, 72, -22), 4.4, rd=.6).cap('red', (-14, 75, -22), (14, 75, -22), 3.6).cap('red', (0, 75, -32), (0, 75, -12), 3.6).sph('gold', 0, 77, -21, 3.8)
+    for x in (-30, 30): s.cyl('gold', (x, 10, -22), (x, 74, -26), 5, rd=.6).tor('steel', x, 30, -23, 5.4, 1.5).tor('steel', x, 54, -25, 5.4, 1.5).cap('gold', (x, 24, -18), (x * .6, 24, -12), 3.4); s.cyl('dark', (x * .88, 4, -2.6), (x * .88, 4, -1), 3, rd=.3)
+@obj(1, 1, 30, 2)
+def urn(s): s.cyl('silver', (0, 3, -8), (0, 20, -8), 7, rd=.8).cyl('steel', (0, 0, -8), (0, 4, -8), 6, rd=.5).cyl('silver', (0, 20, -8), (0, 24, -8), 6, 2, .5).sph('black', 0, 26, -8, 1.6).cap('gold', (0, 7, -1), (0, 7, 1.6), 1.2).box('red', 0, 13, -1, 3.4, 2.4, .6, .2); [s.cap('black', (x, 12, -8), (x * 1.3, 17, -8), 1) for x in (-7, 7)]
+@obj(1, 1, 14, 2)
+def eski(s): s.box('blue', 0, 4.4, -8, 7, 4.4, 5, .8).box('white', 0, 9.6, -8, 7.2, 1.4, 5.2, .6).cap('white', (-5, 11, -3), (5, 11, -3), .6)
+@obj(1, 1, 18, 2)
+def egg(s): s.ell('cream', 0, 8, -8, 6.4, 8, 6.4); [s.sph('sand', x, y, -2.4 - abs(x) * .3, 1.1) for x, y in ((-3, 6), (2, 9), (3, 4), (-1, 12))]; s.cyl('navy', (0, 14, -8), (0, 17, -8), 5, rd=.6).box('navy', 0, 14.2, -3, 4, .5, 2.6, .3)
 @obj(1, 1, 26, 1)
 def iceblock(s): s.box('glowc', 0, 11, -8, 7.6, 11, 7.4, 1.6).box('white', -3, 15, -1, 1.2, 4, .8, .3).box('white', 2.4, 8, -1, .9, 2.6, .8, .3)
 @obj(1, 1, 30, 3)
@@ -379,7 +423,7 @@ def headframe(s):
     for x, z in ((-19, -6), (19, -6), (-19, -40), (19, -40)): s.cap('wood', (x, 0, z), (x * .4, 64, -23), 2, 1.5)
     for y in (16, 34, 50): k = 1 - y / 106; s.box('wood', 0, y, -23 + 17 * k, 19 * k, 1.2, 1.2, .2)
     s.tor('steel', 0, 70, -20, 9, 1.6, (90, 0, 0)).box('dark', 0, 8, -23, 10, 8, 10, .6).cap('dark', (0, 64, -23), (0, 14, -23), .7)
-@obj(7, 4, 118, 20, name='dish')
+@obj(7, 4, 118, 20, door=3, name='dish')
 def dish(s):
     s.cyl('white', (0, 0, -32), (0, 34, -32), 27, 19, 1).cyl('silver', (0, 34, -32), (0, 44, -32), 13, 10, .5)
     with s.at(0, 74, -28, rx=-28): s.sph('white', 0, 40, 0, 62).sph('silver', 0, 45, 0, 62, op=2).box('silver', 0, 62, 0, 90, 50, 90, 0, op=2); [s.cap('steel', (34 * math.cos(a), 8, 34 * math.sin(a)), (0, 42, 0), 1, .8) for a in (.5, 2.6, 4.7)]; s.cyl('red', (0, 40, 0), (0, 47, 0), 4, rd=.6)

@@ -25,7 +25,7 @@ yy...................::::...7..fffffffffffffff...y
 y....................::::......n.............n...y
 yy.............I.....::::......n.L..W..R..U..n...y
 y...v................::::......n.............n...y
-yy........v........F.::::..........E..N......n...y
+yy........v........F.::::..........E..N....0.n...y
 yy...................::A:...,,....Y.....j..k.n..yy
 yy...................::::......n.............n..yy
 y....9..8...C..Q.....::::.X....n.j...k...j...n...y
@@ -60,6 +60,7 @@ V look vent -> c9_vent
 O npc opie right hidden
 D npc dale right hidden
 5 look vent : From the pipe: {c:"Who's had the last LAMINGTON?"} | There's a long silence, for a pipe.
+0 prop sheep if c11_start.. -sh5 -> sh_5
 6 look vent : Somebody's having a shower down there. They're singing. It's all about a ute.
 7 look vent : From the pipe: {c:"Is it raining?"} | {c:"No."} | {c:"How about now?"} || c12_end: From the pipe: {c:"Is it raining?"} | {c:"YES!"} | {c:"How about NOW?"} | {c:"STILL YES!"}
 8 npc tourist left "Opal Hunter" -> sq_button

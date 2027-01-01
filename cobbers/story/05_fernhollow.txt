@@ -257,7 +257,7 @@ script c5_wren @wren
   elif step < c9_start
     wren: I've taken the dart out of the photo. I've put it in the calendar, instead. | He could've just RUNG.
   else
-    wren: Alby came to see me. He brought a boat. It was a very small one. It was in a bottle. | I've put it where the dart was.
+    wren: We take the boat out on Sundays. Alby steers. Sterl complains about the steering. | I've put a new photo up, where the dart was. All three of us are wet.
   end
 
 script c5_photo

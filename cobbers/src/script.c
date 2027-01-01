@@ -57,7 +57,7 @@ static void chapter_card(int n) {
 static u32 rd24(const u8 *p) { return p[0] | p[1] << 8 | (u32)p[2] << 16; }
 static int rd16(const u8 *p) { return p[0] | p[1] << 8; }
 static int test(int ty, int a, int r, int won) {
-  switch (ty) { case 0: return FLAG(a); case 1: return G.step < a; case 2: return G.step >= a; case 3: return G.step == a; case 4: return r == a; case 5: return G.starter == a; case 6: return won; case 7: return !FLAG(a); case 8: return (int)G.money >= a * 10; case 9: return G.look == a; case 10: return G.own[a] > 0; case 11: { for (int i = 0; i < G.nopal; i++) if (G.opal[i].kind == a) return 1; return 0; } case 12: return G.memory == a; case 13: return G.scrap >= a; case 14: return rnd_range(0, 99) < a; case 15: { int n = 0; for (int i = 0; i < N_PARTS; i++) n += G.own[i] > 0; return n >= a; } case 16: return G.wins >= a; case 17: return G.away; }
+  switch (ty) { case 0: return FLAG(a); case 1: return G.step < a; case 2: return G.step >= a; case 3: return G.step == a; case 4: return r == a; case 5: return a < 3 ? G.starter == a : G.starter != a - 3; case 6: return won; case 7: return !FLAG(a); case 8: return (int)G.money >= a * 10; case 9: return G.look == a; case 10: return G.own[a] > 0; case 11: { for (int i = 0; i < G.nopal; i++) if (G.opal[i].kind == a) return 1; return 0; } case 12: return G.memory == a; case 13: return G.scrap >= a; case 14: return rnd_range(0, 99) < a; case 15: { int n = 0; for (int i = 0; i < N_PARTS; i++) n += G.own[i] > 0; return n >= a; } case 16: return G.wins >= a; case 17: return G.away; }
   return 0;
 }
 static void partner_away(int out) { // the partner leaves (its frame and parts stay with you) or comes home as Captain

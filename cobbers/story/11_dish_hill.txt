@@ -1,0 +1,800 @@
+chapter 11 "Dish Hill"
+step c11_start "We've landed on somebody's saltbush. He wants a word." dish/V
+step c11_plan "Everybody's in the woolshed. Work out who goes where." woolshed/T
+step c11_hill "Straight up the middle! Get to the tower door." paddock/D dusk
+step c11_tower "Somebody's got to be in charge up there. And they've got an egg." dish2/K dusk
+step c11_aim "Bounce it off the moon. Merv's left notes all over the tower." dish2/J dusk
+step c11_ask "Take the ingots out to the middle of the dish." dish_top/I dusk
+step c11_blanks "Somebody's waiting for an egg." paddock/E night
+step c11_mates "Pop's here. He's hiding behind the ute." dish/5 night
+step c11_sleep "There's a swag by the fire, with your name on it." dish/Y night
+
+// ---- everybody comes ----
+script c11_arrive @dish
+  if step = c11_start and !flag dish_in
+    flag dish_in
+    music outback
+    squawk: We've hit something.
+    crumbs: It's a sheep.
+    farmer/Merv: Mind the SHEEP! | ...Is that a GONDOLA?
+    corella: It's a METAPHOR, darling.
+    farmer/Merv: It's on my SALTBUSH.
+    *: This is {c:Merv}. Merv looks after the dish, and the dish looks after the sky. He's got two hundred sheep, to keep the grass down. Well. He used to have grass.
+    *: The creek's going past his boots. He keeps on looking at it, in case it stops.
+    farmer/Merv: I was only gone for a PIE! I come back, and there's a fence up, and there's forty blokes in my tower, and there's a... | Well. There's a DUCK.
+    banjo: A duck?
+    farmer/Merv: It's a BIG duck.
+    me: When are they going to turn it on?
+    farmer/Merv: She'll be right till tonight. You can't point a dish that size in a hurry. | I only ever point it at space. And the cricket.
+    P: There's forty of them. And there's us.
+    *: You count. It doesn't take very long.
+    priya: Um. | So, I might have told some people.
+    me: How many people?
+    priya: We had all NIGHT, and I had a TRANSMITTER! | I only said that we'd be at Dish Hill. I said there were a lot of them, and not very many of us. And I said they should only come if they weren't BUSY...
+    sfx horn
+    wait 40
+    sfx horn
+    sfx engine
+    shake 40
+    *: There's dust on the road. There's quite a lot of it.
+    fade out 16
+    music hope
+    pic cavalry
+    *: {c:Doreen} comes over the rise, with both trailers on. There's half of {c:Cinder Creek} on the first one. They've all brought their own spanners.
+    *: There's a tram on the second one. {c:Voula}'s in it. She's ringing the bell.
+    *: There's {c:Kai}, from the Reef. There's {c:Ranger Dot}, hanging off the side, to save weight. There's the whole of the Fernhollow bowls club. There's a football team.
+    *: {c:Nan Beryl}'s in the front. She's got a thermos, and she's got her sign. It says {c:"GO ON, THEN"}.
+    *: And alongside, in perfect step, at sixty kilometres an hour: the {c:Second Battalion}.
+    majorc: I TOLD them that they were RELIEVED!
+    major/Lance Corporal: *THEY SAID THEY'D RATHER NOT BE, SIR!*
+    *: And right at the back, making a noise, there's a ute.
+    mum: *(a long way off)* IS THERE PARKING?
+    wait 40
+    *: You try to count again. You have to stop, because there's something wrong with your eyes.
+    P: {P}? I've only got one list. I'm going to need a bigger list. | {g:First Number Forty-Four}. Everybody.
+    pic off
+    music map
+    banjo happy: All right. NOW it's a footy match.
+    farmer/Merv: They can use the woolshed. | Is anybody going to move that BOAT?
+    step c11_plan
+  end
+
+script c11_merv @dish
+  if step < c11_ask
+    farmer/Merv: Use the {c:woolshed}! Mind the gate! Shut it behind you! | The whole COUNTRY'S here, and not one of them's shut the gate.
+  elif flag q_sheep_done
+    farmer/Merv: All five! Home by teatime! | Pluto's had a bath. She's furious.
+  elif flag sh1 and flag sh2 and flag sh3 and flag sh4 and flag sh5
+    farmer/Merv: They're ALL back? Mercury? Venus? Earth? Mars? | And PLUTO?
+    me: She was behind the gnomes.
+    farmer/Merv: They tried to tell me that she wasn't a proper sheep. I said, "You look her in the eye, and you say that."
+    give part JUMBUCK.r
+    give part JUMBUCK.l
+    give money 3000
+    flag q_sheep_done
+  else
+    farmer/Merv: I've had a count. I'm five sheep short. They bolted when the Duck sneezed. | There's {c:Mercury}, {c:Venus}, {c:Earth} and {c:Mars}. And there's {c:Pluto}. | If you see one, give it a nudge. They all know the way home. They just like to be asked.
+    flag q_sheep
+  end
+script sh_1 @dish
+  *: It's a sheep. It's got a tag on its ear. {c:"MERCURY"}. | It's been standing in the creek all this time. It's having a lovely day.
+  ask Nudge it | Leave it
+  if 1
+    *: Mercury sighs, and goes home.
+    flag sh1
+  end
+script sh_2 @paddock
+  *: It's a sheep, behind a searchlight. {c:"VENUS"}. She looks nice from a long way off. Close up, she's horrible.
+  ask Nudge her | Leave her
+  if 1
+    *: Venus tries to bite you. And then she goes home.
+    flag sh2
+  end
+script sh_3 @dish1
+  *: It's a sheep. It's in the gift shop. {c:"EARTH"}. | It's eaten most of the postcards.
+  ask Nudge it | Leave it
+  if 1
+    *: Earth looks at you as if it was your fault. And then it goes home.
+    flag sh3
+  end
+script sh_4 @paddock
+  *: It's a sheep. It's very red, and very dusty. {c:"MARS"}. | There's a small robot on its back, taking its temperature.
+  ask Nudge it | Leave it
+  if 1
+    *: Mars goes home. The robot waves.
+    flag sh4
+  end
+script sh_5 @ridge
+  if flag q_sheep
+    *: There's a sheep behind the gnomes. It's a small one. It's a very, very long way from home. {c:"PLUTO"}.
+    *: There's a second tag on the other ear. {c:"STILL A SHEEP. MERV."}
+    ask Nudge her | Leave her
+    if 1
+      *: Pluto nods. She sets off, all by herself. It'll take her about four days.
+      flag sh5
+    end
+  else
+    *: There's a small sheep behind the gnomes. It doesn't seem to belong to anybody. It's pretending to be a gnome.
+  end
+
+// ---- the plan ----
+script c11_plan @woolshed
+  if step = c11_plan
+    nan: Right! Seven champions, one hill, and a plate of lamingtons. Who's got the biro?
+    farmer/Merv: There's three things between you and that tower. There's the {g:front gate}. There's the {g:creek fence}. And there's the {g:searchlights}. | Somebody's got to do each of them, or you'll never get near the place.
+    nan: Well, {P}? It's your stoush.
+    me: MINE? But you're all...
+    voula: You've beaten every one of us. So you know what we're good for. | You see anybody else here with seven ribbons? Point.
+    *: Everybody's looking at you. They've all gone quiet, even the football team.
+    *: Who's on the {g:front gate}? It needs somebody who knocks hard.
+    ask Big Sione | Shazza, in Doreen | Nan Beryl
+    if 1
+      flag pl_sione
+      sione: I'll knock. | I'll knock ONCE.
+    elif 2
+      flag pl_shaz
+      shazza happy: Is it a big gate? | Not for long.
+    else
+      flag pl_nan
+      nan: I'll ask them nicely. I've got a special voice for it. I used to be a lollipop lady.
+    end
+    *: Who's on the {g:creek fence}? It needs somebody sneaky.
+    ask Kai | The Mole Twins | Voula
+    if 1
+      flag pl_kai
+      kai: There's a creek there now. They've only put the fence on TOP of it. | People always forget about underneath.
+    elif 2
+      flag pl_moles
+      opie: How deep's the fence go?
+      dale: They're NEVER deep enough, Opie. You'd think somebody would learn.
+    else
+      flag pl_voula
+      voula: I'll drive through it.
+      banjo: In the TRAM?
+      voula: It's a fence. It's only a tram stop that nobody's tried hard enough.
+    end
+    *: Who's on the {g:searchlights}? They're thirty metres up.
+    ask Ranger Dot | Boss Corella | Mr Thorne
+    if 1
+      flag pl_dot
+      dot: THIRTY metres? | Oh, GOOD. I thought it was going to be boring.
+    elif 2
+      flag pl_cor
+      corella: A searchlight? Darling. That's only a SPOTLIGHT that hasn't been introduced.
+    else
+      flag pl_thorne
+      thorne: I've looked after a light for forty years. They're no trouble. They only want somebody to talk to.
+    end
+    nan: Lovely. And everybody else makes as much NOISE as they can, from every other direction. | Has everyone been to the toilet?
+    mac: What about us?
+    nan: You lot go up the middle, pet. You always do.
+    P: {P}? I've never been in a plan before. I've only ever been in a PANIC. | {g:First Number Forty-Five}. It's got lamingtons.
+    step c11_hill
+  elif step = c11_hill
+    nan: Off you go, then! We'll be right there! Listen for the NOISE!
+  elif step < c12_end
+    *: It's a map of the hill, drawn on the back of a fish and chip wrapper. Somebody's put a lamington where the tower is.
+  else
+    *: It's still got the map on it. Somebody's had it framed.
+  end
+
+// ---- up the middle ----
+script c11_field @paddock
+  if step = c11_hill and !flag hill_in
+    flag hill_in
+    if flag pl_sione
+      show A
+      *: Sione knocks.
+      sfx boom
+      shake 30
+      *: There isn't a gate any more.
+      sione: Nobody home.
+    elif flag pl_shaz
+      show B
+      sfx horn
+      sfx boom
+      shake 40
+      *: Doreen's had a word with the front gate.
+      shazza happy: It was OPEN! | Well. It's open NOW.
+    else
+      show C
+      nan: Excuse me, young man.
+      guard: Um. Yes, ma'am?
+      nan: Hold this thermos.
+      *: He's holding the thermos. He's holding the gate as well. He isn't sure how it happened.
+      nan: Good boy. Stand up straight.
+    end
+    sfx crowd
+    *: And all around the hill, everybody you've ever met starts making as much noise as they can. It's mostly saucepans.
+  elif step = c11_hill
+    if flag pl_sione
+      show A
+    elif flag pl_shaz
+      show B
+    else
+      show C
+    end
+  end
+  if step = c11_hill and flag hill_2
+    if flag pl_kai
+      show G
+    elif flag pl_moles
+      show H
+    else
+      show J
+    end
+  end
+
+script c11_f1 @paddock
+  if !flag beat_hill1
+    guard/Riot Squad: HALT! This is a RESTRICTED PADDOCK!
+    P: How do you restrict a paddock?
+    guard/Riot Squad: With... with a SIGN! | We did have a sign! That sheep ATE it!
+    battle c11_f1
+    flag beat_hill1
+    hide 1
+    flag hill_2
+    if flag pl_kai
+      show G
+      *: There's a splash, down at the creek. And then the whole creek fence lies down, quite gently, as if it was tired.
+      kai: Nobody EVER looks underneath.
+    elif flag pl_moles
+      show H
+      *: There's a small cough from under the ground. And then the whole creek fence just isn't there.
+      opie: It wasn't deep enough, Dale!
+      dale: I TOLD you, Opie!
+    else
+      show J
+      sfx trambell
+      sfx boom
+      shake 30
+      *: The number nineteen tram goes through the creek fence. It's eight hundred kilometres from the nearest tram line.
+      voula: NEXT STOP, DISH HILL! Hold ON, please!
+    end
+  end
+
+script c11_f2 @paddock
+  if !flag beat_hill2
+    guard/Dog Squad: Release the DINGOES!
+    howla/Dingo: *Do we HAVE to?*
+    guard/Dog Squad: You're TRAINED for this!
+    howla/Dingo: *We were trained for FETCH.*
+    battle c11_f2
+    flag beat_hill2
+    hide 2
+    howla/Dingo: *Was that it? Can we go and look at the sheep now?* | *Only LOOK. I've never met one.*
+    if flag pl_dot
+      *: And then, one after another, the searchlights go out.
+      dot: *(from somewhere very high up)* That's the last of them! | I might stay up here for a bit! There's a NEST!
+    elif flag pl_cor
+      *: Every searchlight on the hill swings round at once, and they all land on the same spot.
+      corella happy: *Good EVENING, Dish Hill! I'd like to start with something from season TWO!* | *Chickens! The CHOREOGRAPHY!*
+      *: Forty guards have stopped to watch. Some of them are crying.
+    else
+      *: The searchlights all turn round. They do it very slowly, like a lighthouse does. And then they point at the sky, and they stay there.
+      thorne: There you are. They only wanted something worth looking at.
+    end
+  end
+
+script c11_f3 @paddock
+  if !flag beat_hill3
+    guard/Foreman Grubb: Oh, no. | No, no, NO. Not YOU. I only got out of hospital on TUESDAY! I've just had my clipboard FIXED!
+    me: Hello, Mr Grubb.
+    guard/Foreman Grubb: First it was the trees. Then it was the mill. I asked for a nice quiet posting. I asked for somewhere with SHEEP!
+    P: Why don't you just stop?
+    guard/Foreman Grubb: Stop WHAT?
+    P: This. All of it. You don't look as if you like it.
+    guard/Foreman Grubb: ...You can't just STOP. Who stops? What would I do on a MONDAY?
+    battle c11_f3
+    *: Foreman Grubb sits down on a hay bale. He takes his hard hat off. He's got quite a nice head.
+    guard/Foreman Grubb: I did a pottery class, once. | I was quite good.
+    biscuit: You could make pots! On a MONDAY!
+    guard/Foreman Grubb: I could make pots on a Monday. | ...I'm going to go and sit with that sheep.
+    hide 3
+    flag beat_hill3
+  end
+
+script c11_duck @paddock
+  if step = c11_hill
+    *: There's something sitting in front of the tower door. | You thought that it was a water tank.
+    sfx rumble
+    shake 30
+    doomduck/The Duck: QUACK.
+    *: It isn't very loud. It's only that you can feel it in your teeth.
+    mac: That's a thunder bird. That's an OLD one. They've been extinct for... | They WERE extinct.
+    priya: She must've dug it up at the mine! And it wouldn't do what it was told, so she's used it as a DOOR!
+    banjo: It's a DUCK.
+    P: It's a very small word, isn't it? For how much of it there is.
+    doomduck/The Duck: QUACK.
+    battle c11_duck
+    *: She sits down with a thump. But she doesn't move away from the door.
+    kettlec: Well, no wonder, the poor thing. Look at her. She isn't guarding the DOOR. | What do you need, love?
+    wait 40
+    doomduck/The Duck: *...EGG.*
+    kettlec: They've got your egg?
+    doomduck/The Duck: *UP.*
+    *: Everybody looks up, at the tower.
+    wait 20
+    banjo angry: They took her EGG? | Right. That's IT. I was only cross before.
+    me: We'll get it. We'll bring it down to you. I promise.
+    *: The Duck looks at you for a long time, out of one eye. And then she shuffles over. | It's only about three metres. It takes her a while.
+    fade out 16
+    step c11_tower
+    warp paddock/X up
+  end
+
+script c11_duckchat @paddock
+  if step < c11_blanks
+    doomduck/The Duck: *UP.*
+    me: We're going. We're going UP.
+  elif step = c11_blanks
+    fade out 10
+    *: You put the egg down in front of her. It's still got the Collector's hat on.
+    wait 40
+    *: She looks at the egg. She looks at the hat. She turns it round, so that the badge is at the back.
+    doomduck/The Duck: *TA.*
+    wait 20
+    *: And then she lies down, and puts one wing over it. And you find out what a purr sounds like, when it comes out of a thing that's the size of a shed.
+    P: {g:First Number Fifty-Two}. I don't know what to call it. I'm only going to write down "the Duck".
+    give part DOOMDUCK.g
+    sfx static
+    banjo: *(crackle) {P}? You'd better get down here. Your mum's brought somebody. He's hiding behind the UTE.*
+    step c11_mates
+    fade in 10
+  elif step < c12_end
+    *: She's asleep. So's the egg.
+  else
+    call pg_duck
+  end
+
+// ---- the tower: Merv's notes ----
+script d1_moon
+  *: It's a poster. {c:"TALKING TO THE STARS? POINT HER UP. TALKING TO EVERYBODY? BOUNCE IT OFF THE MOON."} | {c:"THE COUNTRY'S TOO BENDY. THE MOON CAN SEE THE LOT."}
+script d1_rise
+  *: It's a clock, with a moon on it. {c:"MOONRISE TONIGHT: TEATIME. LOOK EAST. BRING A JUMPER."}
+script d1_low
+  *: It's a model of the moon, on a coat hanger. {c:"AT MIDNIGHT, SHE'S STRAIGHT UP. AT TEATIME, SHE'S LOW DOWN, HAVING A LOOK OVER THE FENCE."}
+script d1_loud
+  *: It's a bit of cardboard, with a lot of underlining. {c:"DON'T SHOUT AT THE MOON. SHE'S ONLY OVER THERE. DON'T WHISPER, EITHER. IT MAKES HER NERVOUS. JUST TALK TO HER. MERV."}
+
+script c11_coll @dish2
+  if step = c11_tower
+    guard/Collector: Oh, come OFF it! YOU again?
+    guard/Keith: Hello, {P}!
+    guard/Collector: Don't say HELLO to them, Keith!
+    guard/Keith: They've been all over the COUNTRY, boss. They've been up a MOUNTAIN. We've only been in the truck.
+    guard/Collector: We're the LAST LINE, Keith. There's nobody after us. Do you know what that means?
+    guard/Keith: We get to go home after?
+    battle c11_coll
+    *: There's some smoke, and it clears. They're both still standing there. They don't look as if they know what comes next.
+    guard/Keith: Boss? I don't think that I like collecting things.
+    guard/Collector: It's a JOB, Keith.
+    guard/Keith: I collected an EGG, boss. And she CRIED. | I didn't know that ducks could.
+    wait 50
+    guard/Collector: ...I wanted to be a florist.
+    guard/Keith happy: You'd be GOOD at that! You did those ones for my mum!
+    *: The Collector takes his Halcyon hat off. He looks at it for a bit. And then he puts it on the egg, to keep it warm.
+    me: So can we use the dish?
+    guard/Keith happy: You can use my CHAIR! It goes UP and DOWN!
+    sfx get
+    *: You've got {c:the egg}. It's very heavy, and it's got a hat on.
+    hide 1
+    priya: Right. I've got the radio. I've got the biggest dish in the country. Now I've just got to point it at the... | Um. What DO you point it at?
+    banjo: Merv's left notes. He's left them all over the place. There's one on the FRIDGE.
+    step c11_aim
+  end
+
+script c11_aim @dish2
+  if step = c11_aim
+    *: It's Merv's desk. There are three big brass knobs on it. {c:"WHICH WAY." "HOW HIGH." "HOW LOUD."}
+    :again
+    if flag aim1 and flag aim2 and flag aim3
+      goto ready
+    end
+    ask Which way | How high | How loud | (Read the notes again)
+    if 1
+      if flag aim1
+        *: It's pointing {g:east}. You've put a bit of sticky tape on it.
+        goto again
+      end
+      ask North | East | South | West
+      if 1
+        sfx static
+        *: {c:"...and that'll be tea. Ironbark, four for two hundred and six..."} | You've got the cricket.
+        banjo: Leave it on for a SEC.
+      elif 2
+        sfx rumble
+        shake 20
+        *: The whole room turns round. It does it very slowly. | And there's the moon, sitting on the edge of the paddock, looking pleased with itself.
+        flag aim1
+      elif 3
+        sfx static
+        *: {c:"HELLO? Is that MARNIE? You owe me a FISH!"} | You've got a penguin colony.
+        marnie: Hang up. HANG UP.
+      else
+        sfx static
+        *: {c:"Western Cabs. Where to, love?"} | You hang up. She sounded nice, though.
+      end
+      goto again
+    elif 2
+      if flag aim2
+        *: It's {g:low down}. It's having a look over the fence.
+        goto again
+      end
+      ask Straight up | Halfway | Low down
+      if 1
+        sfx static
+        *: You've got space. It's mostly sort of... {c:"shhhhhh."}
+      elif 2
+        sfx static
+        *: You've got a satellite. It's doing the weather, for somebody else.
+      else
+        sfx rumble
+        *: The floor tips, just a bit. A biro rolls off the desk.
+        flag aim2
+      end
+      goto again
+    elif 3
+      if flag aim3
+        *: It's set to {g:"talk"}.
+        goto again
+      end
+      ask Whisper | Talk | Shout
+      if 1
+        *: You can't hear a thing. A moth looks at you.
+      elif 2
+        *: There's a nice, warm sort of a hum.
+        flag aim3
+      else
+        sfx alert
+        shake 20
+        *: A long way up, a satellite takes its hat off.
+      end
+      goto again
+    else
+      stop
+    end
+    :ready
+    sfx heal
+    *: All the little lights go green. Somewhere over your head, something the size of a football field says {c:"clunk"}.
+    priya happy: It's on the MOON! We're pointing at the actual MOON!
+    P: What are you going to say to it?
+    me: I don't know. I thought that somebody else was going to do it.
+    *: Everybody's looking at you again. They've got to stop doing that.
+    step c11_ask
+  elif step < c12_end
+    *: It's still pointing at the moon. There's a burnt smell, and a biro.
+  else
+    *: It's Merv's desk. He's pointed it back at the cricket.
+  end
+
+// ---- asking ----
+script c11_ask @dish_top
+  if step = c11_ask
+    fade out 10
+    show 1
+    show 2
+    show 3
+    show 4
+    show 5
+    fade in 10
+    *: It's like standing in a very big, very clean bowl. Somebody's drawn a cricket pitch on it, in chalk.
+    *: You can see everything from up here. You can see the creek, all the way back to the snow. And the moon's just coming up over the edge, as big as a house.
+    pruitt: Um. I've brought the {c:ingots}. Crumbs had them under the pies. So they're a bit gravy.
+    me: Mr Pruitt! Can you un-melt an ingot?
+    pruitt: I've, um. I've been thinking about that. I've written it all down. | It isn't metal, you see. It only THINKS that it's metal. It's what you get, when you take a whole town's worth of Tuesday afternoons, and you squash them until they stop talking.
+    pruitt: So I don't think that you melt it. | I think that you remind it.
+    *: He puts them down, right in the middle, where everything that the dish can hear comes together. He lines them up. There are eleven.
+    priya: Here's the microphone. It's got a long lead. It's the longest lead in the Southern Hemisphere. | When that light goes green, you're talking to EVERYBODY.
+    me: What do I SAY?
+    mac: Don't tell them what to do. That's what SHE'D do.
+    sterling: I'd have made a speech. I'd have had slides.
+    kettlec: Just say hello, dear.
+    P: I'll hold on to you, and you hold on to the microphone.
+    fade out 16
+    music hum
+    light day
+    pic dish
+    *: The light goes green.
+    wait 40
+    me: Um. | G'day.
+    me: This is {P} Marlow, from the Bay. I'm standing in a dish. | Some of you know me. I've probably lost to your nan.
+    me: There's a song. You've had it in your head your whole life. Only, nobody's ever heard the end of it. | So this is how it goes.
+    *: And Encore sings it. All of it. It goes up out of the dish, and it bounces off the moon, and it comes down on every single roof in Ironbark.
+    wait 60
+    *: In {c:Pelican Point}, a moth on a lighthouse turns her head. Under the {c:Reef}, a great white shark stops, and listens. In a garage in {c:the Bay}, a light comes on.
+    me: It's a question, you see. It goes, {g:"What was it like?"}
+    me: It's the sea that's asking. The old one, in the middle. It's been asking for a hundred million years, and I don't think that anyone's ever told it.
+    P: Hello. It's me. I'm {C}. I'm a Cobber. | I've been in a tin, and I've been in a jar, and for a bit, I wasn't anywhere. So I know what it's like when nobody asks you.
+    P: It only wants {g:one thing}. One real thing, that happened to you. But if you give it away, then it's gone. You won't have it any more. | So you DON'T HAVE TO. That's the main bit. If you want to keep it, then you KEEP it.
+    biscuit: You can think about it! You don't have to sign for it now!
+    me: We'll be out at the {c:Inland Sea}, tomorrow night. There's an old jetty. | If you want to come, then come. If you don't, that's all right. We'll tell you how it went.
+    kettlec: Tell them to bring a plate, dear.
+    me: Oh. Yeah. | {g:Bring a plate.}
+    wait 60
+    *: It goes very quiet. You can nearly hear the moon.
+    banjo: Did anybody HEAR us?
+    wait 70
+    *: Nobody says anything. | And then the first ingot goes {c:"ding"}.
+    sfx chime1
+    *: It's gone soft at the corners. It's got a light in it. There's a screen door, banging. There's somebody calling somebody in for their tea.
+    sfx chime2
+    wait 20
+    *: And then the next one goes. And the one after that.
+    sfx chime3
+    wait 20
+    sfx chime4
+    *: They aren't ingots any more. They're only light. It goes up out of the bowl, and it has a look round. And then it sorts itself out, and it heads off home, in eleven different directions.
+    sfx static
+    fisher/Radio: *(crackle) This is Pelican Point! Glenda's just remembered her BIRTHDAY! It's TODAY! Has anybody got a CAKE?*
+    sfx static
+    noahc: *Reef here. I had a friend, when I was small. He was a crab.* | *I can remember his NAME.*
+    sfx static
+    swoop/Doris: *...Is this on? It's Doris. Tell that postie that it's NUMBER FOUR that's got the nasty dog. I knew there was something.*
+    biscuit sad: It's number four! It was ALWAYS number four!
+    light dusk
+    pic off
+    music map
+    *: Mr Pruitt's sitting down. He's got his notebook open. He hasn't written anything in it.
+    pruitt happy: It WORKED. I'd like it written down that it... | No. I'll remember it.
+    P shock: {P}! Look DOWN!
+    *: You look over the edge.
+    *: The Blanks are in the yard. There are hundreds of them, in rows. They've been there the whole time. And every single one of them's looking up.
+    wait 50
+    stillform/A Blank: *...La.*
+    P: That's flat.
+    stillform/A Blank: *La.*
+    *: And then there's another one. And then there's a whole row. They don't know the words. There aren't any words. They've all got it a little bit wrong, in four hundred different ways.
+    *: And all the way across the hill, one after another, the lights come on.
+    P happy: They're ALL flat! | It's BEAUTIFUL!
+    biscuit: It's the list! {C}! It's the OTHER list! | "Get them out of the jars."
+    P: Cross it off, Biscuit. You do it. You've got the pencil.
+    wait 60
+    sfx static
+    music deep
+    voss: *That was lovely.*
+    me shock: VOSS!
+    voss: *I was going to call them, you know. But it's a funny thing. If you pull at them, then half of them dig their heels in. I'd only ever have got the ones who do as they're told.* | *And you've just ASKED them. You said please. You told them to bring a PLATE.*
+    voss: *Every Cobber in Ironbark, all in one place, with their hearts wide open. Tomorrow night. Standing right on top of my {r:Engine}.* | *I really couldn't have put it better myself.*
+    sterling angry: Voss! You're FIRED!
+    voss: *Oh, I resigned, sir. There was a memo.*
+    sfx powerdown
+    shake 30
+    *: There's a bang, and a nasty smell. All the little lights go out.
+    priya shock: She's blown the TRANSMITTER! I can't call them back! I can't tell them NOT to come!
+    wait 60
+    P sad: {P}? Did we do a bad thing?
+    wait 40
+    me: No. | We did a good thing. She's going to do a bad thing WITH it. It isn't the same.
+    mac: Then we'd better get there first.
+    me: Tomorrow. | Somebody's still waiting for an egg.
+    hide 1
+    hide 2
+    hide 3
+    hide 4
+    hide 5
+    step c11_blanks
+  elif step >= c12_end
+    *: There's a cricket pitch, in chalk. There's a duckling asleep at silly mid-on.
+  end
+
+// ---- the night before ----
+script c11_mates @dish
+  if step = c11_mates
+    *: There's somebody crouching down, behind the ute. You can see his hat.
+    me: Pop?
+    pop: Shh! Is she still there?
+    *: You look. Dr Wren's sitting by the fire, with a cup of tea.
+    me: She's right there, Pop.
+    pop: What's her face doing?
+    me: It's just sort of a FACE.
+    pop: I can't do it, sprout. I said sorry in a letter, and it took me thirty years to buy the STAMP.
+    wren: I can SEE you, Alby. You're standing behind a WINDOW.
+    wait 40
+    pop: ...G'day, Wren.
+    wren: G'day, Alby. | Your ears are red.
+    wait 50
+    *: Nobody seems to know what comes next. They've had thirty years to think of something.
+    *: And then there's somebody else there, at the edge of the light. He's got a tea towel over his shoulder.
+    sterling: Alby.
+    pop: Sterl.
+    wait 70
+    pop: I told you that I'd dropped it.
+    sterling: I know.
+    pop: I never dropped it.
+    sterling: I KNOW, mate. | I built a machine the size of a town, because I couldn't come to your house and say so.
+    wait 50
+    wren: And I went and sat up a tree. So that's all three of us who are idiots. Can we please sit DOWN? I'm seventy-one.
+    pop: Hang on. I've, um. | I brought you something. It's on the ute.
+    *: He pulls off the tarp.
+    fade out 16
+    light day
+    music sad
+    pic sorry
+    *: It's a boat.
+    *: It's a little wooden dinghy. Every board on it's been sanded until it shines. You know that smell. It's varnish. You always thought that it was just what Pop smelled like.
+    pop: I sank the other one. So I thought that I'd better make you a new one. | I've been at it for twenty-nine years. I kept getting the front wrong.
+    wren: Alby. | This is a DESERT.
+    pop: I know that. | I never said that it was a GOOD present.
+    *: There's a name on the side of it, in gold paint.
+    wait 60
+    *: Dr Wren doesn't say anything. She climbs in, and she sits down. And after a while, she moves over.
+    wait 60
+    *: And that's where they stay. Three old people, in a boat, in the middle of a desert, in the dark. Somebody says something about a gnome. And then there's a noise that you've never heard before, in your whole life. | It's your Pop. He's giggling.
+    kettlec: They were like that all the TIME, dear. It was murder, getting them to bed.
+    wait 20
+    me: Pop? There's one more thing. Gran, at the Ridge, says to tell you that it's BEDTIME.
+    pop shock: ...She's still got the BOARD up?
+    *: You give him his tag. He looks at it for a long while.
+    pop: Thirty years. She'll KILL me. | I'll run it back to her. First thing. After.
+    light night
+    step c11_sleep
+    warp dish/T down
+  end
+
+script c11_boat3 @dish
+  if step < c12_start
+    pop: We're only having a sit, sprout. Wren's telling Sterl how he nearly blew up the cook tent.
+    wren: NEARLY?
+    sterling: I've got the plates to finish. I said that I'd do the backs.
+  end
+
+script cn_banjo @dish
+  banjo: I rang Mum and Dad. They're shutting the shop. | They've NEVER shut the shop. They didn't shut it when there was that SHARK.
+  me: Are they all right?
+  banjo: They're coming here. They're bringing the FRYER.
+  gulpc: *I have gone quite light-headed.*
+  banjo: {P}? If it goes bad, tomorrow. | It's been the best year of my life. That's all. Don't make a thing of it.
+  if !flag cn_ban
+    flag cn_ban
+    give scrap 40
+    *: He gives you forty bits of scrap, so that neither of you has to say anything else.
+  end
+script cn_priya @dish
+  priya: I've spent my whole life listening to other people's radios. | That's the first time that anybody's ever listened to MINE.
+  encorec: *{g:"That's the first time that anybody's ever listened to mine."}*
+  priya: ...Yeah. Keep that one, Encore.
+script cn_mac @dish
+  mac: He's washing up. There are two hundred plates. | He's doing the BACKS, {P}. I've never seen him do the backs of anything.
+  stripec: *Three words, today.*
+  P: Ooh! What are they?
+  stripec: *"We are home".* | *I know that we are not. I am practising.*
+script cn_kettle @dish
+  kettlec: I've only got the four cups. So everybody's got to take turns. It's lovely. They have to TALK to each other. | You look tired, pet. Have you said goodnight to your mother? She's in the woolshed, doing the sandwiches.
+script cn_marnie @dish
+  marnie: I've been asked to do the beach, tomorrow. At the Inland Sea. | It hasn't got any water in it. It'll be the safest beach I've ever worked. | I've brought the flags anyway.
+script cn_biscuit @woolshed
+  biscuit: They've all written BACK! | Listen. "Dear Dish Hill. Yes please. Is there parking?" "Dear Dish Hill. I am a toaster. Can I still come?" "Dear Dish Hill. Do we need to bring our own chair?" | I've got to answer them ALL! It's the best night of my LIFE!
+script cn_mum @woolshed
+  mum: There you are. | Stand up straight. Let me look at you.
+  *: She looks at you for quite a long time.
+  mum: You got taller. | I said that you could go, and I said that you had to ring. I never said anything about getting TALLER.
+  me: Sorry, Mum.
+  mum: And you. {C}. | You frightened the life out of me. Don't you ever do that again. Come here.
+  P: I've never been hugged by a mum before. | It's like being a parcel. But on PURPOSE.
+  if !flag cn_mum
+    flag cn_mum
+    give money 2500
+    mum: That's for a vegetable.
+  end
+
+script c11_sleep @dish
+  if step = c11_sleep
+    *: It's a swag. Somebody's put a hot water bottle in it. | If you lie down now, then the next thing'll be {g:tomorrow}.
+    ask Lie down | Not just yet
+    if 1
+      fade out 24
+      music hum
+      light day
+      pic stars
+      *: There's a lot of sky, out here. There isn't anything in the way of it.
+      P: {P}? Are you asleep?
+      me: Yes.
+      P: When I did the stars, I put them all down as one. Number Fourteen. So I wouldn't run out of list. | I think that I did them wrong. I think I should've put them down one at a time.
+      me: There's about a billion of them.
+      P: I know.
+      wait 50
+      me: ...That one. That can be Number Fifty-Three.
+      P: The bright one?
+      me: No. The one next to it. Nobody ever does the one next to it.
+      wait 40
+      P: Fifty-Four. Fifty-Five. That one's wobbly. Fifty-Six.
+      wait 60
+      *: You get as far as Number Eighty-Nine. And then you don't remember any more.
+      fade out 30
+      sfx heal
+      wait 60
+      step c12_start
+      chapter 12
+      warp lake/S
+    end
+  end
+
+// ---- around the camp ----
+script cd_mum @dish
+  mum happy: There's my {P}! Have you eaten? Don't tell me. I can see that you haven't. | I drove all night. The ute's making a new noise. I quite like it.
+script cd_pete @dish
+  if flag pete3
+    kid/Little Pete: I'm guarding the GONDOLA. Nobody's told me to. That's what makes it GUARDING.
+  else
+    kid/Little Pete: I came on the TRUCK! I'm SEVEN AND THREE QUARTERS! | This is {c:Killer Bum ONE MILLION}!
+    P: You've got a new sticker.
+    kid/Little Pete: It's the same one. I've been SAVING it. | You have it. It's for the hill. It's LUCKY.
+    *: He sticks it on {C}'s foot, next to the other one. It's still a little bit sticky.
+    give scrap 60
+    flag pete3
+  end
+script cd_emus @dish
+  major/Second Battalion: *SECOND BATTALION! READY TO BE UNHELPFUL IN A STRAIGHT LINE, SIR!*
+script cd_cor @dish
+  corella: I've looked at the location, chicken. I've looked at the LIGHT. | It's a season finale. I can always tell.
+script cd_squawk @dish
+  squawk: I parked it. It's a BOAT, and I've PARKED it. In a PADDOCK. | I was a bank robber. I had a REPUTATION.
+script cd_crumbs @dish
+  crumbs: I'm knitting a scarf for the Duck. | I've used up all the wool there is, and I've done one end.
+script cd_moles @dish
+  opie: This is a good beach, too.
+  dale: There's a lot of beaches, once you start looking.
+
+script dishshop
+  shazza: Doreen's back doors are open! It's all fallen off the back of a truck! It's MY truck, so that's ALLOWED!
+  shop dish
+shop dish "Doreen's Back Doors" : COILA.r COILA.l COILA.g THYLEO.h THYLEO.r THYLEO.l THYLEO.g NOAH.h NOAH.l EIGHTBALL.r EIGHTBALL.l STINGA.l GLIDA.l SNAPPA.h DIPPA.g GALAHAD.h
+
+// ---- side quest: the urn ----
+script sq_urn @woolshed
+  if flag q_urn_done
+    steelie/Tea Steward: Two hundred cups, and there's still some left! | That's the ENGINE room of the labour movement, that is.
+  elif flag q_urn_got
+    *: You put the urn down. The ground shakes a bit.
+    steelie/Tea Steward happy: You CARRIED it? By YOURSELF? On the COACH?
+    me: It had its own seat.
+    steelie/Tea Steward: The Union thanks you. Here. It's the biscuit fund.
+    give money 4000
+    give part REDDA.r
+    flag q_urn_done
+  else
+    steelie/Tea Steward: We brought the spanners. We brought the banner. We've got two hundred people to feed, and we've gone and left the {c:URN} behind! | It's back in the {c:union hall}, in {c:Cinder Creek}. You can't have a siege without an urn. It's only a picnic with SHOUTING.
+    flag q_urn
+  end
+script sq_urn2 @union
+  if flag q_urn and !flag q_urn_got
+    *: It's the urn. It holds two hundred cups. It's as big as you are. It says {c:"PROPERTY OF THE WORKERS"} on it, and under that, somebody's written {c:"AND THEY WANT IT BACK"}.
+    ask Pick it up | Leave it
+    if 1
+      sfx clank
+      *: You've got {c:the urn}. You have to walk a bit sideways.
+      flag q_urn_got
+    end
+  elif flag q_urn_got
+    *: There's a big round clean patch, where the urn was.
+  else
+    *: It's a tea urn. It holds two hundred cups. It's been on since 1974.
+  end
+
+team c11_f1 "Riot Squad" cast=guard bg=outback lv=35 ai=3 money=1400 music=halcyon tune=4 : WARDEN@guard, SENTRY@guard, SENTRY@guard
+  hail "have lost their sign."
+  lose "Fall BACK! Mind the sheep!"
+team c11_f2 "Dog Squad" cast=guard bg=outback lv=35 ai=3 money=1400 music=halcyon tune=4 : HOWLA@guard, HOWLA@guard, HOWLA@guard
+  hail "would rather play fetch."
+  lose "Good boys. You tried."
+team c11_f3 "Foreman Grubb" cast=guard bg=outback lv=36 ai=3 money=1800 music=boss tune=5 : GNASHA@guard, WARDEN@guard, REDDA@guard
+  hail "has had his clipboard fixed!"
+  lose "My CLIPBOARD!"
+team c11_duck "THE DUCK" bg=outback lv=37 ai=3 money=0 music=boss tune=6 : DOOMDUCK@wild^2
+  hail "QUACK."
+team c11_coll "The Collector & Keith" cast=guard bg=tower lv=37 ai=3 money=2400 music=boss tune=6 : SNAPPA@guard, WARDEN@guard, COILA@guard
+  hail "are the last line. Aren't they?"
+  lose "Good game, {P}! I mean... BOO!"
+team c11_r1 "Halcyon Drone Pilot" cast=guard bg=outback lv=35 ai=3 money=900 music=halcyon : SWOOP@guard, GALAHAD@guard, SENTRY@guard
+  lose "I was only trying to film my HOUSE!"
+team c11_r2 "Night Watchman" cast=guard bg=tower lv=36 ai=3 money=950 music=halcyon : WARDEN@guard, NUBBIN@guard
+  lose "I didn't even get to say 'Who goes there?'"
+team c11_r3 "Dish Technician" cast=boffin bg=tower lv=36 ai=3 money=950 music=halcyon : STINGA@guard, EIGHTBALL@guard, SENTRY@guard
+  lose "I only do the DISHES!"
+team c11_r4 "Football Team" cast=punk bg=outback lv=36 ai=3 money=1200 : HOPKINS, GNASHA, MAJOR
+  lose "We've lost every game since March. We LOVE it."
+team w_spitta2 "SPITTA" bg=outback lv=35 ai=3 money=200 : SPITTA, SPITTA^-1
+team w_flock2 "JUMBUCK" bg=outback lv=36 ai=3 money=220 : JUMBUCK, JUMBUCK, JUMBUCK^1
+script sh_dingo @paddock
+  howla/Dingo: *Is that a sheep? Is THAT a sheep?* | *They're so SMALL. They're so FLUFFY. I thought that they'd be more like a fridge.*

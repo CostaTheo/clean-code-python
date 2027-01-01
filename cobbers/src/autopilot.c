@@ -40,9 +40,10 @@ static int plan(int tx, int ty) { // fills path with directions, returns 1 when 
 }
 static u8 tried[128]; static int exi = -1, exn, exm = -1;
 static const u8 *know(void) { static const u8 o[][8] = AP_ORDERS; for (u32 k = 0; k < sizeof o / 8; k++) if (o[k][0] == G.map && o[k][1]) return o[k]; return 0; }
+static int reach_cell(const Ent *e, int *cx, int *cy);
 static int explore(int *tx, int *ty, int *kd) { // no way forward: try levers, signs and people on this map, then leave by some exit
   const Map *m = M; if (exm != G.map) { exm = G.map; exi = -1; for (int i = 0; i < 128; i++) tried[i] = 0; }
-  static int at; const u8 *ok = know(); if (ok) { if (chatted) { chatted = 0; at++; plen = pi = 0; } exi = ok[2 + at % ok[1]]; *tx = m->ents[exi].x; *ty = m->ents[exi].y; *kd = 1; exn = 0; return 1; } // somebody told us the answer
+  static int at, am = -1; if (am != G.map) { am = G.map; at = 0; chatted = 0; } const u8 *ok = know(); if (ok) { if (chatted) { chatted = 0; at++; plen = pi = 0; } nav_flood(); for (int i = 0, cx, cy; i < 20; i++) { exi = ok[2 + at % ok[1]]; if (reach_cell(m->ents + exi, &cx, &cy)) break; at += 1 + (int)(arnd() % 3); /* behind a shut gate: try another lever */ } *tx = m->ents[exi].x; *ty = m->ents[exi].y; *kd = 1; exn = 0; return 1; } // somebody told us the answer
   if (exi >= 0 && (exn > 400 || !cond_ok(m->ents[exi].cond))) { tried[exi]++; exi = -1; }
   if (exi < 0) { nav_flood(); int best = 999, n = 0; for (int i = 0; i < m->ne; i++) { const Ent *e = m->ents + i; int w = e->type == E_WARP || e->type == E_TRIG; if (!(w || e->type == E_SIGN || e->type == E_NPC || e->type == E_ITEM) || !cond_ok(e->cond) || (!w && e->type != E_ITEM && e->script == 0xFFFFFF)) continue; int x = e->x, y = e->y; Actor *a = e->type == E_NPC ? actor_of(i) : 0; if (e->type == E_NPC && !a) continue; if (a) { x = a->cx; y = a->cy; }
       int ok = navmap[y * 64 + x] != 0; for (int d = 0; d < 4 && !ok; d++) { static const s8 dx[4] = {0, 0, 1, -1}, dy[4] = {1, -1, 0, 0}; int nx = x + dx[d], ny = y + dy[d]; if (nx >= 0 && ny >= 0 && nx < 64 && ny < 64) ok = navmap[ny * 64 + nx] != 0; } if (!ok) continue;
@@ -87,7 +88,7 @@ u16 autopilot(void) {
   switch (ap_ui) {
   case UI_TITLE: G.o_text = 2; return blink(t > 30 ? K_A : 0);
   case UI_TALK: G.o_text = 2; G.o_speed = 2; G.o_flash = 1; return blink(K_A);
-  case UI_ASK: if (last_ui != UI_ASK) { last_ui = UI_ASK; downs = arnd() % 4 ? 0 : 1 + (int)(arnd() % 3); } if (!(t & 1)) return 0; if (downs) { downs--; return K_DOWN; } last_ui = 0; return K_A; // mostly the first answer, now and then another
+  case UI_ASK: if (last_ui != UI_ASK) { last_ui = UI_ASK; downs = arnd() % 3 ? 0 : 1 + (int)(arnd() % 2); } if (!(t & 1)) return 0; if (downs) { downs--; return K_DOWN; } last_ui = 0; return K_A; // mostly the first answer, now and then another
   case UI_BATTLE: return blink(K_A);
   case UI_LOST: if (last_ui != UI_LOST) { last_ui = UI_LOST; ap_report[8]++; downs = arnd() % 5 ? 0 : 1 + (int)(arnd() % 3); } if (!(t & 1)) return 0; if (downs) { downs--; return K_DOWN; } last_ui = 0; return K_A;
   case UI_MENU: return blink(K_B);

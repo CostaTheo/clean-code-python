@@ -1,0 +1,295 @@
+map dish "Dish Hill" theme=outback music=outback been=dish enter=c11_arrive
+ttttttttttttttttttttttNNNNNttttttttttttttttttttttt
+ttttttt...t.tt.ttt.ttt:::::tt..t...tt..tttt.tt.ttt
+ttttt.t...t.tt.t.t...t:::::tt......t.....t..t..ttt
+t.....................:::::....................ttt
+ttt...................:::::.....................tt
+ttt...................:::::...a..................t
+t....o............a...:::::......................t
+tt....................:::::.............3.3.3...tt
+ttt...................:::::.....................tt
+ttt...................:::::.....5.......3.3.3..ttt
+tt....................:::::.....................tt
+t.....................:::::......U..1..........ttt
+tt.......W............:::::....................ttt
+t........::::::::::::::::::....................ttt
+t........::::::::::::::::::.....................tt
+tt....................:::::....................ttt
+tt....................:::::...Q..C....R........ttt
+tt...O................:::::.....................tt
+tt...............F....:::::::::::Z:::::::::::::::X
+t..............c...c..:::::::::::::::::::::::::::X
+ttt.....B.J..D...f....:::::::::::::::::::::::::::X
+t..............s.....E:::::::::::::::::::::::::::X
+t...........e....T.Y..:::::......................t
+tt....................:::::...........K........ttt
+t............f......H.:::::..2...................t
+t..........s...c............................g..ttt
+ttt..................f.........................ttt
+t...........I......c...s.....V.....4............tt
+tt.....M.8.9.....................S...6......P....t
+t...............................................tt
+~~~~~~~~~~~~A~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~G~~~~~~~~~~~~~~~~~~
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+ttt.......................................a.....tt
+ttt..t.t....tt....tt.t......t...t.t....t.tt.....tt
+tttttt.tt.tttt..t.tt.t...t..ttt.tttt...tttt.t...tt
+tttttttttttttttttttttttttttttttttttttttttttttttttt
+--
+let f = campfire
+let s = swag
+let c = campchair
+let e = eski
+alt c12_end deadtree>gum earth>grass dry>grass spinifex>wattle tallr>tall crack>flower bloom=9
+N exit paddock/S if c11_hill..
+N block if ..c11_hill : There's a fence, and forty guards. There ought to be a PLAN first. Everybody's in the woolshed.
+X exit lake/W if c12_start..
+X block if ..c12_start : The road goes out to the Inland Sea. There isn't any sea at the end of it. Not yet.
+W door woolshed woolshed/A
+R look roadtrain -> dishshop
+K obj tram
+G obj gondola
+S spot
+T spot
+Z spot
+U obj ute
+V npc farmer down "Merv" if ..c11_blanks -> c11_merv
+V npc farmer down "Merv" if c12_start.. -> c11_merv
+1 npc mum left if ..c11_blanks -> cd_mum
+2 npc kid down "Little Pete" if ..c11_blanks -> cd_pete
+3 npc majorc left "Second Battalion" if ..c11_blanks -> cd_emus
+4 npc corella down if ..c11_blanks -> cd_cor
+6 npc squawk down if ..c11_blanks -> cd_squawk
+M thing umbrella if c11_plan..c12_start
+8 npc opie down if ..c11_blanks -> cd_moles
+9 npc dale down if ..c11_blanks -> cd_moles
+5 npc pop right if =c11_mates -> c11_mates
+D npc wren right if =c11_mates : He's behind the ute, isn't he? | Don't tell him that I know. I want to see how long he lasts.
+E npc banjo left if c11_blanks..c12_start -> cn_banjo
+F npc priya down if c11_blanks..c12_start -> cn_priya
+H npc mac left if c11_blanks..c12_start -> cn_mac
+I npc marnie right if c11_blanks..c12_start -> cn_marnie
+O npc kettlec right if c11_blanks..c12_start -> cn_kettle
+J npc sterling right if c11_blanks..c11_sleep : I've never done the backs before. | There's a lot goes on, on the back of a plate. Nobody ever told me.
+B thing dinghy if c11_sleep..c12_start
+B look if c11_sleep..c12_start -> c11_boat3
+Y look swag -> c11_sleep
+Q sign phone -> phone
+C npc clerk down "Coach driver" -> coach
+A prop sheep if -sh1 ..c12_end -> sh_1
+P item part:GLIDA.l
+
+map woolshed "The Woolshed" theme=wood music=home
+########################
+########################
+########################
+#h.h...............xxx.#
+#....................x.#
+#........1..2..3.......#
+#......................#
+#.....4.t.t.T.t...5....#
+#x.....................#
+#x..K...6.......7.....q#
+#...........L..........#
+#...................8..#
+#...e.............I....#
+#......................#
+############AA##########
+--
+let h = hay
+let x = hay
+let e = eski
+A exit dish/W
+T look table -> c11_plan
+1 npc nan down if ..c12_start : You've got this, sweetheart. I'd say so if you hadn't. I've said it to people before.
+2 npc voula down if ..c12_start : The tram took nine hours. We stopped at every cow. | They were very polite. Two of them had tickets.
+3 npc sione down if ..c12_start : Everybody off the furnace floor's here. Some of them hadn't ever been on a holiday. | I didn't tell them that it wasn't one.
+4 npc kai right if ..c12_start : Noah wanted to come. He's over at the creek. He's trying to FIT.
+5 npc dot left if ..c12_start : I've never been this far from a tree. I keep on looking for the handholds.
+6 npc shazza up if ..c12_start : I've got two trailers, a tram, and sixty people who can't all go to the toilet at once. | It's the best run that Doreen's ever done.
+7 npc thorne left if ..c12_start : Beacon's minding the light. She said, {c:"Go on. I know which bit turns."}
+8 npc steelie left "Tea Steward" -> sq_urn
+K npc crumbs right if ..c11_blanks -> cd_crumbs
+K npc mum right if c11_blanks..c12_start -> cn_mum
+L npc biscuit down if c11_blanks..c12_start -> cn_biscuit
+I item scrap:90
+
+map paddock "The Hill" theme=outback music=halcyon enter=c11_field bg=outback
+tttttttttttttttttttttttttttttttttttttttttttttt~~~~tt
+ttttt#####..............................######~~~~tt
+ttttt#####..............................######~~~~tt
+ttttt#####..............................######~~~~tt
+ttttt#####..............................######~~~~tt
+ttttt#####.L............................######~~~~tt
+ttttt#####..........................a...######~~~~tt
+ttttt#####....a.........................######~~~~tt
+ttttt#####..............................######~~~~tt
+ttttt#####..l.........................l.######~~~~tt
+ttttt#####..............................######~~~~tt
+ttttt#####..............................######~~~~tt
+ttttt#####...............K...........M..######~~~~tt
+ttttt#####..............................######~~~~tt
+ttttt#####..............................######~~~~tt
+ttttt#####............:U::::.VEE........######~~~~tt
+ttttt#####..h.........::::::.........h..######~~~~tt
+ttttt#####............:::X::............######~~~~tt
+ttttt#####............DDDDDD............######~~~~tt
+ttttt#################:::3::##################~~~~tt
+ttttt#################RRRRRR##################~~~~tt
+ttttt.................::::::..................~~~~tt
+ttttt....l...:::::::::::::::....lN........l...~~~~tt
+ttttt........:::::::::::::::..................~~~~tt
+ttttt..Y.....::::::.h.................6.......~~~~tt
+ttttt........::::::..s.......h................~~~~tt
+ttttt........::::::...........................~~~~tt
+ttttt########:::2W:###########################~~~~tt
+ttttt########QQQQQQ###########################~~~~tt
+ttttt........::::::...........................~~~~tt
+ttttt...l....::::::.....l..............a..H...~~~~tt
+ttttt........:::::::::::::::::::::::....JIG...~~~~tt
+ttttt........:::::::::::::::::::::::..........~~~~tt
+ttttt....7...............5....::::::........Z.~~~~tt
+ttttt.........................::::::..........~~~~tt
+ttttt#########################:::1::##########~~~~tt
+ttttt#########################PPPPPP##########~~~~tt
+ttttt.........................::::::..........~~~~tt
+ttttt.....l.......s.........C.::::::....l.....~~~~tt
+ttttt.......................A.::::::..........~~~~tt
+ttttt.........4...........B...::::::..........~~~~tt
+ttttt.........................::::::..hh......~~~~tt
+ttttt...hh............::::::::::::::..........~~~~tt
+ttttt.................::::::::::::::..........~~~~tt
+ttttt.................::::::..................~~~~tt
+ttttt..a..............::::::.............a....~~~~tt
+ttttt.................::::::..................~~~~tt
+ttttt.................SSSSSS..................~~~~tt
+--
+let l = searchlight
+alt c12_end deadtree>gum earth>grass dry>grass spinifex>wattle tallr>tall crack>flower bloom=9 music=road
+S exit dish/N
+K door dish dish1/A
+U thing bigduck if ..c11_tower
+V thing bigduck if c11_tower..
+E look if c11_tower.. -> c11_duckchat
+X spot
+D trig if =c11_hill -> c11_duck
+P trig if =c11_hill -beat_hill1 -> c11_f1
+Q trig if =c11_hill -beat_hill2 -> c11_f2
+R trig if =c11_hill -beat_hill3 -> c11_f3
+1 npc guard down "Riot Squad" if ..c11_blanks -beat_hill1 -> c11_f1
+2 npc guard down "Dog Squad" if ..c11_blanks -beat_hill2 -> c11_f2
+W npc howla down "Dingo" if ..c11_blanks -> sh_dingo
+3 npc guard down "Foreman Grubb" if ..c11_blanks -beat_hill3 -> c11_f3
+A npc sione left hidden
+B npc shazza left hidden
+C npc nan left hidden
+G npc kai left hidden
+H npc opie left hidden
+I npc dale left hidden
+J npc voula left hidden
+4 stoush punk right c11_r4 "Football Team" if ..c12_start : We thought that we'd warm up! We've never warmed up before! || We always lose. It means that everybody's always pleased to see us.
+5 stoush guard right c11_r1 "Halcyon Drone Pilot" if ..c11_blanks : Stay still! I'm trying to get you in the SHOT! || I've been filming my own foot for ten minutes.
+6 stray w_flock2
+7 stray w_spitta2
+N prop sheep if -sh2 ..c12_end -> sh_2
+M prop sheep if -sh4 ..c12_end -> sh_4
+Y item part:DIPPA.h
+Z item scrap:90
+L item part:THYLEO.h
+
+map dish1 "Visitors' Centre" theme=hallin music=halcyon bg=tower
+##########################
+##########################
+##########################
+#...P.h..Q..h...R...f....#
+#....................N...#
+#........................#
+#..h.....^^^^^^^^........#
+#........^^^^^^^^......I.#
+#.n.G....^^^yy^^^.2......#
+#.n......^^^^^^^^........#
+#.n......^^^^^^^^........#
+#.......1^^^^^^^^........#
+#....E...^^^^^^^^......U.#
+#........................#
+#........................#
+#a......................a#
+#############AA###########
+--
+A exit paddock/K
+U door stairs dish2/A
+P look sign -> d1_moon
+Q look sign -> d1_rise
+R look sign -> d1_low
+N look sign -> d1_loud
+G look stall : It's the gift shop. There's one tea towel. It's {c:$4}, and it's got a picture of a tea towel on it.
+E prop sheep if -sh3 ..c12_end -> sh_3
+1 stoush guard right c11_r2 "Night Watchman" if ..c11_blanks : Who goes... oh, you've come straight IN. || They all come straight in. I never get to say it.
+2 stoush boffin left c11_r3 "Dish Technician" if ..c11_blanks : Nobody's allowed upstairs! They're RECALIBRATING! || I don't know what it means, either. I came here for the PLATES.
+I item part:GALAHAD.l
+
+map dish2 "Control Room" theme=tech music=halcyon bg=tower
+##########################
+##########################
+##########################
+#r.r.r...m.....m...r.r.r.#
+#........................#
+#........................#
+#...........J............#
+#....d............d......#
+#....k............k......#
+#..........1..K..........#
+#........................#
+#...........2............#
+#..U..................A..#
+#......Fn................#
+#a......................a#
+##########################
+--
+A door stairs dish1/U
+U door stairs if ..c11_ask : It's the ladder up to the dish. There's no point going up there till it's pointing at something.
+U door stairs dish_top/A if c11_ask..
+J look desk -> c11_aim
+K npc guard down "Keith" if ..c11_aim -> c11_coll
+1 npc guard down "Collector" if ..c11_aim -> c11_coll
+2 prop egg if ..c11_aim : It's an egg. It's as big as a beanbag. It's still warm.
+F look fridge : There's a note on it. {c:"DON'T SHOUT AT THE MOON."} There's another note, under that. {c:"THIS IS MERV'S CHEESE."}
+
+map dish_top "The Middle of the Dish" theme=lab music=road flags=night
+                           
+                           
+         #########         
+       ##.........##       
+      #.....qqq.....#      
+    ##......ppp......##    
+    #.......ppp.......#    
+   #........ppp........#   
+   #........ppp........#   
+  #.........ppp.........#  
+  #........1ppp2........#  
+  #.........pIp.........#  
+  #.......3.ppp.4.......#  
+  #........5ppp.........#  
+  #.........ppp.........#  
+   #........ppp........#   
+   #........ppp........#   
+    #.......qqq...A...#    
+    ##...............##    
+      #.............#      
+       ##.........##       
+         #########         
+                           
+                           
+--
+let p = boards
+let q = metal
+A door stairs dish2/U
+I trig if =c11_ask -> c11_ask
+I trig if c12_end.. -> c11_ask
+1 npc pruitt right hidden
+2 npc priya left hidden
+3 npc mac right hidden
+4 npc sterling left hidden
+5 npc banjo up hidden

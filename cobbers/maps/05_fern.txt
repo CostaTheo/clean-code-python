@@ -220,7 +220,7 @@ bbbb-----bbbb---bbbb--3--bbbb
 bbbbb---bbbbbbbbbbbb-----bbbb
 bbbbb---bbbbbbbbbbbbbb--bbbbb
 bbbbb---bbbbbbbbbbbbbb--bbbbb
-bbb-------bbbbbbbbbb------bbb
+bbb----D--bbbbbbbbbb------bbb
 GG----Y-------1-----------bbb
 GG--------bbbbbbbbbb------bbb
 bbb-------bbbbbbbbbbbb--bbbbb
@@ -235,6 +235,7 @@ W door treehouse wren/A
 G exit giant/E if c5_raid..
 G look : A rope ladder goes down and down into the green.
 C look rock -> db_claw
+D npc dropbear down "???" if rain.. +q_drop_done -> pg_bear
 Y item part:SPURLOK.r
 1 stoush sione left c5_r5 "Rope Access Ross" : Don't look down. Whatever you do. I've looked down, and now I live here. || I looked up. It's the same, but backwards.
 3 stoush lady left c5_r2 "Birdwatcher Bruce" : Shh. Forty-one species before breakfast. Forty-two, if you count that flying thing with a propeller. || Forty-three.

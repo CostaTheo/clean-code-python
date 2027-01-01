@@ -78,8 +78,50 @@ stop "Royal Showgrounds" royal/Z been_royal
 stop "The Last Tap" tap/Z been_tap
 stop "Glimmer Ridge" ridge/Z been_ridge
 stop "Snowgum Village" snow/Z been_snow
+stop "Dish Hill" dish/Z been_dish
+stop "Any Day Now" lake/Z been_sea
+absent nan voula kai dot sione shazza thorne pop wren opie dale c11_start..c12_end dish woolshed paddock dish_top lake eng1 eng2 eng3 core
 
 // ---------- credits ----------
 credits
-  "COBBERS: OPALHEART"
-  "An original game/made for this project"
+  "@jetty"
+  "Banjo and Gulp/finished the potato salad. It took till March."
+  "The Reyes family/opened another shop. It's got a sea view."
+  "@stars"
+  "Priya and Encore/have their own radio show. It's mostly listening."
+  "Mr Thorne and Beacon/keep the light on. It turns the right way."
+  "@fish"
+  "Kai and Noah/found the crab. They've got a lot to catch up on."
+  "@tree"
+  "Ranger Dot/planted nine thousand trees, and climbed them all."
+  "@mill"
+  "Cinder Creek/makes rainwater tanks now. They can't keep up."
+  "Foreman Grubb/makes pots. But only on a Monday."
+  "@train"
+  "Voula's number nineteen/stops at the sea now. Nobody will say how."
+  "@road"
+  "Shazza and Doreen/still do the long run. People like the company."
+  "@miners"
+  "Glimmer Ridge/got its swimming pool. There have been two bombs."
+  "@snow"
+  "Opie and Dale/are at the beach. A real one. They say it's a bit sandy."
+  "@river"
+  "Sunset Parade/ran for nineteen more seasons. Nobody died."
+  "@cavalry"
+  "The Second Battalion/guard a duckling. They've never been happier."
+  "@rain"
+  "The Collector and Keith/have a flower shop. It was Keith's mum's idea."
+  "Ms Voss/runs a tap. It's free. It's a very fair queue."
+  "@dam"
+  "Mac and his dad/have dinner at six. Neither of them's missed one."
+  "Stripe/says as many words as he likes."
+  "Kettle/is on."
+  "@sorry2"
+  "Pop, Wren and Sterling/are still arguing about who was steering."
+  "@lights"
+  "And every Cobber in Ironbark/has got somebody to ask."
+  "@title"
+  "Everything you saw and heard/was made from scratch, for this game."
+  "It's set in a made-up country/that's a bit like Australia."
+  "Thanks for having a crack at it./You'd be good to have on a jetty."
+  "THE END/(It's still raining. Go and have a look.)"

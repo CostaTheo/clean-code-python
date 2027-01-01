@@ -121,7 +121,7 @@ map union "Union Hall" theme=hallin music=home bg=mill
 ####################
 ####################
 ####################
-#h.h............s.f#
+#h.h........U...s.f#
 #..................#
 #.........S.......2#
 #..................#
@@ -140,6 +140,8 @@ A exit cinder/U
 S npc sione down "Big Sione" if =c6_meet -> c6_meeting
 S npc sione down "Big Sione" if c6_ribbon..c7_start -> c6_meeting
 2 npc lady left "Canteen Lorna" -> sq_tins
+U prop urn if -q_urn_got -> sq_urn2
+U look if +q_urn_got -> sq_urn2
 C npc corella up hidden
 Q npc squawk up hidden
 R npc crumbs up hidden

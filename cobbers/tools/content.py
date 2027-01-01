@@ -39,7 +39,7 @@ def spr_of(key):
 sprite('p:tully_a'); sprite('p:tully_b')
 for i in range(len(models.ROWS)): sprite('m:%d' % i)
 # ---------------- symbols ----------------
-STEPS = []; STEPID = {}; FLAGS = {}; TEAMS = []; TEAMID = {}; SHOPS = []; SHOPID = {}; KEYS = []; KEYID = {}; SCRIPTS = {}; CHAPTERS = [''] * 14; TRAVEL = []; CREDITS = []; OPALS = []; OPALID = {}; FLASHES = []; CONDS = [(0, 255, 0, 0)]; MAPS = []; MAPID = {}; ROUTE = []
+STEPS = []; STEPID = {}; FLAGS = {}; TEAMS = []; TEAMID = {}; SHOPS = []; SHOPID = {}; KEYS = []; KEYID = {}; SCRIPTS = {}; CHAPTERS = [''] * 14; TRAVEL = []; CREDITS = []; ABSENT = []; OPALS = []; OPALID = {}; FLASHES = []; CONDS = [(0, 255, 0, 0)]; MAPS = []; MAPID = {}; ROUTE = []
 def flag(n):
     if n not in FLAGS: FLAGS[n] = len(FLAGS) + 1
     return FLAGS[n]
@@ -114,7 +114,7 @@ class Comp:
         if k == 'flag': return 0, flag(t[1])
         if k == '!flag': return 7, flag(t[1])
         if k == 'step': return {'<': 1, '>=': 2, '=': 3}[t[1]], step(t[2], s.ctx)
-        if k == 'starter': return 5, ('cassius', 'ruffian', 'digby').index(t[1])
+        if k in ('starter', '!starter'): return 5, ('cassius', 'ruffian', 'digby').index(t[1]) + (3 if k[0] == '!' else 0)
         if k == 'won': return 6, 0
         if k == 'money': return 8, int(t[1]) // 10
         if k == 'look': return 9, int(t[1])
@@ -258,7 +258,7 @@ def parse_maps():
             if ln.startswith('map '):
                 m = re.match(r'map (\w+) "([^"]*)"(.*)$', ln); o = dict(x.split('=') if '=' in x else (x, '1') for x in m[3].split())
                 if o.get('theme') not in THEME: err(ctx, 'bad theme', o.get('theme')); o['theme'] = 'coast'
-                cur = dict(name=m[1], title=m[2], opt=o, rows=[], lines=[], let={}, alts=[], ctx=ctx, ents=[], marks={}); MAPID[m[1]] = len(MAPS); MAPS.append(cur); mode = 'rows'; continue
+                cur = dict(name=m[1], title=m[2], opt=o, rows=[], lines=[], let={}, alts=[], things=[], ctx=ctx, ents=[], marks={}); MAPID[m[1]] = len(MAPS); MAPS.append(cur); mode = 'rows'; continue
             if cur is None or ln.startswith('//'): continue
             if mode == 'rows':
                 if ln.startswith('let '):
@@ -269,6 +269,19 @@ def parse_maps():
             elif ln.startswith('alt '): cur['alts'].append((ctx, ln.split()[1:]))
             elif ln.strip(): cur['lines'].append((ctx, ln.strip()))
 WILD = {'grass', 'dry', 'jungle', 'litter', 'mud', 'dirt', 'earth', 'sand', 'snow', 'salt', 'coralf', 'cavef', 'redcave'}
+def split_away(cd, k, where):
+    """somebody who has gone off to help is not at home as well: cuts their usual story range in two"""
+    out = [cd]
+    for who, rng, maps in ABSENT:
+        if k not in who or where in maps: continue
+        lo, hi = (STEPID[x] for x in rng.split('..')); new = []
+        for c in out:
+            r = next((t for t in c if '..' in t or t[0] == '='), '..'); rest = [t for t in c if t != r]; a, b = (r[1:], None) if r[0] == '=' else r.split('..')
+            i = STEPID[a] if a else 0; j = i + 1 if b is None else STEPID[b] if b else len(STEPS)
+            for p, q in ((i, min(j, lo)), (max(i, hi), j)):
+                if p < q: new.append(rest + ['%s..%s' % (STEPS[p]['id'] if p else '', STEPS[q]['id'] if q < len(STEPS) else '')] if (p, q) != (0, len(STEPS)) else rest)
+        out = new
+    return out
 def layout(m):
     """characters -> terrain, objects, collision, marker boxes"""
     T = THEME[m['opt']['theme']]; rows = m['rows']
@@ -358,11 +371,14 @@ def parse_ents(m):
         if mark not in box: err(ctx, 'marker not on map:', mark); continue
         used.add(mark); d = [x for x in a if x in DIRS]; mv = [x for x in a if x in MOVE]; a = [x for x in a if x not in DIRS and x not in MOVE]; D = DIRS[d[0]] if d else 0; x, y = box[mark][:2]
         def who_script(who): return scr or (inline(body, who, ctx, m['name']) if body else None)
+        if kind == 'npc' and '+_never' not in cd:
+            k = a[0]; cds = split_away(cd, k, m['name'])
+        elif kind == 'npc': k = a[0]; cds = [cd]
         if kind == 'npc':
-            k = a[0]
             if k not in CID or spr_of(k) is None: err(ctx, 'unknown person', k); continue
             who = '%s/%s' % (k, nick) if nick else k; sc = who_script(who)
-            for px, py in (marks[mark] if len(marks[mark]) > 1 else [(x, y)]): add(mark, 'NPC', spr=spr_of(k), dir=D, move=MOVE[mv[0]] if mv else 0, cond=cd, script=sc, who=k, whoname=who).update(x=px, y=py)      # several cells with one letter: one of them on each
+            for cd in cds:
+              for px, py in (marks[mark] if len(marks[mark]) > 1 else [(x, y)]): add(mark, 'NPC', spr=spr_of(k), dir=D, move=MOVE[mv[0]] if mv else 0, cond=cd, script=sc, who=k, whoname=who).update(x=px, y=py)      # several cells with one letter: one of them on each
         elif kind == 'stoush':   # friendly challenger: 'X stoush person dir team : before || after'
             k = a[0]; t = a[1]; who = '%s/%s' % (k, nick) if nick else k
             if t not in TEAMID: err(ctx, 'unknown team', t); continue
@@ -378,6 +394,9 @@ def parse_ents(m):
             if kind == 'sign' or a: obs.append([a[0] if a else 'sign', x, y])
             add(mark, 'SIGN', cond=cd, script=who_script('*'))
         elif kind == 'obj': obs.append([a[0], x, y])
+        elif kind == 'thing':
+            c = CONDS[cond(cd, ctx)]; m['things'].append((a[0], x, y, c, ctx))
+            if a[0] not in objs.OBJ or c[2] or c[3]: err(ctx, 'scenery comes and goes with story steps only, and has to exist')
         elif kind == 'trig': add(mark, 'TRIG', cond=cd, script=who_script('*'))
         elif kind == 'block': add(mark, 'BLOCK', cond=cd, script=who_script('*'))
         elif kind == 'item':
@@ -467,6 +486,7 @@ def parse_story():
             elif k == 'shop': SHOPID[tk[1]] = len(SHOPS); SHOPS.append(dict(name=q[0], items=ln.split(' : ', 1)[1].split(), chapter=chap, ctx=ctx))
             elif k == 'key': KEYID[tk[1]] = len(KEYS); KEYS.append((q[0], q[1] if len(q) > 1 else ''))
             elif k == 'stop': TRAVEL.append((q[0], tk[1], tk[2], ctx))
+            elif k == 'absent': t = tk[1:]; i = next(i for i, x in enumerate(t) if '..' in x); ABSENT.append((set(t[:i]), t[i], set(t[i + 1:])))      # away from home: who, when, and the maps where they really are
             elif k == 'credits': cur = lambda l: CREDITS.append(l[1].strip('"'))
             elif k == 'flash': FLASHES.append(dict(id=tk[1], name=q[0], desc=q[1], kind=tk[2], cost=int(tk[3]), pow=int(tk[4])))
             elif k == 'opal': o = dict(t.split('=') for t in tk[2:]); OPALID[tk[1]] = len(OPALS); OPALS.append(dict(id=tk[1], name=q[0], desc=q[1], gem=models.GEMS.index(o['gem']), grow=[int(x) for x in o['grow'].split('/')], flash=o['flash'].split('/'), temper=['none', 'hothead', 'steady', 'quick', 'careful', 'kind', 'lucky', 'stubborn'].index(o['temper'])))
@@ -496,22 +516,39 @@ def pack4(t): b = np.asarray(t, np.uint8).reshape(-1, 2); return (b[:, 0] | b[:,
 # ---------------- checks ----------------
 CD = [2, 3, 1, 0]
 def make_alts():
-    """'alt step a>b ... key=value bloom=12': from that story step on, the same map in a new coat (the creek runs, the desert flowers)"""
+    """'alt step a>b ... key=value bloom=12': from that story step on, the same map in a new coat (the creek runs, the desert flowers).
+    'X thing object if a..b': scenery that comes and goes with the story. Every change of scene becomes one more version of the map."""
     at = lambda t: 1 if t == 'water' else ATTR.get(t, 0)
-    for m in MAPS:
+    def build(m, st):
+        T, cells, walls, void, attr, obs, dec, marks = m['raw']; cells = cells.copy(); attr = attr.copy(); obs = [list(o) for o in obs]; dec = list(dec); opt = dict(m['opt'])
         for ctx, tk in m['alts']:
-            sw = dict(x.split('>') for x in tk[1:] if '>' in x); op = dict(x.split('=') for x in tk[1:] if '=' in x); bloom = int(op.pop('bloom', 0)); T, cells, walls, void, attr, obs, dec, marks = m['lay']
-            if tk[0] not in STEPID: err(ctx, 'unknown step', tk[0]); continue
-            for a, b in sw.items():
-                if a in objs.OBJ and (b not in objs.OBJ or any(objs.OBJ[a][k] != objs.OBJ[b][k] for k in ('w', 'd', 'solid'))): err(ctx, 'not the same size:', a, b)
-                elif a not in objs.OBJ and a not in tiles.TEX and a not in ('tall', 'tallj', 'tallr', 'flower', 'crack', 'shell'): err(ctx, 'no such thing:', a)
-            T = dict(T, base=sw.get(T['base'], T['base'])); c2 = cells.copy(); a2 = attr.copy(); d2 = [(x, y, sw.get(n, n)) for x, y, n in dec if sw.get(n) != 'none']; busy = {(x, y) for x, y, _ in d2} | {p for k in marks.values() for p in k}; r = random.Random(len(ALTS) + 5)
+            if STEPID[tk[0]] > st: continue
+            sw = dict(x.split('>') for x in tk[1:] if '>' in x); op = dict(x.split('=') for x in tk[1:] if '=' in x); bloom = int(op.pop('bloom', 0)); opt.update(op); T = dict(T, base=sw.get(T['base'], T['base']))
+            for o in obs:
+                if sw.get(o[0]) == 'none':     # packed up and taken away
+                    for a, b in footprint(*o[:3]): attr[b, a] = at(cells[b, a])
+            obs = [[sw.get(o[0], o[0])] + o[1:] for o in obs if sw.get(o[0]) != 'none']; dec = [(x, y, sw.get(n, n)) for x, y, n in dec if sw.get(n) != 'none']; busy = {(x, y) for x, y, _ in dec} | {p for k in marks.values() for p in k}; r = random.Random(len(m['name']) + st)
             for y in range(m['h']):
                 for x in range(m['w']):
                     t = cells[y, x]
-                    if t in sw: c2[y, x] = sw[t]; a2[y, x] = at(sw[t]) if attr[y, x] == at(t) else attr[y, x]
-                    if c2[y, x] == T['base'] and not a2[y, x] and not walls[y, x] and (x, y) not in busy and r.randrange(100) < bloom: d2.append((x, y, 'flower'))
-            ALTS.append((MAPID[m['name']], STEPID[tk[0]], dict(m, name='%s~%d' % (m['name'], len(ALTS)), base=m, opt=dict(m['opt'], **op), lay=(T, c2, walls, void, a2, [[sw.get(o[0], o[0])] + list(o[1:]) for o in obs], d2, marks))))
+                    if t in sw: attr[y, x] = at(sw[t]) if attr[y, x] == at(t) else attr[y, x]; cells[y, x] = sw[t]
+                    if cells[y, x] == T['base'] and not attr[y, x] and not walls[y, x] and (x, y) not in busy and r.randrange(100) < bloom: dec.append((x, y, 'flower'))
+        for n, x, y, c, ctx in m['things']:
+            if not c[0] <= st <= c[1]: continue
+            obs.append([n, x, y]); o = objs.OBJ[n]
+            for a, b in footprint(n, x, y):
+                if 0 <= a < m['w'] and 0 <= b < m['h'] and o['solid']: attr[b, a] = 2 if n == 'counter' else 1
+        return opt, (T, cells, walls, void, attr, obs, dec, marks)
+    for m in MAPS:
+        for ctx, tk in m['alts']:
+            if tk[0] not in STEPID: err(ctx, 'unknown step', tk[0]); return
+            for a, b in (x.split('>') for x in tk[1:] if '>' in x):
+                if a in objs.OBJ and b != 'none' and (b not in objs.OBJ or any(objs.OBJ[a][k] != objs.OBJ[b][k] for k in ('w', 'd', 'solid'))): err(ctx, 'not the same size:', a, b)
+                elif a not in objs.OBJ and a not in tiles.TEX and a not in ('tall', 'tallj', 'tallr', 'flower', 'crack', 'shell'): err(ctx, 'no such thing:', a)
+        cuts = sorted(c for c in {STEPID[tk[0]] for _, tk in m['alts']} | {b for t in m['things'] for b in (t[3][0], t[3][1] + 1)} if 0 < c < len(STEPS)); m['raw'] = m['lay']; m['vers'] = [(0, m)]; u = m['raw'][4].copy()
+        if m['things']: m['lay'] = build(dict(m, alts=[]), 0)[1]; u = m['lay'][4].copy()
+        for c in cuts: o, l = build(m, c); v = dict(m, name='%s~%d' % (m['name'], len(ALTS)), base=m, opt=o, lay=l); m['vers'].append((c, v)); ALTS.append((MAPID[m['name']], c, v)); k = ((u == 1) | (u == 2)) & (l[4] != 1) & (l[4] != 2); u[k] = l[4][k]
+        m['any'] = dict(m, lay=m['lay'][:4] + (u,) + m['lay'][5:])      # open wherever any version is: good enough for planning a trip
 def reach(m, starts, npc=()):
     """every cell the player can stand on or slide across from the given starts (ice and conveyors included)"""
     w, h, at = m['w'], m['h'], m['lay'][4]; seen = set(starts); st = list(starts); stop = set(starts); free = lambda x, y: 0 <= x < w and 0 <= y < h and at[y, x] not in (1, 2) and (x, y) not in npc
@@ -539,7 +576,7 @@ def routes():
     for m in MAPS: first.append(len(ways)); m['ways'] = [e for e in m['ents'] if e['type'] in ('WARP', 'LINK')]; ways += m['ways']
     memo = {}
     def R(mi, x, y):
-        if (mi, x, y) not in memo: m = MAPS[mi]; memo[mi, x, y] = reach(m, [(x, y)], {(e['x'], e['y']) for e in m['ents'] if e['type'] == 'NPC' and not e['cond'] and e['move'] in (0, 1, 4)})
+        if (mi, x, y) not in memo: m = MAPS[mi]; memo[mi, x, y] = reach(m['any'], [(x, y)], {(e['x'], e['y']) for e in m['ents'] if e['type'] == 'NPC' and not e['cond'] and e['move'] in (0, 1, 4)})
         return memo[mi, x, y]
     out = []
     for e in ways:
@@ -556,29 +593,27 @@ def check_maps():
     for m in MAPS:
         w, h, at = m['w'], m['h'], m['lay'][4]; ws = [e for e in m['ents'] if e['type'] == 'WARP']; cells = [(x, y) for e in ws for x in range(e['x'], e['x'] + e['w']) for y in range(e['y'], e['y'] + e['h'])]
         for x, y in cells:
-            if at[y, x] in (1, 2): err(m['name'], 'exit is inside something solid at', x, y)
+            if m['any']['lay'][4][y, x] in (1, 2): err(m['name'], 'exit is inside something solid at', x, y)
         entry = [tuple(where(m['name'] + '/' + k, m['ctx'])[1:3]) for k, v in m['marks'].items() if v in ('door', 'exit', 'spot')]
         if not entry: warn(m['name'], 'has no way in'); continue
-        fixed = {(e['x'], e['y']) for e in m['ents'] if e['type'] == 'NPC' and not e['cond'] and e['move'] in (0, 1, 4)}; S = reach(m, [entry[0]], fixed)
+        fixed = {(e['x'], e['y']) for e in m['ents'] if e['type'] == 'NPC' and not e['cond'] and e['move'] in (0, 1, 4)}; S = reach(m['any'], [entry[0]], fixed)
         for e in entry[1:]:
             if e not in S and not m['opt'].get('split'): warn(m['name'], 'parts of the map are not connected:', entry[0], e)
-        allr = reach(m, entry, fixed)
+        vers = [(a, b, v['lay'][4], reach(v, entry, fixed)) for (a, v), b in zip(m['vers'], [c for c, _ in m['vers'][1:]] + [999])]
         if m['w'] > 64 or m['h'] > 64: err(m['name'], 'map too big', m['w'], m['h'])
         if len(m['ents']) > 120: err(m['name'], 'too many entities')
         for e in m['ents']:
-            pts = [(x, y) for x in range(e['x'], e['x'] + e['w']) for y in range(e['y'], e['y'] + e['h'])]
-            if e['type'] in ('NPC', 'ITEM', 'STRAY'):
-                if at[e['y'], e['x']] in (1, 2): err(e['ctx'], e['mark'], 'stands inside something solid')
-            if e['type'] in ('TRIG', 'WARP'): ok = any(p in allr for p in pts)
-            elif e['type'] == 'LINK': ok = touches(allr, e)
-            elif e['type'] == 'BLOCK' or not e['script'] and e['type'] in ('NPC',): ok = True
-            else: ok = any((x + DX[d], y + DY[d]) in allr or (0 <= x + DX[d] < w and 0 <= y + DY[d] < h and at[y + DY[d], x + DX[d]] == 2 and (x + 2 * DX[d], y + 2 * DY[d]) in allr) for x, y in pts for d in range(4))
-            if not ok: err(e['ctx'], e['type'], e['mark'], 'cannot be reached')
-        for mi, st, v in ALTS:      # whatever could be reached before must still be within reach in the new coat
-            if MAPS[mi] is not m: continue
-            S2 = reach(v, entry, fixed)
-            for e in m['ents']:
-                if CONDS[e['cid']][1] >= st and e['type'] in ('NPC', 'ITEM', 'TRIG', 'WARP', 'SIGN') and '+_never' not in e['cond'] and touches(allr, dict(e, type='LINK')) and not touches(S2, dict(e, type='LINK')): err(e['ctx'], e['type'], e['mark'], 'cannot be reached once the land has changed')
+            pts = [(x, y) for x in range(e['x'], e['x'] + e['w']) for y in range(e['y'], e['y'] + e['h'])]; lo, hi = CONDS[e['cid']][:2]; had = False; mine = [v for v in vers if v[0] <= hi and v[1] > lo]
+            if '+_never' in e['cond']: mine = vers[:1]
+            for a, b, at, allr in mine:       # in every landscape this thing exists in
+                if e['type'] in ('NPC', 'ITEM', 'STRAY') and at[e['y'], e['x']] in (1, 2): err(e['ctx'], e['mark'], 'stands inside something solid')
+                if e['type'] in ('TRIG', 'WARP'): ok = any(p in allr for p in pts)
+                elif e['type'] == 'LINK': ok = touches(allr, e)
+                elif e['type'] == 'BLOCK' or not e['script'] and e['type'] in ('NPC',): ok = True
+                else: ok = any((x + DX[d], y + DY[d]) in allr or (0 <= x + DX[d] < w and 0 <= y + DY[d] < h and at[y + DY[d], x + DX[d]] == 2 and (x + 2 * DX[d], y + 2 * DY[d]) in allr) for x, y in pts for d in range(4))
+                if had and not ok: err(e['ctx'], e['type'], e['mark'], 'cannot be reached once the land has changed')
+                had |= ok
+            if not had: err(e['ctx'], e['type'], e['mark'], 'cannot be reached')
         for s in range(len(STEPS) + 1):
             act = [e for e in m['ents'] if e['type'] in ('NPC', 'ITEM', 'STRAY') and '+_never' not in e['cond'] and CONDS[e['cid']][0] <= s <= CONDS[e['cid']][1]]; sp = {e['spr'] for e in act}
             if len(sp) > 11: err(m['name'], 'too many different sprites at step', s, len(sp)); break
