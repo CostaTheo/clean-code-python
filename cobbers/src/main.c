@@ -33,6 +33,8 @@ static int debug_start(void) { // GAME_START="map,x,y,step[,level[,starter]]": d
   G.money = 2500;
   G.scrap = 60;
   for (const char *f = getenv("GAME_FLAGS"); f && *f; f += strcspn(f, ","), f += *f == ',') SETFLAG(atoi(f));
+  e = getenv("GAME_RIB"); // how many ribbons have been won at each show: "3,0,2"
+  for (int i = 0; e && *e; e += strcspn(e, ","), e += *e == ',') G.rib[i++] = (u8)atoi(e);
   world_load(m, x, y, 0);
   world_frame();
   fade_in();

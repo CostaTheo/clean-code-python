@@ -193,8 +193,8 @@ script mm_tilly @mm_bank
     boyd: I can DO that!
     fade out
     wait 40
-    light dusk
     warp pel_club/D up
+    light dusk
     follow 1
     fade in
     *: There's a board on the wall of the surf club. It's got gold letters. It says how many.
@@ -629,6 +629,8 @@ script mp_door @mp_stairs
     warp mp_flat/A up
   else
     *: The doormat says {c:"NO."} Somebody's wiped their feet on it, recently.
+    sfx door
+    warp mp_flat/A up
   end
 
 script mp_finch @mp_flat
@@ -825,8 +827,8 @@ script mp_hear @mp_dept
     guard/Inspector Crisp: ...Licensed. | I had it on, in the guard's van. I never did find out about the toaster.
     fade out
     wait 30
-    light night
     warp mp_flat/N up
+    light night
     fade in
     *: It's six minutes past nine.
     priya happy: Good EVENING, Ironbark! You're listening to... Has anybody seen my PEN?
@@ -1072,7 +1074,8 @@ script mj_parade @mj_town
   majorc: ...{P}? Would you hold my wing? Only as far as the gate.
   fade out
   follow 0
-  warp mj_town/P right
+  warp mj_town/P up
+  weather none
   fade in
   *: It's ten o'clock. There's an old man, out in the middle of a paddock, with a broom over his shoulder. He's marching.
   *: He gets to the fence. He runs all the way back, and he does the band.
@@ -1400,6 +1403,7 @@ script mh_forty @mh_up
     sfx door
     *: There's a click. It's only a little door. You'd thought that it was a bit of the wall.
     warp mh_40/A up
+    light dusk
     music hum
     *: It isn't a big room. It's hardly even a cupboard. There's one lamp, and it's on.
     *: There are drawings, all the way up the walls. There's a horse that's also a bus. There's three people, and a kettle, and a sun with a face on. | They've all been screwed up, once. Somebody's ironed them.
@@ -1448,7 +1452,8 @@ script mh_forty @mh_up
     fade out
     *: They come on the last tram. There's forty-one couriers, and they've each got one bag. Doris has the one at the top, where the morning comes in.
     flag mh_night
-    warp mh_hall/S down
+    warp mh_hall/Z left
+    light night
     music off
     fade in
     *: There's a tent up, in the front hall. There are nine of you in it. It's a two-person tent.

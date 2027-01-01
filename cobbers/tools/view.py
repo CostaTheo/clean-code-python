@@ -1,7 +1,8 @@
 """Whole maps in one picture, with the people and things that stand on them - the quickest way to check a new map.
 
-  python3 tools/view.py out.png [-s step] [-f flag,flag] [-z 1] [-n] map [map ...]
+  python3 tools/view.py out.png [-s step] [-f flag,flag] [-z 1] [-n] map [map/Marker ...]
 
+A map with a marker shows only the part around that marker, twice the size.
 -s  the story step to show (people come and go); -f  flags that are set; -n  write marker letters next to everybody."""
 
 import argparse
@@ -38,14 +39,17 @@ def people_img(n):
 
 
 def job(a):
-    m, ents = a
+    m, ents, near = a
     r = K.paint_job(m)
     b = np.frombuffer(r['tiles'], np.uint8).reshape(-1, 8, 4)
     tl = np.stack([b & 15, b >> 4], -1).reshape(-1, 8, 8)
     h, w = m['lay'][1].shape
     k = 2 * w * (2 if 'x2' in m['opt'] else 1)
     lay = [np.frombuffer(r[n], np.uint16).reshape(-1, k) for n in ('ground', 'over')]
-    im = Image.fromarray(tiles.unpack(tl, r['pal'], lay))
+    im = Image.fromarray(tiles.unpack(tl, r['pal'], lay[:1]))
+    top = Image.fromarray(tiles.unpack(tl, r['pal'], lay))
+    hides = np.concatenate([np.concatenate(list(r), 1) for r in flipped(tl, lay[1])], 0) > 0
+    marks = []
     for e in sorted(ents, key=lambda e: e[1]):
         x, y, spr, mark = e
         s = look(spr) if spr else None
@@ -55,10 +59,22 @@ def job(a):
             mask = Image.fromarray(((s > 0) * 255).astype(np.uint8))
             im.paste(rgb, (x * 16 + 8 - s.shape[1] // 2, y * 16 + 15 - s.shape[0]), mask)
         if mark:
-            d = ImageDraw.Draw(im)
-            d.rectangle((x * 16 + 5, y * 16 + 4, x * 16 + 11, y * 16 + 14), fill=(0, 0, 0))
-            d.text((x * 16 + 6, y * 16 + 3), mark, fill=(255, 255, 0))
+            marks.append((x * 16, y * 16, mark))
+    im.paste(top, (0, 0), Image.fromarray((hides * 255).astype(np.uint8)))  # roofs and tree crowns go over people
+    d = ImageDraw.Draw(im)
+    for x, y, mark in marks:
+        d.rectangle((x + 5, y + 4, x + 11, y + 14), fill=(0, 0, 0))
+        d.text((x + 6, y + 3), mark, fill=(255, 255, 0))
+    if near:
+        x, y = near[0] * 16 + 8, near[1] * 16 + 8
+        im = im.crop((x - 120, y - 80, x + 120, y + 80)).resize((480, 320), 0)
     return im
+
+
+def flipped(tl, cells):
+    t = tl[cells & 1023]
+    t = np.where((cells & 1024)[..., None, None] > 0, t[..., ::-1], t)
+    return np.where((cells & 2048)[..., None, None] > 0, t[..., ::-1, :], t)
 
 
 def main():
@@ -77,6 +93,7 @@ def main():
     jobs = []
     sprname = {v: k for k, v in K.SPRID.items()}
     for n in o.maps:
+        n, _, mark = n.partition('/')
         m = K.MAPS[K.MAPID[n]]
         vers = [v for a, v in m['vers'] if a is None or a <= st] if 'vers' in m else [m]
         src = vers[-1] if vers else m
@@ -91,7 +108,7 @@ def main():
                 ents.append((e['x'], e['y'], None, e['mark']))
         src = dict(src)
         src.setdefault('name', n)
-        jobs.append(({k: src[k] for k in ('lay', 'rows', 'opt', 'let', 'name')}, ents))
+        jobs.append(({k: src[k] for k in ('lay', 'rows', 'opt', 'let', 'name')}, ents, K.where(n + '/' + mark, 'view')[1:3] if mark else None))
     with ProcessPoolExecutor(4) as ex:
         ims = list(ex.map(job, jobs))
     w = max(i.width for i in ims)

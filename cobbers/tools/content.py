@@ -275,6 +275,7 @@ class Comp:
         s.labels = {}
         s.fix = []
         s.stack = []
+        s.before = ''
         s.ctx = name
 
     def o(s, *b):
@@ -397,6 +398,9 @@ class Comp:
         k = a[0]
         a = a[1:]
         rest = t[len(k) :].strip()
+        if k == 'warp' and s.before == 'light':
+            err(s.ctx, 'put light after warp: every map starts with its own light')
+        s.before = k
         if k == 'ask':
             o = [x.strip() for x in rest.split('|')]
             if not 2 <= len(o) <= 5:

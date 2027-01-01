@@ -16,7 +16,10 @@
 // money
 EWRAM volatile u32 ap_report[16];
 static u32 t, last_move, idle_press;
+#if DESKTOP
 static int ap_rings; // AP_RINGS=1: measure the Show Circuit on the way
+#endif
+static int ap_show; // AP_SHOW=n: stay in front of the steward of show n-1 until every ribbon there has been won
 static int last_step = -1, path[256], plen, pi, lmap = -1, wander;
 static u8 lx, ly;
 static u32 step_t, seed = 77;
@@ -53,6 +56,7 @@ void autopilot_begin(void) {
   s = getenv("AP_HUMAN");
   if (s) ap_human = atoi(s);
   ap_rings = getenv("AP_RINGS") != 0;
+  if (getenv("AP_SHOW")) ap_show = atoi(getenv("AP_SHOW"));
   s = getenv("AP_LADDER");
   if (s) ladder = atoi(s);
 #endif
@@ -294,6 +298,7 @@ static int pry(int *tx, int *ty, int *kd) { // nearest thing on this map nobody 
   const Map *m = M;
   been_map[G.map] = 1;
   if (cur_m != G.map) {
+    if (cur_e >= 0 && chatted) seen[cur_m][cur_e >> 3] |= (u8)(1 << (cur_e & 7)), nseen++; // that one moved us here
     cur_m = G.map;
     cur_e = -1;
   }
@@ -408,7 +413,7 @@ static void jobs_next(u32 *alive) {
     *alive = t;
   }
   for (int i = 0; i < n_jobs && !G.track; i++)
-    if (jobs[i].sub != 255 && job_open(i) && !job_bad[i]) G.track = (u8)(i + 1);
+    if (jobs[i].sub != 255 && job_open(i) && !job_bad[i] && jobs[i].to != FLAG_CUP_O /* that one waits for later chapters */) G.track = (u8)(i + 1);
 }
 
 int ap_coach(int stop) { // is this the coach stop the arrow is leading to?
@@ -453,6 +458,19 @@ static u16 walk(void) {
     return 0;
   }
   if (script_on || p->t || p->qn || fade_level) return 0;
+#if DESKTOP
+  if (ap_show) {
+    extern void ap_stop(int);
+    if (FLAG(KEYFLAG + KEY_QUILT)) {
+      LOG("DONE %s: %d ribbons in all, %d wins, %u losses, %u frames\n", rings[ap_show - 1].name, ring_total(), G.wins,
+          (unsigned)ap_report[8], (unsigned)frames);
+      ap_stop(0);
+    }
+    static int fights = -1;
+    if (fights != G.wins) kit_up(), fights = G.wins;
+    return p->dir != D_UP ? dir_key(D_UP) : blink(K_A);
+  }
+#endif
   if (p->cx != lx || p->cy != ly || G.map != lmap) {
     lx = p->cx;
     ly = p->cy;
@@ -574,6 +592,7 @@ u16 autopilot(void) {
     if (last_ui != UI_ASK) {
       last_ui = UI_ASK;
       downs = arnd() % 3 ? 0 : 1 + (int)(arnd() % 2);
+      if (ap_show) downs = MIN(G.rib[ap_show - 1], 2); // the hardest one on offer
     }
     if (!ap_human && !(t & 1)) return 0;
     if (downs) {

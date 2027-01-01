@@ -41,3 +41,4 @@ if __name__ == '__main__':
             for m in ('DROPBEAR', 'DOOMDUCK', 'STILLFORM', 'STILLWATER', 'THYLEO', 'DIPPA')
         ),
     )
+    sys.exit(bool(gone))
