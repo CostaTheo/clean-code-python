@@ -620,7 +620,11 @@ def main():
     D.write('const int n_shops = %d;\n' % len(shops))
     arr(D, 'char *const key_names[]', [cs(k[0]) for k in K.KEYS] or ['0'])
     arr(D, 'char *const key_desc[]', [cs(k[1]) for k in K.KEYS] or ['0'])
-    arr(D, 'Job jobs[]', ['{%d,%d,%s,%s}' % (K.flag(a), K.flag(b), cs(t), cs(d)) for a, b, t, d in K.JOBS] or ['{0}'])
+    arr(
+        D,
+        'Job jobs[]',
+        ['{%d,%d,%d,%s,%s}' % (K.flag(a), K.flag(b), u, cs(t), cs(d)) for a, b, t, d, u in K.JOBS] or ['{0}'],
+    )
     D.write('const int n_jobs = %d;\n' % len(K.JOBS))
     wh = []
     for i in range(N):

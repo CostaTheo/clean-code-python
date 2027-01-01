@@ -184,7 +184,7 @@ typedef struct {
 extern const Pic pics[];
 
 typedef struct {
-  u16 from, to;
+  u16 from, to, sub; // sub = where the guide arrow leads (255 = nowhere in particular)
   const char *name, *text;
 } Job;
 
@@ -220,7 +220,7 @@ typedef struct {
   u8 own[256], tune[256];
   u8 o_speed, o_text, o_flash, o_guide, o_run, o_music, o_sfx, o_auto;
   u8 home_map, home_x, home_y, reg;
-  u8 memory, ngplus, away, pad[13];
+  u8 memory, ngplus, away, track, pad[12]; // track = the odd job the arrow follows (1...), 0 = the story
   u32 sum;
 } Save;
 

@@ -1472,7 +1472,7 @@ def parse_story():
                 KEYID[tk[1]] = len(KEYS)
                 KEYS.append((q[0], q[1] if len(q) > 1 else ''))
             elif k == 'job':
-                JOBS.append((tk[1], tk[2], q[0], q[1]))
+                JOBS.append((tk[1], tk[2], q[0], q[1], tk[3] if len(tk) > 3 else None, ctx))
                 [err(ctx, 'too wide for the quest log:', x) for x in q if w_of(x) > 204]
             elif k == 'stop':
                 TRAVEL.append((q[0], tk[1], tk[2], ctx))
@@ -1867,6 +1867,11 @@ def compile_all():
     [flag('key_' + k) for k in KEYID]
     for m in MAPS:
         parse_ents(m)
+    for m in MAPS:  # the coach goes everywhere you've been, and the guide arrow knows it
+        for e in [e for e in m['ents'] if e['type'] == 'NPC' and e['script'] == 'coach']:
+            for name, at, been, ctx in TRAVEL:
+                if at.split('/')[0] != m['name']:
+                    m['ents'].append(dict(e, type='LINK', cond=e['cond'] + ['+' + been], tgt=at, dirf=None, script=None))
     link()
     for m in MAPS:
         for e in m['ents']:
@@ -1904,6 +1909,10 @@ def compile_all():
             s['pos2'] = p[:3]
         for f, at in s['subs']:  # 'flag=map/M': the arrow goes there first, until the flag is set
             SUBS.append(dict(step=STEPID[s['id']], flag=flag(f), at=at, ctx=s['ctx'], pos=where(at, s['ctx'])[:3]))
+    for i, j in enumerate(JOBS):  # an odd job with a place on it can be followed with the arrow too
+        JOBS[i] = j[:4] + (len(SUBS) if j[4] else 255,)
+        if j[4]:
+            SUBS.append(dict(step=255, flag=0, at=j[4], ctx=j[5], pos=where(j[4], j[5])[:3]))
     enter = {m['name']: m['opt']['enter'] for m in MAPS if 'enter' in m['opt']}
     for n, e in enter.items():
         if e in SCRIPTS and not SCRIPTS[e]['map']:

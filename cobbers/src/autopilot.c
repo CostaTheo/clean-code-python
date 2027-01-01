@@ -37,6 +37,7 @@ static int cur_e = -1, cur_m = -1, cur_n, nseen;
 int ap_read, ap_orders, ap_human;
 static int idle; // ap_human: reads, thinks and strolls at a person's pace, to estimate how long the game is
 static u32 ui_time[9];
+static u8 ap_jobs; // follow every odd job that says where to go
 static int curious = CURIOUS, ladder; // ladder: stay on after the last step and climb the Legends' Ladder too
 
 void autopilot_begin(void) {
@@ -45,6 +46,9 @@ void autopilot_begin(void) {
   if (s) seed = (u32)atoi(s) * 7919u + 1;
   s = getenv("AP_CURIOUS");
   if (s) curious = atoi(s);
+  ap_jobs = (u8)curious;
+  s = getenv("AP_JOBS");
+  if (s) ap_jobs = (u8)atoi(s);
   s = getenv("AP_HUMAN");
   if (s) ap_human = atoi(s);
   s = getenv("AP_LADDER");
@@ -375,6 +379,40 @@ static u16 person(u16 k) {
   return k;
 }
 
+// odd jobs that say where to go: the explorer does every one it hears about
+static u8 job_bad[128];
+static int job_on;
+static u32 job_t;
+
+static void jobs_next(u32 *alive) {
+  if (G.track != job_on) {
+    if (G.track) {
+      LOG("t=%u job: %s (%s)\n", (unsigned)frames, jobs[G.track - 1].name, jobs[G.track - 1].text);
+      *alive = t;
+    } else
+      LOG("t=%u job done\n", (unsigned)frames);
+    job_on = G.track;
+    job_t = t;
+    plen = pi = 0;
+  }
+  if (!guide_job) job_t = t; // no way there yet: that time doesn't count
+  if (G.track && t - job_t > (ap_human ? 500000u : 60000u)) {
+    LOG("JOB STUCK: %s (%s) at %s %d,%d on step %d\n", jobs[G.track - 1].name, jobs[G.track - 1].text, M->name, act[0].cx, act[0].cy, G.step);
+    job_bad[G.track - 1] = 1;
+    G.track = 0;
+    job_on = 0;
+    *alive = t;
+  }
+  for (int i = 0; i < n_jobs && !G.track; i++)
+    if (jobs[i].sub != 255 && FLAG(jobs[i].from) && !FLAG(jobs[i].to) && !job_bad[i]) G.track = (u8)(i + 1);
+}
+
+int ap_coach(int stop) { // is this the coach stop the arrow is leading to?
+  const Ent *e = guide_ent();
+  const u8 *q = travel_pts + stop * 4;
+  return e && e->type == E_LINK && e->a == q[0] && e->b == q[1] && e->c == q[2];
+}
+
 static u16 walk(void) {
   Actor *p = act;
   if (ap_human && idle) {
@@ -419,6 +457,7 @@ static u16 walk(void) {
     ap_stop(2);
 #endif
   }
+  if (ap_jobs) jobs_next(&step_t);
   if (wander) {
     wander--;
     return dir_key((int)(arnd() >> 3) & 3);

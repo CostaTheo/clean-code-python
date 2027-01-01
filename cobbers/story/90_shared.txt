@@ -260,9 +260,9 @@ script partner_chat
 // ---- odd jobs: what the second page of the quest log lists, from when somebody asks until it is done ----
 job q_post q_post_done "The postie's last three letters" "Nan Beryl, the chip shop, and Pop."
 job q_eye q_eye_done "The Big Pelican's other eye" "A magpie took it north, over the cliffs."
-job q_parcel q_parcel_done "An urgent parcel, two years late" "Mr Lim, Flat Nine, Port Ironbark."
+job q_parcel q_parcel_done "An urgent parcel, two years late" "Mr Lim, Flat Nine, Port Ironbark." port_flat/1
 job q_parcel_done q_whistle_done "Mr Lim's brother" "He went out west. You'll hear him first."
-job cup_b cup_o "The Stoush Club cups" "Bronze, silver, gold and opal."
+job cup_b cup_o "The Stoush Club cups" "Bronze, silver, gold and opal." club/K
 job q_bottle q_bottle_done "A message in a bottle" "There are three, around Lantern Reef."
 job q_frank q_frank_done "Frank the lyrebird" "Record frogs, a lullaby, and a kettle."
 job q_drop q_drop_done "Professor Pell's drop bear" "Claw marks, teeth marks, a sighting."
@@ -270,13 +270,14 @@ job q_wool q_wool_done "A scarf as long as a picket line" "Three lots of orange 
 job q_tins q_tins_done "Three lunch tins" "Still in the mill, where they were left."
 job q_sponge q_sponge_done "Who sat on Nan's sponge?" "Three suspects, at the Royal Show."
 job bag1 bag6 "The showbag swap" "Somebody always wants what you've got."
-job ghost_met q_clem_done "A ghost said g'day" "Somebody at Glimmer Ridge knew him."
+job ghost_met q_clem_done "A ghost said g'day" "Somebody at Glimmer Ridge knew him." ridge_home/G
 job fl1 fl4 "Something small, green and fast" "It keeps on heading west."
 job q_btn q_snowy "A real button, for a snowman" "A man at Glimmer Ridge found one."
-job q_doug q_doug_done "Ranger Doug isn't lost" "Tell Patch, in Snowgum Village."
+job q_doug q_doug_done "Ranger Doug isn't lost" "Tell Patch, in Snowgum Village." snow/3
 job q_sheep q_sheep_done "Merv's five sheep" "Mercury, Venus, Earth, Mars and Pluto."
-job q_urn q_urn_done "The two-hundred-cup tea urn" "In the union hall, at Cinder Creek."
-job alm0 alm5 "Curator Pruitt's list" "All 208 parts. Check your Almanac."
+job q_urn q_urn_got "The two-hundred-cup tea urn" "In the union hall, at Cinder Creek." union/U
+job q_urn_got q_urn_done "The two-hundred-cup tea urn" "Take it to the woolshed, at Dish Hill." woolshed/8
+job alm0 alm5 "Curator Pruitt's list" "All 208 parts. Check your Almanac." museum/3
 job fw_in fw_done "Three bunches of flowers" "The Duck, the tap, and the nurse."
 job lg_open key_sash "The Legends' Ladder" "Eight rungs, at the Champions' Ring."
-job bear_told bear_won "Something on the walkway" "The Canopy Walk, at Fernhollow."
+job bear_told bear_won "Something on the walkway" "The Canopy Walk, at Fernhollow." canopy/D

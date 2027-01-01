@@ -772,6 +772,7 @@ static EWRAM u8 wayvia[1024];
 EWRAM u8 navmap[4096];
 EWRAM u16 nav_from[4096];
 static u8 g_via, g_ok, g_map = 255, g_step, g_sub;
+static s16 g_job = -1;
 #define CELL(x, y) ((y) * 64 + (x))
 
 void guide_reset(void) { g_map = 255; }
@@ -934,39 +935,56 @@ static void route(void) {
 
 u8 guide_via; // the arrow is only pointing at a hint, because the real goal can't be reached yet
 
+const Ent *guide_ent(void) { return g_ok == 1 ? M->ents + g_via : 0; } // the way out the arrow points at
+
+static int job_sub(void) { // where the odd job being followed leads, or -1 to follow the story
+  while (G.track && (G.track > n_jobs || FLAG(jobs[G.track - 1].to))) { // finished: go on with the next part, if it has one
+    int to = G.track > n_jobs ? 0 : jobs[G.track - 1].to, i = 0;
+    while (i < n_jobs && !(to && jobs[i].from == to)) i++;
+    G.track = (u8)(i < n_jobs && jobs[i].sub != 255 ? i + 1 : 0);
+  }
+  return G.track ? jobs[G.track - 1].sub : -1;
+}
+
+u8 guide_job; // the arrow is leading to an odd job, not along the story
+
+static void aim(int map, int x, int y, int n, int src) {
+  goal.map = (u8)map;
+  goal.x = (u8)x;
+  goal.y = (u8)y;
+  goal.n = (u8)n;
+  goal.src = (u16)src;
+  route();
+}
+
 int guide(int *tx, int *ty, int *kind) { // kind 1 = the goal itself, 2 = an exit on the way, 3 = someone who takes you there
   const Step *s = steps + G.step;
-  if (s->map == 255) return 0;
-  int sub = 0;
+  int job = job_sub(), sub = 0;
+  if (s->map == 255 && job < 0) return 0;
   while (sub < n_subs && !(subs[sub].step == G.step && !FLAG(subs[sub].flag))) sub++;
-  if (g_map != mapid || g_step != G.step || g_sub != sub) {
+  if (g_map != mapid || g_step != G.step || g_sub != sub || g_job != job) {
     g_map = (u8)mapid;
     g_step = G.step;
     g_sub = (u8)sub;
+    g_job = (s16)job;
     nav_flood();
-    guide_via = 0;
-    goal.map = s->map;
-    goal.x = s->x;
-    goal.y = s->y;
-    goal.n = s->nsrc;
-    goal.src = s->src;
-    if (sub < n_subs) {
+    guide_via = guide_job = 0;
+    g_ok = 0;
+    if (job >= 0) {
+      const Sub *q = subs + job;
+      aim(q->map, q->x, q->y, q->nsrc, q->src);
+      guide_job = g_ok != 0;
+    } // no way there yet: carry on with the story
+    if (!g_ok && s->map != 255) {
       const Sub *q = subs + sub;
-      goal.map = q->map;
-      goal.x = q->x;
-      goal.y = q->y;
-      goal.n = q->nsrc;
-      goal.src = q->src;
-    }
-    route();
-    if (!g_ok && s->map2 != 255 && !(M->flags & 32)) {
-      guide_via = 1;
-      goal.map = s->map2;
-      goal.x = s->x2;
-      goal.y = s->y2;
-      goal.n = s->nsrc2;
-      goal.src = s->src2;
-      route();
+      if (sub < n_subs)
+        aim(q->map, q->x, q->y, q->nsrc, q->src);
+      else
+        aim(s->map, s->x, s->y, s->nsrc, s->src);
+      if (!g_ok && s->map2 != 255 && !(M->flags & 32)) {
+        guide_via = 1;
+        aim(s->map2, s->x2, s->y2, s->nsrc2, s->src2);
+      }
     }
   }
   if (!g_ok) return 0;

@@ -609,27 +609,35 @@ static void quest_story(void) { // page 1: the story so far, and what is in your
   if (!n) cv_text(18, 101, C_GREY, "None yet");
 }
 
-static void quest_jobs(int page) { // the other pages: people who are still waiting for a hand, five to a page
+#define JOBPP 4
+static int quest_jobs(int page, int sel) { // the other pages: people who are still waiting for a hand. Gives the highlighted job
   cv_text(18, 16, C_CYAN, "Odd jobs");
-  int n = 0, y = 33;
+  int n = 0, y = 33, at = -1;
   for (int i = 0; i < n_jobs; i++) {
     if (!FLAG(jobs[i].from) || FLAG(jobs[i].to)) continue;
-    if (n++ / 5 != page) continue;
+    if (n++ / JOBPP != page) continue;
+    int on = (n - 1) % JOBPP == sel;
+    if (on) at = i;
+    cv_fill(14, y - 2, 212, 24, on ? C_SEL : C_WIN);
     cv_text(18, y, C_GOLD, jobs[i].name);
+    if (G.track == i + 1) cv_right(222, y, C_CYAN, "following");
     cv_text(18, y + 11, C_TEXT, jobs[i].text);
-    y += 23;
+    y += 25;
   }
+  if (at >= 0)
+    cv_text(18, 138, C_GREY, G.track == at + 1 ? "A: follow the story again" : jobs[at].sub == 255 ? "You'll have to find this one yourself" : "A: follow this one with the arrow");
   if (!n)
     cv_wrap(18, 47, 204, C_GREY, "Nobody's waiting on you right now. Have a yarn with people: somebody always needs a hand.",
             3);
+  return at;
 }
 
 void menu_quest(void) {
   sfx(SFX_OPEN);
   cv_fill(0, 0, 240, 28, 0);
-  int n = 0, page = 0;
+  int n = 0, page = 0, sel = 0, at = -1;
   for (int i = 0; i < n_jobs; i++) n += FLAG(jobs[i].from) && !FLAG(jobs[i].to);
-  int pages = 2 + (n ? (n - 1) / 5 : 0);
+  int pages = 2 + (n ? (n - 1) / JOBPP : 0);
   u8 was = script_on;
   script_on = 1;
   for (int draw = 1;;) {
@@ -642,16 +650,29 @@ void menu_quest(void) {
       str_num(q, pages);
       cv_right(222, 16, C_GREY, b);
       if (page)
-        quest_jobs(page - 1);
+        at = quest_jobs(page - 1, sel);
       else
         quest_story();
     }
     world_frame();
-    if (pressed & (K_RIGHT | K_LEFT | K_A)) {
+    int here = page ? MIN(JOBPP, n - (page - 1) * JOBPP) : 0;
+    if (pressed & K_A && here > 0) {
+      if (at >= 0 && jobs[at].sub != 255) {
+        G.track = (u8)(G.track == at + 1 ? 0 : at + 1);
+        G.o_guide = 1;
+        sfx(SFX_OK);
+      } else
+        sfx(SFX_BAD);
+      draw = 1;
+    } else if (pressed & (K_RIGHT | K_LEFT | K_A)) {
       page = (page + (pressed & K_LEFT ? pages - 1 : 1)) % pages;
+      sel = 0;
       draw = 1;
       sfx(SFX_CURSOR);
-    } else if (pressed)
+    } else if (here > 1 && repeated & (K_UP | K_DOWN)) {
+      sel = nav(sel, here);
+      draw = 1;
+    } else if (pressed & ~(K_UP | K_DOWN))
       break;
   }
   script_on = was;
@@ -869,18 +890,28 @@ int travel_menu(void) {
     if (go) {
       go = 0;
       for (int i = 0; i < n; i++) {
-        cv_fill(40, 20 + i * 11, 160, 11, i == sel ? C_SEL : C_WIN);
-        cv_text(50, 22 + i * 11, C_TEXT, travel_name[l[i]]);
+        int x = n > 7 ? 8 + i / 7 * 113 : 64, y = 24 + i % 7 * 17;
+        cv_fill(x, y, 111, 15, i == sel ? C_SEL : C_WIN2);
+        cv_text(x + 7, y + 3, C_TEXT, travel_name[l[i]]);
       }
       foot("A hop on   B stay");
       if (fade_level) fade_in();
     }
     mframe();
     int s = nav(sel, n);
+    if (pressed & (K_LEFT | K_RIGHT) && n > 7) s = sel < 7 ? MIN(sel + 7, n - 1) : sel - 7;
     if (s != sel) {
       sel = s;
       go = 1;
     }
+#ifdef AUTOPILOT
+    extern int ap_coach(int);
+    for (int i = 0; i < n; i++)
+      if (ap_coach(l[i])) {
+        fade_out();
+        return l[i];
+      }
+#endif
     if (pressed & K_B) {
       sfx(SFX_BACK);
       fade_out();
