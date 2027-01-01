@@ -1,0 +1,297 @@
+chapter 2 "The Coast Road"
+step c2_start "Follow the Coast Road. It starts on the east side of Saltbush Bay." coast1/Y
+step c2_point "Go with Priya to Pelican Point, at the north end of the road." pelican/M
+step c2_wait "Wait for dark at the surf club. There's a bunk by the window." pel_club/B
+step c2_follow "Follow the sleepwalkers! They went north, towards the sea cave." sea_cave/E night
+step c2_climb "Climb the lighthouse and find out what's calling the Cobbers." light3/T night
+step c2_back "Head back down to Pelican Point and see how everyone is." pelican/M
+
+script c2_priya @coast1
+  if step < c2_point
+    priya: Shh! | ...There. Did you hear that? Bar four. It goes UP.
+    me: Hear what?
+    priya: The {c:Hum}! It's on every channel. FM, AM, the baby monitor. My uncle's hearing aid. | It started three nights ago, and nobody will believe me, because last month I said the same thing about the toaster.
+    sfx hum
+    P happy: Hmm mm mm, hmmm.
+    emote Y alert
+    priya shock: ...Do that again.
+    P: Hmm mm mm, hmmm, mm hm mmm?
+    priya: That's IT! That's the tune! Your Cobber is in tune with the entire electromagnetic spectrum!
+    P: Thank you! I've been practising since yesterday.
+    priya happy: I'm {c:Priya}. Priya Nair. I do radio. | And I could really use some help. It's {c:Encore}, my Cobber. She's a lyrebird. She walked out at midnight with her eyes wide open and nobody home.
+    priya sad: All the Cobbers at Pelican Point are doing it. They come back at dawn with wet feet. | Only, last night, they didn't come back.
+    biscuit shock: They were LATE?
+    me: We'll help. Won't we, {C}?
+    P: Obviously. She's the first person who's asked for an encore.
+    priya: Pelican Point's at the top of the road. Watch the magpies on the way up. It's swooping season.
+    P: What's swooping?
+    priya: You'll know.
+    step c2_point
+    walk Y u3 &
+    wait 30
+    hide Y
+  end
+
+script c2_marnie @pelican
+  if step < c2_wait
+    marnie angry: OI! NO RUNNING! | ...You weren't running. Sorry. It's the nerves. I haven't slept in three days.
+    priya: This is {c:Marnie}, off the surf club. She's the only Cobber left in town.
+    marnie: And I know WHY, too. It's because I won't SHUT UP. | Every night the light comes round, and the humming starts, and your legs get a better idea. So I yell. If I'm yelling, I'm not listening. SWIM BETWEEN THE FLAGS!
+    P: I like her.
+    marnie sad: I got every one of 'em out of the surf at some point. Forty-one rescues. And I couldn't stop a single one walking past me. Single file. Like ducks.
+    me: Walking where?
+    marnie: North. Dunno. If I follow, I might not come back either. Somebody's got to mind the beach.
+    me: Then we'll watch tonight. All of us.
+    marnie: Good kid. There's a bunk in the club, by the window. And {P}? | Watch your own mate, too.
+    step c2_wait
+  elif step < c2_follow
+    marnie: Bunk's in the club, by the window. I'll be out here yelling if you need me. I'll be out here yelling if you don't.
+  elif step < c2_back
+    marnie: They went NORTH! Past the cliffs, to the sea cave! Go ON! Don't DAWDLE! And don't RUN ON WET ROCK!
+  elif step = c2_back
+    call c2_join
+  end
+
+script c2_bunk @pel_club
+  if step = c2_wait
+    ask Wait for midnight | Not yet
+    if 1
+      fade out 30
+      music off
+      wait 40
+      sfx hum
+      *: Hmm mm mm, hmmm...
+      *: Midnight. Across the water, the lighthouse is turning the wrong way.
+      step c2_follow
+      warp pelican/Z down
+      music hum
+      weather mist
+      show W
+      show X
+      show V
+      walk W Nr2 r7 u6 &
+      walk X Nr2 r6 u6 &
+      walk V Nr2 r5 u6
+      hide W
+      hide X
+      hide V
+      priya shock: There they go! Look at their eyes! It's like they're...
+      walk P r2
+      emote me alert
+      me: {C}?
+      P: ...going home...
+      walk P r2
+      me: {C}! Stop! You live HERE! Well, you live with ME!
+      P: ...everyone's there...
+      *: You don't think about it. You hum. The tune Pop hums when he thinks nobody's listening. You get most of it right.
+      music off
+      emote P huh
+      P shock: ...{P}? Why am I outside? Why are my feet cold?
+      me sad: You were walking away.
+      P sad: There was water. It was so big, and everybody was in it, and they knew my name. I wanted to go. | And then I heard you. You were a bit flat.
+      me: I was NOT flat.
+      P: It was the best bit.
+      priya: Right. Well. I'm recording all of this, and also I'm crying. | They're heading for the sea cave, past the cliffs. Come on!
+      music reef
+      weather none
+    end
+  elif step < c2_follow
+    *: Six bunks, five sleeping bags, and a sign: {c:NO WET FEET}.
+  else
+    *: The bunk's still warm. That's odd. It's been a day.
+  end
+
+script c2_gate1 @sea_cave
+  if flag cave1
+    *: The lever's stuck down. Somewhere, water is still glugging away.
+  else
+    *: A rusty tide lever. Pull it?
+    ask Pull it | Leave it
+    if 1
+      sfx switch
+      shake 16
+      flag cave1
+      *: With a great long glug, the western pool drains away.
+    end
+  end
+
+script c2_gate2 @sea_cave
+  if flag cave2
+    *: The lever's stuck down. A crab is sitting on it, looking pleased.
+  else
+    *: Another tide lever. This one has a crab on it.
+    ask Excuse me, crab | Leave it
+    if 1
+      sfx switch
+      shake 16
+      flag cave2
+      P: Thank you, crab.
+      *: The eastern pool drains away. The crab stays where it is.
+    end
+  end
+
+script c2_arrive @light1
+  if step = c2_follow
+    music halcyon
+    priya shock: They're all here. Every Cobber in town.
+    *: They stand in rows, facing the stairs. Their eyes are white. They hum, all together, very softly.
+    marnie: No they're NOT all here! *I'M* here! I followed you! I've been yelling the WHOLE WAY!
+    P: Encore? Hello? Anybody? | It's like talking to furniture. I've talked to furniture. It was friendlier.
+    me: Whatever's calling them, it's at the top. Let's go.
+    step c2_climb
+  end
+
+script c2_guard1 @light2
+  if !flag lg1
+    guard: This is a restricted weather facility. Please... | Why is there a CHILD in the lighthouse?
+    me: Why is there a weather facility in the lighthouse?
+    guard: ...I don't have that information.
+    battle c2_guard
+    flag lg1
+    guard: I only took this job for the coat.
+  else
+    guard: Just go up. I'll say I was facing the other way. I WAS facing the other way.
+  end
+
+script c2_fuse @light2
+  if flag lfuse
+    *: The stairs are powered. So is the kettle.
+  else
+    *: A fuse box. Somebody's run a fat silver cable past it, straight up the stairs. The label says {c:HALCYON DYNAMICS}.
+    sfx switch
+    flag lfuse
+    *: You flip the breaker. The shutter on the stairs rattles open.
+  end
+
+script c2_top @light3
+  if step = c2_climb
+    music off
+    thorne angry: Get that thing OUT of my lighthouse! Forty years I've kept this light! Forty!
+    guard: Sir, please, it's only a weather station.
+    thorne: I ASKED you what weather! You said "general"!
+    guard: Oh no. More children.
+    thorne: Youse lot! It's my {c:Beacon}! They've plugged that gadget right into the poor old moth, and she can't stop!
+    beacon: *...come home... come home...*
+    P angry: She's not singing. She's being PLAYED.
+    me: Hang on, Beacon. We'll get you loose!
+    music boss
+    battle c2_beacon
+    music off
+    sfx powerdown
+    shake 20
+    fade white 16
+    wait 10
+    fade in 20
+    hide G
+    *: The big lamp stutters, stops, and starts to turn the right way.
+    beacon: *...Oh. Hello. Was I loud?*
+    thorne happy: Beacon! You daft old lampshade! Come here!
+    sfx static
+    voss: {r:*Test three, Pelican Point. Report.*}
+    emote Y alert
+    voss: {r:*Subjects respond to the carrier tone. Range, eleven kilometres. That will do nicely. Pack it up before the locals start asking...*}
+    sfx static
+    priya shock: I got that. I got ALL of that! | That wasn't weather. That was a TEST.
+    me: I know that voice. That's Director Voss.
+    marnie: She's been walking our mates into the sea like it's a SCIENCE FAIR?
+    thorne: They said they needed a tall quiet place, and a big old opal to shout through. I said "no". They heard "yes". It's in the contract, apparently. Page ninety.
+    music hum
+    *: Nobody feels like going down just yet. You sit on the gallery with your legs over the edge. The light goes round, the right way, like a slow white oar.
+    P: What are THOSE?
+    me: Stars.
+    P: How many are there?
+    me: Nobody's finished counting.
+    P happy: {g:First Number Fourteen}: stars. I'm going to put them all down as one. Otherwise I'll run out of list.
+    priya: Listen to this. I lined up everyone's humming. Encore, Marnie, Beacon, everybody. It's all the same tune, seven notes. And there's a gap. Every single one of them leaves the same gap.
+    priya: Except {C}. {C} sings {g:eight}.
+    P: I thought everyone was just being polite.
+    *: Far off, where the land goes flat and dark, something seems to hum back. It might be the wind.
+    fade out 40
+    wait 30
+    step c2_back
+    music map
+    fade in 30
+  else
+    thorne: If you ever need a light on, lad, lass, whatever you are, moth, you just ask.
+    beacon: *Lovely night. They all are, from up here.*
+  end
+
+script c2_join @pelican
+  music home
+  priya happy: {P}! Everyone's back! Look at them! They've all got wet feet and no idea why!
+  encorec: *Where's my toast where's my toast where's my toast.*
+  priya: She's been repeating everything she's ever heard since breakfast. I've never been so happy.
+  marnie: Right. Headcount. Forty-one. All present. All DAMP. | And I've had a sleep. Nineteen minutes. I feel like a new penguin.
+  marnie: Now, you lot. I've been watching you swim. | You swim like a dropped pie.
+  P: I can't swim. I haven't tried.
+  marnie happy: EXACTLY. You need a lifeguard. So I've told the club I'm on leave. First leave in nine years. I've packed a whistle.
+  give opal marnie 6
+  give part PIP.h
+  give part PIP.r
+  give part PIP.l
+  give part PIP.g
+  marnie: That's my good frame. Don't get sand in it. Or do. It's a surf club.
+  priya: The signal from that gadget went through a relay. A big one. In {c:Port Ironbark}. | So that's where I'm going. And since you've got to go through there to get to Fernhollow...
+  me: Race you?
+  priya: I've got a bus. I'll meet you at the tram stop! Bring snacks!
+  marnie: The north road's open again. And {P}? NO RUNNING.
+  step c3_start
+  chapter 3
+  *: Your team's full: three Cobbers! Put them in the right order and fit them out in the {g:Workshop}. Green arrows mean a part's better than what they're wearing.
+
+script pel_eye
+  if flag q_eye_done
+    tourist happy: Isn't it magnificent? It WINKS now. I don't know how you did that.
+  elif flag eye_got
+    tourist happy: You found the eye! | Here, give us a leg up. Left a bit. LEFT a bit. That's its beak.
+    sfx clank
+    *: The Big Pelican has two eyes again. One of them's in sideways. It looks like it knows something.
+    give part GULP.h
+    give scrap 20
+    flag q_eye_done
+  else
+    tourist sad: I drove nine hours to see the Big Pelican, and it's only got ONE EYE. A magpie nicked the other one. Went off north with it, over the cliffs.
+    P: How big is the pelican?
+    tourist: Eleven metres! There's a gift shop in its feet!
+    flag q_eye
+  end
+
+script pel_eyefound @coast2
+  if flag q_eye and !flag eye_got
+    *: It's a nest made of coat-hangers, sunglasses, and one enormous glass eye.
+    battle c2_swoop
+    sfx get
+    flag eye_got
+    *: You got the Big Pelican's eye! It's the size of a soccer ball, and it follows you around the room.
+  else
+    *: A magpie nest, made mostly of other people's sunglasses.
+  end
+
+script pelshop
+  lady: Morning! Everything's fresh, except the jokes.
+  shop pel
+
+shop pel "Point Parts & Bait" : SWOOP.r SWOOP.g CROAKA.h CROAKA.g GULP.l JUMPA.r JUMPA.l JUMPA.g TINNIE.r NIPPA.g FLUTTA.h PIP.g
+
+team c2_kid1 "Dazza" bg=paddock lv=5 ai=1 money=90 : SWOOP, TINNIE^-1
+  lose "Aw, what? I've been undefeated since Tuesday!"
+team c2_kid2 "Mim" bg=beach lv=5 ai=1 money=90 : NIPPA, CHIPPA^-1
+  lose "My crab says well done. He's crying."
+team c2_fish "Snags" bg=beach lv=6 ai=1 money=120 : CROAKA, NIPPA^-1
+  lose "That's the one that got away."
+team c2_surf "Moey" bg=beach lv=7 ai=1 money=140 : CHIPPA, SWOOP
+  lose "Wiped out, bro."
+team c2_walk "Gwen" bg=paddock lv=7 ai=1 money=140 : JUMBUCK, FLUTTA
+  lose "And I've still got nine kilometres to go!"
+team c2_punk "Razor" bg=paddock lv=8 ai=2 money=160 : BINNY+SWOOP.l, JUMPA
+  lose "Whatever. That was actually sick, hey."
+team c2_swoop "Mad Maggie" cast=swoop bg=paddock lv=8 ai=2 money=100 music=boss : SWOOP, SWOOP^-2
+  lose "*WARDLE ardle oodle.*"
+team c2_guard "Halcyon Guard" cast=guard bg=tower lv=7 ai=1 money=150 music=halcyon : SENTRY@guard, TINNIE@guard^-1
+  lose "I don't have a form for this."
+team c2_beacon "BEACON" cast=beacon bg=tower lv=8 ai=2 money=300 music=boss : FLUTTA@ace^1, SENTRY@guard^-1
+  lose "*...so many of you... all alight...*"
+team w_swoop "SWOOP" lv=5 ai=0 money=30 : SWOOP
+team w_croaka "CROAKA" lv=6 ai=0 money=30 bg=cave : CROAKA
+team w_jumpa "JUMPA" lv=6 ai=0 money=30 : JUMPA
+team w_nippa2 "NIPPA" lv=7 ai=1 money=35 bg=cave : NIPPA, NIPPA^-2

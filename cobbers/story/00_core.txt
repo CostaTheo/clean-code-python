@@ -1,0 +1,78 @@
+// ---------- opal specials ----------
+flash tidesong "Tide Song" "Repairs the whole team a bit." tide 45 22
+flash opallance "Opal Lance" "Pure light. Goes straight through armour." lance 60 34
+flash inlandsea "Inland Sea" "A wave of light that hits every foe." wave 100 40
+flash express "Express Post" "The whole team moves faster for a while." rush 40 0
+flash returns "Return to Sender" "Brings every broken part on the team back." mendall 70 35
+flash bulkmail "Bulk Delivery" "Parcels. So many parcels. Hits every foe." wave 85 32
+flash whistle "Three Whistles" "Everyone out! Stuns and slows all foes." freeze 65 0
+flash flags "Between the Flags" "Halves damage to the team for a long while." wall 40 0
+flash riptide "Rip Tide" "Drags every foe under." wave 90 36
+flash march "Forward March" "The whole team moves faster for a while." rush 45 0
+flash barrage "Creeping Barrage" "Hits every foe." wave 80 32
+flash campaigner "Old Campaigner" "One grand shot that ignores armour." lance 65 42
+flash cuppa "Nice Cuppa" "Repairs the whole team a good deal." tide 50 30
+flash cosy "Tea Cosy" "Halves damage to the team for a long while." wall 40 0
+flash secondcup "Second Cup" "Brings every broken part on the team back." mendall 65 45
+flash temperf "Blow the Lid" "A hot blast at every foe." wave 75 30
+flash cheapshot "Cheap Shot" "One nasty shot that ignores armour." lance 55 30
+flash hustle "Hustle" "The whole team moves faster for a while." rush 45 0
+flash lockdown "Lockdown" "Stuns and slows all foes." freeze 70 0
+flash riotwall "Riot Wall" "Halves damage to the team for a long while." wall 50 0
+flash overrule "Overrule" "A wave that hits every foe." wave 85 34
+flash patchup "Patch Up" "Repairs the whole team a bit." tide 55 20
+flash stillness "Stillness" "Stuns and slows all foes." freeze 60 0
+flash silence "Silence" "A cold wave that hits every foe." wave 80 38
+flash nightfall "Nightfall" "It was in the tree the whole time." lance 60 60
+
+// ---------- opals ----------  grow = strike/shoot/tech/help   (kind 0 is always the partner)
+opal heart "Opalheart" "Humming, curious, and brand new to everything." gem=glowc grow=10/10/10/10 flash=tidesong/opallance/inlandsea temper=none
+opal biscuit "Biscuit" "Quick and anxious. Fast on any legs." gem=gold grow=10/6/9/8 flash=express/returns/bulkmail temper=quick
+opal marnie "Marnie" "A born lifeguard. Repairs work better." gem=glowg grow=6/9/8/12 flash=flags/whistle/riptide temper=kind
+opal major "Major" "Aims twice, fires once. More accurate." gem=glowr grow=8/13/6/7 flash=march/barrage/campaigner temper=careful
+opal kettle "Kettle" "Steady old soul. Takes less damage." gem=white grow=7/6/9/13 flash=cuppa/cosy/secondcup temper=steady
+opal ember "Ember" "Hits harder when something has broken." gem=glowr grow=13/8/5/5 flash=temperf/hustle/cheapshot temper=hothead
+opal snowy "Snowy" "Calm as a cold morning. Takes less damage." gem=white grow=9/7/8/9 flash=riotwall/stillness/silence temper=steady
+opal flick "Flick" "Never sat still in its life. Very fast." gem=glowg grow=11/9/8/4 flash=hustle/cheapshot/temperf temper=quick
+opal specs "Specs" "Measures everything. More accurate." gem=glowc grow=5/12/11/6 flash=lockdown/cheapshot/overrule temper=careful
+opal clover "Clover" "Found in a drain. Luckiest opal alive." gem=magenta grow=9/9/9/9 flash=patchup/hustle/temperf temper=lucky
+opal nugget "Nugget" "Too stubborn to fall over the first time." gem=gold grow=11/6/6/10 flash=riotwall/patchup/cheapshot temper=stubborn
+opal midnight "Midnight" "Does not blink. Hits harder when hurt." gem=magenta grow=14/9/10/5 flash=stillness/silence/nightfall temper=hothead
+// foes
+opal wild "Stray" "-" gem=glowg grow=7/7/7/7 flash=temperf/hustle/patchup temper=none
+opal show "Show opal" "-" gem=gold grow=7/7/7/7 flash=patchup/hustle/temperf temper=none
+opal flock "Flock opal" "-" gem=magenta grow=7/7/7/7 flash=hustle/cheapshot/temperf temper=lucky
+opal guard "Halcyon opal" "-" gem=glowr grow=7/7/7/7 flash=riotwall/lockdown/overrule temper=careful
+opal ace "Champion opal" "-" gem=gold grow=8/8/8/8 flash=patchup/temperf/cheapshot temper=steady
+opal lone "Stripe's opal" "-" gem=glowr grow=9/9/9/9 flash=cheapshot/hustle/temperf temper=stubborn
+opal blank "Stilled opal" "-" gem=white grow=8/8/8/8 flash=stillness/riotwall/silence temper=none
+
+// ---------- keepsakes ----------
+key lunch "Pop's lunch" "A pickled onion sandwich. Strong."
+key letter "Pop's letter" "For Dr Wren Abernathy. Sealed with tape."
+key bluer "Bay Blue" "First prize, Saltbush Bay Show. Ribbon 1."
+key tramr "Tram Ribbon" "Won from Voula in Port Ironbark. Ribbon 2."
+key reefr "Reef Ribbon" "Won from Kai at Lantern Reef. Ribbon 3."
+key fernr "Fern Ribbon" "Won from Ranger Dot. Ribbon 4."
+key steelr "Steel Ribbon" "Won from Big Sione. Ribbon 5."
+key roadr "Road Ribbon" "Won from Shazza. Ribbon 6."
+key oprib "Opal Ribbon" "Won from the Mole Twins. Ribbon 7."
+key coach "Coach card" "Free rides with Ironbark Coachlines."
+key badge "Staff pass" "Halcyon Dynamics. The photo is of a pot plant."
+key torch "Miner's lamp" "Pop's old lamp. Still works."
+key radio "Priya's radio" "Picks up the Hum, the footy, and toast."
+key tape "Edie's tape" "A recording, older than you are."
+key photo "Old photo" "Three young miners and one big grin each."
+key coil "Resonance coil" "Priya says do not lick it."
+key scarf "Edie's scarf" "Sky blue. Still smells of tea."
+key drum "Skyship pass" "Opens the Stillwater Engine."
+
+// ---------- coach stops (shown once you have been there) ----------
+stop "Saltbush Bay" bay/Z been_bay
+stop "Pelican Point" pelican/O been_pelican
+stop "Port Ironbark" port_s/P been_port
+
+// ---------- credits ----------
+credits
+  "COBBERS: OPALHEART"
+  "An original game/made for this project"

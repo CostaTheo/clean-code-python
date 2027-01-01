@@ -1,0 +1,234 @@
+map coast1 "Coast Road" theme=coast music=road x2
+tyttytNNNttyttyttyttt~~~
+ttytt..:.,,,tyttytt..~~~
+ttt....:.,,,,...tt...~~~
+tyt.3..::.........2..~~~
+ttt.....:...o......#~~~~
+ttt..t..:.......s..#~~~~
+tyt..ty.::::.......#~~~~
+ttt...t....::.b....#~~~~
+ttt.,,,.....:......#~~~~
+tyt.,,,,....:...5..#~~~~
+ttt..,,..*..:::....#~~~~
+ttt...........::...#~~~~
+tyt.s..........:Y..#~~~~
+ttt....o...t...:B..#~~~~
+ttt........tt..:...#~~~~
+tyt..4....ttt.::...#~~~~
+ttt......ttt..:..,,#~~~~
+ttt.::::::::::::.,,,#~~~
+W::::.........,:..,,,#~~
+tyt..X.1....,,,,...6.#~~
+ttt.........,,,......#~~
+tyttyttyttyttyttyttyt#~~
+--
+N exit pelican/S
+Y npc priya down if ..c2_point -> c2_priya
+B sign busstop : {c:IRONBARK COACHLINES}. Next coach: later.
+1 stoush kid up c2_kid1 "Dazza" : That a NEW Cobber? Mine's second-hand, and it's still faster than yours! || It's second-hand, but it's got heart. And someone else's initials.
+2 stoush girl left c2_kid2 "Mim" : I found my crab in a drain. Want to see him fight? || We're going back to the drain to train.
+3 stoush fisher right c2_fish "Snags" : They're not biting today. Keep me company? || I'll catch you later. Ha. Catch.
+4 stray w_swoop
+5 stray w_swoop
+6 stray w_jumpa
+X item part:SWOOP.l
+
+map pelican "Pelican Point" theme=coast music=reef been=pelican
+ttttttttNNNNttyttttt####~~~~~~~~
+ttttytt.::::.tttytt.####~~~~~~~~
+tt......::::........%%%%~~~~~~~~
+tt..*...::::........%%%%%~~~~~~~
+tt......::::.........%%%%~~~~~~~
+yt......::::.........%%%%~~~~~~~
+tt..H...::::....K....%%%%~~~~~~~
+tt.::::::::::::::::..%%%%%~~~~~~
+tt.::::::::::::::::..%%%%%~~~~~~
+tt..........::.3..:..%%%%%%~~~~~
+yt..........::..l.:.%%%%%M%~~~~~
+tt....*.....::....:%%%%%%%%~~~~~
+tt..........::....:%%%%1%%%~~~~~
+tt....G.....::.CO.Q%%%%%%%%~~~~~
+tt..::::::::::::::::%%%%%%%~~~~~
+yt..::::Z:WXV:::::::%%%%%%%~~~~~
+tt..4.......::.2..e.%%%%%%~~~~~~
+tt..........::......%%%%%~~~~~~~
+tt..*.......::......%%%%%~~~~~~~
+ttttyttttttt::tttyttt####~~~~~~~
+tyttttyttttySStttttyt####~~~~~~~
+--
+N exit coast2/S if c2_follow..
+S exit coast1/N
+H door house_green : Nobody home. There's toast on the step, for Encore.
+K door hall pel_club/A
+G door shop pel_shop/A
+C npc clerk down "Coach driver" -> coach
+Q sign phone -> phone
+O spot
+M npc marnie right if ..c3_start -> c2_marnie
+Z spot
+W npc encorec up hidden
+X npc bolt up hidden
+V npc gulpc up hidden
+1 npc surfer up : The sea's dead flat, hey. Nine years since a decent swell. It's like somebody let the plug out. || c2_back: My Cobber came back! He's got a starfish on. He won't say why. || c12_end: EIGHT FOOT SETS! Sorry! Can't talk!
+2 npc tourist up -> pel_eye
+3 npc granny right : Our Bert walked straight out through the flyscreen. Thirty years he's made my tea. Who just walks OUT? || c2_back: Bert's home. He made my tea. He made it with sea water, but he made it. || c12_end: Rain on the roof, Bert on the kettle. I could cry. I did.
+4 look pelican : {c:THE BIG PELICAN. 11 metres. Please do not climb. Please do not feed.}
+
+map pel_club "Surf Club" theme=hallin music=reef
+############
+############
+############
+#h.h...1..b#
+#..........#
+#.........B#
+#.t..t....b#
+#...2......#
+#..........#
+####AAA#####
+--
+B look -> c2_bunk
+1 npc nurse down : Three hundred drownings in the olden days. None since Marnie. She once rescued a seagull. It was FLYING.
+2 npc lady right "Captain Jo" : Halcyon keep sending us letters about "automated beach solutions". I keep sending them back with sand in.
+
+map pel_shop "Point Parts & Bait" theme=shopin music=shop
+##########
+##########
+##########
+#h.h...xx#
+#..K.....#
+#nnnn..q.#
+#........#
+#.....1..#
+###AA#####
+--
+K npc lady down -> pelshop
+1 npc fisher left : The bait's on the left. The parts are on the right. Get it wrong once and you never forget.
+
+map coast2 "Cliff Road" theme=coast music=road x2
+ttyttyttNNNtyttyttt#~~~~
+tyttytt..::.tyttyt.#~~~~
+ttt......::........#~~~~
+tyt..1...::.,,,,...#~~~~
+ttt......::.,,,,,..#~~~~
+ttt..b...::..,,,..##~~~~
+tyt......::...5...#~~~~~
+ttt..,,,.::......##~~~~~
+ttt.,,,,,::......#~~~~~~
+tyt.,,4,.::::::..C~~~~~~
+ttt..,,..:....::::~~~~~~
+ttt......:.2...:.#~~~~~~
+tyt...o..:......##~~~~~~
+ttt.t....:.s...##~~~~~~~
+tttttt...:....##~~~~~~~~
+tyttttt..:.3..#~~~~~~~~~
+tttytt...:..,,#~~~~~~~~~
+tttt...::..,6,#~~~~~~~~~
+tytt...:...,,,#~~~~~~~~~
+ttyttySSttytty#~~~~~~~~~
+--
+N exit port_s/S if c3_start..
+C exit sea_cave/A
+S exit pelican/N
+1 stoush surfer right c2_surf "Moey" : No waves, so I've taken up stoushing. Same vibe. Fewer sharks. || Still no waves, bro. Still good vibes.
+2 stoush granny down c2_walk "Gwen" : I walk nine kilometres a day, love, and I stoush everyone I pass. Keeps the heart honest. || Left knee's gone, right hook's better than ever.
+3 stoush punk up c2_punk "Razor" : I'm walking to the city to be in a band. You in my way, or are you an AUDIENCE? || We're called Wet Dog. I'm the only member so far.
+4 look mushrooms -> pel_eyefound
+5 stray w_jumpa
+6 stray w_swoop
+
+map sea_cave "Singing Cave" theme=cave music=mine weather=mist
+############################
+############################
+############################
+#####......E.........#######
+#####....o.......o...#######
+#####................#######
+############GGG#############
+############:::#############
+############:::#############
+############::::::::::.....#
+############::::::::::..R..#
+##....######:::#######.....#
+##.X..######:::#######..1..#
+##....######HHH#############
+##....######:::#############
+##....::::::::::::::....####
+##.L..::::::::::::::..o.####
+##......2..............s####
+#######.......3.......######
+#########............#######
+###########..AAA..##########
+#############AAA############
+--
+E door stairs light1/A
+A exit coast2/C
+L look lever -> c2_gate1
+R look lever -> c2_gate2
+H prop gate if -cave1 : A sluice gate, rusted shut. There must be a lever somewhere.
+G prop gate if -cave2 : Another sluice gate. Water's hissing behind it.
+X item part:CROAKA.r
+1 stray w_croaka
+2 stray w_nippa2
+3 stray w_croaka
+
+map light1 "Lighthouse, Ground Floor" theme=wood music=halcyon enter=c2_arrive
+##############
+##############
+##############
+#xx..........#
+#.h......U...#
+#............#
+#...1..2..3..#
+#............#
+#...4..5..6..#
+#............#
+#q...........#
+######AA######
+--
+U door stairs light2/A
+A exit sea_cave/E
+1 npc bolt up if ..c2_back : *Hmm mm mm...*
+2 npc encorec up if ..c2_back : *Hmm mm mm...*
+3 npc gulpc up if ..c2_back : *Hmm mm mm...*
+4 npc bolt up if ..c2_back : *Hmm mm mm...*
+5 npc jumbuck up if ..c2_back : *Hmm mm mm...*
+6 npc tinnie up if ..c2_back : *Hmm mm mm...*
+
+map light2 "Lighthouse, Stairwell" theme=wood music=halcyon
+##############
+##############
+##############
+#......#.....#
+#U.....#...F.#
+#......#.....#
+#......S.....#
+#......#.....#
+#.xx...#...1.#
+#......#.A...#
+#......#.....#
+##############
+--
+U door stairs light3/A
+A door stairs light1/U
+F look rack -> c2_fuse
+S prop gate if -lfuse : The shutter's locked tight. There's a fat silver cable running under it.
+1 npc guard up if ..c2_back -> c2_guard1
+
+map light3 "Lamp Room" theme=tech music=halcyon bg=tower
+############
+############
+############
+#..r....r..#
+#....B.....#
+#...T.G.Y..#
+#..........#
+#..........#
+#A.........#
+#..........#
+############
+--
+A door stairs light2/U
+T npc thorne down -> c2_top
+B npc beacon down
+G npc guard left if ..c2_back
+Y npc priya left if ..c3_start : I'm never rewinding this tape. Ever.

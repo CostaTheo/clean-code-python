@@ -1,0 +1,196 @@
+map bay_home "Marlow House" theme=home music=home flags=home
+###############
+###############
+###############
+#.h..h.#f.s.n.#
+#......#......#
+#b..a..#..M.a.#
+#....0........#
+#d.....#.t.c..#
+#......#......#
+#######AAA#####
+--
+0 spot
+M npc mum down if ..c1_lunch -> c1_kitchen
+
+map bay "Saltbush Bay" theme=coast music=home flags=home
+tyttytttytttttttyNNNtytttytttytttttytttt
+ttttyttttttyttttt:::ttttttytttytttttttyt
+tt............##.:::........t.........tt
+tt............##.:::...*..............tt
+ty...D....r...##.:::............*.....yt
+tt..::::......##*:::*.................tt
+tt..i..::.....##.:::..................tt
+########::######.:::..................tt
+########::######.:::..................tt
+tt.....s::......*:::....H.......G.....tt
+tt......:::::::::::::::::::::::::::::::E
+tt......:::::::::::::::::::::::::::::::E
+tt..*.........l..::.l....Q...*...CZ.s.tt
+tt.............1.::...................tt
+tt....*..........::............*......tt
+tt...............::.2.................tt
+tt......T....s...::..s...F......J.....tt
+tt....::::::::::::::::::::::::::::....tt
+tt....::::::::::::::::::::::::::::..3.tt
+tt.........e.....::.......i...........tt
+tt..*............::..4........*.......tt
+tt........5......::...................tt
+ffffffffffffffff.::.ffffffffffffffffffff
+%%%%%%%p%%%%%%%%%::%%%%%%p%%%%%%%%%p%%%%
+%%%%%%%%%%%%%%%%%SS%%%%%%%%%%%%%%%%%%%%%
+--
+N exit bay_show/S
+S exit bay_beach/N
+E exit coast1/W if c2_start..
+Q sign phone -> phone
+C npc clerk down "Coach driver" if c2_start.. -> coach
+Z spot
+H door house_blue bay_home/A
+G door garage bay_garage/A
+D door shed pop_shed/A
+T door hall bay_hall/A
+F door shop bay_chips/A
+J door house_red : Locked. A note says: "GONE TO SHOW. Cat is in charge."
+1 sign sign : {c:SALTBUSH BAY}. Population 611, plus Trevor. | North: Showground. East: Coast Road. South: beach.
+2 npc oldie left -> bay_post
+3 npc girl down wander : My Cobber's called Princess Danger. She's having her joints done. || c1_chase: Two pink people ran past! One of them said sorry! || c2_start: When I'm twelve I'm going to go everywhere too. Twice. || c12_end: It RAINED. I stood in it till my socks got heavy.
+4 npc surfer down look : No waves for a week. Been nine years since a proper storm, too. The sea's gone quiet, hey. || c1_pop: Heard you won the Blue. Legend. || c12_end: There's swell, mate. There's actual SWELL.
+5 npc fisher right look : The Long Dry, they call it. Nine years. My old man had a rain jacket. I've just got the hook it used to hang on. || c12_end: Bought a rain jacket! Forgot how the zip works.
+
+map pop_shed "Pop's Shed" theme=wood music=home
+############
+############
+############
+#w.h..q.C..#
+#.........x#
+#..Q....O..#
+#.........b#
+#.a........#
+#..........#
+####AAA#####
+--
+Q npc pop down -> c1_pop
+O look crate -> c1_opal
+C look desk -> post_pop
+
+map bay_garage "Marlow's Garage" theme=shopin music=shop
+#############
+#############
+#############
+#m.w..h..q.x#
+#.........q.#
+#nnn..MB....#
+#...........#
+#.1........j#
+#...........#
+####AAA######
+--
+M npc mum down if c1_lunch.. -> c1_mumshop
+B npc bolt left : *Bip.*
+1 npc farmer up if ..c1_chase : She's got magic hands, your mum. She made my tractor apologise.
+
+map bay_hall "Beryl's Hall" theme=hallin music=home
+#############
+#############
+#############
+#h.h.H.h.h..#
+#...........#
+#.t...1..t..#
+#...........#
+#.t......t..#
+#...2.......#
+####AAA######
+--
+H look -> post_hall
+1 npc granny down look : Scone? They're fresh. Well, they're from today. Well, they're scones. || c1_pop: You beat Beryl! Don't tell her I clapped.
+2 npc gent up : Seven champions, seven ribbons, one Royal Show. In my day you had to win with a Cobber made of fence. || c7_gone: I saw the Royal on the telly. I'm so sorry, mate. || c12_end: I told everyone I knew you before you were wet.
+
+map bay_chips "Reyes Fish & Chips" theme=shopin music=shop
+###########
+###########
+###########
+#f.s.s.h.q#
+#...K.....#
+#nnnnnnV..#
+#.........#
+#.1...t...#
+#.........#
+####AAA####
+--
+K npc lady down "Mrs Reyes" : Banjo's at the Show. If you see him, tell him it's his turn on the spuds. It's always his turn on the spuds. || c1_pop: A champion! In my shop! Eat something. You're all elbows. || c2_start: He talks about you all day, you know. Then he eats. Then he talks about you again.
+V look -> post_chips
+1 npc fisher right "Old Trev" : I'm the "plus Trevor".
+
+map bay_beach "Saltbush Beach" theme=beach music=reef x2
+^^t^^y^^^N^^^t^^^^^t^^
+^t^^^^^^s.s^^^^^^^t^^^
+......................
+..,,........a....,,...
+.,,,,..1........,,,,..
+..,,..............2..X
+......................
+.............3....SCK.
+~~%%%%............%%~~
+~~~~~%%%%--%%%%%%~~~~~
+~~~~~~~~~--~~~~~~~~~~~
+~~~~~~~~~--~~~~~~~~~~~
+~~~~~~~~~----~~~~~~~~~
+~~~~~~~~~----~~~~~~~~~
+~~~~~~~~~J-BG~~~~~~~~~
+~~~~~~~~~~~~~~~~~~~~~~
+~~~~~~~~~~~~~~~~~~~~~~
+--
+N exit bay/S
+1 stray w_chippa if c1_chase..
+2 stray w_nippa if c1_chase..
+3 stray w_chippa if c1_chase..
+X item scrap:12
+S npc squawk left if =c1_chase -> c1_flock
+C npc crumbs left if =c1_chase -> c1_flock
+K prop crate -> c1_biscuit
+J trig if =c1_chips -> c1_jetty
+B npc banjo left if =c1_chips
+G npc gulpc left if =c1_chips
+
+map bay_show "Bay Showground" theme=coast music=show
+tytttyttttytttttytttttttyttttyttttty
+ttttyttttttytttttttyttttttttytttttyt
+tt................................tt
+tt..o.............................tt
+tt........Z.......................yt
+tt.....................Y..........tt
+tt..:::::::::::::::::::::::::::...tt
+tt..:::::::::::::::::::::::::::...tt
+tt..::..ffffffffffffffffff..::....tt
+yt..::..n%%%%%%%%%%%%%%%%n..::..1.tt
+tt..::..n%%%%%%%%%%%%%%%%n..::....tt
+tt..::..n%%%%%%%%%%%%%%%%n..::....tt
+tt..::..n%%%%%%%%%%%%%%%%n..::.2..yt
+tt..::..n%%%%%%%%%%%%%%%%n..::....tt
+tt..::..ffffffff::ffffffff..::....tt
+tt..::......3...::.N.M......::....tt
+tt..::::::::::::::::::::::::::SCV.tt
+tt..::::::::::::::::::::::::::....tt
+tt......*.......::.......4........tt
+tt...K.....5.B..::.........6..*...tt
+yt..............::................tt
+tt..*.........i.::.l..............yt
+ttttttttytttttttAAttttyttttttttytttt
+--
+A exit bay/N
+Z obj bigtop
+Y obj stall
+K obj stall2
+M npc mc down -> c1_mc
+N npc nan down -> c1_nan
+B npc banjo down if ..c1_mum -> c1_banjo
+S npc squawk left hidden
+C npc crumbs left hidden
+V npc voss left hidden
+1 npc kid left "Little Pete" : I'm seven and I'm going in the Show. My Cobber's called Killer Bum Nine Thousand. || c1_round2: I let you win.
+2 npc farmer left "Farmer Col" : That ram's got more ribbons than I've got teeth. || c1_theft: He's sulking in the float. I've given him a biscuit.
+3 sign sign : {c:SALTBUSH BAY SHOW}. Grand final today. Please do not feed the contestants.
+4 npc lady left : Nine years without proper rain and they still put on a Show. That's the Bay for you. || c12_end: They're calling it the Mud Show. Best one ever.
+5 npc oldie right look : Judged the sponges this morning. I've made enemies.
+6 npc punk left : I came for the music. It's a tape of a brass band. I love it, hey.

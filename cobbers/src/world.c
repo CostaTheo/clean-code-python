@@ -1,0 +1,183 @@
+#include "world.h"
+#include "gfx.h"
+#include "audio.h"
+#include "menu.h"
+#include "battle.h"
+Actor act[NACT]; int cam_x, cam_y; u8 script_on, follow_on = 1; const Map *M; static int mapid; static EWRAM u16 shG[1024], shO[1024]; static int ltx, lty; static u8 palspr[13]; static int npal; static int pan_x, pan_y, shake_t; static u8 anim_t, steps_since; static u16 wx, wy; static u32 pending; static u8 banner; static u8 idle; static u32 gone[4]; static u8 wthr, light; u8 quit_game;
+static const s8 DX[4] = {0, 0, 1, -1}, DY[4] = {1, -1, 0, 0};
+void world_shake(int n) { shake_t = n; }
+int cond_ok(int c) { const Cond *k = &conds[c]; return !c || (G.step >= k->lo && G.step <= k->hi && (!k->on || FLAG(k->on)) && (!k->off || !FLAG(k->off))); }
+static u8 attr(int x, int y) { return x < 0 || y < 0 || x >= M->w || y >= M->h ? 1 : ASSET(M->attr)[y * M->w + x]; }
+static int pal_for(int spr) { int p = sprites[spr].pal; for (int i = 0; i < npal; i++) if (palspr[i] == spr) return i; if (npal >= 13) { for (int i = 2; i < 13; i++) { int used = 0; for (int k = 0; k < NACT; k++) used |= act[k].on && (act[k].spr == palspr[i]); if (!used) { palspr[i] = (u8)spr; pal_load(256 + i * 16, sprite_pals[p], 16); return i; } } return 12; } palspr[npal] = (u8)spr; pal_load(256 + npal * 16, sprite_pals[p], 16); return npal++; }
+static void place(Actor *a, int x, int y, int d, int spr) { int e = a->ent; mem_set(a, 0, sizeof *a); a->ent = (u8)e; a->cx = a->from_x = (u8)x; a->cy = a->from_y = (u8)y; a->x = (s16)(x * 16); a->y = (s16)(y * 16); a->dir = (u8)d; a->spr = (u8)spr; a->on = 1; a->pal = (u8)pal_for(spr); a->big = sprites[spr].w == 32; }
+Actor *actor_of(int ent) { if (ent == 255) return act; if (ent == 254) return act + 1; for (int i = 2; i < NACT; i++) if (act[i].on && act[i].ent == ent) return act + i; return 0; }
+int partner_sprite(void) { int p = G.team[0].part[0]; return models[p == NOPART ? G.starter : p / 4].walk; }
+void player_sprite(void) { act[0].spr = (u8)(G.look ? SPR_TULLY_B : SPR_TULLY_A); act[0].pal = (u8)pal_for(act[0].spr); }
+static Actor *spawn(int i) { const Ent *e = M->ents + i; for (int k = 2; k < NACT; k++) if (!act[k].on) { Actor *a = act + k; a->ent = (u8)i; place(a, e->x, e->y, e->dir, e->spr); a->move = e->type == E_STRAY ? 9 : e->move; a->solid = 1; a->timer = (u8)rnd_range(10, 90); return a; } return 0; }
+void world_refresh(void) { // re-evaluate which entities exist
+  for (int i = 0; i < M->ne; i++) { const Ent *e = M->ents + i; if (e->type != E_NPC && e->type != E_STRAY && e->type != E_ITEM) continue;
+    Actor *a = actor_of(i); int ok = cond_ok(e->cond) && !(gone[i >> 5] >> (i & 31) & 1) && !(e->type == E_ITEM && FLAG(e->a));
+    if (ok && !a) spawn(i); else if (!ok && a && !(a->forced && script_on)) a->on = 0; }
+}
+void actor_hide(int e) { Actor *a = actor_of(e); if (e >= 254) { if (a) a->hid = 1; return; } gone[e >> 5 & 3] |= 1u << (e & 31); if (a) a->on = 0; }
+void actor_show(int e) { Actor *a = actor_of(e); if (e >= 254) { if (a) a->hid = 0; return; } gone[e >> 5 & 3] &= ~(1u << (e & 31)); if (!a) a = spawn(e); if (a) a->forced = 1; }
+void world_weather(int w);
+static void setup_video(void) {
+  dma_copy(HW_VRAM, ASSET(M->tiles), M->ntiles * 32u); pal_load(0, (const u16 *)ASSET(M->pal), M->npal * 16);
+  BGCNT(1) = 3 | 0 << 2 | 29 << 8; BGCNT(2) = 1 | 0 << 2 | 30 << 8; ltx = lty = -999;
+  tint = light; world_weather(wthr);
+}
+void world_light(int l) { light = (u8)l; tint = light; pal_dirty(); }
+void world_weather(int w) {
+  if (w >= 16) { world_light(w - 16); return; }
+  wthr = (u8)w; BLDCNT = 0; DISPCNT = 0x1040 | 0x700;
+  if (w) { const u8 *p = ASSET(weather_off[w]); dma_copy(HW_VRAM + 0xCC00, p, 64 * 32); u16 *m = MAPBLOCK(31); for (int i = 0; i < 1024; i++) m[i] = (u16)((96 + (i >> 5 & 7) * 8 + (i & 7)) | 14 << 12);
+    pal_load(224, (const u16 *)(p + 2048), 16); BGCNT(3) = 1 | 3 << 2 | 31 << 8; BLDCNT = 0x0008 | 0x3600 | 0x40; BLDALPHA = weather_mix[w]; DISPCNT = 0x1040 | 0xF00; }
+}
+void world_reload(void) { // after battles and menus
+  int pn = npal; u8 keep[13]; mem_cpy(keep, palspr, 13); DISPCNT = 0x80; gfx_init(); npal = 0; for (int i = 0; i < pn; i++) pal_for(keep[i]);
+  pal_load(256 + 13 * 16, (const u16 *)ASSET(A_EMOTEPAL), 16); dma_copy(HW_VRAM + 0x10000 + 32 * 512, ASSET(A_EMOTES), 64 * 32); setup_video(); player_sprite(); if (act[1].on) { act[1].spr = (u8)partner_sprite(); act[1].pal = (u8)pal_for(act[1].spr); }
+  objs_begin(); music_play(M->music);
+}
+void world_load(int map, int x, int y, int dir) {
+  mapid = map; M = maps + map; G.map = (u8)map; npal = 0; mem_set(act, 0, sizeof act); act[0].ent = 255; act[1].ent = 254; place(act, x, y, dir, G.look ? SPR_TULLY_B : SPR_TULLY_A);
+  if (follow_on && G.nopal && !(M->flags & 2)) { place(act + 1, x, y, dir, partner_sprite()); }
+  mem_set(gone, 0, sizeof gone); wthr = M->weather; if (G.step >= STEP_RAIN && (M->flags & 4) && (wthr == 2 || wthr == 7 || (!wthr && ((G.time >> 14) + (u32)map) % 3 == 0))) wthr = 1;
+  light = M->flags & 8 ? 1 : M->flags & 16 ? steps[G.step].light : 0; pan_x = pan_y = 0; shake_t = 0; world_refresh(); world_reload(); if (M->flags & 1) { G.home_map = (u8)map; G.home_x = (u8)x; G.home_y = (u8)y; }
+  banner = 90; if (enter_scripts[map] != 0xFFFFFF) pending = enter_scripts[map] | 1u << 31; G.x = (u8)x; G.y = (u8)y; G.dir = (u8)dir; guide_reset();
+}
+int solid_at(int x, int y) {
+  u8 a = attr(x, y); if (a == 1 || a == 2) return 1;
+  for (int i = 2; i < NACT; i++) if (act[i].on && act[i].solid && !act[i].hid && ((act[i].cx == x && act[i].cy == y) || (act[i].t && act[i].from_x == x && act[i].from_y == y))) return 1;
+  for (int i = 0; i < M->ne; i++) { const Ent *e = M->ents + i; if (e->type == E_BLOCK && x >= e->x && x < e->x + e->w && y >= e->y && y < e->y + e->h && cond_ok(e->cond)) return 1; }
+  return 0;
+}
+static void step_to(Actor *a, int d, int dur, int turn) { a->from_x = a->cx; a->from_y = a->cy; a->cx = (u8)(a->cx + DX[d]); a->cy = (u8)(a->cy + DY[d]); if (turn) a->dir = (u8)d; a->dur = (u8)dur; a->t = 1; a->step ^= 1; }
+void walk_queue(Actor *a, u8 mv) { if (a && a->qn < sizeof a->q) a->q[a->qn++] = mv; }
+int walking(void) { for (int i = 0; i < NACT; i++) if (act[i].on && (act[i].t || act[i].qi < act[i].qn)) return 1; return 0; }
+static void actor_tick(Actor *a) {
+  if (a->emot) a->emot--;
+  if (a->t) { int k = a->t; a->x = (s16)(a->from_x * 16 + (a->cx - a->from_x) * 16 * k / a->dur); a->y = (s16)(a->from_y * 16 + (a->cy - a->from_y) * 16 * k / a->dur); if (++a->t > a->dur) { a->t = 0; a->x = (s16)(a->cx * 16); a->y = (s16)(a->cy * 16); } }
+  if (!a->t && a->qi < a->qn) { u8 m = a->q[a->qi++]; int d = m & 3, k = m >> 2 & 3; // k: 0 walk 1 run 2 face 3 hop back
+    if (k == 2) a->dir = (u8)d; else { Actor *f = act + 1; if (a == act && f->on && !f->hid && !f->t && f->qi >= f->qn && ABS(f->cx - a->cx) + ABS(f->cy - a->cy) == 1) step_to(f, a->cx > f->cx ? D_RIGHT : a->cx < f->cx ? D_LEFT : a->cy > f->cy ? D_DOWN : D_UP, k == 1 ? 6 : 12, 1); step_to(a, d, k == 1 ? 6 : 12, k != 3); }
+    if (a->qi == a->qn) a->qi = a->qn = 0; }
+}
+static int near_player(Actor *a) { return ABS(a->cx - act[0].cx) + ABS(a->cy - act[0].cy); }
+static u8 stray_hit;
+static void npc_ai(Actor *a) {
+  if (a->t || a->qn || script_on) return;
+  if (a->timer) { a->timer--; return; }
+  if (a->move == 9) { int d = near_player(a);
+    if (d == 1 && !act[0].t) { stray_hit = a->ent + 1; a->timer = 200; return; }
+    if (d <= 4 && a->emote != 7) { a->emote = 7; a->emot = 40; a->timer = 26; return; } // spotted you
+    int dir = rnd_range(0, 3); if (d <= 5) { int ex = act[0].cx - a->cx, ey = act[0].cy - a->cy; dir = ABS(ex) > ABS(ey) ? (ex > 0 ? D_RIGHT : D_LEFT) : (ey > 0 ? D_DOWN : D_UP); } else a->emote = 0;
+    int nx = a->cx + DX[dir], ny = a->cy + DY[dir]; const Ent *e = M->ents + a->ent; a->dir = (u8)dir;
+    if (!solid_at(nx, ny) && ABS(nx - e->x) <= 5 && ABS(ny - e->y) <= 5 && !(nx == act[0].cx && ny == act[0].cy) && attr(nx, ny) < 3) { step_to(a, dir, d <= 5 ? 14 : 20, 1); a->timer = d <= 5 ? 3 : (u8)rnd_range(20, 70); } else a->timer = 16;
+  } else if (a->move == 1) { a->dir = (u8)rnd_range(0, 3); a->timer = (u8)rnd_range(50, 200); }
+  else if (a->move == 2) { int dir = rnd_range(0, 3), nx = a->cx + DX[dir], ny = a->cy + DY[dir]; const Ent *e = M->ents + a->ent; a->dir = (u8)dir; a->timer = (u8)rnd_range(40, 160);
+    if (!solid_at(nx, ny) && ABS(nx - e->x) <= 2 && ABS(ny - e->y) <= 2 && !(nx == act[0].cx && ny == act[0].cy) && attr(nx, ny) == 0) step_to(a, dir, 16, 1); }
+}
+static void draw_bg(void) {
+  int tx = cam_x >> 3, ty = cam_y >> 3; scroll[2] = scroll[4] = (u16)cam_x; scroll[3] = scroll[5] = (u16)(cam_y + (shake_t ? (shake_t & 2 ? 2 : -2) : 0));
+  if (tx == ltx && ty == lty) return;
+  ltx = tx; lty = ty; const u16 *g = (const u16 *)ASSET(M->ground), *o = (const u16 *)ASSET(M->over); int W = M->w * 2, H = M->h * 2;
+  for (int y = ty; y < ty + 22; y++) { u16 *dg = shG + (y & 31) * 32, *dd = shO + (y & 31) * 32; for (int x = tx; x < tx + 32; x++) { int in = x >= 0 && y >= 0 && x < W && y < H; dg[x & 31] = in ? g[y * W + x] : 0; dd[x & 31] = in ? o[y * W + x] : 0; } }
+  queue_copy(MAPBLOCK(29), shG, 2048); queue_copy(MAPBLOCK(30), shO, 2048);
+}
+static void draw_actors(void) {
+  objs_begin(); u8 ord[NACT]; int n = 0;
+  for (int i = 0; i < NACT; i++) { Actor *a = act + i; if (!a->on || a->hid) continue; if (i == 1 && a->cx == act[0].cx && a->cy == act[0].cy && !a->t) continue; int sx = a->x - cam_x, sy = a->y - cam_y; if (sx < -32 || sx > 256 || sy < -32 || sy > 192) continue; int k = n++; while (k && act[ord[k - 1]].y < a->y) { ord[k] = ord[k - 1]; k--; } ord[k] = (u8)i; }
+  if (!script_on && G.o_guide) { int tx, ty, kd; if (guide(&tx, &ty, &kd)) { int bob = (int)(frames >> 3 & 3); bob = bob == 3 ? 1 : bob; int sx = tx * 16 - cam_x + 4, sy = ty * 16 - cam_y - (kd == 1 ? 24 : 8) - bob; sx = CLAMP(sx, 4, 228); sy = CLAMP(sy, 4, 148); obj_add(sx, sy, 0, 0, 512 + 32, 13, 0, 0, 0); } }
+  for (int i = 0; i < n; i++) { Actor *a = act + ord[i]; if (a->emot) obj_add(a->x - cam_x, a->y - cam_y - 24 - (a->emot > 32 ? 40 - a->emot : 4), 0, 1, 512 + (a->emote & 7) * 4, 13, 1, 0, 0); }
+  for (int i = 0; i < n; i++) { Actor *a = act + ord[i]; const Sprite *s = sprites + a->spr; int f = a->t ? (a->t * 2 > a->dur ? 0 : 1 + a->step) : 0, d = a->dir == D_LEFT ? 2 : a->dir; if (s->h == 16) { d = 0; f = (int)(frames >> 4 & 1); }
+    int sz = s->w * s->h / 2, slot = ord[i] * 16; const u8 *src = ASSET(s->off) + (d * 3 + f) * sz; queue_copy(HW_VRAM + 0x10000 + slot * 32, src, (u32)sz);
+    int x = a->x - cam_x, y = a->y - cam_y; int hop = a->hop; if (a->big) obj_add(x - 8, y - 17 - hop, 0, 2, slot, a->pal, 2, a->dir == D_LEFT, 0); else if (s->h == 16) obj_add(x, y - 2, 0, 1, slot, a->pal, 2, 0, 0); else obj_add(x, y - 17 - hop, 2, 2, slot, a->pal, 2, a->dir == D_LEFT, 0); }
+}
+static void hud(void) { // map name banner
+  if (!banner) return; banner--; int w = cv_width(M->name) + 20;
+  if (banner == 89) { cv_window(4, 4, w, 20); cv_center(4, w, 9, C_TEXT, M->name); } if (!banner) cv_fill(0, 0, 240, 28, 0);
+}
+void world_banner_off(void) { if (banner) { banner = 0; cv_fill(0, 0, 240, 28, 0); } }
+void world_frame(void) {
+  for (int i = 0; i < NACT; i++) if (act[i].on) { if (i > 1) npc_ai(act + i); actor_tick(act + i); }
+  if (shake_t) shake_t--;
+  int cx = act[0].x - 112 + pan_x, cy = act[0].y - 76 + pan_y, mx = M->w * 16 - 240, my = M->h * 16 - 160; if (!pan_x && !pan_y) { cx = CLAMP(cx, 0, MAX(mx, 0)); cy = CLAMP(cy, 0, MAX(my, 0)); } if (mx < 0) cx = mx / 2; if (my < 0) cy = my / 2; cam_x = cx; cam_y = cy;
+  if (++anim_t >= 14) { anim_t = 0; const u8 *a = ASSET(M->anim); int n = *a++; static u8 ph; ph++; for (int i = 0; i < n; i++, a += 2) pal_src[a[0]] = anim_cols[(a[1] & 4) | ((a[1] + ph) & 3)]; if (n) pal_dirty(); }
+  if (wthr) { wx = (u16)(wx + weather_dx[wthr]); wy = (u16)(wy + weather_dy[wthr]); scroll[6] = (u16)(cam_x + (s16)wx / 4); scroll[7] = (u16)(cam_y + (s16)wy / 4); }
+  draw_bg(); draw_actors(); hud(); vsync(); G.time++;
+}
+void world_pan(int dx, int dy, int fr) { int a = pan_x, b = pan_y; if (!dx && !dy) { dx = -a; dy = -b; } for (int i = 1; i <= fr; i++) { pan_x = a + dx * i / fr; pan_y = b + dy * i / fr; world_frame(); } }
+static void go_warp(const Ent *e) {
+  if (e->e == 1) sfx(SFX_DOOR); else sfx(SFX_STEPOUT);
+  fade_out(); world_load(e->a, e->b, e->c, e->d); world_frame(); fade_in();
+}
+static int give_item(const Ent *e, int idx) { // ground pickups: flag a, kind b, id c
+  SETFLAG(e->a); Actor *a = actor_of(idx); if (a) a->on = 0; give(e->b, e->c | e->d << 8, 1); return 1;
+}
+static int step_events(void) { // returns 1 if something happened
+  Actor *p = act; for (int i = 0; i < M->ne; i++) { const Ent *e = M->ents + i; if (e->type != E_WARP && e->type != E_TRIG) continue; if (p->cx < e->x || p->cx >= e->x + e->w || p->cy < e->y || p->cy >= e->y + e->h || !cond_ok(e->cond)) continue;
+    if (e->type == E_WARP) { go_warp(e); return 1; } script_run(e->script); return 1; }
+  return 0;
+}
+static void interact(void) {
+  Actor *p = act; int x = p->cx + DX[p->dir], y = p->cy + DY[p->dir]; if (attr(x, y) == 2) { int nx = x + DX[p->dir], ny = y + DY[p->dir]; for (int i = 2; i < NACT; i++) if (act[i].on && act[i].cx == nx && act[i].cy == ny) { x = nx; y = ny; break; } }
+  for (int i = 2; i < NACT; i++) { Actor *a = act + i; if (!a->on || a->hid || a->t || a->cx != x || a->cy != y) continue; const Ent *e = M->ents + a->ent;
+    if (e->type == E_STRAY) { stray_hit = a->ent + 1; return; } if (e->type == E_ITEM) { give_item(e, a->ent); return; }
+    int od = a->dir, id = a->ent, mp = mapid; if (e->move != 4) a->dir = p->dir ^ 1; script_run(e->script); if (mp == mapid && a->on && a->ent == id && e->move == 0 && !a->qn && a->cx == e->x && a->cy == e->y) a->dir = (u8)od; return; }
+  for (int i = 0; i < M->ne; i++) { const Ent *e = M->ents + i; if ((e->type == E_SIGN || (e->type == E_BLOCK && e->script != 0xFFFFFF)) && x >= e->x && x < e->x + e->w && y >= e->y && y < e->y + e->h && cond_ok(e->cond)) { script_run(e->script); return; } }
+  if (act[1].on && act[1].cx == x && act[1].cy == y) { act[1].dir = p->dir ^ 1; script_run(SCR_PARTNER_CHAT); return; }
+  for (int i = 0; i < M->ne; i++) { const Ent *e = M->ents + i; if (e->type == E_SIGN && p->cx >= e->x && p->cx < e->x + e->w && p->cy >= e->y && p->cy < e->y + e->h && cond_ok(e->cond)) { script_run(e->script); return; } } // standing right on it
+}
+static void do_stray(void) {
+  int id = stray_hit - 1; stray_hit = 0; Actor *a = actor_of(id); if (!a) return; const Ent *e = M->ents + id; a->dir = act[0].dir ^ 1; a->emote = 7; a->emot = 40; sfx(SFX_ALERT); for (int i = 0; i < 18; i++) world_frame();
+  int r = battle_start(e->a, 1); if (r == 1) { actor_hide(id); } else { a->timer = 250; a->emote = 0; } 
+}
+void world_loop(void) { // never returns except for a soft reset
+  for (;;) { Actor *p = act; AP(UI_WORLD); if (quit_game) { quit_game = 0; return; } world_frame();
+    if (pending && !fade_level) { u32 s = pending & 0xFFFFFF; pending = 0; script_run(s); guide_reset(); continue; }
+    if (stray_hit) { do_stray(); continue; }
+    if (p->t || p->qn) continue;
+    G.x = p->cx; G.y = p->cy; G.dir = p->dir; if (p->step != steps_since) { steps_since = p->step; }
+    u8 at = attr(p->cx, p->cy); static u8 lx, ly, lm; if (lx != p->cx || ly != p->cy || lm != mapid) { lx = p->cx; ly = p->cy; lm = (u8)mapid; if (step_events()) { lx = act[0].cx; ly = act[0].cy; lm = (u8)mapid; continue; } }
+    int d = -1, forced = 0; if (at >= 4 && at <= 7) { static const u8 cd[4] = {D_RIGHT, D_LEFT, D_UP, D_DOWN}; d = cd[at - 4]; forced = 1; } else if (at == 3) { d = p->dir; forced = 2; if (solid_at(p->cx + DX[d], p->cy + DY[d])) { d = -1; forced = 0; } }
+    if (!forced) { if (pressed & K_START) { sfx(SFX_OPEN); world_banner_off(); if (menu_main()) return; continue; } if (pressed & K_SEL) { menu_quest(); continue; } if (pressed & K_A) { interact(); continue; } if (pressed & K_R) { G.o_guide ^= 1; sfx(SFX_CURSOR); toast(G.o_guide ? "Guide arrow on" : "Guide arrow off"); continue; }
+      if (keys & K_DOWN) d = D_DOWN; else if (keys & K_UP) d = D_UP; else if (keys & K_LEFT) d = D_LEFT; else if (keys & K_RIGHT) d = D_RIGHT; if (d >= 0 && p->dir != d) { p->dir = (u8)d; if (idle > 6) { idle = 0; for (int i = 0; i < 3; i++) world_frame(); continue; } } }
+    if (d < 0) { if (idle < 255) idle++; continue; } idle = 0;
+    int nx = p->cx + DX[d], ny = p->cy + DY[d]; if (solid_at(nx, ny)) { if (forced) { world_frame(); if (forced == 1) { /* pushed against a wall: allow leaving sideways */ for (int k = 0; k < 4; k++) if (keys & (k == 0 ? K_DOWN : k == 1 ? K_UP : k == 2 ? K_RIGHT : K_LEFT) && !solid_at(p->cx + DX[k], p->cy + DY[k])) { step_to(p, k, 8, 1); break; } } } continue; }
+    int run = ((keys & K_B) != 0) ^ (G.o_run != 0); int dur = forced == 2 ? 6 : forced ? 8 : run ? 7 : 12; Actor *f = act + 1; if (f->on) { if (f->cx != p->cx || f->cy != p->cy) { int ex = p->cx - f->cx, ey = p->cy - f->cy; int fd = ABS(ex) > ABS(ey) ? (ex > 0 ? D_RIGHT : D_LEFT) : (ey > 0 ? D_DOWN : D_UP); if (ABS(ex) + ABS(ey) == 1) step_to(f, fd, dur, 1); else { f->cx = f->from_x = p->cx; f->cy = f->from_y = p->cy; f->x = p->x; f->y = p->y; } } }
+    step_to(p, d, dur, forced != 1); actor_tick(p);
+  }
+}
+// ---- route finder: flood fill on this map, then a search over the build-time graph of every exit ----
+static EWRAM u8 blk[4096]; static EWRAM u16 nq_[4096], wayq[1024]; static EWRAM u8 wayvia[1024]; EWRAM u8 navmap[4096]; EWRAM u16 nav_from[4096]; static u8 g_via, g_ok, g_map = 255, g_step;
+#define CELL(x, y) ((y) * 64 + (x))
+void guide_reset(void) { g_map = 255; }
+int slide(int *x, int *y, int d, void (*pass)(int, int)) { // simulates ice and conveyor belts; returns final direction
+  static const u8 cd[4] = {D_RIGHT, D_LEFT, D_UP, D_DOWN};
+  for (int guard = 0; guard < 200; guard++) { int t = attr(*x, *y); if (t >= 4 && t <= 7) d = cd[t - 4]; else if (t != 3) break; int nx = *x + DX[d], ny = *y + DY[d]; if (nx < 0 || ny < 0 || nx >= M->w || ny >= M->h || blk[CELL(nx, ny)]) break; if (pass) pass(*x, *y); *x = nx; *y = ny; }
+  return d;
+}
+static void nav_pass(int x, int y) { if (!navmap[CELL(x, y)]) navmap[CELL(x, y)] = 16; }
+void nav_flood(void) { // marks every cell the player can get to from here
+  int w = M->w, h = M->h; const u8 *at = ASSET(M->attr); mem_set(navmap, 0, sizeof navmap); for (int y = 0; y < h; y++) for (int x = 0; x < w; x++) { int t = at[y * w + x]; blk[CELL(x, y)] = (u8)(t == 1 || t == 2); }
+  for (int i = 2; i < NACT; i++) if (act[i].on && !act[i].hid && act[i].move != 9 && act[i].move != 2) blk[CELL(act[i].cx, act[i].cy)] = 1;
+  for (int i = 0; i < M->ne; i++) { const Ent *e = M->ents + i; if (e->type == E_BLOCK && cond_ok(e->cond)) for (int y = e->y; y < e->y + e->h; y++) for (int x = e->x; x < e->x + e->w; x++) blk[CELL(x, y)] = 1; }
+  int a = 0, b = 0, s = CELL(act[0].cx, act[0].cy); navmap[s] = 32; nav_from[s] = (u16)s; nq_[b++] = (u16)s;
+  while (a < b) { int c = nq_[a++], x = c & 63, y = c >> 6; for (int d = 0; d < 4; d++) { int nx = x + DX[d], ny = y + DY[d]; if (nx < 0 || ny < 0 || nx >= w || ny >= h || blk[CELL(nx, ny)]) continue; slide(&nx, &ny, d, nav_pass); int k = CELL(nx, ny); if (navmap[k] && navmap[k] != 16) continue; navmap[k] = (u8)(1 + d); nav_from[k] = (u16)c; nq_[b++] = (u16)k; } }
+}
+static int ent_reached(const Ent *e) { for (int y = e->y; y < e->y + e->h; y++) for (int x = e->x; x < e->x + e->w; x++) { if (navmap[CELL(x, y)]) return 1; if (e->type == E_LINK) for (int d = 0; d < 4; d++) { int nx = x + DX[d], ny = y + DY[d]; if (nx >= 0 && ny >= 0 && nx < 64 && ny < 64 && navmap[CELL(nx, ny)]) return 1; } } return 0; }
+static int step_has(const Step *s, int way) { for (int i = 0; i < s->nsrc; i++) if (step_src[s->src + i] == way) return 1; return 0; }
+static void route(const Step *s) {
+  g_map = (u8)mapid; g_step = G.step; g_ok = 0; nav_flood(); mem_set(wayvia, 255, sizeof wayvia); int a = 0, b = 0, k = way_first[mapid];
+  if (s->map == mapid) for (int y = s->y ? s->y - 1 : 0; y <= s->y + 1; y++) for (int x = s->x ? s->x - 1 : 0; x <= s->x + 1; x++) if (navmap[CELL(x, y)]) { g_ok = 2; return; }
+  if (s->map == mapid) for (int d = 0; d < 4; d++) { int x = s->x + DX[d], y = s->y + DY[d], nx = x + DX[d], ny = y + DY[d]; if (attr(x, y) == 2 && nx >= 0 && ny >= 0 && nx < 64 && ny < 64 && navmap[CELL(nx, ny)]) { g_ok = 2; return; } } // across a counter
+  for (int i = 0; i < M->ne; i++) { const Ent *e = M->ents + i; if (e->type != E_WARP && e->type != E_LINK) continue; if (cond_ok(e->cond) && ent_reached(e)) { wayvia[k] = (u8)i; wayq[b++] = (u16)k; } k++; }
+  while (a < b) { int c = wayq[a++]; const Way *q = ways + c; if (q->map == mapid && navmap[CELL(q->x, q->y)]) continue; /* leads straight back to where we already are */ if (step_has(s, c)) { g_ok = 1; g_via = wayvia[c]; return; } for (int i = 0; i < q->n; i++) { int v = way_links[q->first + i]; if (wayvia[v] == 255 && cond_ok(ways[v].cond)) { wayvia[v] = wayvia[c]; wayq[b++] = (u16)v; } } }
+}
+int guide(int *tx, int *ty, int *kind) { // kind 1 = the goal itself, 2 = an exit on the way, 3 = someone who takes you there
+  const Step *s = steps + G.step; if (s->map == 255) return 0; if (g_map != mapid || g_step != G.step) route(s); if (!g_ok) return 0;
+  if (g_ok == 2) { *tx = s->x; *ty = s->y; *kind = 1; for (int i = 0; i < M->ne; i++) if (M->ents[i].type == E_NPC && M->ents[i].x == s->x && M->ents[i].y == s->y && cond_ok(M->ents[i].cond)) { Actor *a = actor_of(i); if (a) { *tx = a->cx; *ty = a->cy; } } return 1; }
+  const Ent *e = M->ents + g_via; *tx = e->x + e->w / 2; *ty = e->y + e->h / 2; *kind = e->type == E_LINK ? 3 : 2; return 1;
+}
+void actor_tick_ext(int i) { if (act[i].on) actor_tick(act + i); }
+void world_draw_ext(void) { if (shake_t) shake_t--; draw_bg(); draw_actors(); if (wthr) { wx = (u16)(wx + weather_dx[wthr]); wy = (u16)(wy + weather_dy[wthr]); scroll[6] = (u16)(cam_x + (s16)wx / 4); scroll[7] = (u16)(cam_y + (s16)wy / 4); } }

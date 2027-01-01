@@ -1,0 +1,638 @@
+chapter 3 "Port Ironbark"
+step c3_start "Take the north road to Port Ironbark." port_s/P
+step c3_tram "Meet Priya at the tram stop in Port Central." port_c/Y
+step c3_tour "Take the public tour of Halcyon Tower. See what Priya's radio picks up." tower1/D
+step c3_night "Meet Priya at the tunnel behind the museum, in the north of the city." port_n/Y dusk
+step c3_heist "Use the staff pass. Find out what Halcyon keeps on level B2." vault/V night
+step c3_voula "Beat Voula at the Stoush Club in Port Central." club/V
+step c3_ferry "Show Voula's ribbon at the ferry wharf, in the north of the city." port_n/F
+
+script c3_arrive @port_s
+  if step = c3_start
+    P shock: {P}. The buildings have got buildings on them.
+    me: That's the city.
+    P: Who STACKED it?
+    marnie angry: Stay on the FOOTPATH! Look BOTH ways! Those are TRAMS! They don't SWERVE!
+    biscuit happy: This was my round! I know every letterbox in the Port. That one's friendly. That one bites. That one bit a cow.
+    me: Was it the cow that...
+    biscuit: I don't want to talk about the cow.
+    sfx trambell
+    *: {c:HALCYON DYNAMICS. Tomorrow, Delivered.} The billboard's as big as your house. A drone hums past with a parcel under it.
+    biscuit sad: It didn't even knock.
+    P: Priya said the tram stop. Is a tram the long green one that's yelling?
+    step c3_tram
+  end
+
+script c3_priya @port_c
+  if step < c3_tour
+    priya happy: You made it! I've been here since Tuesday. I've had eleven dim sims. I've learned so much.
+    encorec: *Next stop, Flinders Landing. Mind the gap. Extra soy.*
+    priya: The relay from the lighthouse goes straight into THAT.
+    pan 0 -7 40
+    wait 30
+    pan 0 0 30
+    priya: {c:Halcyon Tower}. Sixty floors. I tried the front door. I said I was "just a curious member of the public". They gave me a sticker.
+    P happy: I've got a sticker!
+    show M
+    show T
+    walk M l5 &
+    walk T l5
+    mac: You're standing on the line.
+    emote Y huh
+    mac: The tram line. You'll get flattened.
+    me: Oh. Thanks.
+    mac: I didn't say it to be nice. It makes the trams late.
+    P: Hello! You've got stripes! Do they come off?
+    look T P
+    wait 50
+    mac: {c:Stripe} doesn't talk to strangers. He doesn't really talk.
+    *: Stripe is looking at {C}. He hasn't blinked once. He takes one step closer, and stops, and seems to listen.
+    mac: ...He doesn't do that, either. | You're the one from the Bay. I saw the footage. New Cobber, no training, and everyone says you're a "natural".
+    mac: My dad says there's no such thing as a natural. There's people who practise, and people who make excuses.
+    me: Do you want a stoush or a chat?
+    mac: I'm not very good at chats.
+    battle c3_mac may
+    if won
+      mac shock: ...
+      mac: Again. No. It doesn't matter. | You drop your left when you're winning. Everybody does. Fix it before somebody mean notices.
+    else
+      mac: Thought so. You drop your left when you're nervous. Everybody does. | Fix it, and you'd be all right.
+    end
+    *: He says it like he's returning a library book.
+    walk T Nl1
+    wait 20
+    mac: Stripe. Come on.
+    walk M r6 &
+    walk T r7
+    hide M
+    hide T
+    P: He held his breath the whole time.
+    me: Stripe?
+    P: No. Mac.
+    priya shock: You know who that IS? That's Mac HALLORAN. As in Halloran Halloran. As in, his dad owns the building. And the drones. And the dim sims, probably.
+    priya: Listen. There's a tour of the tower, on the hour. They've seen my face. They haven't seen yours. | Take this. It sniffs out transmitters. Just walk around looking gormless.
+    give key radio
+    P: How do I look gormless?
+    priya: You're doing great.
+    step c3_tour
+  elif step < c3_night
+    priya: The tower's just up there. Walk in, look at things, say "ooh". The radio does the rest.
+  else
+    priya: Trams to your left, trouble to your right.
+  end
+
+script c3_desk @tower1
+  if step < c3_tour
+    clerk: Welcome to Halcyon. Tours leave on the hour. It isn't the hour.
+  elif step = c3_tour
+    clerk: Welcome to Halcyon! Please take a sticker. I'm afraid today's tour is...
+    show S
+    walk S d2 l6
+    look S me
+    look me S
+    sterling happy: It's all right, Denise. I'll take this one.
+    music home
+    emote D alert
+    clerk shock: Mr HALLORAN? I mean, yes! Of course! They've had their sticker!
+    sterling: {c:Sterling Halloran}. And you're Alby Marlow's grandchild. You've got his chin. I'd know that chin down a mineshaft. I have, actually.
+    me shock: You know Pop?
+    sterling: We shared a tent once, and one good pair of boots. I had them Mondays. | Did he never say?
+    me: No. He never.
+    sterling sad: No. Well. I don't suppose he would. | Come and see something.
+    walk S d4 r2 &
+    walk me d4 r4
+    face S down
+    face me down
+    sterling: This is Ironbark. Every town, every road, every tank. That red light is a town on water rations. That dark one is a town I had to switch off.
+    P: There are a lot of dark ones.
+    sterling: Thirty-one. I know their names. I make myself say them in the lift. | Nine years of the Dry. I've got six hundred trucks carting water to people who used to have rivers. It isn't enough. It's just slower.
+    sfx switch
+    pic sea
+    *: The model goes blue. Right across the middle, from one side to the other.
+    sterling: There was a sea here. It didn't dry up. It went under, and it's still there. I'm going to ask it to come back.
+    P: You can DO that?
+    pic off
+    wait 30
+    *: Sterling Halloran looks at {C}, and for a second he isn't the man on the billboard at all.
+    sterling sad: Say something else.
+    P: Like what?
+    sterling: ...Nothing. You sound like somebody I met once. It was only a moment, and it was a long time ago. | Would you let my people take a proper look at you? One afternoon. There'd be cake.
+    ask No, thank you | What for?
+    if 2
+      sterling: Because I think you may be the most important thing in this country. And I'd rather ask than take.
+      me: Then the answer's still no. Sorry.
+    end
+    sterling: Your grandfather said the same. He was louder. | Look after that one, {P}. I mean it. Denise, give them another sticker.
+    walk S u4 r4 u2
+    hide S
+    music halcyon
+    P: I thought he'd be worse.
+    me: Yeah. Me too.
+    show R
+    walk R Rd6 Rl7
+    shake 6
+    pruitt shock: Oh! Sorry! Sorry. That was all me. And my coffee. And now your shoe. I'm not here. I mean, I work here, I'm just not...
+    pruitt: *(Level B2. Don't look at the jars. I looked at the jars.)*
+    pruitt: Anyway! Lovely weather! There isn't any! Bye!
+    walk R Rr7 Ru6
+    hide R
+    give key badge
+    P: He dropped this.
+    me: I think he dropped it on purpose.
+    P: The photo's a pot plant.
+    biscuit: That's Pruitt. He used to leave water out for us on hot days. We don't drink water. But he didn't know, and he did it anyway.
+    *: Priya's radio is buzzing. It points at the floor.
+    step c3_night
+  else
+    clerk: If you'd like a third sticker, I'll need to call someone.
+  end
+
+script c3_tunnel @port_n
+  if step = c3_night
+    priya: You got the GRAND tour? From HIM? What's he like?
+    me: Sad. Polite. He knows my Pop.
+    priya: Huh. I had him down for a cat and a big chair.
+    me: There's something on level B2. And we've got a pass.
+    priya: This tunnel's for the cleaning robots. It comes up under the tower. | It'll be quieter after dark.
+    ask Wait for dark | Not yet
+    if 1
+      fade out 30
+      wait 30
+      step c3_heist
+      light night
+      music halcyon
+      fade in 30
+      priya: Right. Torches off, voices down, and nobody say "what could go wrong".
+      P: What could go...
+      priya: NOBODY.
+    end
+  elif step = c3_heist
+    priya: I'm right behind you. Well, above you, with the radio. It's the same thing, but drier. Go!
+  end
+
+script c3_switch @tunnel1
+  sfx switch
+  if flag sec_red
+    unflag sec_red
+    *: Clunk. The {g:yellow} doors slide open. The {r:red} doors slide shut.
+  else
+    flag sec_red
+    *: Clunk. The {r:red} doors slide open. The {g:yellow} doors slide shut.
+  end
+
+script c3_flock @tunnel2
+  if step = c3_heist and !flag met_corella
+    music rival
+    sfx clank
+    squawk: Ow! That's my head!
+    crumbs: Sorry, Squawk. It was where my foot needed to be.
+    show S
+    show C
+    emote S alert
+    squawk shock: YOU! The sticky ones! What are YOU doing here?
+    me: What are YOU doing here?
+    crumbs: We're robbing it.
+    squawk: CRUMBS!
+    P: We're looking around without permission.
+    crumbs: Is that like robbing, but with your hands in your pockets?
+    corella: *Silence, chickens.*
+    sfx switch
+    music boss
+    show B
+    walk B d3
+    corella happy: Well, well, well. And WELL. | Lights.
+    sfx switch
+    corella: You will have heard of me. {c:Boss Corella}. Nine seasons on *Sunset Parade*. I played Veronica. I also played Veronica's evil twin, Monica. I was buried alive twice, and I won a Golden Ute.
+    P: I was born last week.
+    corella shock: Then you have been DEPRIVED. | Those ruffians up there cancelled my show, chicken. For a documentary about DRONES. So I am taking everything in that vault. It's called a character arc.
+    me: We don't want to rob anything. We just want to look.
+    corella: I can't have an audience until I'm ready. Feathers UP!
+    battle c3_corella
+    corella shock: ...
+    squawk: Boss? You all right, Boss?
+    corella happy: Oh, that was MAGNIFICENT. I haven't been thrashed like that since the season six finale! | Sit, chickens. Take notes. That child has TIMING.
+    corella: The vault's through there. We can't open it. They've changed the locks.
+    me: We've got a pass.
+    corella: Of course you have. Darling. After you.
+    hide S
+    hide C
+    hide B
+    flag met_corella
+    music halcyon
+  end
+
+script c3_vault @vault
+  if step = c3_heist
+    music off
+    P sad: {P}. They're all asleep.
+    *: Shelf after shelf of jars. Every jar has an opal in it. Every opal is dark.
+    priya: *(crackle) What is it? What can you see?*
+    me: Cobbers. It's all Cobbers. Hundreds of them.
+    biscuit: "North Depot, couriers, one to three hundred and forty." | That's my depot. That's everyone. That's {c:Doris}. She did the hill streets. She used to leave me the easy letterboxes on my birthday.
+    biscuit sad: They told us it was a holiday. They gave us a little hat.
+    P: Why aren't they dreaming? I dream. I dreamed about a chip.
+    marnie sad: I've pulled a lot of people out of the water, kid. That's not sleeping.
+    sfx hum
+    *: One thing in here isn't a jar. It's an old miner's lamp, in a glass case, with a card: {c:GLIMMER RIDGE, THIRTY YEARS AGO.}
+    P: I know that lamp.
+    me: You can't. You were in a tin.
+    P: It was the first light. Before yours.
+    sfx flash
+    fade white 24
+    pic miners
+    music hum
+    pop/Young Alby: *Mind your head! Sterling, hold the lamp up. Wren, come and look at this!*
+    wren/Young Wren: *It's warm. Alby, it's warm. It's as big as a football. And it's... am I going mad? Is it SINGING?*
+    sterling/Young Sterling: *Do you know what this IS? It's the sea. It's the whole blessed SEA, in a stone! We could fill every tank in the country!*
+    pop/Young Alby: *It's humming at me. I'm going to hum back. Is that stupid? G'day, mate. Hmm mm mm, hmmm...*
+    edie/Young woman: *What are you three larrikins up to? Your tea's going cold!*
+    sterling/Young Sterling: *Edie! Edie, love, come and hear this!*
+    pic off
+    wait 20
+    P: That was your Pop. He had all his hair.
+    me: And that was Sterling Halloran. He was the third mate.
+    priya shock: *(crackle) I'm in! The pass got me into the files! There's a big one. "{c:Project Stillwater}. Combine all units. Target depth, nine hundred metres." What's "combine"? It's got pictures. Oh. Oh no. {P}, it means they're going to...*
+    sfx static
+    music boss
+    show W
+    show G
+    walk W d3 &
+    walk G d3
+    voss: It means you should have left after the sticker. | I ran the tape from the front desk, and I thought: what a sweet child. What a clumsy Pruitt.
+    me: What's Project Stillwater?
+    voss: Infrastructure. | Guard? The unit, please. Undamaged. The rest doesn't matter.
+    battle c3_guard
+    voss: ...Interesting. It learns. | Seal the floor.
+    sfx alert
+    corella: *STOP! Nobody seals ANYTHING on MY night!*
+    show B
+    walk B d2
+    corella: You haven't aged a day, Director. I suppose that's what happens when you don't have any fun. | Chickens! The LIGHTS!
+    sfx powerdown
+    fade out 4
+    crumbs: I found the rubbish chute!
+    squawk: How?
+    crumbs: I'm in it.
+    marnie angry: EVERYONE OUT! Single file! Don't RUN! Actually, RUN!
+    sfx boom
+    shake 20
+    wait 30
+    warp port_n/Z down
+    music port
+    P happy: {g:First Number Twenty-Two}: a bin.
+    priya shock: You smell incredible. Not in a good way. | Are you okay? I lost the file. I got four pages. "Test one, test two, test three, Pelican Point. {c:Test four, Lantern Reef.}"
+    me: That's where Kai the diver is. There are Cobbers there.
+    biscuit: We left them. We left Doris.
+    P: We're going back for them. All of them. I'm putting it on the list. Not the Firsts. The other one.
+    me: What other one?
+    P: The Going-To list. I just started it. It's got one thing on it.
+    fade out 30
+    wait 30
+    step c3_voula
+    light day
+    fade in 30
+    sfx bird
+    banjo happy: {P}! There you are! I've been in the city for ten minutes and I've had four pies! | Why are you in a bin?
+    me: Long story.
+    banjo: I got the early coach. Mum says hi. Your mum says you said you'd ring. | So! What'd I miss?
+    wait 30
+    banjo shock: ...I was gone for FIVE DAYS.
+    priya: The road north's shut. Halcyon roadworks. Funny, that. So the only way to Fernhollow's the ferry, and the ferry stops at Lantern Reef.
+    banjo: I asked about the ferry! You need a captain's say-so. And the captain's {c:Voula}. She drives the trams AND the boats, and she runs the Stoush Club, and she's got a ribbon. | She told me to come back when I'd finished chewing.
+    me: Then we'd better go and win a ribbon.
+  end
+
+script c3_voula @club
+  if step < c3_voula
+    voula: No ticket, no ride. No ribbon, no ferry. No running in the club. | You want to stoush me, you come back when you've slept. You look like the last tram.
+  elif step = c3_voula
+    voula: You're the kid from the bin.
+    me: How does everyone know about the bin?
+    voula: I've driven this city for twenty-six years, matey. I knew before you did. | So. You want my ferry. Nobody gets my ferry unless I know they can look after themselves out there. You know how I find out?
+    P: Is it a quiz?
+    voula happy: It's NOT a quiz. All aboard!
+    ask Ding ding | Next tram
+    if 1
+      battle c3_voula
+      voula happy: Ha! Right on time! | Twenty-six years, and I can count on my hands the ones who got past me. Now I'll need a foot.
+      give key tramr
+      music victory
+      P: Two ribbons! Now they can talk to each other!
+      voula: Listen, matey. My Cobber, Tolis, he's been ringing that bell with me since the beginning. Last month Halcyon wrote to me. "Automated fleet." They want to put a box in my seat and my Tolis in a jar.
+      voula angry: I wrote back. I used the whole page, and then I turned it over. | You find out what they're up to. And you tell them from me: NO TICKET.
+      music map
+      step c3_ferry
+    end
+  else
+    voula: The cups are open to anyone with a ribbon. See the kid at the desk. And stand BEHIND the yellow line.
+  end
+
+script c3_ferry @port_n
+  if step < c3_ferry
+    fisher: Ferry's for ticket holders, and the only ticket is Voula's say-so. She's at the Stoush Club, in the middle of town.
+  elif step = c3_ferry
+    fisher: That's Voula's ribbon! On you hop. Next stop, {c:Lantern Reef}. Four hours, no lunch.
+    banjo happy: I've brought lunch.
+    fisher: For all of you?
+    banjo sad: ...I've brought SOME lunch.
+    ask All aboard | Hang on a minute
+    if 1
+      fade out 30
+      sfx horn
+      music hum
+      pic sea
+      banjo: So the nice man on the billboard is the bad guy?
+      priya: He's going to "combine" every opal in the country. I don't know what into. But you don't keep things in jars if you're planning to ask them first.
+      me: Pop was his best mate. He never said a word.
+      P: Maybe it's too heavy to pick up. I've got things like that. Well. I've got one. It's only from last night.
+      wait 20
+      P: {P}? Is this the same sea as the one in my head?
+      me: I don't think so. What's yours like?
+      P: Quieter. And everybody in it's looking up.
+      step c4_start
+      pic off
+      chapter 4
+      warp reef/F
+    end
+  else
+    fisher: Lantern Reef? Hop on.
+    ask All aboard | Not today
+    if 1
+      sfx horn
+      warp reef/F
+    end
+  end
+
+script c3_kiosk @port_c
+  lady happy: Dim sims! Steamed, fried, or emotional!
+  P: What's an emotional dim sim?
+  lady: You'll find out about four o'clock.
+
+// ---- side quest: the last parcel ----
+script sq_parcel1 @port_s
+  if flag q_parcel_done
+    clerk: Lost property. We've got forty umbrellas and no rain. Draw your own conclusions.
+  elif flag q_parcel
+    clerk: Flat Nine, the blue building. Go on. It's only two years late.
+  elif step < c3_tram
+    clerk: Coach terminal. Lost property, left luggage, lost causes.
+  else
+    clerk: Coach terminal. Lost property, left luggage, lost... | Hang on. Is that a North Depot courier?
+    biscuit: Used to be.
+    clerk: There's a parcel here from your last day. It was on your trolley when they shut the depot. Nobody knew what to do with it.
+    *: It's small and flat, and wrapped in brown paper. {c:Mr Lim, Flat Nine, Port Ironbark. URGENT.}
+    biscuit shock: This was due at ten past four. On a THURSDAY. Two YEARS ago. | I've never missed one. I told everyone I'd never missed one.
+    me: Then let's not miss it.
+    biscuit: Is it still on time, if it's the same o'clock?
+    me: I reckon so.
+    flag q_parcel
+    *: Deliver the parcel to Mr Lim, in the blue flats.
+  end
+
+script sq_parcel2 @port_flat
+  if flag q_parcel_done
+    oldie happy: I play it at ten past four, every day. My neighbour says it is terrible. She has started to open her window.
+  elif flag q_parcel
+    biscuit: Mr... Mr Lim? Halcyon Express. I mean, just Express. I've got a parcel. I'm so sorry. There was a... they shut the... I'm so sorry.
+    oldie: What is the time, please?
+    biscuit: Ten past four?
+    oldie: Then you are on time.
+    *: He opens it very slowly, and folds the paper to keep. Inside is a battered tin whistle, and a note.
+    oldie: "Dear brother. I am too far away to hear you practise. Play it loud." | My brother. He went out west, to a town called {c:Mercy Well}. The town is closed now. I thought that he had stopped writing.
+    biscuit sad: He didn't stop. I did.
+    oldie: No. You are standing in my kitchen, little one. That is not what "stopped" looks like.
+    wait 30
+    biscuit: {P}? I think I've just finished work. | For ages I thought I'd been thrown away in the middle of something. I'd like to start something else now, please. With you lot.
+    give part WHISKA.h
+    give scrap 25
+    give exp 60
+    oldie: If you go out west, and you find a man who whistles badly, tell him that his brother is worse.
+    flag q_parcel_done
+  else
+    oldie: I thought that I heard the letterbox. It is only the wind. It is usually only the wind.
+  end
+
+// ---- side quest: the curator's quiz ----
+script sq_quiz @museum
+  if flag q_quiz_done
+    boffin: Full marks! Nobody's ever had full marks! I had to make the prize myself, out of the fire extinguisher!
+  else
+    boffin: Welcome to the Museum of Ironbark! Would you like to take the QUIZ? It's three questions. The answers are all in the room. Nobody ever takes the quiz.
+    ask Quiz me! | Maybe later
+    if 1
+      boffin happy: Oh! Oh, goodness. I've got cards somewhere. Right! | Question one. What was under the red centre of Ironbark, before it was red?
+      ask A very big car park | An inland sea | More Ironbark
+      if 2
+        boffin: Correct! Question two. Who carved the first Cobber frame, out of a biscuit tin and a bicycle?
+        ask A tinsmith called Ada Quill | Sterling Halloran | A bicycle
+        if 1
+          boffin: Correct! Question three, for the PRIZE. What was the biggest wombat that ever lived as big as?
+          ask A fridge | A ute | A regular wombat, but confident
+          if 2
+            boffin happy: FULL MARKS! I've got goosebumps! Here! Take it! Take the prize!
+            give part DOZA.l
+            give scrap 15
+            flag q_quiz_done
+          else
+            boffin sad: Ooh. So close. Have another look at the skeleton.
+          end
+        else
+          boffin sad: I'm afraid not. It's on the card by the little tin fellow.
+        end
+      else
+        boffin sad: No, but I'd have parked there. Have another look at the map.
+      end
+    end
+  end
+
+// ---- the Stoush Club cups ----
+script cups @club
+  if step < c3_voula
+    clerk: The Stoush Club. Members only, after the evening session. Voula decides who's a member.
+    stop
+  end
+  :menu
+  clerk: The Stoush Club cups! Three fights, back to back. You're patched up in between. Which one?
+  if step >= c12_end
+    ask Bronze Cup | Silver Cup | Gold Cup | Opal Cup | Not now
+  elif step >= c11_start
+    ask Bronze Cup | Silver Cup | Gold Cup | Opal Cup | Not now
+  elif step >= c8_start
+    ask Bronze Cup | Silver Cup | Gold Cup | Not now
+    if 4
+      stop
+    end
+  elif step >= c6_start
+    ask Bronze Cup | Silver Cup | Not now
+    if 3
+      stop
+    end
+  else
+    ask Bronze Cup | Not now
+    if 2
+      stop
+    end
+  end
+  if 1
+    call cup_b
+  elif 2
+    call cup_s
+  elif 3
+    call cup_g
+  elif 4
+    call cup_o
+  end
+
+script cup_b @club
+  battle cup_b1 may
+  if won
+    clerk: One down! Next!
+    battle cup_b2 may
+    if won
+      clerk: Two down! Last one!
+      battle cup_b3 may
+      if won
+        music victory
+        clerk happy: That's the {g:Bronze Cup}!
+        give money 300
+        if flag cup_b
+          give scrap 12
+        else
+          give part STRIPE.g
+          flag cup_b
+        end
+        music map
+        stop
+      end
+    end
+  end
+  clerk: Bad luck! No harm done. Come back any time.
+
+script cup_s @club
+  battle cup_s1 may
+  if won
+    clerk: One down! Next!
+    battle cup_s2 may
+    if won
+      clerk: Two down! Last one!
+      battle cup_s3 may
+      if won
+        music victory
+        clerk happy: That's the {g:Silver Cup}!
+        give money 600
+        if flag cup_s
+          give scrap 20
+        else
+          give part EIGHTBALL.r
+          flag cup_s
+        end
+        music map
+        stop
+      end
+    end
+  end
+  clerk: Bad luck! No harm done. Come back any time.
+
+script cup_g @club
+  battle cup_g1 may
+  if won
+    clerk: One down! Next!
+    battle cup_g2 may
+    if won
+      clerk: Two down! Last one!
+      battle cup_g3 may
+      if won
+        music victory
+        clerk happy: That's the {g:Gold Cup}!
+        give money 1000
+        if flag cup_g
+          give scrap 30
+        else
+          give part GLIDA.h
+          flag cup_g
+        end
+        music map
+        stop
+      end
+    end
+  end
+  clerk: Bad luck! No harm done. Come back any time.
+
+script cup_o @club
+  battle cup_o1 may
+  if won
+    clerk: One down! Next!
+    battle cup_o2 may
+    if won
+      clerk: Two down! Last one!
+      battle cup_o3 may
+      if won
+        music victory
+        clerk happy: That's the {g:OPAL CUP}! I've never had to open that cabinet before!
+        give money 2000
+        if flag cup_o
+          give scrap 45
+        else
+          give part COILA.r
+          flag cup_o
+        end
+        music map
+        stop
+      end
+    end
+  end
+  clerk: Bad luck! No harm done. Come back any time.
+
+script portshop
+  steelie: Parts, paint, and the odd bit of advice. The advice is free, and it's worth it.
+  shop port
+
+shop port "Ironbark Parts" : ENCORE.r ENCORE.l JACKO.h JACKO.r HOPKINS.g HOPKINS.l SLINKA.g SLINKA.l CRESTA.h PIP.h SELFIE.r SHELDON.h
+
+team c3_mac "Mac" cast=mac bg=city lv=9 ai=3 money=200 music=rival : STRIPE@lone
+  lose "..."
+team c3_corella "Boss Corella" cast=corella bg=lab lv=10 ai=2 money=400 music=boss : CRESTA@flock^1, BINNY@flock^-1, CHIPPA@flock^-1
+  lose "And... SCENE."
+team c3_guard "Halcyon Security" cast=guard bg=lab lv=11 ai=2 money=300 music=halcyon : SENTRY@guard^1, SENTRY@guard^-1, TINNIE@guard^-1
+  lose "Backup! I need backup! And a lie-down!"
+team c3_voula "Voula" cast=voula bg=show lv=12 ai=3 money=600 music=boss tune=1 : JACKO@ace^1, SHELDON@show, SWOOP@show
+  lose "End of the line!"
+team c3_dock "Big Trev" bg=beach lv=9 ai=1 money=180 : GNASHA^-2, CROAKA^-1
+  lose "I've lifted heavier. Not many."
+team c3_skip "Pia" bg=city lv=9 ai=1 money=170 : SELFIE, SWOOP
+  lose "That's going online. I'm cropping out the end."
+team c3_suit "Mr Foster" bg=city lv=10 ai=2 money=260 : SPURLOK, TINNIE
+  lose "I'll have to put this in the quarterly report."
+team c3_opera "Madame Lucille" bg=city lv=10 ai=1 money=220 : ENCORE, FLUTTA
+  lose "*Fortissimo!* Oh, very good!"
+team c3_club1 "Davo" bg=show lv=10 ai=2 money=200 : HOPKINS, JUMBUCK
+  lose "Yeah nah. Nah yeah. Good one."
+team c3_club2 "The Pigeon Lady" bg=show lv=11 ai=2 money=240 : CRESTA, CHIPPA, CHIPPA^-2
+  lose "Coo."
+team w_sentry "SENTRY" bg=lab lv=9 ai=1 money=45 : SENTRY@guard, TINNIE@guard^-1
+team w_sentry2 "SENTRY" bg=lab lv=10 ai=1 money=45 : SENTRY@guard, SENTRY@guard^-2
+team w_binny2 "BINNY" bg=citynight lv=9 ai=1 money=40 : BINNY, BINNY^-1, CHIPPA^-2
+team cup_b1 "Bluey the Kid" cast=kid bg=show lv=14 ai=2 money=80 : JACKO@show, HOPKINS@show^-1, PIP@show^-1
+  lose "One day, mate. One day."
+team cup_b2 "Lady Marmalade" cast=lady bg=show lv=14 ai=2 money=80 : SELFIE@show, ENCORE@show, FLUTTA@show
+  lose "A bit sticky, that one."
+team cup_b3 "The Conductor's Nephew" cast=gent bg=show lv=15 ai=3 money=120 tune=2 : SPURLOK@ace, WHISKA@show, SHELDON@show
+  lose "Uncle Con said I'd win this one!"
+team cup_s1 "The Welder" cast=steelie bg=show lv=23 ai=2 money=120 tune=2 : GALAHAD@show, GNASHA@show, KELPA@show
+  lose "Sparks and everything."
+team cup_s2 "Twelve-Bar Bev" cast=granny bg=show lv=23 ai=3 money=120 tune=2 : QUILLA@show, SPITTA@show, ENCORE@show
+  lose "That's the blues, love."
+team cup_s3 "Ms Iron" cast=lady bg=show lv=24 ai=3 money=200 tune=3 : SNAPPA@ace, REDDA@show, GALAHAD@show
+  lose "I rust my case."
+team cup_g1 "Doctor Dust" cast=boffin bg=show lv=33 ai=3 money=200 tune=4 : STINGA@show, EIGHTBALL@show, SPITTA@show
+  lose "Diagnosis: thrashed."
+team cup_g2 "The Night Shift" cast=worker bg=show lv=33 ai=3 money=200 tune=4 : HOWLA@show, LEAFY@show, KETTLE@show
+  lose "Knock-off time."
+team cup_g3 "Old Mate" cast=oldie bg=show lv=34 ai=3 money=300 tune=5 : NOAH@ace, GLIDA@show, MAJOR@show
+  lose "Well, strike me pink."
+team cup_o1 "The Understudy" cast=punk bg=show lv=42 ai=3 money=300 tune=6 : COILA@show, STINGA@show, NUBBIN@show
+  lose "I never get the last line."
+team cup_o2 "Two-Hat Tilly" cast=girl bg=show lv=43 ai=3 money=300 tune=7 : DIPPA@ace, EIGHTBALL@show, REDDA@show
+  lose "I've still got the other hat."
+team cup_o3 "The Cabinet Maker" cast=gent bg=show lv=44 ai=3 money=500 tune=8 : WARDEN@ace, DIPPA@ace, THYLEO@ace
+  lose "I built that cabinet, you know. Never thought I'd see it opened."

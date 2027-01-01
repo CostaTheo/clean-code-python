@@ -1,0 +1,338 @@
+"""Painted battle backdrops (240x104) and story pictures (240x128). Everything is generated here; no outside art."""
+import math, random, numpy as np
+from PIL import Image
+from sdf import *
+import people, models, tiles
+MP = np.array(tiles.MASTER, np.float32)
+BAY = np.array([[0, 8, 2, 10], [12, 4, 14, 6], [3, 11, 1, 9], [15, 7, 13, 5]]) / 16 - .47
+def C(h): h = h.lstrip('#'); return np.array([int(h[i:i + 2], 16) for i in (0, 2, 4)], np.float32)
+def new(w=240, h=104): return np.zeros((h, w, 3), np.float32)
+def grad(im, y0, y1, cols, dith=10):
+    H, W = im.shape[:2]; cols = [C(c) for c in cols]; n = len(cols) - 1
+    for y in range(max(0, y0), min(H, y1)):
+        t = (y - y0) / max(1, y1 - y0 - 1) * n + np.tile(BAY[y % 4], W // 4 + 1)[:W] * dith / 100 * n; t = np.clip(t, 0, n - 1e-4); k = t.astype(int); f = (t - k)[:, None]; a = np.array(cols)
+        im[y] = a[k] * (1 - f) + a[k + 1] * f
+def noise(seed, n, o=4, p=.5, per=60):
+    R = random.Random(seed); out = np.zeros(n); amp = 1; x = np.arange(n)
+    for k in range(o):
+        m = int(n / per * 2 ** k) + 4; v = np.array([R.uniform(-1, 1) for _ in range(m + 2)]); t = x / per * 2 ** k; i = t.astype(int); f = t - i; f = f * f * (3 - 2 * f); out += amp * (v[i] * (1 - f) + v[i + 1] * f); amp *= p
+    return out
+def hills(im, base, amp, col, seed, rim=None, per=60, o=4, step=0, tex=None):
+    H, W = im.shape[:2]; h = base - noise(seed, W, o, .5, per) * amp
+    if step: h = np.round(h / step) * step
+    c = C(col); R = random.Random(seed)
+    for x in range(W):
+        y = int(h[x]); im[max(0, y):, x] = c
+        if rim and 0 <= y < H: im[y:y + 2, x] = C(rim)
+        if tex and y < H:
+            for _ in range(3):
+                q = R.randint(y + 2, H + 10)
+                if q < H: im[q, x] = C(tex)
+    return h
+def circ(im, x, y, r, col, a=1, ry=None):
+    yy, xx = np.mgrid[0:im.shape[0], 0:im.shape[1]]; m = ((xx - x) / r) ** 2 + ((yy - y) / (ry or r)) ** 2 <= 1; im[m] = im[m] * (1 - a) + C(col) * a
+def glow(im, x, y, r, col, a=.6, ry=None):
+    yy, xx = np.mgrid[0:im.shape[0], 0:im.shape[1]]; d = np.sqrt(((xx - x) / r) ** 2 + ((yy - y) / (ry or r)) ** 2); k = np.clip(1 - d, 0, 1) ** 1.6 * a; k = np.clip(k + np.tile(BAY, (im.shape[0] // 4 + 1, im.shape[1] // 4 + 1))[:im.shape[0], :im.shape[1]] * .08 * (k > 0), 0, 1)[..., None]; im[:] = im * (1 - k) + C(col) * k
+def put(im, idx, x, y, tint=None, amt=0, flip=False, scale=1):
+    if flip: idx = idx[:, ::-1]
+    if scale != 1: idx = np.kron(idx, np.ones((scale, scale), idx.dtype))
+    h, w = idx.shape; H, W = im.shape[:2]; x, y = int(x), int(y); x0, y0, x1, y1 = max(x, 0), max(y, 0), min(x + w, W), min(y + h, H)
+    if x0 >= x1 or y0 >= y1: return
+    s = idx[y0 - y:y1 - y, x0 - x:x1 - x]; c = MP[s]
+    if tint: c = c * (1 - amt) + C(tint) * amt
+    d = im[y0:y1, x0:x1]; d[s > 0] = c[s > 0]
+def obj(im, n, x, y, tint=None, amt=0, flip=False): a = tiles.obj_img(n); put(im, a, x - a.shape[1] // 2, y - a.shape[0], tint, amt, flip)
+def shade(im, x, y, r, a=.35): circ(im, x, y, r, '#101020', a, max(2, r * .22))
+def stars(im, n, y1, seed=3, cols=('#ffffff', '#b8d4ff', '#ffe8c0')):
+    R = random.Random(seed)
+    for i in range(n):
+        x, y = R.randrange(im.shape[1]), R.randrange(y1); im[y, x] = C(R.choice(cols)) * R.uniform(.45, 1)
+        if i % 17 == 0:
+            for dx, dy in ((1, 0), (-1, 0), (0, 1), (0, -1)):
+                if 0 <= y + dy < y1 and 0 <= x + dx < im.shape[1]: im[y + dy, x + dx] = C('#8098d0')
+def clouds(im, n, y0, y1, seed, c='#ffffff', c2='#d8e4f4'):
+    R = random.Random(seed)
+    for _ in range(n):
+        x, y, s = R.randrange(-10, 250), R.randint(y0, y1), R.uniform(.6, 1.5); L = [(R.uniform(-14, 14) * s, R.uniform(-2, 2), R.uniform(4, 8) * s) for _ in range(6)]
+        for dx, dy, r in L: circ(im, x + dx, y + dy + 2, r, c2, 1, r * .55)
+        for dx, dy, r in L: circ(im, x + dx, y + dy, r * .92, c, 1, r * .46)
+def turf(im, y0, far, near, lo, hi, seed, n=240, tall=1):
+    H, W = im.shape[:2]; grad(im, y0, H, [far, near], 7); R = random.Random(seed); pts = sorted((y0 + (H - y0) * R.random() ** 1.25, R.randrange(W)) for _ in range(n))
+    for y, x in pts:
+        k = (y - y0) / (H - y0); w = 1 + int(k * 4); h = 1 + int(k * 3 * tall); y = int(y); a, b = C(lo), C(hi)
+        for i in range(-w, w + 1, 2):
+            for j in range(h):
+                X, Y = x + i + (1 if i > 0 else -1 if i < 0 else 0) * (j // 2), y - j
+                if 0 <= X < W and y0 <= Y < H: im[Y, X] = b if j == h - 1 else a
+        if k > .1 and y + 1 < H: im[y + 1, max(0, x - w):x + w + 1] = a * .5 + im[y + 1, max(0, x - w):x + w + 1] * .5
+def floor(im, y0, a, b, line, vx=120, rows=7, cols=14, shine=None):
+    H, W = im.shape[:2]; grad(im, y0, H, [a, b], 6); ys = [y0 + (H - y0) * (i / rows) ** 1.7 for i in range(1, rows)]
+    for y in ys: im[int(y)] = C(line)
+    for i in range(-cols, cols + 1):
+        for y in range(y0, H): x = int(vx + i * (9 + (y - y0) * .62)); 0 <= x < W and im.__setitem__((y, x), C(line))
+    if shine:
+        for x in range(20, W, 62):
+            for y in range(y0 + 4, H, 2): q = im[y, max(0, x - 8):x + 8]; q[:] = q * .78 + C(shine) * .22
+def wall(im, y1, a, b, seam, n=8, trim=None, lamps=None):
+    W = im.shape[1]; grad(im, 0, y1, [a, b], 6)
+    for i in range(n + 1): x = min(W - 1, i * W // n); im[:y1, x] = C(seam); im[:y1, min(W - 1, x + 1)] = im[:y1, min(W - 1, x + 1)] * .8 + 48
+    if trim: im[y1 - 4:y1] = C(trim); im[y1 - 4] = C(trim) * .6 + 100; im[y1 - 1] = C(trim) * .5
+    if lamps:
+        for i in range(n): x = (2 * i + 1) * W // (2 * n); im[9:12, x - 7:x + 8] = C(lamps); glow(im, x, 12, 22, lamps, .35)
+def rocks(im, y0, n, seed, col, hi, lo, big=1):
+    R = random.Random(seed)
+    for _ in range(n):
+        k = R.random(); y = y0 + (im.shape[0] - y0) * k; r = (2 + k * 6) * big * R.uniform(.5, 1); x = R.randrange(im.shape[1]); circ(im, x, y, r, lo, 1, r * .55); circ(im, x - 1, y - 1, r * .85, col, 1, r * .42); circ(im, x - r * .3, y - r * .25, r * .4, hi, 1, r * .18)
+def stal(im, seed, col, hi, n=16, up=0, hmax=34):
+    R = random.Random(seed); H, W = im.shape[:2]
+    for _ in range(n):
+        x, w, h = R.randrange(W), R.randint(4, 11), R.randint(8, hmax)
+        for j in range(h):
+            q = int(w * (1 - j / h) ** 1.3 / 2 + .5); y = j if not up else up - j
+            if 0 <= y < H: im[y, max(0, x - q):x + q + 1] = C(col); im[y, max(0, x - q)] = C(hi)
+def crystals(im, pts, cols=('#3ad0e8', '#b8fff0', '#1a6aa0')):
+    for x, y, h, lean in pts:
+        glow(im, x, y - h * .5, h * 1.3, cols[0], .4)
+        for j in range(h): q = max(0, min(j, h * .22)) * .8 + .5; cx = x + lean * (h - j) / h * 4; Y = int(y - h + j); a, b = int(cx - q), int(cx + q) + 1; 0 <= Y < im.shape[0] and (im.__setitem__((Y, slice(max(a, 0), max(b, 0))), C(cols[0])), im.__setitem__((Y, slice(max(a, 0), max(int(cx), 0))), C(cols[1])), im.__setitem__((Y, slice(max(b - 1, 0), max(b, 0))), C(cols[2])))
+# ---------------- battle backdrops ----------------
+def b_paddock(rain=0):
+    im = new(); grad(im, 0, 52, ['#5fb4ec', '#a8dcf6', '#e9f6ee'] if not rain else ['#5a7896', '#8ca8bc', '#c0d4d4']); clouds(im, 4, 6, 24, 4, *(('#ffffff', '#d4e6f4') if not rain else ('#8a9cb0', '#70849a')))
+    hills(im, 40, 7, '#86aec4', 11, per=70); hills(im, 46, 5, '#6fa27e', 12, '#8cc08c', 50); turf(im, 50, '#8cba5c', '#5c9a46', '#4a8a42', '#b0d870', 5)
+    for x, n in ((14, 'gum'), (222, 'gum2'), (196, 'wattle')): obj(im, n, x, 60)
+    for x in range(44, 190, 16): obj(im, 'fence', x, 55)
+    return im
+def b_beach():
+    im = new(); grad(im, 0, 34, ['#3c9ee8', '#8ed4f8', '#dff6fa']); clouds(im, 3, 8, 20, 9); grad(im, 33, 54, ['#2a78b8', '#3aa4cc', '#7ad8dc'])
+    R = random.Random(2)
+    for _ in range(40): y = R.randint(35, 50); x = R.randrange(240); im[y, x:x + R.randint(3, 9)] = C('#c8f4f4')
+    grad(im, 53, 104, ['#f4e2b0', '#e6c684'])
+    for x in range(240): y = int(53 + math.sin(x / 15) * 1.6 + math.sin(x / 6) * .6); im[49:y, x] = C('#eafcfa') if y > 52 else C('#a8e8e4'); im[y:y + 2, x] = C('#cdb078')
+    for _ in range(90): y, x = R.randint(58, 103), R.randrange(240); im[y, x:x + 2] = C(R.choice(('#d0ac6c', '#fbf0c8')))
+    obj(im, 'palm', 18, 66); obj(im, 'palm', 226, 62, None, 0, True); obj(im, 'boat', 176, 60); return im
+def b_city(night=0):
+    im = new(); grad(im, 0, 60, ['#4a8ad8', '#9ccdf0', '#f4e6d8'] if not night else ['#101a40', '#28306a', '#7a4a80']); R = random.Random(8)
+    if night: stars(im, 50, 34)
+    for L, (c, w) in enumerate((('#8fb0cc', '#b4cede'), ('#5c7c9c', '#9cc0d8')) if not night else (('#242c5c', '#5a5a90'), ('#181c40', '#ffd880'))):
+        x = -4
+        while x < 240:
+            bw, bh = R.randint(14, 30), R.randint(18, 42) - L * 6; y = 56 - bh; im[y:56, max(x, 0):x + bw] = C(c)
+            for j in range(y + 3, 54, 5):
+                for i in range(x + 3, x + bw - 2, 5):
+                    if 0 <= i < 239 and R.random() < (.75 if not night else .4): im[j:j + 2, i:i + 2] = C(w)
+            x += bw + R.randint(0, 5)
+    im[54:58] = C('#50586c'); grad(im, 58, 104, ['#9aa4b4', '#767e92'] if not night else ['#4a5070', '#363a58'])
+    for i in range(-3, 9):
+        for y in range(74, 80): x = int(120 + (i - 2.5) * 52 * (1 + (y - 74) * .02)); im[y, max(0, x):max(0, x + 26)] = C('#f2e8c8')
+    for y in (60, 100): im[y] = C('#5c6478')
+    obj(im, 'lamp', 30, 60); obj(im, 'lamp', 212, 60); obj(im, 'tram', 120, 60); return im
+def b_cave(c=('#2a3048', '#3c4664', '#566488', '#1a1e30', '#7486ac'), cr=1, seed=3):
+    im = new(); grad(im, 0, 56, [c[3], c[0]]); hills(im, 30, 12, c[0], seed, None, 30); hills(im, 42, 8, c[1], seed + 1, c[2], 24, tex=c[0]); grad(im, 52, 104, [c[1], c[2], c[1]], 9); rocks(im, 56, 26, seed, c[2], c[4], c[0]); stal(im, seed, c[1], c[2])
+    if cr: crystals(im, [(26, 62, 20, -1), (36, 64, 13, 1), (206, 60, 24, 1), (219, 64, 15, -1), (120, 52, 10, 0)])
+    return im
+def b_shallows():
+    im = new(); grad(im, 0, 30, ['#48b0ee', '#b4ecfa']); clouds(im, 3, 6, 16, 21); hills(im, 31, 2, '#5c98a8', 5, None, 40); grad(im, 32, 104, ['#2c94c4', '#4cc8d4', '#86ecdc', '#5cd4d0']); R = random.Random(1)
+    for _ in range(26): y = R.randint(44, 100); k = (y - 32) / 72; circ(im, R.randrange(240), y, 4 + k * 11, R.choice(('#e89a8c', '#c884b4', '#f0c890', '#7ab0a0')), .34, 2 + k * 3)
+    for _ in range(120): y = R.randint(35, 103); k = (y - 32) / 72; x = R.randrange(240); im[y, x:x + int(3 + k * 12)] = C('#dcfff8') * .7 + im[y, x % 240] * .3
+    rocks(im, 46, 7, 4, '#8a7a8c', '#c0a8b0', '#5a5470', 1.3); return im
+def b_forest():
+    im = new(); grad(im, 0, 60, ['#1c4a3c', '#3c7a54', '#90c078']); R = random.Random(6)
+    for L, (c, n, w) in enumerate((('#3e7458', 26, 3), ('#27543f', 15, 6), ('#163428', 8, 10))):
+        for i in range(n): x = int((i + R.random()) * 240 / n); im[0:58 + L * 2, max(0, x):x + w] = C(c); im[0:58 + L * 2, max(0, x):max(0, x) + 1] = C(c) * .7 + 40
+    for _ in range(5): x = R.randrange(240); [im.__setitem__((y, slice(max(0, x - y // 3), max(0, x - y // 3 + 9))), im[y, max(0, x - y // 3):max(0, x - y // 3 + 9)] * .78 + C('#e8f0a0') * .22) for y in range(62)]
+    for _ in range(70): circ(im, R.randrange(240), R.randint(-4, 12), R.randint(4, 9), R.choice(('#1c4a34', '#2c6a44', '#184030')), 1, 5)
+    turf(im, 56, '#4c8a50', '#2c6040', '#1e4a34', '#7cb85c', 9, 260); obj(im, 'treefern', 22, 66); obj(im, 'treefern', 218, 68, None, 0, True); obj(im, 'mushrooms', 60, 62); obj(im, 'fern', 180, 62); return im
+def b_snow():
+    im = new(); grad(im, 0, 50, ['#6c9cdc', '#b8d8f4', '#f4f4fa']); hills(im, 30, 14, '#a4b8dc', 31, '#f0f6ff', 50); hills(im, 42, 7, '#d4e0f4', 33, '#ffffff', 40); turf(im, 50, '#f4f8ff', '#d4e2f6', '#b4c8e8', '#ffffff', 5, 90, 0)
+    for x in (16, 44, 204, 228): obj(im, 'snowgum' if x % 3 else 'snowpine', x, 62)
+    rocks(im, 60, 5, 8, '#9aa8c4', '#f0f6ff', '#70809c'); return im
+def b_salt():
+    im = new(); grad(im, 0, 44, ['#2c78d0', '#88c4f0', '#f8eed8']); glow(im, 190, 16, 40, '#fff6d0', .8); circ(im, 190, 16, 7, '#fffdf0'); hills(im, 42, 3, '#b49ab0', 7, None, 60); grad(im, 44, 104, ['#fdf8f0', '#e6e2e8']); R = random.Random(3)
+    for i in range(60):
+        k = R.random() ** 1.5; x, y = R.randrange(240), int(46 + k * 56); r = 4 + k * 18
+        for a in range(6): t0, t1 = a * 1.047, (a + 1) * 1.047; [im.__setitem__((min(103, max(45, int(y + math.sin(t0 + (t1 - t0) * s / 20) * r * .3))), int(x + math.cos(t0 + (t1 - t0) * s / 20) * r) % 240), C('#ccc4d4')) for s in range(21)]
+    return im
+def b_lab():
+    im = new(); wall(im, 50, '#c8d8ea', '#eef4fb', '#a4b8d0', 8, '#5a7ca8', '#f4ffff'); [(im.__setitem__((slice(20, 38), slice(x, x + 26)), C('#16304c')), im.__setitem__((slice(22, 36), slice(x + 2, x + 24)), C('#1e5878')), [im.__setitem__((y, slice(x + 4, x + 4 + (y * 7) % 17)), C('#78f0e8')) for y in range(24, 35, 3)]) for x in (17, 77, 137, 197)]; floor(im, 50, '#dce8f4', '#b4c6dc', '#9cb2cc', shine='#ffffff'); return im
+def b_show():
+    im = new(); grad(im, 0, 40, ['#3c86d4', '#a4d8f4']); hills(im, 30, 4, '#78a8b0', 3); R = random.Random(4)
+    for r in range(4):
+        y = 22 + r * 7; im[y:y + 7] = C(['#5c4a7c', '#6a5488', '#785e94', '#866aa0'][r])
+        for x in range(0, 240, 6): c = R.choice(('#f0c0a0', '#b07850', '#e0a078', '#704830')); circ(im, x + (r % 2) * 3, y + 2, 2.2, c); im[y + 4:y + 7, max(0, x - 2 + (r % 2) * 3):x + 3 + (r % 2) * 3] = C(R.choice(('#e05050', '#50a0e0', '#f0c040', '#60b860', '#f0f0f0', '#c060c0')))
+    im[48:54] = C('#f4f0e4'); im[53] = C('#a09880'); [im.__setitem__((slice(48, 54), slice(x, x + 10)), C('#d84848')) for x in range(0, 240, 20)]
+    for i in range(13): x = i * 20; [im.__setitem__((6 + j + int(3 * math.sin(i * 1.1)), slice(max(0, x + j), x + 14 - j)), C(('#f04848', '#ffd040', '#48a8f0', '#60d070')[i % 4])) for j in range(7)]
+    turf(im, 54, '#a4c864', '#78aa4c', '#649844', '#c4e080', 15, 130); return im
+def b_mill():
+    im = new(); wall(im, 52, '#2a2432', '#5c4040', '#1c1820', 6, '#6c5444'); R = random.Random(2)
+    for x in (30, 120, 210): glow(im, x, 40, 34, '#ff8a30', .7); im[30:50, x - 9:x + 9] = C('#ffb040'); im[34:50, x - 6:x + 6] = C('#fff0a0'); im[28:31, x - 12:x + 12] = C('#3c3440')
+    for x in (70, 170): im[0:52, x:x + 9] = C('#54505c'); im[0:52, x + 1:x + 3] = C('#8c8894')
+    im[12:16] = C('#48444e'); im[12] = C('#807c88'); floor(im, 52, '#6c5c5c', '#443c44', '#342c34', shine='#ffa050'); return im
+def b_outback():
+    im = new(); grad(im, 0, 48, ['#2a80d8', '#7cc4ee', '#fce4bc']); clouds(im, 2, 10, 16, 14); hills(im, 38, 8, '#b87068', 41, '#d08c74', 46, 2, 6); hills(im, 46, 4, '#c8603c', 42, '#e48450', 40); turf(im, 50, '#e08448', '#c05a34', '#a44a30', '#f0c070', 8, 150)
+    obj(im, 'spinifex', 30, 62); obj(im, 'spinifex', 208, 60); obj(im, 'deadtree', 224, 66); obj(im, 'termite', 12, 64); obj(im, 'redboulder', 176, 58); return im
+def b_mine(): return b_cave(('#3c2026', '#6c3830', '#a05c40', '#201018', '#d08c58'), 1, 13)
+def b_ice(): return b_cave(('#3c5a94', '#6c94c8', '#acd0ee', '#20305c', '#e8f8ff'), 1, 23)
+def b_tower():
+    im = new(); grad(im, 0, 104, ['#0c1230', '#1c2c60', '#4c4a90']); stars(im, 120, 60); wall(im[40:60], 20, '#3a4a70', '#26345a', '#1a2444', 10, '#6c8cc0')
+    for x in range(6, 240, 24): im[4:42, x:x + 2] = C('#54689c'); [im.__setitem__((4 + j, min(239, x + j * 22 // 38)), C('#3c4c7c')) for j in range(38)]
+    im[2:5] = C('#7c94c8'); im[40:42] = C('#9cb8e8'); floor(im, 58, '#54648c', '#323e64', '#242e50', shine='#88b0ff'); return im
+def b_heart():
+    im = new(); grad(im, 0, 104, ['#140c34', '#3a2468', '#1c5c7c']); glow(im, 120, 34, 120, '#60f0e8', .6); glow(im, 120, 34, 50, '#fff4d0', .7); R = random.Random(5); hills(im, 52, 6, '#2c2050', 7, '#5c4890', 26); grad(im, 56, 104, ['#2c4c80', '#1c2c5c'])
+    for _ in range(140): y = R.randint(57, 103); x = R.randrange(240); im[y, x:x + R.randint(2, 10)] = C(R.choice(('#58d8e8', '#f0a0d8', '#a0f0b8', '#ffe090'))) * .55 + im[y, x] * .45
+    stal(im, 9, '#241a48', '#6c58a8', 18); crystals(im, [(18, 70, 34, 1), (34, 66, 20, -1), (204, 68, 30, -1), (224, 72, 38, 1)], ('#c878e0', '#ffe8ff', '#5c3c9c')); crystals(im, [(50, 62, 14, 1), (188, 62, 16, 1)]); return im
+def b_engine():
+    im = new(); wall(im, 54, '#121a30', '#26385c', '#0c1222', 10, '#48608c'); glow(im, 120, 26, 70, '#50e0f0', .5)
+    for r, c in ((24, '#7088b0'), (21, '#1c2844'), (17, '#3cd0e8'), (12, '#1c5c84'), (8, '#c8fff8')): circ(im, 120, 28, r, c)
+    for x in (18, 52, 186, 220): im[0:54, x:x + 7] = C('#40547c'); im[0:54, x + 1:x + 3] = C('#8ca8d0'); [im.__setitem__((y, slice(x - 1, x + 8)), C('#60e8f0')) for y in range(6, 50, 12)]
+    floor(im, 54, '#3c5078', '#222e4c', '#54d0e0', shine='#60e8f0'); return im
+def b_deep():
+    im = new(); grad(im, 0, 104, ['#1c6c9c', '#104870', '#0c2c50']); R = random.Random(12)
+    for _ in range(6): x = R.randrange(240); [im.__setitem__((y, slice(max(0, x + y // 4), max(0, x + y // 4 + 12))), im[y, max(0, x + y // 4):max(0, x + y // 4 + 12)] * .85 + C('#9cf0f0') * .15) for y in range(70)]
+    hills(im, 50, 10, '#14406a', 14, None, 30); hills(im, 58, 5, '#1c5478', 15, '#3c84a0', 24); grad(im, 62, 104, ['#3a7c94', '#245c7c'])
+    for x, n in ((20, 'coral1'), (44, 'kelp'), (200, 'kelp'), (222, 'coral2'), (184, 'coral1')): obj(im, n, x, 70, '#1c5478', .3)
+    for _ in range(50): circ(im, R.randrange(240), R.randrange(70), R.choice((1, 1, 2)), '#a8f0f4', .6)
+    rocks(im, 68, 12, 3, '#4a8ca4', '#8cd0dc', '#1c4c6c'); return im
+def b_house():
+    im = new(); wall(im, 52, '#f0e0c0', '#e4cca0', '#dcc090', 12, '#8c5c3c'); im[14:36, 30:62] = C('#8c5c3c'); im[16:34, 32:60] = C('#a8e0f8'); im[16:34, 45:47] = C('#8c5c3c'); im[12:34, 176:214] = C('#6c4430'); [im.__setitem__((slice(14 + r * 7, 19 + r * 7), slice(179 + i * 4, 182 + i * 4)), C(('#d85048', '#48a0d8', '#f0c048', '#60b068')[(i * 3 + r) % 4])) for r in range(3) for i in range(8)]; floor(im, 52, '#c08c58', '#a06c40', '#8c5c38', rows=9, cols=0); return im
+BACKS = [('paddock', 0, b_paddock), ('beach', 1, b_beach), ('city', 2, b_city), ('cave', 3, b_cave), ('shallows', 4, b_shallows), ('forest', 5, b_forest), ('snow', 6, b_snow), ('salt', 7, b_salt), ('lab', 2, b_lab), ('show', 0, b_show), ('mill', 2, b_mill), ('outback', 1, b_outback), ('mine', 3, b_mine), ('icecave', 6, b_ice), ('tower', 2, b_tower), ('heart', 3, b_heart), ('engine', 2, b_engine), ('deep', 4, b_deep), ('house', 2, b_house), ('citynight', 2, lambda: b_city(1)), ('rainpad', 0, lambda: b_paddock(1))]
+# ---------------- story pictures ----------------
+HERO = ['CASSIUS', 'tully_a']      # replaced per variant: every partner picture is drawn for 3 frames x 2 looks
+def person(n, face=1, h=64, ph=0): k = h / 42; return people.walker(people.CAST[n] if isinstance(n, str) else n, face, ph, int(26 * k), h, k)
+def bot(n, yaw=-38, h=70, aim=0, p=0, pitch=8, gem='glowc', body=('grey', 'dark')):
+    i = [r[0] for r in models.ROWS].index(n); k = h / 62; w = int(58 * k); return pixelize(*models.whole_scene(i, aim, p, gem, body).gbuf(w, h, k, yaw, pitch, w / 2 / k, (h - 2) / k, 4))
+def silh(im, idx, x, y, col, rim=None, flip=False):
+    if flip: idx = idx[:, ::-1]
+    h, w = idx.shape; f = idx > 0; r = f & ~np.roll(f, 1, 0)
+    for j in range(h):
+        for i in range(w):
+            X, Y = int(x + i), int(y + j)
+            if f[j, i] and 0 <= X < im.shape[1] and 0 <= Y < im.shape[0]: im[Y, X] = C(rim if rim and r[j, i] else col)
+def sea(im, y0, cols, sparkle, seed=2, n=140, sx=None):
+    grad(im, y0, im.shape[0], cols); R = random.Random(seed)
+    for _ in range(n):
+        k = R.random(); y = int(y0 + 1 + (im.shape[0] - y0 - 2) * k); x = R.randrange(240) if sx is None else int(R.gauss(sx, 10 + k * 46)); l = int(2 + k * 12)
+        if 0 <= x < 240: im[y, x:x + l] = C(sparkle) * .7 + im[y, x] * .3
+LOGO = {'C': "01111 11111 11000 11000 11000 11111 01111", 'O': "01110 11111 11011 11011 11011 11111 01110", 'B': "11110 11011 11011 11110 11011 11011 11110", 'E': "11111 11000 11000 11110 11000 11000 11111", 'R': "11110 11011 11011 11110 11110 11011 11011", 'S': "01111 11000 11000 01110 00011 00011 11110"}
+def logo(im, x, y):
+    """chunky title lettering with a sunset fill"""
+    k = 5; big = np.zeros((7 * k + 12, 7 * (5 * k + 4) + 12), bool)
+    for i, ch in enumerate('COBBERS'):
+        for j, r in enumerate(LOGO[ch].split()):
+            for q, b in enumerate(r):
+                if b == '1': X = 6 + i * (5 * k + 4) + q * k; Y = 6 + j * k + [3, 1, 0, 0, 0, 1, 3][i]; big[Y:Y + k, X:X + k] = 1
+    def dil(m, n):
+        for _ in range(n): m = m | np.roll(m, 1, 0) | np.roll(m, -1, 0) | np.roll(m, 1, 1) | np.roll(m, -1, 1)
+        return m
+    rnd = big & ~((big & ~np.roll(big, 1, 0)) & (big & ~np.roll(big, 1, 1))) ; big = rnd; H, W = big.shape; o1, o2 = dil(big, 4), dil(big, 2); sh = np.roll(o1, 3, 0); stops = [C(c) for c in ('#fff6c0', '#ffd24a', '#ff8a34', '#e8403c')]
+    for m, c in ((sh, '#1c1230'), (o1, '#2c1c48'), (o2, '#ffffff')):
+        ys, xs = np.nonzero(m); ok = (ys + y < 128) & (xs + x < 240) & (xs + x >= 0) & (ys + y >= 0); im[ys[ok] + y, xs[ok] + x] = C(c)
+    for Y, X in zip(*np.nonzero(big)):
+        t = min(2.999, max(0, (Y - 6) / (7 * k) * 3 + BAY[Y % 4, X % 4] * .3)); a = int(t); c = stops[a] * (1 - (t - a)) + stops[a + 1] * (t - a); 0 <= X + x < 240 and 0 <= Y + y < 128 and im.__setitem__((Y + y, X + x), c)
+def text(im, s, x, y, c, sh='#1c1230', sp=1):
+    import font; w, rows = font.build()
+    for ch in s:
+        g = rows[ord(ch)]
+        for p, col in ((1, sh), (0, c)):
+            for j in range(9):
+                for i in range(8):
+                    if g[j] >> i & 1 and 0 <= y + j + p < im.shape[0] and 0 <= x + i + p < 240: im[y + j + p, x + i + p] = C(col)
+        x += w[ord(ch)] + sp
+    return x
+def p_title():
+    im = new(240, 128); grad(im, 0, 84, ['#2a1c5c', '#7a3478', '#e0586c', '#ffa458', '#ffe49c']); stars(im, 60, 30); glow(im, 120, 82, 76, '#fff4c0', .8); circ(im, 120, 80, 20, '#fff8d8'); hills(im, 78, 5, '#a8446c', 51, None, 50); sea(im, 82, ['#ff9c64', '#c04c7c', '#4c2c70'], '#fff0b0', sx=120); hills(im, 104, 5, '#3c1c40', 53, '#8c3854', 70); im[112:] = C('#2c1434')
+    for n, x, y, h, yaw in (('RUFFIAN', 26, 66, 56, -38), ('DIGBY', 162, 66, 56, -142), ('CASSIUS', 92, 62, 62, -50)): b = bot(n, yaw, h); shade(im, x + 24, y + h - 1, 20, .5); put(im, b, x, y)
+    logo(im, 12, -2); subtitle(im, 'OPALHEART', 68, 45); return im
+SUB = {'O': "111 101 101 101 111", 'P': "111 101 111 100 100", 'A': "010 101 111 101 101", 'L': "100 100 100 100 111", 'H': "101 101 111 101 101", 'E': "111 100 110 100 111", 'R': "110 101 110 101 101", 'T': "111 010 010 010 010"}
+def subtitle(im, t, x, y):
+    """opal-coloured capitals, 2 px strokes with a dark edge"""
+    m = np.zeros((16, 120), bool)
+    for i, ch in enumerate(t):
+        for j, r in enumerate(SUB[ch].split()):
+            for q, b in enumerate(r):
+                if b == '1': m[3 + j * 2:5 + j * 2, 3 + i * 12 + q * 2:5 + i * 12 + q * 2] = 1
+    d = m.copy()
+    for _ in range(2): d = d | np.roll(d, 1, 0) | np.roll(d, -1, 0) | np.roll(d, 1, 1) | np.roll(d, -1, 1)
+    cols = [C(c) for c in ('#8cfff0', '#b0ff9c', '#fff0a0', '#ffb8e4', '#a8c8ff')]
+    for Y, X in zip(*np.nonzero(d)):
+        if 0 <= x + X < 240: k = X / 24 % 5; a = int(k); im[y + Y, x + X] = (cols[a] * (1 - k + a) + cols[(a + 1) % 5] * (k - a)) if m[Y, X] else C('#1c1230')
+def p_sea():
+    im = new(240, 128); grad(im, 0, 64, ['#060a24', '#122458', '#2c5c8c']); stars(im, 240, 62, 7)
+    for i in range(240): y = int(26 + math.sin(i / 42) * 11); im[max(0, y - 7):y + 7, i] = im[max(0, y - 7):y + 7, i] * .82 + C('#9cb4f0') * .18
+    hills(im, 62, 3, '#14284c', 8, None, 50); sea(im, 64, ['#2c6c94', '#16406c', '#0a1c40'], '#8cf0f0', n=260); R = random.Random(4)
+    for _ in range(26): x, y = R.randrange(240), R.randint(74, 122); c = R.choice(('#7cfff0', '#ffb0e8', '#b4ff9c', '#ffe48c')); glow(im, x, y, 9, c, .7, 5); im[y, x:x + 2] = C('#ffffff')
+    return im
+def p_opal():
+    im = new(240, 128); grad(im, 0, 128, ['#1c1420', '#3c2830', '#241820']); [im.__setitem__((slice(0, 84), slice(x, x + 2)), C('#18101a')) for x in range(0, 240, 22)]; im[84:] = C('#6c442c'); im[84:87] = C('#a87048'); [im.__setitem__((y,), C('#543220')) for y in (98, 112, 126)]
+    glow(im, 120, 74, 120, '#50e8e0', .55); glow(im, 120, 72, 56, '#ffe8f0', .5); s = Scene(); s.box('wood', 0, 5, 0, 20, 5, 13, 1).box('dark', 0, 9, 0, 17, 3, 10, 1).box('wood', -19, 18, 0, 1.6, 11, 13, 1, (0, 0, 14)).box('red', 0, 10.5, 0, 16, 1.5, 9, 1); put(im, pixelize(*s.gbuf(110, 70, 2.2, -70, 24, 25, 24, 3), ss=3), 64, 60)
+    cols = ('glowc', 'glowg', 'glowr', 'magenta', 'gold'); s = Scene(); s.ell('glowc', 0, 0, 0, 9, 11, 7); R = random.Random(8)
+    for i in range(26): a, b = R.uniform(0, 6.28), R.uniform(-1.3, 1.3); s.sph(cols[i % 5], 8.2 * math.cos(a) * math.cos(b), 10.2 * math.sin(b), 6.2 * math.sin(a) * math.cos(b), R.uniform(1.6, 3))
+    put(im, pixelize(*s.gbuf(56, 60, 2.3, -60, 6, 12, 13, 3), ss=3, inner=9), 92, 40); R = random.Random(3)
+    for _ in range(60): a = R.uniform(0, 6.28); d = R.uniform(34, 90); x, y = int(120 + math.cos(a) * d), int(70 + math.sin(a) * d * .7); 0 <= x < 239 and 0 <= y < 127 and im.__setitem__((slice(y, y + 2), slice(x, x + 2)), C(R.choice(('#b8fff4', '#ffd0f0', '#fff0a8'))))
+    return im
+def p_flash():
+    im = new(240, 128); grad(im, 0, 128, ['#d8f4f4', '#5cb8cc', '#1c5880']); R = random.Random(6)
+    for _ in range(70): k = R.random(); y = 52 + k * 74; r = 5 + k * 16; x = R.randrange(-10, 250); circ(im, x, y, r, '#1c4c70', 1, r * .5); circ(im, x - 1, y - 2, r * .9, R.choice(('#5c8ca4', '#7c9cac', '#48788c', '#8c8ca0')), 1, r * .42); circ(im, x - r * .25, y - r * .25, r * .45, '#a8d4dc', 1, r * .16)
+    for i in range(24): y = 44 + i * 3.4; [im.__setitem__((min(127, int(y + math.sin(x / 13 + i) * 2.4)), x), im[min(127, int(y + math.sin(x / 13 + i) * 2.4)), x] * .35 + C('#e4ffff') * .65) for x in range(240) if (x + i * 37) % 90 < 52]
+    yy, xx = np.mgrid[0:128, 0:240]; v = np.clip(np.hypot((xx - 120) / 128, (yy - 64) / 74) - .55, 0, 1)[..., None] * 1.7; v = np.clip(v, 0, 1); im[:] = im * (1 - v) + C('#f4ffff') * v; return im
+def p_miners():
+    im = new(240, 128); im[:] = np.kron(b_cave(('#4c3040', '#7c4c44', '#a87858', '#281828', '#e0b080'), 1, 13), np.ones((2, 1, 1)))[30:158]; glow(im, 120, 40, 110, '#ffd890', .5); base = dict(leg='tan', shoe='brown', noeye=0)
+    young = [dict(base, skin='skin', hair='akubra', hc='brown', hat='tan', hat2='brown', top='blue'), dict(base, skin='skin4', hair='curly', hc='black', top='lime', glasses='gold'), dict(base, skin='skin', hair='comb', hc='brown', top='white', beard='mo', bc='brown')]
+    for p, x in zip(young, (52, 98, 144)): shade(im, x + 20, 118, 20); put(im, person(p, 0, 68), x, 52)
+    crystals(im, [(18, 112, 46, 1), (36, 116, 28, -1), (222, 112, 50, -1), (204, 118, 26, 1)]); im[:] = im * .8 + C('#e8b878') * .2; im[:4] = im[-4:] = C('#f4e8d0'); im[:, :4] = im[:, -4:] = C('#f4e8d0'); return im
+def p_still():
+    im = new(240, 128); grad(im, 0, 128, ['#05060f', '#0e1228', '#1a1c3c']); [glow(im, x, 0, 60, '#c02840', .45, 110) for x in (40, 120, 200)]; grad(im, 84, 128, ['#1c1e38', '#0c0e1c']); R = random.Random(1)
+    for r, (y, h, c) in enumerate(((76, 30, '#161a34'), (88, 40, '#0f1228'), (104, 50, '#080a18'))):
+        for i, n in enumerate(R.sample([q[0] for q in models.ROWS[:40]], 7 - r)): b = bot(n, -60, h); silh(im, b, 6 + i * (240 // (7 - r)) + r * 9, y - h + 14, c, '#3c3c6c')
+    glow(im, 120, 104, 30, '#60f0f0', .6); return im
+def p_lost():
+    im = new(240, 128); grad(im, 0, 90, ['#080a20', '#161c44', '#2c2c5c']); stars(im, 130, 70, 9); grad(im, 90, 128, ['#242848', '#10122c']); glow(im, 128, 96, 70, '#90a8e0', .4, 30); hills(im, 90, 2, '#141834', 3, None, 40)
+    put(im, pixelize(*Scene().box('dark', 0, 2, 0, 20, 2, 12, 1).gbuf(90, 20, 1.6, -40, 20, 28, 10, 3), ss=3), 96, 104); b = bot(HERO[0], -38, 60, gem='dark'); put(im, b[:, ::-1], 118, 54, '#1c2048', .45); put(im, person(HERO[1], 2, 56), 78, 62, '#1c2048', .3); return im
+def p_well():
+    im = new(240, 128); grad(im, 0, 70, ['#f0a050', '#ffd488', '#fff0c8']); circ(im, 60, 22, 11, '#fffdf0'); glow(im, 60, 22, 60, '#fffbe0', .8); hills(im, 66, 5, '#d88c5c', 4, None, 50); turf(im, 68, '#e0985c', '#b05c38', '#984c30', '#f0c080', 3, 120); obj(im, 'windmill', 186, 92); obj(im, 'tank', 214, 96); obj(im, 'deadtree', 24, 98)
+    s = Scene(); s.cyl('rock', (0, 0, 0), (0, 9, 0), 12, 12, 1).cyl('black', (0, 8, 0), (0, 9.5, 0), 9.5, rd=.1).cap('wood', (0, 0, 13), (0, 26, 13), 1.2).cap('wood', (0, 0, -13), (0, 26, -13), 1.2).cap('wood', (0, 26, -14), (0, 26, 14), 1.4); put(im, pixelize(*s.gbuf(70, 70, 1.7, -60, 18, 20, 32, 3), ss=3), 84, 50); edie = dict(skin='skin', hair='akubra', hc='gold', hat='white', hat2='sky', top='sky', skirt='white', leg='tan'); shade(im, 66, 116, 16); put(im, person(edie, 0, 58), 48, 58); shade(im, 162, 118, 16); put(im, bot('KETTLE', -130, 54), 138, 66); im[:] = im * .86 + C('#ffe8b8') * .14; return im
+def p_heart():
+    im = new(240, 128); im[:] = np.kron(b_heart(), np.ones((2, 1, 1)))[28:156]; glow(im, 120, 50, 90, '#a0fff0', .7); R = random.Random(4); cols = ('#58e8f0', '#f4a0e0', '#a0f8b0', '#ffe48c', '#8ca8ff'); yy, xx = np.mgrid[0:128, 0:240]; m = ((xx - 120) / 30) ** 2 + ((yy - 46) / 38) ** 2 <= 1; im[m] = C('#4cc8e0')
+    for _ in range(150): a, d = R.uniform(0, 6.28), R.random() ** .6; x, y = 120 + math.cos(a) * d * 28, 46 + math.sin(a) * d * 36; circ(im, x, y, R.uniform(2, 5), R.choice(cols), .8, R.uniform(2, 4))
+    circ(im, 110, 30, 7, '#ffffff', .8, 10); put(im, person(HERO[1], 1, 44), 82, 80, '#101038', .45); put(im, bot(HERO[0], 90, 46), 114, 78, '#101038', .45); return im
+def p_dish():
+    im = new(240, 128); grad(im, 0, 96, ['#0a0e2c', '#1c2860', '#5c4490', '#c86890']); stars(im, 170, 70, 12); hills(im, 92, 4, '#1c1c44', 6, '#3c3468', 60)
+    for r in range(3): [glow(im, 120 + math.cos(a) * (40 + r * 26), 44 + math.sin(a) * (22 + r * 15), 3, '#9cfff0', .9) for a in np.linspace(3.3, 6.1, 26)]
+    grad(im, 100, 128, ['#141638', '#0a0a20']); q = Scene(); q.cyl('white', (0, 0, 0), (0, 30, 0), 20, 13, 1).cyl('silver', (0, 30, 0), (0, 40, 0), 10, 8, .5).box('steel', 0, 11, 17.4, 5, 11, 1.4, .3); q.at(0, 66, 0, rx=24).sph('white', 0, 30, 0, 52).sph('silver', 0, 35, 0, 52, op=2).box('silver', 0, 52, 0, 80, 44, 80, 0, op=2); [q.cap('steel', (26 * math.cos(a), 6, 26 * math.sin(a)), (0, 34, 0), 1, .8) for a in (.5, 2.6, 4.7)]; q.cyl('red', (0, 32, 0), (0, 39, 0), 3.4, rd=.6); q.pop(); d = pixelize(*q.gbuf(110, 104, .92, 0, 10, 60, 108, 3), ss=3); put(im, d, 65, 16); R = random.Random(2)
+    for _ in range(44): x, y = R.randrange(240), R.randint(98, 126); glow(im, x, y, 4, R.choice(('#ffe090', '#90fff0', '#ffb0d0')), .9)
+    return im
+def p_rain():
+    im = new(240, 128); grad(im, 0, 70, ['#34465c', '#5c7488', '#a0b4b8']); clouds(im, 9, -2, 18, 31, '#6c7c90', '#4a5a70'); hills(im, 66, 5, '#6c6068', 5, None, 50); turf(im, 70, '#a8583c', '#7c3c34', '#64302c', '#d08c58', 4, 110); R = random.Random(8)
+    for _ in range(14): x, y = R.randrange(240), R.randint(80, 124); circ(im, x, y, R.randint(8, 18), '#7c98ac', .8, 2.5)
+    for n, x, f in (('banjo', 30, 0), ('mum', 64, 0), ('priya', 150, 0), ('pop', 186, 0)): shade(im, x + 14, 117, 12); put(im, person(n, f, 50, 1 if x % 4 else -1), x, 67)
+    shade(im, 120, 120, 16); put(im, bot('GULP', -38, 46), 98, 74)
+    for _ in range(300): x, y = R.randrange(4, 240), R.randrange(118); [im.__setitem__((y + k, x - k // 3), im[y + k, x - k // 3] * .35 + C('#d8ecf8') * .65) for k in range(R.randint(4, 9))]
+    return im
+def p_dawn():
+    im = new(240, 128); grad(im, 0, 64, ['#3c5cae', '#9c8cd0', '#ffb8a8', '#ffeec0']); clouds(im, 6, 12, 34, 17, '#ffd8c8', '#d8a0b8'); glow(im, 150, 62, 90, '#fff6d0', .8); circ(im, 150, 60, 14, '#fffbe8'); hills(im, 62, 3, '#8c6c98', 9, None, 50); sea(im, 64, ['#ffd0b0', '#6cb4d0', '#2c6c9c'], '#ffffff', n=260, sx=150); hills(im, 104, 4, '#4c3c3c', 19, '#8c6c50', 60); im[114:] = C('#3c2c30')
+    for n, x, h in (('banjo', 18, 46), (HERO[1], 84, 46), ('mac', 158, 46), ('priya', 190, 44)): put(im, person(n, 1, h), x, 118 - h + 4)
+    put(im, bot(HERO[0], 90, 48), 110, 72); put(im, bot('GULP', 90, 40), 44, 80); put(im, bot('STRIPE', 90, 42), 132, 80); return im
+def p_stir():
+    im = new(240, 128); grad(im, 0, 128, ['#58b0e8', '#c0ecf8', '#fff4d0']); clouds(im, 6, 14, 60, 6); R = random.Random(5); turf(im, 108, '#8cc05c', '#5c9a48', '#4a8a42', '#c8e880', 5, 90)
+    b = bot(HERO[0], -50, 190); put(im, b, 30, 8); put(im, person(HERO[1], 2, 84)[:, ::-1], 168, 46); return im
+def p_snow():
+    im = new(240, 128); im[:] = np.kron(b_snow(), np.ones((2, 1, 1)))[10:138]; grad(im, 0, 30, ['#2c3c78', '#4c6cac']); stars(im, 60, 28); shade(im, 104, 116, 16); put(im, person(HERO[1], 2, 60), 82, 58); shade(im, 146, 118, 18); put(im, bot(HERO[0], -142, 64), 118, 56); R = random.Random(2)
+    for _ in range(170): x, y = R.randrange(239), R.randrange(127); im[y:y + R.choice((1, 2)), x:x + R.choice((1, 2))] = C('#ffffff')
+    return im
+PICS = [('title', p_title), ('sea', p_sea), ('opal', p_opal), ('flash', p_flash), ('miners', p_miners), ('still', p_still), ('lost', p_lost), ('well', p_well), ('heart', p_heart), ('dish', p_dish), ('rain', p_rain), ('dawn', p_dawn), ('stir', p_stir), ('snow', p_snow)]
+def quant(im, n=222):
+    """-> index image (1..n), 15-bit palette"""
+    q = np.clip(im, 0, 255); h, w = q.shape[:2]; B = np.tile(BAY, (h // 4 + 1, w // 4 + 1))[:h, :w, None]; q5 = np.clip(np.floor(q / 8 + B * .5 + .5), 0, 31).astype(np.uint8); P = Image.fromarray((q5 * 8 + (q5 >> 2)).astype(np.uint8)).quantize(n, Image.MEDIANCUT, dither=Image.NONE, kmeans=2)
+    pal = np.array(P.getpalette()[:n * 3] + [0] * (n * 3 - len(P.getpalette()[:n * 3])), np.uint8).reshape(-1, 3); return np.array(P, np.uint8) + 1, [(0, 0, 0)] + [tuple(int(v) for v in c) for c in pal]
+VARY = {'lost', 'heart', 'dawn', 'stir', 'snow'}
+def pic_jobs():
+    """-> [(pic index, variant)], variant = starter * 2 + look"""
+    return [(i, v) for i, (n, _) in enumerate(PICS) for v in (range(6) if n in VARY else (0,))]
+def job(a):
+    k, i, v = a; HERO[:] = [('CASSIUS', 'RUFFIAN', 'DIGBY')[v // 2], ('tully_a', 'tully_b')[v % 2]]; return k, i, v, quant((BACKS[i][2] if k == 'b' else PICS[i][1])())
+def build(ex=None):
+    J = [('b', i, 0) for i in range(len(BACKS))] + [('p', i, v) for i, v in pic_jobs()]; return list((ex.map if ex else map)(job, J))
+if __name__ == '__main__':
+    import sys, time; from concurrent.futures import ProcessPoolExecutor
+    t = time.time(); tiles.obj_img('gum'); n = len(pic_jobs()); sh = Image.new('RGB', (244 * 6, 132 * ((n + 5) // 6)))
+    with ProcessPoolExecutor(4) as ex: R = [r for r in build(ex) if r[0] == 'p']
+    for j, (k, i, v, (ix, pal)) in enumerate(R): sh.paste(Image.fromarray(np.array(pal, np.uint8)[ix]), (j % 6 * 244, j // 6 * 132))
+    print(round(time.time() - t, 1), 's', n, 'pictures'); sh.save(sys.argv[1])

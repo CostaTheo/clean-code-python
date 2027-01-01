@@ -1,0 +1,593 @@
+"""Story + map compiler.  maps/*.txt and story/*.txt -> bytecode, text, entity tables, painted tile maps.
+Everything is cross-checked: unknown names, unreachable people, blocked doors and over-long text are reported as errors."""
+import re, os, glob, hashlib, pickle, numpy as np
+import font, people, models, scenes, music, tiles, objs
+ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..')
+ERR = []; WARN = []
+def err(*a): ERR.append(' '.join(str(x) for x in a))
+def warn(*a): WARN.append(' '.join(str(x) for x in a))
+DIRS = {'down': 0, 'up': 1, 'right': 2, 'left': 3}; DX = [0, 0, 1, -1]; DY = [1, -1, 0, 0]; MOVE = {'still': 0, 'look': 1, 'wander': 2, 'fixed': 4}
+MODEL = {r[0].lower(): i for i, r in enumerate(models.ROWS)}; SLOT = {'head': 0, 'h': 0, 'r': 1, 'l': 2, 'legs': 3, 'g': 3}
+SONGID = {s.name: i for i, s in enumerate(music.SONGS)}; SONGID['off'] = 255; SONGID['map'] = 254; SFXID = {n: i for i, n in enumerate(music.SFXN)}; BACKID = {b[0]: i for i, b in enumerate(scenes.BACKS)}; PICNAMES = [p[0] for p in scenes.PICS]
+EMO = {n: i for i, n in enumerate(('heart', 'dots', 'huh', 'cross', 'note', 'sweat', 'zzz', 'alert'))}; EXPR = ['open', 'happy', 'angry', 'sad', 'shock']; WEATHER = dict(none=0, rain=1, dust=2, snow=3, mist=4, sea=5, sparks=6, ash=7)
+# who can speak: key -> (shown name, 'person:key' | 'model:idx' | None, voice pitch)
+CASTL = [('*', '', None, 0), ('P', '', None, 150), ('me', '', None, 118)]; CID = {}
+def cast_add(key, name, src, pitch): CID[key] = len(CASTL); CASTL.append((key, name, src, pitch)); return CID[key]
+for i, k in enumerate(('*', 'P', 'me')): CID[k] = i
+for k in ('tully_a', 'tully_b'): cast_add(k, people.NAMES[k], 'p:' + k, people.PITCH[k])
+for k in ('cassius', 'ruffian', 'digby'): cast_add(k, k.upper(), 'm:%d' % MODEL[k], 150)
+for k in people.CAST:
+    if k not in CID: cast_add(k, people.NAMES[k], 'p:' + k, people.PITCH[k])
+for k, i in MODEL.items():
+    if k not in CID: cast_add(k, k.upper(), 'm:%d' % i, 130 + (i * 37) % 70)
+COBS = dict(biscuit=('BISCUIT', 'kelpa', 170), marnie=('MARNIE', 'pip', 190), majorc=('MAJOR', 'major', 84), kettlec=('KETTLE', 'kettle', 140), beacon=('BEACON', 'flutta', 160), noahc=('NOAH', 'noah', 60), stripec=('STRIPE', 'stripe', 104), gulpc=('GULP', 'gulp', 96), encorec=('ENCORE', 'encore', 176), bolt=('SPROCKET', 'tinnie', 180), blank=('???', 'stillform', 70))
+for k, (n, m, p) in COBS.items(): cast_add(k, n, 'm:%d' % MODEL[m], p)
+def alias(key, name):
+    k = key + '/' + name
+    if k not in CID: _, _, src, p = CASTL[CID[key]]; cast_add(k, name, src, p)
+    return CID[k]
+# sprites: people walkers, robot walkers, props, pickups
+SPR = []; SPRID = {}
+def sprite(key):
+    if key not in SPRID: SPRID[key] = len(SPR); SPR.append(key)
+    return SPRID[key]
+def spr_of(key):
+    if key in COBS: return sprite('m:%d' % MODEL[COBS[key][1]])
+    if key in MODEL: return sprite('m:%d' % MODEL[key])
+    if key in people.CAST: return sprite('p:' + key)
+    return None
+sprite('p:tully_a'); sprite('p:tully_b')
+for i in range(len(models.ROWS)): sprite('m:%d' % i)
+# ---------------- symbols ----------------
+STEPS = []; STEPID = {}; FLAGS = {}; TEAMS = []; TEAMID = {}; SHOPS = []; SHOPID = {}; KEYS = []; KEYID = {}; SCRIPTS = {}; CHAPTERS = [''] * 14; TRAVEL = []; CREDITS = []; OPALS = []; OPALID = {}; FLASHES = []; CONDS = [(0, 255, 0, 0)]; MAPS = []; MAPID = {}; ROUTE = []
+def flag(n):
+    if n not in FLAGS: FLAGS[n] = len(FLAGS) + 1
+    return FLAGS[n]
+def step(n, ctx):
+    if n not in STEPID: err(ctx, 'unknown step', n); return 0
+    return STEPID[n]
+def cond(toks, ctx):
+    lo, hi, on, off = 0, 255, 0, 0
+    for t in toks:
+        if t[0] == '+': on = flag(t[1:])
+        elif t[0] == '-': off = flag(t[1:])
+        elif t[0] == '=': lo = hi = step(t[1:], ctx)
+        elif '..' in t: a, b = t.split('..'); lo = step(a, ctx) if a else 0; hi = step(b, ctx) - 1 if b else 255
+        else: err(ctx, 'bad condition', t)
+    c = (lo, hi, on, off)
+    if c not in CONDS: CONDS.append(c)
+    return CONDS.index(c)
+def part(t, ctx):
+    try: m, s = t.lower().split('.'); return MODEL[m] * 4 + SLOT[s]
+    except Exception: err(ctx, 'unknown part', t); return 0
+# ---------------- text ----------------
+TEXT = bytearray(b'\0'); TIDX = {b'': 0}; COLC = dict(g=8, r=9, n=10, c=5); WORDS = [0]
+def clean(s, ctx=''):
+    for a, b in (('\u2019', "'"), ('\u2018', "'"), ('\u201c', '"'), ('\u201d', '"'), ('\u2014', ' - '), ('\u2013', '-'), ('\u2026', '...')): s = s.replace(a, b)
+    s = re.sub(r'\{([a-z]):([^}]*)\}', lambda m: chr(0x10 + COLC.get(m[1], 1)) + m[2] + '\x11', s)
+    if any(ord(c) > 126 for c in s): err(ctx, 'non-ascii text', repr(s))
+    return s.replace('{P}', '\x01P').replace('{C}', '\x01C').replace('{opal}', '\x06').replace('{star}', '\x0c')
+def w_of(s):
+    n = 0; i = 0
+    while i < len(s):
+        if s[i] == '\x01' and s[i + 1:i + 2] in ('P', 'C'): n += 50; i += 2; continue
+        n += font.width(s[i]) if not 0x10 <= ord(s[i]) < 0x20 else 0; i += 1
+    return n
+def wrap(s, w=221, lines=3):
+    pages = []
+    for pg in s.split('|'):
+        cur = ''; out = []
+        for word in pg.split():
+            if w_of(word) > w: err('word too wide:', word)
+            t = (cur + ' ' + word).strip()
+            if w_of(t) > w: out.append(cur); cur = word
+            else: cur = t
+        out.append(cur)
+        for i in range(0, len(out), lines): pages.append('\n'.join(out[i:i + lines]))
+    return '\x1e'.join(pages)
+def enc(s): return s.replace('\x01P', '\x1c').replace('\x01C', '\x1d').encode('ascii')
+def text(s, ctx='', do_wrap=True):
+    WORDS[0] += len(s.split()); s = clean(s, ctx); b = enc(wrap(s) if do_wrap else s)
+    if b not in TIDX: TIDX[b] = len(TEXT); TEXT.extend(b + b'\0')
+    return TIDX[b]
+# ---------------- bytecode ----------------
+OPS = 'END SAY ASK JMP JN STEP FLAG UNFLAG GIVE BATTLE WARP HIDE SHOW WALK FACE LOOK EMOTE HOP MUSIC SFX SHAKE FADE WAIT PIC SHOP REST WORKSHOP PARTNER CHAPTER CALL PAN MEMORY CREDITS SAVE TRAVEL FOLLOW PAY NAME SETLOOK AWAY TUNE WEATHER TITLE'.split(); OP = {n: i for i, n in enumerate(OPS)}
+CODE = bytearray([0]); FIX = []; SADDR = {}; INLINE = {}
+def b16(n): return [n & 255, n >> 8 & 255]
+def b24(n): return [n & 255, n >> 8 & 255, n >> 16 & 255]
+class Comp:
+    def __init__(s, name, lines, mp): s.name, s.lines, s.map = name, lines, mp; s.labels = {}; s.fix = []; s.stack = []; s.ctx = name
+    def o(s, *b): CODE.extend(int(x) & 255 for x in b)
+    def ent(s, t):
+        if t == 'me': return 255
+        if t == 'P': return 254
+        if s.map is None: err(s.ctx, 'needs @map for', t); return 0
+        m = MAPS[MAPID[s.map]]; n = 1
+        if '#' in t: t, n = t.split('#'); n = int(n)
+        hits = [i for i, e in enumerate(m['ents']) if e['mark'] == t or e.get('who') == t]
+        if len(hits) < n: err(s.ctx, 'no such actor', t, 'on', s.map); return 0
+        return hits[n - 1]
+    def cond1(s, c):
+        t = c.split(); k = t[0]
+        if k.isdigit(): return 4, int(k)
+        if k == 'flag': return 0, flag(t[1])
+        if k == '!flag': return 7, flag(t[1])
+        if k == 'step': return {'<': 1, '>=': 2, '=': 3}[t[1]], step(t[2], s.ctx)
+        if k == 'starter': return 5, ('cassius', 'ruffian', 'digby').index(t[1])
+        if k == 'won': return 6, 0
+        if k == 'money': return 8, int(t[1]) // 10
+        if k == 'look': return 9, int(t[1])
+        if k == 'own': return 10, part(t[1], s.ctx)
+        if k == 'opal': return 11, OPALID.get(t[1], 0)
+        if k == 'memory': return 12, int(t[1])
+        if k == 'scrap': return 13, int(t[1])
+        if k == 'chance': return 14, int(t[1])
+        if k == 'parts': return 15, int(t[1])
+        if k == 'wins': return 16, int(t[1])
+        if k in ('key', '!key'):
+            if t[1] not in KEYID: err(s.ctx, 'unknown key item', t[1])
+            return (0 if k == 'key' else 7), flag('key_' + t[1])
+        if k == 'away': return 17, 0
+        err(s.ctx, 'bad test', c); return 0, 0
+    def test(s, c):
+        for q in c.split(' and '):
+            k, a = s.cond1(q.strip())
+            s.o(OP['JN'], k, *b16(a)); s.stack[-1]['f'].append(len(CODE)); s.o(0, 0, 0)
+    def patch(s, at, v): CODE[at:at + 3] = bytes(b24(v))
+    def run(s):
+        SADDR[s.name] = len(CODE)
+        for ln, raw in s.lines:
+            s.ctx = '%s:%s' % (s.name, ln); t = raw.strip()
+            if t and not t.startswith('//'): s.stmt(t)
+        if s.stack: err(s.ctx, 'missing end')
+        s.o(OP['END'])
+        for at, l in s.fix:
+            if l not in s.labels: err(s.name, 'no label', l)
+            else: s.patch(at, s.labels[l])
+    def stmt(s, t):
+        m = re.match(r"^(\*|[A-Za-z_][\w]*(?:/[^:]{1,16}?)?)(?: (open|happy|angry|sad|shock))?: (.*)$", t)
+        if m and (m[1] in CID or '/' in m[1]):
+            k = m[1]
+            if '/' in k: b, n = k.split('/', 1); k = b; c = alias(b, n) if b in CID else 0
+            else: c = CID[k]
+            s.o(OP['SAY'], c, EXPR.index(m[2] or 'open'), *b24(text(m[3], s.ctx))); return
+        if t.startswith(':'): s.labels[t[1:].strip()] = len(CODE); return
+        a = t.split(); k = a[0]; a = a[1:]; rest = t[len(k):].strip()
+        if k == 'ask':
+            o = [x.strip() for x in rest.split('|')]
+            if not 2 <= len(o) <= 5: err(s.ctx, 'ask needs 2-5 options')
+            for x in o:
+                if w_of(clean(x)) > 190: err(s.ctx, 'option too wide', x)
+            s.o(OP['ASK'], len(o)); [s.o(*b24(text(x, s.ctx, False))) for x in o]
+        elif k == 'if': s.stack.append(dict(f=[], e=[], map=s.map)); s.test(rest)
+        elif k in ('elif', 'else', 'end'):
+            if not s.stack: err(s.ctx, k, 'without if'); return
+            S = s.stack[-1]; s.map = S['map']
+            if k != 'end': s.o(OP['JMP']); S['e'].append(len(CODE)); s.o(0, 0, 0)
+            for at in S['f']: s.patch(at, len(CODE))
+            S['f'] = []
+            if k == 'elif': s.test(rest)
+            if k == 'end': [s.patch(at, len(CODE)) for at in S['e']]; s.stack.pop()
+        elif k == 'goto': s.o(OP['JMP']); s.fix.append((len(CODE), a[0])); s.o(0, 0, 0)
+        elif k == 'stop': s.o(OP['END'])
+        elif k == 'step': s.o(OP['STEP'], step(a[0], s.ctx))
+        elif k in ('flag', 'unflag'): s.o(OP[k.upper()], *b16(flag(a[0])))
+        elif k == 'give':
+            g = ('part', 'money', 'scrap', 'opal', 'key', 'exp').index(a[0]); n = int(a[2]) if len(a) > 2 else 1; v = part(a[1], s.ctx) if g == 0 else OPALID.get(a[1]) if g == 3 else KEYID.get(a[1]) if g == 4 else int(a[1])
+            if v is None: err(s.ctx, 'unknown', a); v = 0
+            if g == 4 and n == 1: n = 1
+            s.o(OP['GIVE'], g, *b16(v), n)
+        elif k == 'battle':
+            if a[0] not in TEAMID: err(s.ctx, 'unknown team', a[0]); return
+            TEAMS[TEAMID[a[0]]]['used'] = True; s.o(OP['BATTLE'], *b16(TEAMID[a[0]]), 1 if 'may' in a[1:] else 0)
+        elif k == 'warp':
+            p = where(a[0], s.ctx); d = DIRS[a[1]] if len(a) > 1 else p[3]; s.o(OP['WARP'], p[0], p[1], p[2], d); s.map = MAPS[p[0]]['name']
+        elif k in ('hide', 'show', 'hop'): s.o(OP[k.upper()], s.ent(a[0]))
+        elif k == 'walk':
+            bg = a[-1] == '&'; a = a[:-1] if bg else a; mv = []
+            for x in a[1:]:
+                m = re.fullmatch(r'([RNF]?)([udlr])(\d*)', x)
+                if not m: err(s.ctx, 'bad walk', x); continue
+                kd = {'': 0, 'R': 1, 'F': 2, 'N': 3}[m[1]]; mv += ['durl'.index(m[2]) | kd << 2] * int(m[3] or 1)
+            e = s.ent(a[0])
+            while mv: q, mv = mv[:20], mv[20:]; s.o(OP['WALK'], e, len(q), 1 if bg else 0, *q)
+        elif k == 'face': s.o(OP['FACE'], s.ent(a[0]), DIRS[a[1]])
+        elif k == 'look': s.o(OP['LOOK'], s.ent(a[0]), s.ent(a[1]))
+        elif k == 'emote': s.o(OP['EMOTE'], s.ent(a[0]), EMO[a[1]])
+        elif k == 'music':
+            if a[0] not in SONGID: err(s.ctx, 'unknown song', a[0]); return
+            s.o(OP['MUSIC'], SONGID[a[0]])
+        elif k == 'sfx':
+            if a[0].upper() not in SFXID: err(s.ctx, 'unknown sfx', a[0]); return
+            s.o(OP['SFX'], SFXID[a[0].upper()])
+        elif k in ('shake', 'wait'): s.o(OP[k.upper()], int(a[0]))
+        elif k == 'fade': s.o(OP['FADE'], ('in', 'out', 'white').index(a[0]), int(a[1]) if len(a) > 1 else 16)
+        elif k == 'pic':
+            if a[0] != 'off' and a[0] not in PICNAMES: err(s.ctx, 'unknown picture', a[0]); return
+            s.o(OP['PIC'], 255 if a[0] == 'off' else PICNAMES.index(a[0]))
+        elif k == 'shop':
+            if a[0] not in SHOPID: err(s.ctx, 'unknown shop', a[0]); return
+            s.o(OP['SHOP'], SHOPID[a[0]])
+        elif k in ('rest', 'workshop', 'partner', 'credits', 'save', 'travel', 'memory', 'title', 'setlook'): s.o(OP[k.upper()])
+        elif k == 'name': s.o(OP['NAME'], ('me', 'partner').index(a[0]))
+        elif k in ('chapter', 'follow', 'away', 'weather'): s.o(OP[k.upper()], int(a[0]) if a[0].isdigit() else WEATHER[a[0]])
+        elif k == 'light': s.o(OP['WEATHER'], 16 + ('day', 'night', 'dusk').index(a[0]))
+        elif k == 'tune': s.o(OP['TUNE'], int(a[0]))
+        elif k == 'pay': s.o(OP['PAY'], *b16(int(a[0])))
+        elif k == 'call': s.o(OP['CALL']); FIX.append((len(CODE), a[0], s.ctx)); s.o(0, 0, 0)
+        elif k == 'pan': s.o(OP['PAN'], int(a[0]), int(a[1]), int(a[2]) if len(a) > 2 else 30)
+        else: err(s.ctx, 'what is this?', t)
+def inline(body, who, ctx, mapname):
+    """'text || step_x: later text || +flag: text' spoken by who -> script name"""
+    key = (body, who); 
+    if key in INLINE: return INLINE[key]
+    name = '_i%d' % len(INLINE); INLINE[key] = name; cases = []
+    for c in body.split('||'):
+        m = re.match(r'^\s*(?:(\w+)|([+-])(\w+)):\s+(.*)$', c)
+        if m and m[1] and re.match(r'c\d+_|pg_', m[1]) and m[1] not in STEPID: err(ctx, 'unknown step', m[1]); continue
+        if m and (m[1] in STEPID or m[2]): cases.append((('step >= ' + m[1]) if m[1] else ('flag ' if m[2] == '+' else '!flag ') + m[3], m[4]))
+        else: cases.append((None, c.strip()))
+    L = []; first = True
+    for c, t in reversed(cases):
+        if c: L.append(('if ' if first else 'elif ') + c)
+        elif not first: L.append('else')
+        L.append('%s: %s' % (who, t)); first = False if c or not first else first
+        if c is None: break
+    if any(c for c, _ in cases): L.append('end')
+    SCRIPTS[name] = dict(lines=[(ctx, l) for l in L], map=mapname); return name
+# ---------------- maps ----------------
+OUT = {'t': 'gum', 'y': 'gum2', 'w': 'wattle', 'b': 'banksia', 's': 'bush', 'j': 'fern', 'o': 'rock', 'g': 'boulder', 'p': 'palm', 'd': 'deadtree', 'a': 'grasstree', 'k': 'log', 'f': 'fence', 'n': 'fencev', 'l': 'lamp', 'i': 'bin', 'e': 'bench', 'c': 'crate', 'q': 'barrel', 'h': 'hay', 'm': 'mushrooms', 'r': 'tank', 'u': 'ute', 'x': 'bollard', 'z': 'termite', 'v': 'crystal'}
+IN = {'b': 'bed', 't': 'table', 'c': 'chair', 'h': 'shelf', 'f': 'fridge', 's': 'stove', 'o': 'sofa', 'v': 'tv', 'a': 'plant', 'n': 'counter', 'd': 'desk', 'r': 'rack', 'u': 'tube', 'm': 'machine', 'w': 'workbench', 'y': 'display', 'z': 'opalcase', 'x': 'crate', 'q': 'barrel', 'k': 'stool', 'g': 'arcade', 'i': 'bin', 'l': 'lamp', 'e': 'bench', 'p': 'bollard', 'j': 'hay'}
+def TH(base, path, wall, leg=OUT, inside=0, alt=None, bg='paddock', tall='tall', **k): return dict(base=base, path=path, wall=wall, leg=dict(leg, **k), inside=inside, alt=alt or path, bg=bg, tall=tall)
+THEME = {
+ 'coast': TH('grass', 'dirt', 'cliff'), 'beach': TH('sand', 'boards', 'duncliff', alt='grass', bg='beach', a='spinifex', t='palm', y='palm', b='spinifex', s='bush'), 'city': TH('paver', 'asphalt', 'greycliff', alt='grass', bg='city', g='fountain', r='statue'),
+ 'reef': TH('sand', 'boards', 'duncliff', alt='grass', bg='beach', t='palm', y='palm', b='coral1', s='bush', a='coral2'), 'undersea': TH('coralf', 'dirt', 'reefw', alt='deepf', bg='deep', t='kelp', y='kelp', b='coral1', s='coral2', a='kelp', d='coral2', g='boulder'),
+ 'forest': TH('jungle', 'dirt', 'jcliff', alt='litter', bg='forest', tall='tallj', t='rain', y='treefern', s='fern', w='treefern', a='fern', b='bush'), 'mill': TH('dirt', 'asphalt', 'redcliff', alt='mud', bg='mill', t='deadtree', y='gum2', s='bush', g='silo'),
+ 'outback': TH('earth', 'dirt', 'redcliff', alt='dry', bg='outback', tall='tallr', o='redrock', g='redboulder', s='spinifex', a='spinifex', y='deadtree', b='spinifex'), 'snow': TH('snow', 'dirt', 'greycliff', alt='ice', bg='snow', t='snowpine', y='snowgum', s='rock', w='snowgum', b='bush', a='snowpine'),
+ 'salt': TH('salt', 'dirt', 'redcliff', alt='earth', bg='salt', tall='tallr', o='redrock', g='redboulder', s='spinifex'), 'rainy': TH('grass', 'mud', 'cliff', bg='rainpad'),
+ 'cave': TH('cavef', 'dirt', 'cave', inside=2, alt='boards', bg='cave', o='rock', t='stalag', s='stalag'), 'redcave': TH('redcave', 'dirt', 'redcave', inside=2, alt='boards', bg='mine', o='redrock', t='stalag', s='stalag', g='redboulder'), 'icecave': TH('snow', 'ice', 'icecave', inside=2, alt='ice', bg='icecave', t='stalag', s='stalag'), 'heart': TH('deepf', 'glow', 'cave', inside=2, alt='glow', bg='heart', t='crystal', s='stalag'),
+ 'home': TH('woodf', 'carpet', 'home', IN, 1, 'kitchen', 'house'), 'homeb': TH('boards', 'bluec', 'homeb', IN, 1, 'kitchen', 'house'), 'wood': TH('boards', 'greenc', 'woodw', IN, 1, 'carpet', 'house'), 'shopin': TH('tilef', 'greenc', 'shopw', IN, 1, 'kitchen', 'house'), 'lab': TH('labf', 'bluec', 'lab', IN, 1, 'metal', 'lab'), 'tech': TH('metal', 'bluec', 'tech', IN, 1, 'grate', 'lab'), 'dtech': TH('dmetal', 'grate', 'dtech', IN, 1, 'glow', 'engine'), 'rust': TH('dmetal', 'grate', 'rustw', IN, 1, 'metal', 'mill'), 'museum': TH('marble', 'carpet', 'museumw', IN, 1, 'bluec', 'house'), 'hallin': TH('woodf', 'purplec', 'home', IN, 1, 'carpet', 'show')}
+TERR = {'%': 'sand', '~': 'water', '-': 'boards', '=': 'asphalt', '_': 'paver', '+': 'ice', '>': 'convr', '<': 'convl', '{': 'convu', '}': 'convd', '@': 'glow'}; ATTR = {'ice': 3, 'convr': 4, 'convl': 5, 'convu': 6, 'convd': 7}
+ORDER = ['grass', 'dry', 'jungle', 'litter', 'mud', 'dirt', 'earth', 'sand', 'snow', 'salt', 'coralf', 'cavef', 'redcave', 'asphalt', 'paver', 'brick', 'water', 'deepf', 'metal', 'dmetal', 'grate', 'tilef', 'labf', 'kitchen', 'marble', 'woodf', 'carpet', 'bluec', 'greenc', 'purplec', 'ice', 'glow', 'boards', 'convr', 'convl', 'convu', 'convd']
+def parse_maps():
+    for fn in sorted(glob.glob(os.path.join(ROOT, 'maps', '*.txt'))):
+        cur = None; mode = None
+        for n, raw in enumerate(open(fn), 1):
+            ln = raw.rstrip('\n'); ctx = '%s:%d' % (os.path.basename(fn), n)
+            if ln.startswith('map '):
+                m = re.match(r'map (\w+) "([^"]*)"(.*)$', ln); o = dict(x.split('=') if '=' in x else (x, '1') for x in m[3].split())
+                if o.get('theme') not in THEME: err(ctx, 'bad theme', o.get('theme')); o['theme'] = 'coast'
+                cur = dict(name=m[1], title=m[2], opt=o, rows=[], lines=[], let={}, ctx=ctx, ents=[], marks={}); MAPID[m[1]] = len(MAPS); MAPS.append(cur); mode = 'rows'; continue
+            if cur is None or ln.startswith('//'): continue
+            if mode == 'rows':
+                if ln.startswith('let '):
+                    m = re.match(r'let (\S) = (\w+)(?: on (\w+))?$', ln); cur['let'][m[1]] = (m[2], m[3]); continue
+                if ln.strip() == '--': mode = 'ents'; continue
+                if ln or cur['rows']: cur['rows'].append(ln)
+            elif ln.startswith('let '): m = re.match(r'let (\S) = (\w+)(?: on (\w+))?$', ln); cur['let'][m[1]] = (m[2], m[3])
+            elif ln.strip(): cur['lines'].append((ctx, ln.strip()))
+def layout(m):
+    """characters -> terrain, objects, collision, marker boxes"""
+    T = THEME[m['opt']['theme']]; rows = m['rows']
+    while rows and not rows[-1].strip(): rows.pop()
+    L = [len(r) for r in rows]; W = max(set(L), key=L.count)
+    for i, n in enumerate(L):
+        if n != W: err(m['ctx'], m['name'], 'row %d is %d wide, the others are %d:' % (i + 1, n, W), rows[i])
+    w = max(len(r) for r in rows); rows = [r.ljust(w, r[-1] if r and r[-1] in 'ty#~%.-j' and not T['inside'] else ' ') for r in rows]; x2 = 'x2' in m['opt']
+    if x2:
+        out = []; cnt = ''.join(rows)
+        for r in rows:
+            up = ''; dn = ''
+            for c in r:
+                if c == 'f': up += '\x02\x02'; dn += 'ff'
+                elif c == 'n': up += 'n\x02'; dn += 'n\x02'
+                elif c in 'ty': up += '\x02' + c; dn += c + '\x02'                                       # trees grow in pairs
+                elif c.isalnum() and (c.islower() or cnt.count(c) == 1): up += '\x02\x02'; dn += c + '\x02'
+                else: up += c * 2; dn += c * 2
+            out += [up, dn]
+        rows = out; w *= 2
+    h = len(rows); cells = np.full((h, w), None, object); walls = np.zeros((h, w), bool); void = np.zeros((h, w), bool); attr = np.zeros((h, w), np.uint8); obs = []; dec = []; pend = []; m.update(w=w, h=h); marks = {}
+    def terr(c):
+        if c in m['let']: a, on = m['let'][c]; return a if a in tiles.TEX else None
+        return {'.': T['base'], ':': T['path'], '^': T['alt'], ',': T['base'], '*': T['base'], "'": T['base'], '!': T['base']}.get(c) or TERR.get(c)
+    for y, r in enumerate(rows):
+        for x, c in enumerate(r):
+            if c == '#': walls[y, x] = 1; attr[y, x] = 1; continue
+            if c == ' ': void[y, x] = 1; attr[y, x] = 1; continue
+            t = terr(c)
+            if t: cells[y, x] = t; attr[y, x] = 1 if t == 'water' or c == '!' else ATTR.get(t, 0)
+            if c == ',': dec.append((x, y, T['tall']))
+            elif c == '*': dec.append((x, y, 'flower'))
+            elif c == "'": dec.append((x, y, 'shell' if T['base'] in ('sand', 'coralf') else 'crack'))
+            if t: continue
+            pend.append((x, y)); on = None
+            if c in m['let']: nm, on = m['let'][c]
+            elif c.islower(): nm = T['leg'].get(c)
+            elif c.isalnum(): marks.setdefault(c, []).append((x, y)); continue
+            elif c == '\x02': continue
+            else: err(m['ctx'], 'odd map character', repr(c)); continue
+            if nm in objs.OBJ: obs.append([nm, x, y])
+            else: err(m['ctx'], 'no object for', c, nm)
+            if on: cells[y, x] = on; pend.pop()
+    for _ in range(3):      # ground under objects and markers follows its surroundings
+        nxt = []
+        for x, y in pend:
+            v = [cells[b, a] for a, b in ((x - 1, y), (x + 1, y), (x, y + 1), (x, y - 1)) if 0 <= a < w and 0 <= b < h and cells[b, a] and cells[b, a] not in ('water', 'boards') and not cells[b, a].startswith('conv')]
+            if v: cells[y, x] = max(sorted(set(v)), key=v.count)
+            else: nxt.append((x, y))
+        pend = nxt
+    for x, y in pend: cells[y, x] = T['base']
+    return T, cells, walls, void, attr, obs, dec, marks
+def footprint(n, x, y): o = objs.OBJ[n]; return [(x + i, y - j) for i in range(o['w']) for j in range(o['d'])]
+def parse_ents(m):
+    T, cells, walls, void, attr, obs, dec, marks = m['lay'] = layout(m); w, h = m['w'], m['h']; box = {}
+    for k, pts in marks.items():
+        xs = [p[0] for p in pts]; ys = [p[1] for p in pts]; x0, x1, y0, y1 = min(xs), max(xs), min(ys), max(ys)
+        if (x1 - x0 + 1) * (y1 - y0 + 1) != len(pts): err(m['ctx'], m['name'], 'marker', k, 'is not a solid rectangle')
+        if 'x2' in m['opt'] and len(pts) == 1 and (x0 <= 1 or y0 <= 1 or x0 >= w - 2 or y0 >= h - 2): x0 &= ~1; y0 &= ~1; x1 = x0 + 1; y1 = y0 + 1
+        box[k] = [x0, y0, x1 - x0 + 1, y1 - y0 + 1]
+    m['box'] = box; used = set()
+    def add(mark, type, **k):
+        b = box[mark]; e = dict(type=type, x=b[0], y=b[1], w=b[2], h=b[3], spr=0, dir=0, move=0, cond=[], script=None, a=0, b=0, c=0, d=0, e=0, mark=mark, ctx=ctx); e.update(k); m['ents'].append(e); return e
+    for ctx, ln in m['lines']:
+        ctx = ctx + ' ' + m['name']; body = scr = None
+        g = re.search(r' -> (\w+)$', ln)
+        if g:
+            scr = g[1]; ln = ln[:g.start()]
+            if scr in SCRIPTS and not SCRIPTS[scr]['map']: SCRIPTS[scr]['map'] = m['name']
+        else:
+            g = re.search(r' : (.*)$', ln)
+            if g: body = g[1]; ln = ln[:g.start()]
+        g = re.search(r'"([^"]*)"', ln); nick = g[1] if g else None; ln = re.sub(r'"[^"]*"', '', ln); tk = ln.split(); mark, kind = tk[0], tk[1]; a = tk[2:]; cd = []
+        if 'if' in a: i = a.index('if'); cd = a[i + 1:]; a = a[:i]
+        if 'hidden' in a: a.remove('hidden'); cd = cd + ['+_never']
+        if mark not in box: err(ctx, 'marker not on map:', mark); continue
+        used.add(mark); d = [x for x in a if x in DIRS]; mv = [x for x in a if x in MOVE]; a = [x for x in a if x not in DIRS and x not in MOVE]; D = DIRS[d[0]] if d else 0; x, y = box[mark][:2]
+        def who_script(who): return scr or (inline(body, who, ctx, m['name']) if body else None)
+        if kind == 'npc':
+            k = a[0]
+            if k not in CID or spr_of(k) is None: err(ctx, 'unknown person', k); continue
+            who = '%s/%s' % (k, nick) if nick else k; add(mark, 'NPC', spr=spr_of(k), dir=D, move=MOVE[mv[0]] if mv else 0, cond=cd, script=who_script(who), who=k, whoname=who)
+        elif kind == 'stoush':   # friendly challenger: 'X stoush person dir team : before || after'
+            k = a[0]; t = a[1]; who = '%s/%s' % (k, nick) if nick else k
+            if t not in TEAMID: err(ctx, 'unknown team', t); continue
+            pre, _, post = (body or '').partition(' || '); n = 'duel_' + t; TEAMS[TEAMID[t]]['opt'].setdefault('cast', k); TEAMS[TEAMID[t]]['name'] = TEAMS[TEAMID[t]]['name'] or nick or CASTL[CID[k]][1]
+            SCRIPTS[n] = dict(map=m['name'], lines=[(ctx, l) for l in ('if flag beat_' + t, '%s: %s' % (who, post or 'Good stoush!'), 'else', '%s: %s' % (who, pre), "ask You're on! | Not right now", 'if 1', 'battle ' + t, 'if won', 'flag beat_' + t, 'end', 'end', 'end')])
+            add(mark, 'NPC', spr=spr_of(k), dir=D, move=MOVE[mv[0]] if mv else 0, cond=cd, script=n, who=k, whoname=who)
+        elif kind == 'prop':
+            for i in range(box[mark][2]):
+                for j in range(box[mark][3]): e = add(mark, 'NPC', spr=sprite('o:' + a[0]), dir=D, move=4, cond=cd, script=who_script('*')); e.update(x=x + i, y=y + j, w=1, h=1)
+        elif kind == 'sign' or kind == 'look':
+            if kind == 'sign' or a: obs.append([a[0] if a else 'sign', x, y])
+            add(mark, 'SIGN', cond=cd, script=who_script('*'))
+        elif kind == 'obj': obs.append([a[0], x, y])
+        elif kind == 'trig': add(mark, 'TRIG', cond=cd, script=who_script('*'))
+        elif kind == 'block': add(mark, 'BLOCK', cond=cd, script=who_script('*'))
+        elif kind == 'item':
+            g, v = a[0].split(':'); add(mark, 'ITEM', spr=sprite('i:gold' if g in ('opal', 'key') else 'i:tool'), cond=cd, give=(g, v), a=('item', '%s_%s_%d' % (m['name'], mark, len(m['ents']))))
+        elif kind == 'stray': add(mark, 'STRAY', team=a[0], cond=cd)
+        elif kind in ('door', 'exit'):
+            if kind == 'door':
+                o = objs.OBJ.get(a[0])
+                if not o: err(ctx, 'no building', a[0]); continue
+                obs.append([a[0], x - (o['door'] or 0), y]); tgt = a[1] if len(a) > 1 else None
+            else: tgt = a[0] if a else None
+            m['marks'][mark] = kind
+            if tgt: add(mark, 'WARP', cond=cd, tgt=tgt, dirf=DIRS[d[0]] if d else None, e=1 if kind == 'door' and a[0] != 'stairs' else 0)
+            elif kind == 'door': add(mark, 'SIGN', cond=cd, script=who_script('*') or inline("It's locked. Nobody's home.", '*', ctx, m['name'])); m['marks'][mark] = 'shut'
+        elif kind == 'spot': m['marks'][mark] = 'spot'
+        elif kind == 'link': add(mark, 'LINK', cond=cd, tgt=a[0], dirf=None)
+        else: err(ctx, 'unknown entity kind', kind)
+    for k in box:
+        if k not in used: m['marks'].setdefault(k, 'auto')
+    # solidity of objects
+    for n, x, y in obs:
+        o = objs.OBJ[n]; dc = (x + o['door'], y) if o['door'] is not None else None
+        for cx, cy in footprint(n, x, y):
+            if not (0 <= cx < w and 0 <= cy < h): continue
+            if (cx, cy) == dc:
+                mk = next((k for k, b in box.items() if b[0] == cx and b[1] == cy), None); attr[cy, cx] = 0 if mk and m['marks'].get(mk) == 'door' else 1; continue
+            if o['solid']: attr[cy, cx] = 2 if n == 'counter' else 1
+            for k, b in box.items():
+                if b[0] <= cx < b[0] + b[2] and b[1] <= cy < b[1] + b[3] and o['solid'] and not any(l[1].split()[0] == k and l[1].split()[1] in ('sign', 'door', 'obj', 'look') for l in m['lines']): err(m['ctx'], m['name'], 'marker', k, 'is covered by', n)
+def link():
+    """resolve exits; a bare marker in the target map becomes the way back"""
+    for m in MAPS:
+        for e in list(m['ents']):
+            if e['type'] not in ('WARP', 'LINK') or 'tgt' not in e: continue
+            if '/' not in e['tgt']: err(e['ctx'], 'exit needs map/marker', e['tgt']); continue
+            t, k = e['tgt'].split('/')
+            if t not in MAPID: err(e['ctx'], 'no map', t); continue
+            M = MAPS[MAPID[t]]
+            if k not in M['box']: err(e['ctx'], 'no marker', k, 'on', t); continue
+            if e['type'] == 'LINK':
+                if M['marks'].get(k) == 'auto': M['marks'][k] = 'spot'
+                continue
+            if M['marks'].get(k) == 'auto':
+                b = M['box'][k]; M['ents'].append(dict(type='WARP', x=b[0], y=b[1], w=b[2], h=b[3], spr=0, dir=0, move=0, cond=[], script=None, a=0, b=0, c=0, d=0, e=0, mark=k, tgt=m['name'] + '/' + e['mark'], dirf=None, ctx=e['ctx'] + '(back)')); M['marks'][k] = 'exit'
+    for m in MAPS:
+        for k, v in m['marks'].items():
+            if v == 'auto': warn(m['name'], 'marker', k, 'has no meaning')
+        if THEME[m['opt']['theme']]['inside'] == 1:
+            for e in m['ents']:
+                if e['type'] == 'WARP' and e['y'] >= m['h'] - 2 and e['e'] == 0:
+                    for i in range(e['w']): m['lay'][5].append(['mat', e['x'] + i, e['y']])
+def where(ref, ctx, arrive=True):
+    """'map/Marker' -> (map index, x, y, facing on arrival)"""
+    try: t, k = ref.split('/')
+    except ValueError: err(ctx, 'needs map/marker:', ref); return 0, 0, 0, 0
+    if t not in MAPID or k not in MAPS[MAPID[t]].get('box', {}): err(ctx, 'no such place', ref); return 0, 0, 0, 0
+    M = MAPS[MAPID[t]]; b = M['box'][k]; x, y = b[0] + b[2] // 2, b[1] + b[3] // 2; d = 0
+    if M['marks'].get(k) != 'door': d = 1 if b[1] + b[3] >= M['h'] - (1 if THEME[M['opt']['theme']]['inside'] == 1 else 0) else 0 if b[1] <= 0 else 2 if b[0] <= 0 else 3 if b[0] + b[2] >= M['w'] else 0
+    if M['marks'].get(k) not in ('door', 'spot') and (b[2] > 1 or b[3] > 1):      # arrive on the edge nearest the map, so the first step does not lead straight back out
+        if d == 0 and b[1] <= 0: y = b[1] + b[3] - 1
+        if d == 1: y = b[1]
+        if d == 2: x = b[0] + b[2] - 1
+        if d == 3: x = b[0]
+    return MAPID[t], x, y, d
+# ---------------- story files ----------------
+def parse_story():
+    chap = 0; cur = None
+    for fn in sorted(glob.glob(os.path.join(ROOT, 'story', '*.txt'))):
+        for n, raw in enumerate(open(fn), 1):
+            ln = raw.rstrip(); ctx = '%s:%d' % (os.path.basename(fn), n)
+            if not ln or ln.lstrip().startswith('//'): continue
+            if ln[0] in ' \t':
+                if cur is None: err(ctx, 'stray line'); continue
+                cur((ctx, ln.strip())); continue
+            k = ln.split()[0]; q = re.findall(r'"([^"]*)"', ln); tk = re.sub(r'"[^"]*"', '', ln).split(); cur = None
+            if k == 'chapter': chap = int(tk[1]); CHAPTERS[chap] = q[0]
+            elif k == 'step':
+                if tk[1] in STEPID: err(ctx, 'duplicate step', tk[1])
+                STEPID[tk[1]] = len(STEPS); STEPS.append(dict(id=tk[1], text=q[0], chapter=chap, at=next((t for t in tk[2:] if '/' in t), None), light=1 if 'night' in tk[2:] else 2 if 'dusk' in tk[2:] else 0, ctx=ctx))
+            elif k == 'script':
+                L = []; mp = next((t[1:] for t in tk[2:] if t[0] == '@'), None)
+                if tk[1] in SCRIPTS: err(ctx, 'duplicate script', tk[1])
+                SCRIPTS[tk[1]] = dict(lines=L, map=mp); cur = L.append
+            elif k == 'team':
+                head, foes = ln.split(' : ', 1); o = dict(t.split('=') for t in re.sub(r'"[^"]*"', '', head).split()[2:]); T = dict(id=tk[1], name=q[0], opt=o, foes=[f.strip() for f in foes.split(',')], ctx=ctx, win='', lose='', used=False); TEAMID[tk[1]] = len(TEAMS); TEAMS.append(T)
+                def cur(l, T=T): s = l[1].split(' ', 1); T[s[0]] = s[1].strip('"')
+            elif k == 'shop': SHOPID[tk[1]] = len(SHOPS); SHOPS.append(dict(name=q[0], items=ln.split(' : ', 1)[1].split(), ctx=ctx))
+            elif k == 'key': KEYID[tk[1]] = len(KEYS); KEYS.append((q[0], q[1] if len(q) > 1 else ''))
+            elif k == 'stop': TRAVEL.append((q[0], tk[1], tk[2], ctx))
+            elif k == 'credits': cur = lambda l: CREDITS.append(l[1].strip('"'))
+            elif k == 'flash': FLASHES.append(dict(id=tk[1], name=q[0], desc=q[1], kind=tk[2], cost=int(tk[3]), pow=int(tk[4])))
+            elif k == 'opal': o = dict(t.split('=') for t in tk[2:]); OPALID[tk[1]] = len(OPALS); OPALS.append(dict(id=tk[1], name=q[0], desc=q[1], gem=models.GEMS.index(o['gem']), grow=[int(x) for x in o['grow'].split('/')], flash=o['flash'].split('/'), temper=['none', 'hothead', 'steady', 'quick', 'careful', 'kind', 'lucky', 'stubborn'].index(o['temper'])))
+            else: err(ctx, 'unknown directive', ln)
+def foe(t, T):
+    """MODEL[+MODEL.slot...][@opal][^lv]"""
+    m = re.fullmatch(r'(\w+)((?:\+\w+\.\w+)*)(?:@(\w+))?(?:\^(-?\d+))?', t)
+    if not m or m[1].lower() not in MODEL: err(T['ctx'], 'bad fighter', t); return dict(opal=0, lv=1, part=[12, 13, 14, 15])
+    b = MODEL[m[1].lower()] * 4; p = [b, b + 1, b + 2, b + 3]
+    for x in m[2].split('+')[1:]: v = part(x, T['ctx']); p[v & 3] = v
+    o = m[3] or ('wild' if 'cast' not in T['opt'] else 'show')
+    if o not in OPALID: err(T['ctx'], 'unknown opal', o)
+    return dict(opal=OPALID.get(o, 0), lv=max(1, int(T['opt'].get('lv', 3)) + int(m[4] or 0)), part=p)
+# ---------------- painting ----------------
+def paint_job(m):
+    T, cells, walls, void, attr, obs, dec, marks = m['lay']; key = hashlib.sha1(pickle.dumps((m['rows'], sorted(map(tuple, obs)), sorted(dec), m['opt'].get('theme'), sorted(m['let'].items()), 'x2' in m['opt'], open(os.path.join(os.path.dirname(__file__), 'tiles.py')).read(), open(os.path.join(os.path.dirname(__file__), 'objs.py')).read(), open(os.path.join(os.path.dirname(__file__), 'sdf.py')).read()))).hexdigest(); fn = os.path.join(objs.CACHE, 'map_' + key + '.pkl')
+    if os.path.exists(fn): return pickle.load(open(fn, 'rb'))
+    used = {c for c in cells.ravel() if c} - {T['base']}; order = [o for o in ORDER if o in used]; log = []
+    for u in used - set(ORDER): err(m['name'], 'material without paint order', u)
+    g, o = tiles.paint(np.where(cells == T['base'], None, cells), T['base'], None, walls, T['wall'], void, [tuple(x) for x in obs], dec, order, 2 if T['inside'] else 1)
+    tl, pl, mp = tiles.pack([g, o], log=log); anim = []
+    for p, cs in enumerate(pl):
+        for i, c in enumerate(cs):
+            if c >= tiles.ANIM0: k = c - tiles.ANIM0; anim += [p * 16 + i, k & 3 | (4 if k >= 4 else 0)]
+    r = dict(tiles=b''.join(pack4(t) for t in tl), n=len(tl), pal=pl, ground=mp[0].tobytes(), over=mp[1].tobytes(), anim=bytes([len(anim) // 2] + anim), log=log); pickle.dump(r, open(fn + '.%d' % os.getpid(), 'wb')); os.replace(fn + '.%d' % os.getpid(), fn); return r
+def pack4(t): b = np.asarray(t, np.uint8).reshape(-1, 2); return (b[:, 0] | b[:, 1] << 4).astype(np.uint8).tobytes()
+# ---------------- checks ----------------
+CD = [2, 3, 1, 0]
+def reach(m, starts, npc=()):
+    """every cell the player can stand on or slide across from the given starts (ice and conveyors included)"""
+    w, h, at = m['w'], m['h'], m['lay'][4]; seen = set(starts); st = list(starts); stop = set(starts); free = lambda x, y: 0 <= x < w and 0 <= y < h and at[y, x] not in (1, 2) and (x, y) not in npc
+    while st:
+        x, y = st.pop()
+        for d in range(4):
+            a, b, e = x + DX[d], y + DY[d], d
+            if not free(a, b): continue
+            for _ in range(200):
+                t = at[b, a]
+                if 4 <= t <= 7: e = CD[t - 4]
+                elif t != 3: break
+                if not free(a + DX[e], b + DY[e]): break
+                seen.add((a, b)); a += DX[e]; b += DY[e]
+            if (a, b) not in stop: stop.add((a, b)); seen.add((a, b)); st.append((a, b))
+    return seen
+def touches(S, e):
+    for y in range(e['y'], e['y'] + e['h']):
+        for x in range(e['x'], e['x'] + e['w']):
+            if (x, y) in S or e['type'] == 'LINK' and any((x + DX[d], y + DY[d]) in S for d in range(4)): return True
+    return False
+def routes():
+    """graph over every exit: which exits can be reached after arriving through this one"""
+    first = []; ways = []; links = []; src = []
+    for m in MAPS: first.append(len(ways)); m['ways'] = [e for e in m['ents'] if e['type'] in ('WARP', 'LINK')]; ways += m['ways']
+    memo = {}
+    def R(mi, x, y):
+        if (mi, x, y) not in memo: m = MAPS[mi]; memo[mi, x, y] = reach(m, [(x, y)], {(e['x'], e['y']) for e in m['ents'] if e['type'] == 'NPC' and not e['cond'] and e['move'] in (0, 1, 4)})
+        return memo[mi, x, y]
+    out = []
+    for e in ways:
+        S = R(e['a'], e['b'], e['c']); T = MAPS[e['a']]; l = [first[e['a']] + i for i, v in enumerate(T['ways']) if touches(S, v)]; out.append((e['cid'], len(links), len(l), e['a'], e['b'], e['c'])); links += l
+    for s in STEPS:
+        s['src'] = len(src); s['nsrc'] = 0
+        if 'pos' not in s: continue
+        mi, x, y = s['pos']; near = [(x, y)] + [(x + DX[d], y + DY[d]) for d in range(4)] + [(x + 2 * DX[d], y + 2 * DY[d]) for d in range(4)]; n = [i for i, e in enumerate(ways) if e['a'] == mi and any(p in R(mi, e['b'], e['c']) for p in near)]; src += n; s['nsrc'] = len(n)
+        if not n and s is not STEPS[0]: err(s['ctx'], 'no route leads to quest target', s['at'])
+    if len(ways) > 1020: err('too many exits', len(ways))
+    return first, out, links, src
+def check_maps():
+    for m in MAPS:
+        w, h, at = m['w'], m['h'], m['lay'][4]; ws = [e for e in m['ents'] if e['type'] == 'WARP']; cells = [(x, y) for e in ws for x in range(e['x'], e['x'] + e['w']) for y in range(e['y'], e['y'] + e['h'])]
+        for x, y in cells:
+            if at[y, x] in (1, 2): err(m['name'], 'exit is inside something solid at', x, y)
+        entry = [tuple(where(m['name'] + '/' + k, m['ctx'])[1:3]) for k, v in m['marks'].items() if v in ('door', 'exit', 'spot')]
+        if not entry: warn(m['name'], 'has no way in'); continue
+        fixed = {(e['x'], e['y']) for e in m['ents'] if e['type'] == 'NPC' and not e['cond'] and e['move'] in (0, 1, 4)}; S = reach(m, [entry[0]], fixed)
+        for e in entry[1:]:
+            if e not in S and not m['opt'].get('split'): warn(m['name'], 'parts of the map are not connected:', entry[0], e)
+        allr = reach(m, entry, fixed)
+        if m['w'] > 64 or m['h'] > 64: err(m['name'], 'map too big', m['w'], m['h'])
+        if len(m['ents']) > 120: err(m['name'], 'too many entities')
+        for e in m['ents']:
+            pts = [(x, y) for x in range(e['x'], e['x'] + e['w']) for y in range(e['y'], e['y'] + e['h'])]
+            if e['type'] in ('NPC', 'ITEM', 'STRAY'):
+                if at[e['y'], e['x']] in (1, 2): err(e['ctx'], e['mark'], 'stands inside something solid')
+            if e['type'] in ('TRIG', 'WARP'): ok = any(p in allr for p in pts)
+            elif e['type'] == 'LINK': ok = touches(allr, e)
+            elif e['type'] == 'BLOCK' or not e['script'] and e['type'] in ('NPC',): ok = True
+            else: ok = any((x + DX[d], y + DY[d]) in allr or (0 <= x + DX[d] < w and 0 <= y + DY[d] < h and at[y + DY[d], x + DX[d]] == 2 and (x + 2 * DX[d], y + 2 * DY[d]) in allr) for x, y in pts for d in range(4))
+            if not ok: err(e['ctx'], e['type'], e['mark'], 'cannot be reached')
+        for s in range(len(STEPS) + 1):
+            act = [e for e in m['ents'] if e['type'] in ('NPC', 'ITEM', 'STRAY') and '+_never' not in e['cond'] and CONDS[e['cid']][0] <= s <= CONDS[e['cid']][1]]; sp = {e['spr'] for e in act}
+            if len(sp) > 11: err(m['name'], 'too many different sprites at step', s, len(sp)); break
+            if len(act) > 24: err(m['name'], 'too many actors at step', s, len(act)); break
+# ---------------- driver ----------------
+def compile_all():
+    parse_story(); parse_maps(); [flag('key_' + k) for k in KEYID]      # key items own flags 1..n
+    for m in MAPS: parse_ents(m)
+    link()
+    for m in MAPS:
+        for e in m['ents']:
+            e['cid'] = cond(e['cond'], e['ctx'])
+            if e['type'] in ('WARP', 'LINK'):
+                if '/' not in e['tgt']: continue
+                p = where(e['tgt'], e['ctx']); e.update(a=p[0], b=p[1], c=p[2], d=e['dirf'] if e.get('dirf') is not None else p[3])
+            if e['type'] == 'STRAY':
+                if e['team'] not in TEAMID: err(e['ctx'], 'unknown team', e['team']); continue
+                T = TEAMS[TEAMID[e['team']]]; T['used'] = True; T.setdefault('maps', []).append(m['title']); e['a'] = TEAMID[e['team']]; f = foe(T['foes'][0], T); e['spr'] = sprite('m:%d' % (f['part'][0] // 4))
+            if e['type'] == 'ITEM':
+                g, v = e['give']; e['a'] = flag(e['a'][1]); i = ('part', 'money', 'scrap', 'opal', 'key', 'exp').index(g); n = part(v, e['ctx']) if i == 0 else OPALID.get(v, 0) if i == 3 else KEYID.get(v) if i == 4 else int(v)
+                if n is None: err(e['ctx'], 'unknown key', v); n = 0
+                e.update(b=i, c=n & 255, d=n >> 8)
+    for s in STEPS:
+        if s['at']: p = where(s['at'], s['ctx']); s['pos'] = p[:3]
+    enter = {m['name']: m['opt']['enter'] for m in MAPS if 'enter' in m['opt']}
+    for n, e in enter.items():
+        if e in SCRIPTS and not SCRIPTS[e]['map']: SCRIPTS[e]['map'] = n
+    for m in MAPS:          # 'been=flag' remembers that a town was visited (coach stops)
+        if 'been' in m['opt']: n = m['name']; SCRIPTS['_been_' + n] = dict(map=n, lines=[(m['ctx'], 'flag been_' + m['opt']['been'])] + ([(m['ctx'], 'call ' + enter[n])] if n in enter else [])); enter[n] = '_been_' + n
+    enter = dict(enter); refs = set(enter.values()) | {e['script'] for m in MAPS for e in m['ents'] if e['script']} | {'intro', 'partner_chat'}
+    todo = sorted(refs); done = set()
+    for n in list(SCRIPTS): todo.append(n)
+    for n in todo:
+        if n in done: continue
+        if n not in SCRIPTS: err('missing script', n); continue
+        done.add(n); Comp(n, SCRIPTS[n]['lines'], SCRIPTS[n]['map']).run()
+    called = {c for _, c, _ in FIX}
+    for at, n, ctx in FIX:
+        if n not in SADDR: err(ctx, 'call to missing script', n)
+        else: CODE[at:at + 3] = bytes(b24(SADDR[n]))
+    for n in SCRIPTS:
+        if n[0] == '_': continue
+        if n not in refs and n not in called: warn('script never used:', n)
+    for T in TEAMS:
+        if not T['used']: warn('team never used:', T['id'])
+        T['f'] = [foe(f, T) for f in T['foes']]
+    check_maps(); ROUTE[:] = routes()
+    for s in STEPS:
+        if w_of(clean(s['text'])) > 204 * 2.8: err(s['ctx'], 'quest text too long')
+    if len(STEPS) > 250: err('too many steps', len(STEPS))
+    if len(FLAGS) > 760: err('too many flags', len(FLAGS))
+    return enter

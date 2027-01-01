@@ -1,0 +1,341 @@
+map port_s "Port Ironbark, Docks" theme=city music=port enter=c3_arrive been=port
+##############NNNN############~~~~~~
+##############::::############~~~~~~
+..............::::............~~~~~~
+..............::::............~~~~~~
+..............::::............~~~~~~
+..F......G....::::....H.......~~~~~~
+::::::::::::::::::::::::::::::~~~~~~
+::::::::::::::::::::::::::::::~~~~~~
+...l....4l....::::...l...5....------
+..............::::.........6..------
+..............::::............------
+..K......K....::::..K.........~~~~~~
+..............::::............~~~~~~
+......1.......::::.....2......~~~~~~
+..K...........::::......K.....~~~~~~
+..............::::............~~~~~~
+.........q.q..::::...c........~~~~~~
+..............::::..T......~~~~~~~~~
+......3.......::P:.........~~~~~~~~~
+..yt......l...::::...B...yt~~~~~~~~~
+.ytyt.........::::......yty~~~~~~~~~
+##############SSSS########~~~~~~~~~~
+--
+let K = container
+S exit coast2/N
+N exit port_c/S
+P spot
+F door flat_red : The lift's broken. The sign says "since forever".
+G door flat_blue port_flat/A
+H door hall terminal/A
+T sign phone -> phone
+B sign billboard : {c:HALCYON DYNAMICS. Tomorrow, Delivered.} Somebody has written underneath: {r:"Who asked?"}
+1 stoush worker right c3_dock "Big Trev" : Thirty years on the docks. Want to see what it did to my back? No? Want to stoush, then? || My back says thanks for asking.
+2 npc steelie down : Used to be forty of us and forty Cobbers on this wharf. Now it's me, and a screen. The screen doesn't laugh at my jokes. || c6_end: Word is the steelworkers at Cinder Creek got their Cobbers back. Made them sign it and everything. || c12_end: Forty of us! Forty of THEM! And it's RAINING on the screen!
+3 npc kid left : If you sit still long enough, a crab comes out. I've been here since breakfast. I AM the crab now.
+4 npc punk down "Razor" : We're called Wet Dog. We had our first gig last night. Nobody came. It was pretty punk. || c4_start: Got a drummer! He hits bins. We've got a drummer and no bins left. || c7_start: We're playing the Royal Show! Side stage! Behind the cakes! || c12_end: First song on the album's called "Rain". It goes for eleven minutes. It's just rain.
+5 npc fisher right "Con" : Sea's been out for nine years. I mean it's THERE. It's just... further.
+6 npc gulpc left : *Is that your sandwich? Is it ANYBODY'S sandwich?*
+
+map terminal "Coach Terminal" theme=hallin music=port
+############
+############
+############
+#.......xxx#
+#..1.4..h.h#
+#nnnnn.....#
+#..........#
+#..e..e..2.#
+#..........#
+#....3...i.#
+####AAA#####
+--
+1 npc clerk down -> sq_parcel1
+4 npc clerk down "Coach driver" -> coach
+2 npc tourist left : I'm seeing the whole country by coach. So far I've seen the back of a very tall man's head.
+3 npc granny up : My ferry's cancelled, my coach is late, and my sandwich is warm. I'm having a marvellous time.
+
+map port_flat "Flat Nine" theme=home music=home
+##########
+##########
+##########
+#h.f.s..a#
+#........#
+#..t..1..#
+#..k.....#
+#.....o..#
+#........#
+###AAA####
+--
+1 npc oldie down -> sq_parcel2
+
+map port_c "Port Central" theme=city music=port
+##################HHHHHH##################
+##################::::::##################
+##################::::::##################
+..................::::::..................
+..................::::::..................
+..................::::::..................
+..................::::::..................
+....G........C....::::::...T........E.....
+::::::::::::::::::::::::::::::::::::::::::
+::::::::::::::::::::::::::::::::::::::::::
+..l......l......l.::::::.l......l......l..
+..................::::::......2...........
+...1..............::::::..................
+....y..g.....y....::::::....y.......y.....
+..................::::::....K.............
+.............3....::::::..........4.......
+..................::::::..................
+::::::::::::::::::::::::::::::::::::::::::
+::::::::::::::::::::::Y::::::::MO:::::::::
+::::::::::::::::::::::::::::::::::::::::::
+..l......l......l.::::::.Q......l......l..
+..................::::::...............R..
+.....5............::::::........6.........
+..y......b......y.::::::.y......b......y..
+##################::::::##################
+##################SSSSSS##################
+--
+let b = bench
+S exit port_s/N
+H exit port_n/S
+T door tower tower1/A
+C door arena club/A
+E door shop portshop/A
+G door flat_red : {c:"NAIR AND SONS, TV REPAIRS. Back in 5 minutes."} The sign's very faded.
+K look stall -> c3_kiosk
+Q sign phone -> phone
+R obj tram
+O npc stripec left hidden "Stripe"
+M npc mac left hidden
+Y npc priya down if c3_tram..c3_tour -> c3_priya
+1 stoush girl left c3_skip "Pia" : I'm doing a video. It's called "I Beat Up a Kid's Robot". Ready? || I had to change the title.
+2 stoush gent right c3_suit "Mr Foster" : I have precisely four minutes before my next meeting. Shall we? || The meeting's been moved. To never.
+3 npc surfer up : Fountain's been off for nine years. I still throw a coin in. Habit, hey. || c12_end: I threw a coin in, and it went SPLASH! I'd forgotten about the splash!
+4 npc nurse left : The hospital's got new machines. They're very quick. My old Cobber used to hold people's hands. I've asked the machines. They don't have the setting.
+5 npc tot right : My Cobber went on holiday. He got a little hat. When's he back? || c6_end: My Cobber CAME HOME! He lost his hat!
+6 stoush lady left c3_opera "Madame Lucille" : I sang at the opening of the tower, before they gave my spot to a speaker. En garde! || I've been practising my high C. It's brought down two drones.
+
+map tower1 "Halcyon Tower" theme=tech music=halcyon
+######################
+######################
+######################
+#r.nDn...y..yS..R.r..#
+#..nnn...............#
+#....................#
+#....................#
+#..a..............a..#
+#....................#
+#....................#
+#....................#
+#.1.....z......2.....#
+#....................#
+#......p.....p.......#
+#....................#
+#########AAAA#########
+--
+D npc clerk down "Denise" -> c3_desk
+S npc sterling down hidden
+R npc pruitt down hidden
+1 npc tourist right : It's got sixty floors and not one window that opens. I asked.
+2 npc boffin left : Please don't lean on tomorrow.
+
+map port_n "Port North" theme=city music=port
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+~~~~~~~~~~~~~~~~~~~~~W~~~~~~~~~~~~~~
+------------------------------------
+------------------F-----------------
+------------------------------------
+................::::................
+..l......l......::::.....l......l...
+................::::................
+................::::......Y.........
+................::::.........#####..
+......M.........::::.........##T##..
+::::::::::::::::::::::::::::::::....
+::::::::::::::::::::::::::::::::....
+..l.....l.......::::....l.......Z.i.
+................::::................
+..g.............::::.....2......4...
+.....1..........::::................
+..........3.....::::....y...b....y..
+..yt..b.........::::...........Q....
+.ytyt...........::::.......5........
+################::::################
+################SSSS################
+--
+let b = bench
+S exit port_c/H
+M door museum museum/A
+F npc fisher down "Ferryman" -> c3_ferry
+F link reef/F if c4_start..
+W obj ferry
+Y npc priya down if c3_night..c3_voula -> c3_tunnel
+T door stairs tunnel1/A if c3_heist..c3_voula
+Z spot
+Q sign phone -> phone
+1 npc kid right : The fountain bloke in there has got no water, but he's still doing the pose. I respect that.
+2 npc worker left : See that road north? "Closed for works." I AM works. Nobody told me.
+3 npc cresta right : *Who's a pretty boy? It's not rhetorical.*
+4 npc worker up if ..c3_heist "Bin man" : Oi. Nobody's been in those bins, have they? Good.
+5 npc surfer up : They say the reef's gone quiet. Reefs aren't quiet. That's the whole point of a reef. || c5_start: Reef's noisy again. Kai sent me a recording. It's just clicking. It's beautiful.
+
+map museum "Museum of Ironbark" theme=museum music=home
+####################
+####################
+####################
+#h.h..........h..h.#
+#....J.....L.......#
+#..................#
+#.........B........#
+#..................#
+#.........1........#
+#..O.........M.....#
+#..................#
+#...........2......#
+#..................#
+########AAAA########
+--
+J look display : {c:THE FIRST COBBER.} Built by Ada Quill, a tinsmith, from a biscuit tin and a bicycle. It could only say "Right-o". It said it for eighty years.
+L look display : {c:A MAP OF IRONBARK, LONG AGO.} There's a great blue shape in the middle. Somebody has written on the glass, very small: {n:"I can still hear it. - W. A."}
+O look opalcase : {c:WAKING OPALS.} Nobody knows why some wake and some don't. They all hum. Ask any Cobber, and they'll tell you it's "just a tune".
+M look machine : {c:HALCYON WATER CANNON, Mark One.} Kindly donated by S. Halloran. It was meant to make rain. It made a very surprised pigeon.
+B look skeleton : {c:GIANT WOMBAT.} Lived here when the sea did. As big as a ute, and about as hard to argue with.
+1 npc boffin down -> sq_quiz
+2 npc oldie up : I come for the air conditioning, and I stay for the wombat.
+
+map portshop "Ironbark Parts" theme=shopin music=shop
+############
+############
+############
+#h.h.h...xx#
+#..K.......#
+#nnnnn..y..#
+#..........#
+#.......1..#
+#.y........#
+#..........#
+####AAA#####
+--
+K npc steelie down -> portshop
+1 npc kid left : I've got eight arms at home, and I want another one.
+
+map club "The Stoush Club" theme=hallin music=show
+####################
+####################
+####################
+#g.g...........h..h#
+#.........V........#
+#..................#
+#...1..........2...#
+#..................#
+#..................#
+#.nnn..............#
+#..K...............#
+#..........3.......#
+#..................#
+########AAAA########
+--
+K npc clerk down "Cup steward" -> cups
+V npc voula down -> c3_voula
+1 stoush surfer right c3_club1 "Davo" : Club rules: no biting, no crying, loser shouts the lemonade. || Lemonade's on me. Again.
+2 stoush granny left c3_club2 "The Pigeon Lady" : Coo. || Coo coo. (She seems pleased.)
+3 npc punk up : They built the ring out of old tram floors. That's why it smells like a Monday.
+
+map tunnel1 "Service Tunnel" theme=dtech music=halcyon bg=lab
+##########################
+##########################
+##########################
+#..X.....#......#......U.#
+#........#......#........#
+#..1.....4..T...8........#
+#........#......#........#
+##############5####7######
+##############.####.######
+#......#..........#......#
+#......#..........#......#
+#..Y...9....S.....6...2..#
+#......#..........#......#
+#......#..........#......#
+##########....############
+##########....############
+#............3...........#
+#........................#
+#...A...................q#
+#........................#
+##########################
+--
+A door stairs port_n/T
+U door stairs tunnel2/A
+S look lever -> c3_switch
+T look lever -> c3_switch
+4 prop gate if -sec_red : A {r:red} security door. It must be wired to those levers.
+5 prop gate if -sec_red : A {r:red} security door. It must be wired to those levers.
+6 prop gate if -sec_red : A {r:red} security door. It must be wired to those levers.
+7 prop gate if -sec_red : A {r:red} security door. It must be wired to those levers.
+8 prop gate if +sec_red : A {g:yellow} security door. It must be wired to those levers.
+9 prop gate if +sec_red : A {g:yellow} security door. It must be wired to those levers.
+X item opal:clover
+Y item scrap:15
+1 stray w_sentry
+2 stray w_binny2
+3 stray w_sentry
+
+map tunnel2 "Level B1" theme=dtech music=halcyon bg=lab
+####################
+####################
+####################
+#........B........U#
+#..................#
+#.....S.....C......#
+#..................#
+#~~~~~~~TTT~~~~~~~~#
+#~~~~~~~...~~~~~~~~#
+#..................#
+#........1..2......#
+#..................#
+#..r..r.......r..r.#
+#..................#
+#...............Y..#
+#.A................#
+#..................#
+####################
+--
+let ~ = crate on metal
+A door stairs tunnel1/U
+U door stairs vault/A
+T trig if c3_heist..c3_heist -met_corella -> c3_flock
+S npc squawk down hidden
+C npc crumbs down hidden
+B npc corella down hidden
+1 stray w_sentry2
+2 stray w_sentry
+Y item part:SENTRY.l
+
+map vault "Level B2" theme=dtech music=halcyon bg=lab
+######################
+######################
+######################
+#u.u.u.u.u..u.u.u.u.u#
+#....................#
+#.........V..........#
+#....................#
+#u.u.u.u......u.u.u.u#
+#....................#
+#........B...G.......#
+#u.u.u.u......u.u.u.u#
+#....................#
+#.........W..........#
+#....................#
+#..A.................#
+#....................#
+######################
+--
+A door stairs tunnel2/U
+V look display -> c3_vault
+W npc voss up hidden "V2"
+G npc guard up hidden
+B npc corella up hidden

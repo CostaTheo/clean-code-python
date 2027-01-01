@@ -1,0 +1,241 @@
+// Things you can do in every town: ring Mum, ride the coach, have a lie down, and talk to your own Cobber.
+script coach
+  clerk: {c:Ironbark Coachlines}. We go everywhere you've already been.
+  ask Hop on | Not today
+  if 1
+    travel
+  end
+
+script rest_bed
+  *: A bed! Have a lie down?
+  ask Just for a minute | No time
+  if 1
+    rest
+    save
+    *: That's better. (Game saved.)
+  end
+
+script phone
+  ask Ring Mum | Save the game | Hang up
+  if 2
+    save
+    *: Saved.
+    stop
+  elif 3
+    stop
+  end
+  sfx switch
+  *: Ring ring. Ring ring.
+  if away and !flag ph_away
+    mum: {P}? Love? What is it? I can hear you breathing.
+    me sad: They took {C}, Mum.
+    wait 40
+    mum sad: ...Oh, sweetheart. | I can have the ute there by morning. I can be there by TONIGHT if I don't stop for corners.
+    me: No. I'm going to get {C} back. I just wanted to... I just wanted to ring.
+    mum: Then I'm right here. You don't have to say anything. I've got the kettle on and nowhere to be.
+    wait 60
+    *: You stay on the line until the coins run out. It's the longest phone call you've ever had, and nobody says a thing.
+    flag ph_away
+  elif away
+    mum: I'm still here, love. I'm not going anywhere. Neither's {C}, not really. You know that.
+  elif step >= c12_end
+    mum happy: I can't hear you, love! It's the ROOF! It's RAINING! Your Pop's dancing in the gutter!
+  elif step >= c12_start and !flag ph_12
+    mum: Is this it, then? The big one?
+    me: Yeah. I think so.
+    mum: I've been trying to think of something wise. I've had all day. | I've got nothing, love. Just come home. And if it's raining, take your shoes off at the door.
+    give scrap 40
+    flag ph_12
+  elif step >= c11_start and !flag ph_11
+    mum happy: {C}'s BACK? Put them on. Put them on!
+    P: Hello, {P}'s mum.
+    mum: Hello, darling. Are you eating?
+    P: I don't eat.
+    mum: That's no excuse.
+    give money 1500
+    flag ph_11
+  elif step >= c9_start and !flag ph_9
+    mum: Glimmer Ridge! That's where your Pop found... | Well. You know what he found. He's gone very quiet. I caught him polishing his boots.
+    give scrap 30
+    flag ph_9
+  elif step >= c8_start and !flag ph_8
+    mum: You're in the DESERT? Have you got a hat? Have you got a second hat, for when you lose the first one?
+    give money 800
+    flag ph_8
+  elif step >= c7_start and !flag ph_7
+    mum happy: The ROYAL SHOW! We're watching on the big telly at the fish and chip shop! The whole town's here! Nan Beryl's brought a SIGN!
+    give money 1000
+    flag ph_7
+  elif step >= c6_start and !flag ph_6
+    mum: Cinder Creek? I did my apprenticeship down the road from there. They taught me to weld, and to swear. | Don't tell me what they've done to those Cobbers. No. Do tell me.
+    give scrap 25
+    flag ph_6
+  elif step >= c5_start and !flag ph_5
+    mum: Did you eat a vegetable?
+    me: There was a pickle in the burger.
+    mum: {P}.
+    me: There was a LOT of pickle.
+    mum: I'm sending money. It's for vegetables. I'll know.
+    give money 500
+    flag ph_5
+  elif step >= c4_start and !flag ph_4
+    mum: A BOAT? You went on a BOAT? Did you wear a... | Marnie's with you? The one from Pelican Point? Oh. Well, that's all right, then. She once rescued me from a paddle pool.
+    give scrap 15
+    flag ph_4
+  elif step >= c3_start and !flag ph_3
+    mum: You rang! You actually rang! I've won five dollars off your grandfather.
+    me: I've got so much to tell you.
+    mum: Start with what you had for breakfast. Then do the scary bits. I'll know if you skip one.
+    give money 300
+    flag ph_3
+  elif step >= c2_start and !flag ph_2
+    mum: It's been ONE DAY, love. I've only cried twice. | I've put some scrap on the coach for you. Don't tell your Pop, it's his.
+    give scrap 12
+    flag ph_2
+  else
+    if chance 33
+      mum: Everything's fine here. The ute's making a noise. I'm making it back.
+    elif chance 50
+      mum: Nothing to report. Banjo's mum says hi. Banjo's mum's seagull says hi.
+    else
+      mum: Just ring because you want to, love. You don't need news.
+    end
+  end
+
+script pop_phone
+  if step < c4_start
+    pop: She's in Fernhollow, sprout. Wren. Tell her I said... no. Don't tell her anything. Just give her the letter.
+  elif step < c6_start
+    pop sad: You've met Sterling, then. Was he well? | He used to be the funniest man I knew.
+  elif step < c7_start
+    pop: I've been thinking about what Wren told you. I've been doing nothing but. | I was going to tell you myself. I was working up to it. I'd got as far as putting my hat on.
+  else
+    pop: I'll be at the Royal. I've got a good shirt. It's got a stain, but it's a GOOD shirt.
+  end
+
+script nan_post
+  nan happy: It's the rain, love. The sheep don't know what to make of it. They think the sky's broken. | I won't lie to you. I've been practising. Want to see if that sticker's still lucky?
+  ask Ring's yours, Nan | Not today
+  if 1
+    battle pg_nan may
+    if won
+      nan happy: HA! Still got it! Well. YOU have. | Here. I've been keeping this for somebody who'd earn it twice.
+      if flag nan2
+        give scrap 40
+      else
+        give part JUMBUCK.h
+        give scrap 40
+        flag nan2
+      end
+    else
+      nan happy: Seventy-nine years young! Come back when you've had your tea!
+    end
+  end
+
+// ---- your own Cobber, when you turn round and talk to it ----
+script partner_chat
+  if away
+    biscuit: I'm keeping the frame polished. So it's ready. I do the left side on odd days.
+    stop
+  end
+  if step < c2_start
+    if chance 33
+      P: I've been alive for hours now. When do I find out what everything's for?
+    elif chance 50
+      P: If I stand very still, am I furniture?
+    else
+      P happy: {P}! I thought of a question. No. It's gone. No! It's back. What's "Tuesday"?
+    end
+  elif step < c3_start
+    if chance 25
+      P: The sea goes in and out. Does it ever finish?
+    elif chance 33
+      P: Marnie told me to stop walking like a wheelbarrow. What's a wheelbarrow?
+    elif chance 50
+      P: When I was asleepwalking, I wasn't scared. That's the bit that scares me.
+    else
+      P happy: I like roads. They're like a list, but for your feet.
+    end
+  elif step < c4_start
+    if chance 25
+      P: I tried to count the people. They keep moving. It's very rude.
+    elif chance 33
+      P sad: Do you think Doris can hear us, in the jar?
+    elif chance 50
+      P: A lady asked what model I am. I said I'm a {C}. She said "no, what MAKE". I said "make what?" We were both very lost.
+    else
+      P: Priya says I'm "broadcasting". I thought I was just standing here.
+    end
+  elif step < c5_start
+    if chance 25
+      P: There are fish with lights on. Nobody even asked them to.
+    elif chance 33
+      P: Kai says the reef's one big animal made of little ones. So's a town, I think.
+    elif chance 50
+      P: I know I'm not supposed to be wet. But it feels like a word I used to know.
+    else
+      P happy: {g:First Number Twenty-Six}: bubbles. They're like words, but round.
+    end
+  elif step < c6_start
+    if chance 25
+      P: That tree's four hundred years old. It hasn't said a thing about it.
+    elif chance 33
+      P: Have you ever been the most important thing in the country? I don't like it. Can I be the second?
+    elif chance 50
+      P: If I'd stayed in the tin, would everybody be safer?
+      me: I wouldn't be.
+      P: ...All right.
+    else
+      P: A leech tried to drink me. It was very disappointed.
+    end
+  elif step < c7_start
+    if chance 25
+      P angry: I keep thinking about that conveyor belt. I keep thinking about it on PURPOSE.
+    elif chance 33
+      P: Sione's hands are as big as my head. He held a tiny screw like it was an egg.
+    elif chance 50
+      P: I'm going to remember all their names. Somebody should.
+    else
+      P: {g:First Number Thirty-Eight}: being angry. I thought it'd be louder.
+    end
+  elif step < c8_start
+    if chance 33
+      P happy: Fairy floss is a cloud you can have arguments with.
+    elif chance 50
+      P: Mac waved at me. Well, he didn't NOT wave.
+    else
+      P: If we win, what happens next? No, don't tell me. I like not knowing. I used to know nothing, and it was great.
+    end
+  elif step < c12_start
+    if chance 20
+      P happy: I'm back! I'm still back! I keep checking!
+    elif chance 25
+      P: I don't remember the quiet bit. I remember you knocking.
+    elif chance 33
+      P: Stripe says two words a day now. Yesterday's were "nice" and "hat".
+    elif chance 50
+      P: You got taller while I was gone. Put it back.
+    else
+      P: I've been practising my brave face. Is this it? Is THIS it?
+    end
+  elif step < c12_end
+    if chance 33
+      P: It's very quiet down here. It's the kind of quiet that's listening.
+    elif chance 50
+      P: {P}? Whatever happens, I want it on the list that I had a lovely time.
+    else
+      P: I can hear them all. Every one of them's humming. They're waiting for somebody to start.
+    end
+  else
+    if chance 20
+      P happy: {g:First Number One Hundred and Four}: a puddle! {g:First Number One Hundred and Five}: being IN a puddle!
+    elif chance 25
+      P: Tell me the story again. The one I gave away. Start with the chin.
+    elif chance 33
+      P: Everybody's gone soft and green. Even the rocks.
+    elif chance 50
+      P happy: Frogs, {P}! Where were they KEEPING them all?
+    else
+      P: Where to next? I don't mind. You pick. I'll bring the list.
+    end
+  end

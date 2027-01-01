@@ -1,0 +1,489 @@
+chapter 1 "Show Day"
+step c1_wake "Mum is calling from the kitchen." bay_home/M
+step c1_lunch "Take Pop his lunch. His shed is up on the hill, in the north-west corner of town." pop_shed/Q
+step c1_hum "Something in Pop's shed is humming. Find out what." pop_shed/O
+step c1_show "It's Show Day! Find Banjo at the Showground, north of town." bay_show/B
+step c1_sign "Sign up for the Bay Blue with the announcer, by the ring." bay_show/M
+step c1_round2 "One win down. Tell the announcer when you're ready for round two." bay_show/M
+step c1_theft "The final is next. Talk to the announcer." bay_show/M
+step c1_chase "The Flock pinched the Bay Blue! Chase them to the beach, south of town." bay_beach/S
+step c1_crate "Something is knocking inside the Flock's crate. Open it." bay_beach/K
+step c1_final "Take the ribbon back to Nan Beryl at the Showground." bay_show/N
+step c1_pop "Tell Pop about the Halcyon woman with the scanner." pop_shed/Q
+step c1_chips "Banjo wants to shout you hot chips at the end of the jetty." bay_beach/J
+step c1_mum "Say goodbye to Mum at the garage." bay_garage/M
+
+script intro @bay_home
+  music hum
+  pic sea
+  *: They say there was a sea here once. | Not the salty one out past the jetty. An inland one. It lay across the red middle of Ironbark like a sheet of sky.
+  *: Then one day it sank into the ground, and it left the opals behind.
+  pic opal
+  *: Most opals just sit there looking pretty. | But now and then, one of them wakes up.
+  *: Give a waking opal a body, and you get a {g:Cobber}: a machine mate with a mind of its own. | They drive trams. They find lost sheep. On weekends they put on a show and {g:stoush}.
+  *: Everybody in Ironbark has a Cobber. | Everybody except you.
+  pic off
+  music home
+  wait 30
+  *: Morning. There's somebody in the mirror.
+  :look
+  ask Spiky hair, green jacket | Dark hair, orange jacket
+  setlook
+  me: Yep. That's my head, all right.
+  ask Looks good | Hang on, swap
+  if 2
+    goto look
+  end
+  name me
+  me: {P} Marlow. Twelve years old. Zero Cobbers. | Today's the day, though. I can feel it. I feel it every year.
+  mum: {P}! Up you get, love! It's Show Day!
+
+script c1_kitchen
+  if step < c1_lunch
+    mum happy: There's my favourite child.
+    me: I'm your only child.
+    mum: And still you've had to fight for it. | Listen, I'm flat out. Every Cobber in the Bay wants its joints greased before the Show. Can you run Pop's lunch up to his shed?
+    give key lunch
+    *: It's a pickled onion sandwich. You can hear it.
+    me: Mum? Can I go in the Show this year?
+    mum sad: You need a Cobber to go in the Show, love. And a waking opal costs more than the ute, the house, and me. | One day. I promise. All right?
+    me: All right.
+    mum happy: That's my {P}. Pop first, then the Show. He's up the hill, past the water tank.
+    step c1_lunch
+  elif step < c1_pop
+    mum: Pop's up the hill, love. North-west corner. Follow the smell of old engine.
+  else
+    mum: Come and see me at the garage before you go anywhere further than the letterbox.
+  end
+
+script c1_pop
+  if step < c1_hum
+    pop happy: G'day, sprout! Is that what I think it is?
+    me: Pickled onion.
+    pop: Your mother's a good woman. Chuck it here.
+    me: Pop, what's that humming?
+    pop shock: Humming? That's, er. That's the fridge.
+    me: You haven't got a fridge.
+    pop: It's a very quiet fridge. | I'd better go and check the tank. Tanks don't check themselves. Don't touch anything!
+    walk Q d1 l3 d2
+    hide Q
+    wait 20
+    sfx hum
+    *: Hmm mm mm, hmmm...
+    me: That's Pop's tune. He hums it when he thinks nobody's listening. | But Pop's outside.
+    step c1_hum
+  elif step < c1_show
+    pop: Don't touch anything!
+  elif step < c1_pop
+    pop: Go on, get to the Show! And remember: if anyone asks, it came out of a box of junk. | Which is true. I'm the junk.
+  elif step = c1_pop
+    call c1_letter
+  elif step < c2_start
+    pop: Say goodbye to your mother before you go. She'll say it's fine. It won't be. Hug her anyway.
+  elif step < c7_gone
+    call pop_phone
+  elif step < c12_end
+    pop sad: I keep the kettle on. Silly. You're not due back for ages.
+  else
+    pop happy: Listen to that roof. Thirty years I've waited to complain about a leak.
+  end
+
+script c1_opal @pop_shed
+  if step = c1_hum
+    sfx hum
+    *: The humming is coming from an old lunch tin, under the bench, under a tarp, under a note that says {r:NO}.
+    ask Open it | Really open it
+    music hum
+    fade white 20
+    pic opal
+    *: It's warm. It's every colour there is, and a few they stopped making.
+    *: It hums the tune you've known your whole life. You hum the next bit without thinking. | And the opal hums back.
+    P: Hello? | Is this outside?
+    me: Um. Yes. G'day.
+    P: You're upside down. | No, hang on. I'm upside down.
+    me: Better?
+    P: Oh! There you are. | You're the first thing I've ever seen. You've got a bit of Weet-something on your chin.
+    pic off
+    show Q
+    walk Q Ru2 Rr3
+    pop shock: I said don't touch any...
+    wait 30
+    pop: ...Thirty years. | Thirty years in that tin and it never made a peep. I thought it had gone for good.
+    me: Pop. You've had a waking opal. In a lunch tin. For thirty years.
+    pop sad: I was keeping it safe, sprout.
+    P: Safe from what?
+    wait 20
+    pop: ...Moths. | Well. It's awake now, and it's taken a shine to you. They choose, you know. You can't talk them out of it. | I've got three old frames under that sheet. Let's see which one feels like home.
+    partner
+    *: The opal clicks into place. Two eyes light up.
+    hop P
+    P happy: I've got edges! I've got a top and a bottom! | Is this an arm? It's an arm. What's it for?
+    pop: You'll find out at the Show.
+    P: What's my name?
+    pop: The frame's called {C}. But a name's a thing you pick.
+    ask {C} suits you | I've got a better one
+    if 2
+      name partner
+    end
+    P happy: {C}. I'll take it! | I'm going to keep a list. {g:First Number One}: your face, upside down.
+    give scrap 10
+    pop: There's some old {g:scrap} for you as well. Use it in the {g:Workshop} to tune up any part you like. Press START, it's all there. | Now go on. You'll miss the Show. And {P}? If anyone asks, you found it in a box of junk.
+    music home
+    step c1_show
+    follow 1
+  else
+    *: One empty lunch tin. There's a dent in the lining the shape of an opal.
+  end
+
+script c1_banjo
+  if step < c1_show
+    banjo: {P}! Save me a spot by the ring! I'm just doing a quality check on the dagwood dogs.
+  elif step = c1_show
+    banjo happy: {P}! Over here! They've got dagwood dogs as long as your...
+    emote B alert
+    banjo shock: ...You've got a Cobber. | Since WHEN?
+    me: Since breakfast.
+    banjo: I've been up since breakfast and nobody gave me a Cobber!
+    gulpc: *You have me, Banjo.*
+    banjo happy: I know, Gulp, and you're a legend. But look at it! It's brand new! It's still got its eyes peeled!
+    P: What's a dagwood dog?
+    banjo: Oh, mate. Oh, you've got so much to live for. | You ever stoushed before?
+    P: I've only had arms for twenty minutes.
+    banjo: No worries, I'll show you the ropes. | Every Cobber's got four parts: head, two arms, and legs. Each arm's a move. Heads have a move too. | You win when you knock out the Captain. But you {g:can't hit the head until something else has broken}. That's the rule. It's also just manners.
+    banjo: Pick a move, pick who cops it, and watch the track at the top. Quick moves get round faster. Big ones leave you open. | And nobody gets hurt. It's only parts. Parts go back on. Ready?
+    battle c1_banjo
+    banjo happy: Ripper! You're a natural!
+    P: {g:First Number Two}: winning. I like winning. Can we have another one?
+    banjo: See those parts? When you win, you pick one from the loser's kit. So now you've got a bit of Gulp.
+    gulpc: *Look after it. I was fond of it.*
+    banjo: Now go and see the announcer by the ring. First prize is the {c:Bay Blue}. It's only the best ribbon in the whole Bay!
+    give money 200
+    banjo: Oh, and here's the twenty I owe you. And the other times I owed you.
+    step c1_sign
+  elif step < c1_chase
+    banjo: If you get puffed out, don't stress. Losing costs you nothing in the Shows. You just have another crack.
+  elif step < c1_final
+    banjo angry: They went south, to the beach! I'd come with you, but I've just had three dagwood dogs and I can't run or think.
+  elif step < c1_chips
+    banjo happy: You beat Nan Beryl! Nobody beats Nan Beryl! She taught half of them to read!
+  else
+    banjo: Meet you down the jetty. I'm buying. It's Mum and Dad's shop, so nobody's buying, but still.
+  end
+
+script c1_mc
+  if step < c1_sign
+    mc: Roll up, roll up! Entries close when I get bored!
+  elif step = c1_sign
+    mc happy: Roll up, roll up! One spot left for the Bay Blue! Who's game?
+    me: Us! {P} Marlow and {C}!
+    mc: Marlow! Jo's kid! And a brand new Cobber! It's still got the sticker on its foot!
+    P: I like the sticker.
+    mc: In the red corner, seven years old and not sorry: {c:Little Pete}!
+    battle c1_pete
+    mc: That's round one to the sticker! Have a breather and see me for the next one.
+    P: He shook my hand. It was very sticky. {g:First Number Three}.
+    step c1_round2
+  elif step = c1_round2
+    mc: Ready for round two?
+    ask Bring it on | Give us a minute
+    if 1
+      mc happy: In the blue corner, straight off the back paddock: {c:Farmer Col} and his prize ram!
+      battle c1_col
+      mc happy: The ram has LEFT the paddock! Marlow's in the final!
+      step c1_theft
+    end
+  elif step = c1_theft
+    mc: Here it is, folks! The final! For the Bay Blue, and bragging rights till Christmas, it's {P} Marlow versus last year's champion, this year's champion, and every year's champion...
+    nan happy: Oh, give over, Ray. I just like to get out of the house.
+    mc: ...NAN BERYL!
+    music off
+    sfx alert
+    shake 20
+    show S
+    show C
+    walk S Rl5 &
+    walk C Rl5
+    music rival
+    squawk angry: NOBODY MOVE! | Except the ribbon. The ribbon's coming with us.
+    crumbs: And a fairy floss, please.
+    squawk: Crumbs, we're ROBBING them.
+    crumbs: I've got money, but.
+    emote N huh
+    nan: Are those galahs?
+    squawk: We're THE FLOCK! Fear the pink! | Right, we're off!
+    walk S Rr6 Rd3 &
+    walk C Rr6 Rd3
+    hide S
+    hide C
+    music show
+    mc shock: Ladies and gentlemen, the Bay Blue has, er... left the building.
+    nan: Well, don't look at me. I've got a hip. | Somebody with young knees had better run after them.
+    P: I have brand new knees!
+    banjo: They went south! To the beach!
+    step c1_chase
+  elif step < c1_final
+    mc: While we wait, here's a marrow shaped like the Premier.
+  elif step = c1_final
+    mc: Get that ribbon back to Nan Beryl, and we can finish this properly!
+  else
+    mc happy: What a Show! What a champion! Same time next year!
+  end
+
+script c1_flock @bay_beach
+  if step = c1_chase
+    music rival
+    squawk: ...and then the boss'll say "Squawk, you genius", and I'll say "I know".
+    crumbs: And what'll she say to me?
+    squawk: She'll say "Who's that?"
+    emote S alert
+    squawk angry: Oi! How'd you find us?
+    me: You're wearing pink. On a beach.
+    P: Also, you were shouting.
+    squawk: Right. That's it. Get 'em!
+    battle c1_squawk
+    squawk sad: My beautiful gull! Crumbs! Do something!
+    crumbs: I've still got half a fairy floss.
+    squawk: CRUMBS!
+    crumbs: Righto.
+    battle c1_crumbs
+    music hum
+    sfx flash
+    P shock: {P}? Something's...
+    fade white 24
+    pic flash
+    *: Water. Water everywhere, over the tops of the hills. Cold and bright and singing. | And three voices, laughing, a long way up.
+    pic off
+    emote P sweat
+    P: I was somewhere else. I was very big. I think I was {c:wet}.
+    me: You've never been wet. You're four hours old.
+    P: I know. So whose was that?
+    squawk shock: Did you see that? It went all glowy! | The boss'll want to hear about a glowy one. Leg it!
+    crumbs: Here's your ribbon back. Sorry about the floss on it.
+    walk S Rr8 &
+    walk C Rr8
+    hide S
+    hide C
+    music reef
+    sfx get
+    *: You got the {c:Bay Blue} back! It's a bit sticky.
+    sfx clank
+    *: Knock, knock, knock.
+    P: {P}, that crate is saying something.
+    step c1_crate
+  end
+
+script c1_biscuit @bay_beach
+  if step = c1_crate
+    sfx clank
+    me: Hello?
+    biscuit shock: Don't open it! I mean, do open it! I mean, is it a good time? I can come back!
+    sfx door
+    give opal biscuit 4
+    *: Inside is a very small, very worried opal with a postage stamp on it.
+    biscuit: I'm {c:Biscuit}. I was a courier. Halcyon Express, seven years, never late. Well, once. There was a cow. | Then they got drones. They put us all in a box marked "misc".
+    P angry: You're not misc.
+    biscuit: That's kind! Is it true? I've been misc for a while.
+    me: You can come with us, if you like. We've got a spare frame.
+    biscuit happy: Is there somewhere to BE? By a TIME?
+    me: The Showground. As soon as possible.
+    biscuit: Oh, this is the best day of my life.
+    *: You can have {g:three} Cobbers in your team. The first one's the {g:Captain}: keep them standing! Change your line-up any time in the {g:Workshop}.
+    flag been_crate
+    step c1_final
+  else
+    *: An empty crate. Somebody has written "misc" on the side. Somebody else has crossed it out.
+  end
+
+script c1_nan @bay_show
+  if step < c1_final
+    nan: I've been champion since your mother was in nappies, love. I'm not fussed. I'm just good at it.
+  elif step = c1_final
+    nan happy: There it is. And there you are. Puffed, sandy and honest. I like that in a person. | Now then. I could just give it to you.
+    me: No way! We want to win it!
+    nan: Good. I was going to be very disappointed in you. | Mind my sheep, he bites.
+    ask We're ready | Give us a tick
+    if 1
+      battle c1_nan
+      nan happy: Well, I'll be blowed. Beaten, and by a sticker. | You've got good hands, {P}. And you, {C}, have got good manners. Don't let anyone talk you out of them.
+      give key bluer
+      music victory
+      mc happy: The BAY BLUE goes to {P} MARLOW!
+      P happy: {g:First Number Seven}: a ribbon! What does it do?
+      me: Nothing. It just means we did it.
+      P: That's the best thing a thing can do.
+      music off
+      show V
+      walk V l4
+      look V me
+      voss: Congratulations. What a charming little unit.
+      music halcyon
+      me: Thanks? Who are you?
+      voss: {c:Voss}. Halcyon Dynamics. We're sponsoring the sausage sizzle. | May I? It's only a scan. It won't feel a thing.
+      sfx scan
+      emote P cross
+      P angry: I felt that.
+      *: The scanner flickers. Then it goes off the end of its dial, and keeps going.
+      voss happy: ...How old did you say it was?
+      me: It came out of a box of junk.
+      voss: Doesn't everything. | Enjoy your ribbon.
+      walk V r4
+      hide V
+      P: I don't think she blinked. Is that allowed?
+      biscuit: That was DIRECTOR Voss! She signed the letter! The misc letter!
+      me: Pop's going to want to hear about this.
+      music show
+      step c1_pop
+    end
+  elif step < c12_end
+    nan: There's a champion in every town with a ribbon like mine. Win five of them and they let you into the Royal Show. | I never bothered. Who'd feed the sheep?
+  else
+    call nan_post
+  end
+
+script c1_letter @pop_shed
+  me: Pop! We won! And there was a lady from Halcyon, and she scanned {C}, and the scanner went...
+  music sad
+  pop shock: Halcyon? Here? What did she say? What did she LOOK like?
+  P: Like she was working out what I cost.
+  pop sad: ...Sit down, sprout. | I told you a fib this morning. Well. I told you a thirty-year-old fib. This morning was just the latest go at it.
+  pop: That opal didn't come out of a box of junk. I found it. Me and two mates, out at Glimmer Ridge, when we were young and thick. | It's not like the others. And there are people at Halcyon who've been looking for it ever since.
+  P: Looking for me? Why? What did I do?
+  pop: Nothing, mate. You haven't done a thing. | There's a scientist. {c:Dr Wren Abernathy}. She was there. She lives up in {c:Fernhollow} now, in the rainforest, with no phone, because she's sensible. She'll know what to do.
+  pop: I'd go myself. But my knees have retired without me. | Would you take her this?
+  give key letter
+  me: Pop? Who was the third mate?
+  wait 40
+  pop: ...Go and have your chips with Banjo. It's a lovely evening. Then talk to your mother. She already knows. I went pink.
+  music home
+  step c1_chips
+
+script c1_jetty @bay_beach
+  if step = c1_chips
+    music hum
+    show B
+    show G
+    banjo happy: There they are! The champions! Large chips, extra salt. Get in before the gulls do.
+    *: The sun goes down behind the Bay. Nobody says anything for a while. It's the good kind of nothing.
+    P: What do I do with it?
+    banjo: The chip? You eat it.
+    P: I haven't got a mouth.
+    gulpc: *I have. Hypothetically.*
+    P happy: I'm going to hold it. It's warm. It's the best thing I've ever held. | {g:First Number Eight}: a chip, on the jetty, with everyone.
+    sfx bird
+    shake 6
+    emote P alert
+    P shock: HEY!
+    banjo: And that's First Number Nine. Seagulls.
+    P: It just TOOK it!
+    banjo: Welcome to the coast, mate.
+    *: You laugh until your stomach hurts.
+    banjo: So you're really going? All the way to Fernhollow?
+    me: It's just to drop off a letter.
+    banjo: I've got to work in the shop till the end of the week. Then I'm catching you up. Someone's got to check the pies in every town. | Here. For the road.
+    give part GULP.r
+    banjo: See you up the coast, {P}. Don't be a hero without me.
+    step c1_mum
+    music reef
+  end
+
+script c1_mumshop
+  if step < c1_lunch
+    mum: I'll be at the garage in a tick. Kitchen first!
+  elif step = c1_mum
+    mum: So. Pop's told me. Some of it, anyway. He's a terrible liar. He goes pink.
+    me: I can just go to Fernhollow and come straight back.
+    mum sad: {P}. Love. Nobody's ever gone anywhere and come straight back. | You've wanted to see the rest of Ironbark since you could say "ute". I'm not going to stand in the road. I'm going to stand next to it and wave.
+    mum: I've got rules, but. Eat a vegetable. Ring me from every town. Ring, not text. And if something feels wrong, it is.
+    mum: {C}?
+    P: Yes?
+    mum: You look after my kid.
+    P: I was going to do that anyway. Should I have said?
+    mum happy: ...Oh, I like this one. Here. For the road.
+    give money 500
+    give scrap 15
+    give part DIGBY.l
+    mum: The shop's always open, and there's a {g:coach card} in the pocket. Once you've been to a town, you can hop on a coach to get back there. Even back here. | Especially back here.
+    give key coach
+    *: She hugs you for exactly as long as it takes.
+    mum: Coast Road's out the east side of town. Off you go, before I get grease on you.
+    step c2_start
+    chapter 2
+  else
+    mum: Need anything, love? Mates' rates.
+    ask Show me the parts | Free service, please | Just saying hi
+    if 1
+      shop bay
+    elif 2
+      workshop
+    else
+      mum happy: Hi, darl. Eat a vegetable.
+    end
+  end
+
+shop bay "Marlow's Garage" : TINNIE.r TINNIE.l TINNIE.g CHIPPA.r CHIPPA.g NIPPA.h NIPPA.l JUMBUCK.h JUMBUCK.g CROAKA.r CROAKA.l
+
+team c1_banjo "Banjo" cast=banjo bg=show lv=2 ai=0 money=100 : GULP+TINNIE.r
+  lose "Strewth, you're quick!"
+team c1_pete "Little Pete" cast=kid bg=show lv=2 ai=0 money=80 : TINNIE+CHIPPA.r
+  lose "I let you win. Can I pat it?"
+team c1_col "Farmer Col" cast=farmer bg=show lv=3 ai=1 money=120 : JUMBUCK
+  lose "He's never been so embarrassed."
+team c1_squawk "Squawk" cast=squawk bg=beach lv=3 ai=1 money=90 music=rival : CHIPPA@flock
+  lose "That was a WARNING loss!"
+team c1_crumbs "Crumbs" cast=crumbs bg=beach lv=4 ai=1 money=110 music=rival : BINNY@flock
+  lose "Good game. Was it a game?"
+team c1_nan "Nan Beryl" cast=nan bg=show lv=5 ai=2 money=400 music=boss : JUMBUCK@ace, FLUTTA+CROAKA.l^-1
+  lose "Lovely. Now who wants a scone?"
+team w_chippa "CHIPPA" lv=2 ai=0 money=20 bg=beach : CHIPPA
+team w_nippa "NIPPA" lv=3 ai=0 money=25 bg=beach : NIPPA
+team w_binny "BINNY" lv=3 ai=0 money=25 : BINNY
+
+// ----- side quest: the post -----
+script bay_post
+  if flag q_post_done
+    oldie happy: Knee's good as new! Well. It's good as seventy-one.
+  elif flag q_post
+    if flag post1 and flag post2 and flag post3
+      oldie happy: All three? In one go? You ever think about a career in the post?
+      biscuit happy: I have! Constantly!
+      give part CROAKA.g
+      give scrap 12
+      flag q_post_done
+    else
+      oldie: Three letters: one for {c:Nan Beryl's hall}, one for the {c:chip shop}, and one for {c:Pop Marlow}. Pop them by the door.
+    end
+  else
+    oldie: Forty years I've been the postie here and never missed a day. Now the knee's gone. | I've got three letters left. You wouldn't run them round for an old bloke?
+    ask No worries | Maybe later
+    if 1
+      oldie happy: Good on you! One for {c:Nan Beryl's hall}, one for the {c:chip shop}, and one for {c:Pop Marlow}.
+      flag q_post
+    end
+  end
+
+script post_hall
+  if flag q_post and !flag post1
+    *: You slide the letter under a stack of scones. It's from the Shire: {c:"Dear Beryl, please stop winning."}
+    sfx get
+    flag post1
+  else
+    *: The trophy shelf. Every ribbon says the same name, back to before there were colours.
+  end
+
+script post_chips
+  if flag q_post and !flag post2
+    *: You leave the letter on the counter. {c:"FINAL NOTICE. Your library book on sharks is 11 years late."}
+    sfx get
+    flag post2
+  else
+    *: A jar of pickled eggs. It was here when the shop was built. It may have been here before the land.
+  end
+
+script post_pop
+  if flag q_post and !flag post3
+    *: There's no name on the back of Pop's letter. Just a stamp: {c:HALCYON DYNAMICS, OFFICE OF S. HALLORAN}. You leave it by his cup.
+    sfx get
+    flag post3
+  else
+    *: Pop's bench. Everything's in the wrong place, and he knows exactly where.
+  end
