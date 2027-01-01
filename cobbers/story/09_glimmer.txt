@@ -377,7 +377,7 @@ script c9_heart @heart
     wait 40
     biscuit: {P}? I've got something. I think it's the right time. It was in the frame, when I packed it. In the pocket.
     *: It's a bit of paper, folded up very small. It's been through a puddle, a tram, and a washing machine. It's {C}'s writing. It's mostly capitals.
-    *: {c:"FIRSTS. 1: BEING AWAKE. 2: {P}. 7: A FERRY. 8: A CHIP, ON A JETTY. 9: BEING SCARED, AND GOING ANYWAY..."}
+    *: {c:"FIRSTS. 1: {P}'S FACE, UPSIDE DOWN. 2: WINNING. 3: A HANDSHAKE (STICKY). 7: A RIBBON. 8: A CHIP, ON THE JETTY, WITH EVERYONE. 9: SEAGULLS..."}
     *: There are thirty-eight of them. It's filled up both sides.
     me sad: It was writing the ANSWER. | The whole time. It didn't even know. It was just writing down what it was LIKE.
     wait 70

@@ -27,6 +27,8 @@ enum { UI_WORLD, UI_TALK, UI_ASK, UI_BATTLE, UI_MENU, UI_NAME, UI_PICK, UI_TITLE
 #ifdef AUTOPILOT
 extern u8 ap_ui; u16 autopilot(void);
 #define AP(n) (ap_ui = (n))
+#define AP_BACK(n, menu) (ap_ui == (menu) ? 0 : (ap_ui = (n)))   // a menu on top keeps its name
 #else
 #define AP(n) ((void)0)
+#define AP_BACK(n, menu) ((void)0)
 #endif

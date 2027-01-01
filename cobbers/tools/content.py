@@ -1,9 +1,9 @@
 """Story + map compiler.  maps/*.txt and story/*.txt -> bytecode, text, entity tables, painted tile maps.
 Everything is cross-checked: unknown names, unreachable people, blocked doors and over-long text are reported as errors."""
-import re, os, glob, hashlib, pickle, numpy as np
+import re, os, glob, hashlib, pickle, random, numpy as np
 import font, people, models, scenes, music, tiles, objs
 ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..')
-ERR = []; WARN = []
+ERR = []; WARN = []; ALTS = []
 def err(*a): ERR.append(' '.join(str(x) for x in a))
 def warn(*a): WARN.append(' '.join(str(x) for x in a))
 DIRS = {'down': 0, 'up': 1, 'right': 2, 'left': 3}; DX = [0, 0, 1, -1]; DY = [1, -1, 0, 0]; MOVE = {'still': 0, 'look': 1, 'wander': 2, 'fixed': 4}
@@ -258,7 +258,7 @@ def parse_maps():
             if ln.startswith('map '):
                 m = re.match(r'map (\w+) "([^"]*)"(.*)$', ln); o = dict(x.split('=') if '=' in x else (x, '1') for x in m[3].split())
                 if o.get('theme') not in THEME: err(ctx, 'bad theme', o.get('theme')); o['theme'] = 'coast'
-                cur = dict(name=m[1], title=m[2], opt=o, rows=[], lines=[], let={}, ctx=ctx, ents=[], marks={}); MAPID[m[1]] = len(MAPS); MAPS.append(cur); mode = 'rows'; continue
+                cur = dict(name=m[1], title=m[2], opt=o, rows=[], lines=[], let={}, alts=[], ctx=ctx, ents=[], marks={}); MAPID[m[1]] = len(MAPS); MAPS.append(cur); mode = 'rows'; continue
             if cur is None or ln.startswith('//'): continue
             if mode == 'rows':
                 if ln.startswith('let '):
@@ -266,6 +266,7 @@ def parse_maps():
                 if ln.strip() == '--': mode = 'ents'; continue
                 if ln or cur['rows']: cur['rows'].append(ln)
             elif ln.startswith('let '): m = re.match(r'let (\S) = (\w+)(?: on (\w+))?$', ln); cur['let'][m[1]] = (m[2], m[3])
+            elif ln.startswith('alt '): cur['alts'].append((ctx, ln.split()[1:]))
             elif ln.strip(): cur['lines'].append((ctx, ln.strip()))
 WILD = {'grass', 'dry', 'jungle', 'litter', 'mud', 'dirt', 'earth', 'sand', 'snow', 'salt', 'coralf', 'cavef', 'redcave'}
 def layout(m):
@@ -332,7 +333,9 @@ def layout(m):
 def footprint(n, x, y): o = objs.OBJ[n]; return [(x + i, y - j) for i in range(o['w']) for j in range(o['d'])]
 def parse_ents(m):
     T, cells, walls, void, attr, obs, dec, marks = m['lay'] = layout(m); w, h = m['w'], m['h']; box = {}
+    crowd = {l.split()[0] for _, l in m['lines'] if l.split()[1:2] == ['npc']}
     for k, pts in marks.items():
+        if k in crowd and len(pts) > 1: pts = pts[:1]
         xs = [p[0] for p in pts]; ys = [p[1] for p in pts]; x0, x1, y0, y1 = min(xs), max(xs), min(ys), max(ys)
         if (x1 - x0 + 1) * (y1 - y0 + 1) != len(pts): err(m['ctx'], m['name'], 'marker', k, 'is not a solid rectangle')
         if 'x2' in m['opt'] and len(pts) == 1 and (x0 <= 1 or y0 <= 1 or x0 >= w - 2 or y0 >= h - 2): x0 &= ~1; y0 &= ~1; x1 = x0 + 1; y1 = y0 + 1
@@ -358,7 +361,8 @@ def parse_ents(m):
         if kind == 'npc':
             k = a[0]
             if k not in CID or spr_of(k) is None: err(ctx, 'unknown person', k); continue
-            who = '%s/%s' % (k, nick) if nick else k; add(mark, 'NPC', spr=spr_of(k), dir=D, move=MOVE[mv[0]] if mv else 0, cond=cd, script=who_script(who), who=k, whoname=who)
+            who = '%s/%s' % (k, nick) if nick else k; sc = who_script(who)
+            for px, py in (marks[mark] if len(marks[mark]) > 1 else [(x, y)]): add(mark, 'NPC', spr=spr_of(k), dir=D, move=MOVE[mv[0]] if mv else 0, cond=cd, script=sc, who=k, whoname=who).update(x=px, y=py)      # several cells with one letter: one of them on each
         elif kind == 'stoush':   # friendly challenger: 'X stoush person dir team : before || after'
             k = a[0]; t = a[1]; who = '%s/%s' % (k, nick) if nick else k
             if t not in TEAMID: err(ctx, 'unknown team', t); continue
@@ -458,7 +462,7 @@ def parse_story():
                 if tk[1] in SCRIPTS: err(ctx, 'duplicate script', tk[1])
                 SCRIPTS[tk[1]] = dict(lines=L, map=mp); cur = L.append
             elif k == 'team':
-                head, foes = ln.split(' : ', 1); o = dict(t.split('=') for t in re.sub(r'"[^"]*"', '', head).split()[2:]); T = dict(id=tk[1], name=q[0], opt=o, foes=[f.strip() for f in foes.split(',')], ctx=ctx, win='', lose='', used=False); TEAMID[tk[1]] = len(TEAMS); TEAMS.append(T)
+                head, foes = ln.split(' : ', 1); o = dict(t.split('=') for t in re.sub(r'"[^"]*"', '', head).split()[2:]); T = dict(id=tk[1], name=q[0], opt=o, foes=[f.strip() for f in foes.split(',')], ctx=ctx, hail='', lose='', used=False); TEAMID[tk[1]] = len(TEAMS); TEAMS.append(T)
                 def cur(l, T=T): s = l[1].split(' ', 1); T[s[0]] = s[1].strip('"')
             elif k == 'shop': SHOPID[tk[1]] = len(SHOPS); SHOPS.append(dict(name=q[0], items=ln.split(' : ', 1)[1].split(), chapter=chap, ctx=ctx))
             elif k == 'key': KEYID[tk[1]] = len(KEYS); KEYS.append((q[0], q[1] if len(q) > 1 else ''))
@@ -491,6 +495,23 @@ def paint_job(m):
 def pack4(t): b = np.asarray(t, np.uint8).reshape(-1, 2); return (b[:, 0] | b[:, 1] << 4).astype(np.uint8).tobytes()
 # ---------------- checks ----------------
 CD = [2, 3, 1, 0]
+def make_alts():
+    """'alt step a>b ... key=value bloom=12': from that story step on, the same map in a new coat (the creek runs, the desert flowers)"""
+    at = lambda t: 1 if t == 'water' else ATTR.get(t, 0)
+    for m in MAPS:
+        for ctx, tk in m['alts']:
+            sw = dict(x.split('>') for x in tk[1:] if '>' in x); op = dict(x.split('=') for x in tk[1:] if '=' in x); bloom = int(op.pop('bloom', 0)); T, cells, walls, void, attr, obs, dec, marks = m['lay']
+            if tk[0] not in STEPID: err(ctx, 'unknown step', tk[0]); continue
+            for a, b in sw.items():
+                if a in objs.OBJ and (b not in objs.OBJ or any(objs.OBJ[a][k] != objs.OBJ[b][k] for k in ('w', 'd', 'solid'))): err(ctx, 'not the same size:', a, b)
+                elif a not in objs.OBJ and a not in tiles.TEX and a not in ('tall', 'tallj', 'tallr', 'flower', 'crack', 'shell'): err(ctx, 'no such thing:', a)
+            T = dict(T, base=sw.get(T['base'], T['base'])); c2 = cells.copy(); a2 = attr.copy(); d2 = [(x, y, sw.get(n, n)) for x, y, n in dec if sw.get(n) != 'none']; busy = {(x, y) for x, y, _ in d2} | {p for k in marks.values() for p in k}; r = random.Random(len(ALTS) + 5)
+            for y in range(m['h']):
+                for x in range(m['w']):
+                    t = cells[y, x]
+                    if t in sw: c2[y, x] = sw[t]; a2[y, x] = at(sw[t]) if attr[y, x] == at(t) else attr[y, x]
+                    if c2[y, x] == T['base'] and not a2[y, x] and not walls[y, x] and (x, y) not in busy and r.randrange(100) < bloom: d2.append((x, y, 'flower'))
+            ALTS.append((MAPID[m['name']], STEPID[tk[0]], dict(m, name='%s~%d' % (m['name'], len(ALTS)), base=m, opt=dict(m['opt'], **op), lay=(T, c2, walls, void, a2, [[sw.get(o[0], o[0])] + list(o[1:]) for o in obs], d2, marks))))
 def reach(m, starts, npc=()):
     """every cell the player can stand on or slide across from the given starts (ice and conveyors included)"""
     w, h, at = m['w'], m['h'], m['lay'][4]; seen = set(starts); st = list(starts); stop = set(starts); free = lambda x, y: 0 <= x < w and 0 <= y < h and at[y, x] not in (1, 2) and (x, y) not in npc
@@ -553,6 +574,11 @@ def check_maps():
             elif e['type'] == 'BLOCK' or not e['script'] and e['type'] in ('NPC',): ok = True
             else: ok = any((x + DX[d], y + DY[d]) in allr or (0 <= x + DX[d] < w and 0 <= y + DY[d] < h and at[y + DY[d], x + DX[d]] == 2 and (x + 2 * DX[d], y + 2 * DY[d]) in allr) for x, y in pts for d in range(4))
             if not ok: err(e['ctx'], e['type'], e['mark'], 'cannot be reached')
+        for mi, st, v in ALTS:      # whatever could be reached before must still be within reach in the new coat
+            if MAPS[mi] is not m: continue
+            S2 = reach(v, entry, fixed)
+            for e in m['ents']:
+                if CONDS[e['cid']][1] >= st and e['type'] in ('NPC', 'ITEM', 'TRIG', 'WARP', 'SIGN') and '+_never' not in e['cond'] and touches(allr, dict(e, type='LINK')) and not touches(S2, dict(e, type='LINK')): err(e['ctx'], e['type'], e['mark'], 'cannot be reached once the land has changed')
         for s in range(len(STEPS) + 1):
             act = [e for e in m['ents'] if e['type'] in ('NPC', 'ITEM', 'STRAY') and '+_never' not in e['cond'] and CONDS[e['cid']][0] <= s <= CONDS[e['cid']][1]]; sp = {e['spr'] for e in act}
             if len(sp) > 11: err(m['name'], 'too many different sprites at step', s, len(sp)); break
@@ -600,7 +626,7 @@ def compile_all():
     for T in TEAMS:
         if not T['used']: warn('team never used:', T['id'])
         T['f'] = [foe(f, T) for f in T['foes']]
-    check_maps(); ROUTE[:] = routes()
+    make_alts(); check_maps(); ROUTE[:] = routes()
     for s in STEPS:
         if w_of(clean(s['text'])) > 204 * 2.8: err(s['ctx'], 'quest text too long')
     if len(STEPS) > 250: err('too many steps', len(STEPS))

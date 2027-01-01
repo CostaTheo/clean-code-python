@@ -7,6 +7,7 @@ Actor act[NACT]; int cam_x, cam_y; u8 script_on, follow_on = 1; const Map *M; st
 static const s8 DX[4] = {0, 0, 1, -1}, DY[4] = {1, -1, 0, 0};
 void world_shake(int n) { shake_t = n; }
 int cond_ok(int c) { const Cond *k = &conds[c]; return !c || (G.step >= k->lo && G.step <= k->hi && (!k->on || FLAG(k->on)) && (!k->off || !FLAG(k->off))); }
+const Map *map_now(int map) { int use = map; for (int i = 0; i < n_map_alts; i++) if (map_alts[i].map == map && G.step >= map_alts[i].step) use = map_alts[i].use; return maps + use; }
 static u8 attr(int x, int y) { return x < 0 || y < 0 || x >= M->w || y >= M->h ? 1 : ASSET(M->attr)[y * M->w + x]; }
 static int pal_for(int spr) { int p = sprites[spr].pal; for (int i = 0; i < npal; i++) if (palspr[i] == spr) return i; if (npal >= 13) { for (int i = 2; i < 13; i++) { int used = 0; for (int k = 0; k < NACT; k++) used |= act[k].on && (act[k].spr == palspr[i]); if (!used) { palspr[i] = (u8)spr; pal_load(256 + i * 16, sprite_pals[p], 16); return i; } } return 12; } palspr[npal] = (u8)spr; pal_load(256 + npal * 16, sprite_pals[p], 16); return npal++; }
 static void place(Actor *a, int x, int y, int d, int spr) { int e = a->ent; mem_set(a, 0, sizeof *a); a->ent = (u8)e; a->cx = a->from_x = (u8)x; a->cy = a->from_y = (u8)y; a->x = (s16)(x * 16); a->y = (s16)(y * 16); a->dir = (u8)d; a->spr = (u8)spr; a->on = 1; a->pal = (u8)pal_for(spr); a->big = sprites[spr].w == 32; }
@@ -42,7 +43,7 @@ void world_reload(void) { // after battles and menus
 static u8 in_x, in_y, in_dir; // where and facing which way the player arrived on this map
 void world_load(int map, int x, int y, int dir) {
   in_x = (u8)x; in_y = (u8)y; in_dir = (u8)dir;
-  mapid = map; M = maps + map; G.map = (u8)map; npal = 0; mem_set(act, 0, sizeof act); act[0].ent = 255; act[1].ent = 254; place(act, x, y, dir, G.look ? SPR_TULLY_B : SPR_TULLY_A);
+  mapid = map; M = map_now(map); G.map = (u8)map; npal = 0; mem_set(act, 0, sizeof act); act[0].ent = 255; act[1].ent = 254; place(act, x, y, dir, G.look ? SPR_TULLY_B : SPR_TULLY_A);
   if (follow_on && G.nopal && !(M->flags & 2)) { place(act + 1, x, y, dir, partner_sprite()); }
   mem_set(gone, 0, sizeof gone); wthr = M->weather; if (G.step >= STEP_RAIN && (M->flags & 4) && (wthr == 2 || wthr == 7 || (!wthr && ((G.time >> 14) + (u32)map) % 3 == 0))) wthr = 1;
   light = M->flags & 8 ? 1 : M->flags & 16 ? steps[G.step].light : 0; pan_x = pan_y = 0; shake_t = 0; world_refresh(); world_reload(); if (M->flags & 1) { G.home_map = (u8)map; G.home_x = (u8)x; G.home_y = (u8)y; }

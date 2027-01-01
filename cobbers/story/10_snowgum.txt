@@ -1,0 +1,601 @@
+chapter 10 "Snowgum Range"
+step c10_start "That isn't sand. Find somebody who knows where this is." snow_cafe/C
+step c10_climb "Climb the mountain. The back way into the cold station is over the dam." dam/D
+step c10_door "Crumbs says that the back door's open. Ish." cold1/S
+step c10_find "Find {C}. The vault's at the north end, but it's iced shut." cold1/X cold1/V
+step c10_sterling "Somebody's shouting in the meeting rooms, on the east side." cold_meet/S cold1/V
+step c10_vault "The vault opens for Sterling's voice. Let's go and get {C}." cold1/F cold1/V
+step c10_open "The vault's open. {C}'s in there." cold_vault/U cold1/V
+step c10_back "{C}'s BACK! And there's a dam out there, with a tap on it." dam/L
+step c10_boat "The creek's running. Corella's got a boat, sort of, down in the village." snow/E
+
+script c10_arrive @snow
+  if step = c10_start and !flag snow_in
+    flag snow_in
+    opie: That's not sand.
+    dale: It's WHITE.
+    opie: Sand can be white.
+    dale: It's MELTING, Opie.
+    *: They look at their bathers. They look at the mountain. And then, without a word, they put up the beach umbrella.
+    opie: Twenty-two years, we dug that tunnel.
+    dale: And we're going to have a NICE TIME.
+    banjo happy: It's SNOW! I've only ever seen it on a TEA TOWEL!
+    *: Everybody looks at Marnie.
+    marnie: What?
+    biscuit: It's only... you're a penguin.
+    marnie: I'm from the COAST, mate. It's FREEZING! What's WRONG with this place?
+    marnie shock: Hang on. | This is WATER. This is ALL water! It's just lying about on the GROUND! Who LEFT this here?
+    wait 20
+    priya: It's up there. Right up at the top. | It's louder. But it still isn't humming. It's more like when somebody's holding their breath.
+    me: We're coming, {C}.
+  end
+
+script c10_moles @snow
+  if step < c12_end
+    opie: It's a lovely beach, this.
+    dale: Bit quiet.
+    opie: The tide's a long way out.
+  else
+    dale: It's raining on our beach!
+    opie: It's BRINGING the TIDE IN!
+  end
+
+// ---- the Flock go straight ----
+script c10_flock @snow_cafe
+  if step = c10_start
+    corella: Table for two? The soup is pumpkin. The entertainment is ME.
+    corella shock: YOU! Squawk! Crumbs! It's the CHILDREN!
+    crumbs: Hello! Do you want soup? It's free. We're really bad at charging for it.
+    squawk: We've gone LEGITIMATE. It's horrible.
+    corella: {c:Sunset Parade: On Ice.} Twice nightly. We had four people in on Tuesday. One of them was a dog.
+    me: There's a Halcyon station, up on the mountain. They've got {C} in there.
+    *: Corella puts down the ladle.
+    corella: The little one? With all the questions?
+    me: They're wiping it. They're wiping it CLEAN.
+    wait 40
+    *: She takes off her apron, and she folds it. When she turns round again, she's about a foot taller.
+    corella: Crumbs. What is it that we take up to that station, on a Thursday?
+    crumbs: Forty pies, boss.
+    corella: And what do they do up there, when the pies arrive?
+    crumbs: They all come down to the front gate. Every single one. You've never SEEN anything like it.
+    corella: And who's left to watch the BACK door?
+    crumbs happy: Ohhh. Nobody, boss! | They lock it, but.
+    squawk: Crumbs. What did your nan teach you?
+    crumbs: Knitting. | OH! And the OTHER thing!
+    corella: We shall go by the road, with forty pies. I shall be the {c:Health Inspector}. I've always wanted to play a villain with PAPERWORK. | You go up the mountain, and across the dam. When you get to the back door, Crumbs will have opened it.
+    priya: There's a DAM up there?
+    corella: There's a very big one, chicken. Nobody's allowed anywhere near it. | One does wonder why.
+    flag flock_out
+    step c10_climb
+  elif step < c10_boat
+    corella: Places, chickens! PLACES! Does this clipboard make me look cruel?
+    crumbs: Yes, boss!
+    corella: PERFECT.
+  elif step < c12_end
+    corella: We've had an offer! A real one! From a real television person! | I told them that I'd only do it if they let Crumbs write it.
+  else
+    corella: {c:Sunset Parade: In the Rain.} Nobody leaves, darling. They simply put up umbrellas.
+  end
+
+// ---- up the mountain ----
+script c10_dam @dam
+  if step = c10_climb
+    fade out 16
+    pic dam
+    *: You come round the last corner, and you stop.
+    wait 30
+    *: It's full.
+    *: It goes all the way back between the mountains, and it's blue, and it's so big that it's got its own clouds.
+    wait 30
+    *: Marnie hasn't said anything. She hasn't even jumped in.
+    marnie: That's the creek. | That's ALL of the creeks.
+    banjo: There's a sign. {c:"SNOWGUM STORAGE. HALCYON DYNAMICS. FILLED TO CAPACITY."} And there's a date on it.
+    priya: That's nine years ago.
+    wait 40
+    kettlec: Nine?
+    wait 30
+    kettlec: It was eight years ago, that summer. She rang everybody, you know. She rang the Water Board forty times. She said, "Isn't there ANYTHING? Isn't there anything ANYWHERE?" | And they said that there wasn't.
+    wait 60
+    *: Mac's got both hands on the rail.
+    mac: That's his name. At the bottom. That's Dad's SIGNATURE.
+    wait 30
+    kettlec: Then I should think he'd better come and have a look at it, dear. Don't you?
+    pic off
+    step c10_door
+  end
+
+script c10_door @cold1
+  if step = c10_door
+    crumbs: {P}! In here! Quick! | It took me TWO goes. Nan'd be livid.
+    me: Where is everybody?
+    crumbs: They're all in the car park. The boss is checking behind their ears.
+    *: It's minus ten in here. It smells like a fridge with nothing in it.
+    *: There are Cobbers along the walls. They're standing in rows. They're all white, and they're all facing the front, and not one of them has got a light on.
+    biscuit: Hello? | ...Hello?
+    *: Nobody answers. Biscuit gets a little bit closer to you.
+    crumbs: I don't like it in here. I'm going back to the pies.
+    step c10_find
+  end
+
+script cv_valve @cold1
+  *: It's a big red valve, and a lot of pipe. {c:"STEAM. DE-ICES ONE WING AT A TIME."}
+  ask West: Stores | East: Meeting rooms | North: The vault | (Leave it)
+  if 1
+    sfx rumble
+    flag st_a
+    unflag st_b
+    unflag st_c
+    *: There's a lot of clanking. The ice in the {g:west} doorway turns into a puddle. All the other doors freeze over.
+  elif 2
+    sfx rumble
+    flag st_b
+    unflag st_a
+    unflag st_c
+    *: There's a lot of clanking. The ice in the {g:east} doorway turns into a puddle. All the other doors freeze over.
+  elif 3
+    sfx rumble
+    flag st_c
+    unflag st_a
+    unflag st_b
+    *: There's a lot of clanking. The ice in the {g:north} doorway turns into a puddle. All the other doors freeze over.
+  end
+script cv_ice @cold1
+  *: It's ice. It's as thick as a fridge door. There must be something round here to melt it with.
+
+script cv_door @cold1
+  if step = c10_find
+    *: It's a round steel door, as big as a bus. There's a little grille in the middle of it.
+    *: {c:"GOOD AFTERNOON, MR HALLORAN. PLEASE SAY SOMETHING."}
+    me: Open up!
+    *: {c:"YOU ARE NOT MR HALLORAN."}
+    mac: Open the door. It's Mac.
+    *: {c:"HELLO, MAC. YOU HAVE GROWN. NO."}
+    wait 20
+    sfx clank
+    *: You can hear something, a long way off. It's somebody banging on a door, and shouting. It sounds as if they've been at it for a while. | It's coming from the {g:east} side.
+    mac: I know that voice.
+    step c10_sterling
+  elif step = c10_sterling
+    *: {c:"GOOD AFTERNOON, MR HALLORAN. PLEASE SAY SOMETHING."} | {c:"YOU ARE STILL NOT MR HALLORAN."}
+  end
+
+// ---- the meeting room ----
+script c10_sterling @cold_meet
+  if step = c10_sterling
+    sterling: If that's more sandwiches, you can leave them outside.
+    mac: Dad.
+    *: There's a very long table, with twenty chairs. Sterling Halloran's at the far end of it. He hasn't shaved. He's still in the suit that he wore to the Royal.
+    sterling: Mac? | You've... you've got dirt on your face.
+    show M
+    mac: She locked you IN here?
+    sterling: I said that I wouldn't start it until I'd asked them. I'd given my word. She said, "Of course, sir," and she held the door for me. | It's a very good door. I approved it myself.
+    mac: We came over the dam.
+    sterling: What dam?
+    *: Nobody answers.
+    mac: It's FULL, Dad. It's been full for nine YEARS. It's got your NAME on it.
+    sterling: I don't... There was a form. "Seasonal storage." | I thought it was a SHED.
+    *: You can see him doing the sum. You can see him get to the end of it.
+    wait 70
+    sterling sad: There was water.
+    wait 50
+    sterling: I rang her nine times that day. I told her that I'd fix it. I told her I was going to find some. | And there was WATER.
+    *: He puts both hands flat on the table, as if it might float away.
+    wait 40
+    mac: Mum left you something. Kettle's had it, all this time. | I was going to MAKE you listen to it. I was going to sit on you. But I think that I'd better just ask. | Do you want to hear it?
+    wait 50
+    sterling: ...Please.
+    sfx switch
+    music hum
+    pic well
+    edie: *Sterling. You've rung me nine times today, and you've told me nine different ways you're going to fix it. I know you will, love. You'd fix the sky, if you could find a ladder.*
+    edie: *But you can't fix people from the doorway. You've got to go in, and sit down, and say, {g:"What do you need, love?"}* | *And then, and this is the bit you're rotten at, you've got to SHUT UP, till they've told you.*
+    edie: *That's it. That's the whole job.*
+    sfx switch
+    pic off
+    music off
+    wait 70
+    *: Sterling Halloran gets up. He walks all the way round the table. It takes a while. It's a very long table.
+    *: And then he sits down on the floor, in his good suit, next to Mac.
+    wait 30
+    sterling: What do you need, mate?
+    *: And then he doesn't say anything. You can see how hard it is. You can see every single thing that he isn't saying.
+    wait 90
+    mac sad: I need you to come home for dinner.
+    wait 30
+    mac: And I need to not win anything. Just for a bit.
+    wait 30
+    sterling: Yes. | Yes. All right.
+    wait 40
+    kettlec: I'll get the blue cup out.
+    sterling shock: KETTLE?
+    kettlec: You've got THIN.
+    wait 30
+    sterling: And you, {P}. What do YOU need?
+    me: I need {C}.
+    sterling: It's in the vault. It only opens for my voice. I thought that was very clever, at the time. | Come on. Let's go and get your friend.
+    hide M
+    hide S
+    step c10_vault
+    music map
+  end
+
+script c10_chief @cold1
+  if step = c10_vault
+    boffin/Dr Winterbottom: You can't come in here! This is a CLEAN room! You've got SCARVES on! You've got FEATHERS!
+    majorc: I have a BATTALION'S worth, sir!
+    boffin/Dr Winterbottom shock: Mr Halloran? But the Director said you were on HOLIDAYS!
+    sterling: I've been in Meeting Room Two, Winterbottom. For a fortnight. I sent you a NOTE.
+    boffin/Dr Winterbottom: We thought that it was a COMPLAINT!
+    sfx alert
+    boffin/Dr Winterbottom: I'm sorry, sir, but she's very FRIGHTENING!
+    battle c10_chief
+    boffin/Dr Winterbottom: Oh, thank goodness. I'm going to go and have a pie.
+    hide F
+    *: {c:"GOOD AFTERNOON, MR HALLORAN. PLEASE SAY SOMETHING."}
+    sterling: I'm sorry.
+    wait 30
+    *: {c:"...THANK YOU, MR HALLORAN. NOBODY HAS SAID THAT TO ME BEFORE."}
+    sfx door
+    shake 20
+    flag st_c
+    unflag st_a
+    unflag st_b
+    step c10_open
+  end
+
+// ---- the vault ----
+script c10_vault @cold_vault
+  if step = c10_open
+    fade out 10
+    show V
+    show 1
+    show 2
+    show 3
+    show 4
+    fade in 10
+    walk me Ru3
+    voss: So. You got past the pies.
+    sterling angry: It's finished, Voss. I'll have you...
+    voss: You'll have me what, sir? You signed the dam. You signed the Stilling. You signed for ME, and I don't believe you read that, either.
+    mac: That water could've SAVED her!
+    voss: Yes. It could. | I did send a memo.
+    wait 50
+    voss: Do you know what happens to things that are free? People leave them running. They hose the driveway. They let it go down the drain, and they never once look at it. | Nobody has ever looked after a thing that they didn't have to pay for.
+    voss: So I'm not going to bring back a sea, Master Halloran. I'm going to bring back a {r:tap}. And it'll have a meter on it.
+    me: Where's {C}?
+    voss: It's right in front of you.
+    *: There's a Cobber, standing on the carpet. It's white, all over. There isn't a scratch on it. There isn't ANYTHING on it.
+    fade out 6
+    show U
+    fade in 10
+    emote me alert
+    me: ...{C}?
+    stillform/Unit One: {r:*Unit One. Awaiting instruction.*}
+    voss: Very clean, isn't it? We took out everything that wasn't necessary. | I don't need it now. I've got its song. You can have it back, if it'll have you.
+    voss: Unit One? Clear the room.
+    hide V
+    sfx door
+    stillform/Unit One: {r:*Clearing the room.*}
+    me: {C}! {C}, it's ME!
+    battle c10_blank
+    *: It sits down. Then it gets up again. One of its arms is hanging off. It doesn't seem to have noticed.
+    stillform/Unit One: {r:*Clearing the room.*}
+    banjo sad: It isn't going to stop. {P}! It's just going to keep getting UP!
+    *: You could do it again. You could keep on doing it. You'd probably even keep on winning.
+    wait 40
+    *: You tell your Cobbers to stand back. And you walk right up to it, and you sit down on the floor.
+    walk me u1
+    me: What do you need?
+    stillform/Unit One: {r:*Awaiting instruction.*}
+    me: It isn't an instruction. | I'm asking.
+    wait 80
+    *: You wait. It's the hardest thing that you've ever done.
+    wait 80
+    stillform/Unit One: {r:*There is no record of that question.*}
+    me: That's all right. I'll tell you some things, while you're thinking about it.
+    *: You get out the list. It's gone soft along the folds.
+    music hum
+    me: "First Number Two. Winning." You said, "I like winning. Can we have another one?"
+    stillform/Unit One: {r:*There is no record of that.*}
+    biscuit: "Number Twenty-Two. A BIN." We all fell down the chute. You were on top. You said it smelled INTERESTING.
+    priya: "Number Fourteen. Stars." You put them all down as one. You said that if you didn't, you'd run out of list.
+    marnie: "Twenty-Six. Bubbles." You said they were like words, only ROUND.
+    stillform/Unit One: {r:*There is no record of...*}
+    gulpc: *Number Nine. Seagulls.* | *That was ME. I TOLD that seagull where you were standing. I'm sorry. It was really, really funny.*
+    *: Nobody's reading from the list any more. Nobody needs to.
+    wait 30
+    *: And Encore lifts up her head, and she sings it. The whole song. All the way through, right to the end, where it goes up. | And then she stops. And everybody waits.
+    wait 90
+    stillform/Unit One: {r:*There is no...*}
+    wait 40
+    stillform/Unit One: *There is...*
+    wait 50
+    stillform/Unit One: *It was warm.*
+    me: What was?
+    stillform/Unit One: *I didn't know what to do with it. I haven't got a mouth.* | *So I held it.*
+    wait 30
+    stillform/Unit One: *And a BIRD took it.*
+    *: It sits down with a bump. Its head drops forward. The light in the middle of it goes very, very small.
+    priya shock: It's FLAT! {P}! It's going FLAT! It's the right NOTE!
+    *: You don't know what to do. So you do what you did the first time. | You climb up on the bench behind it, and you lean right over, until you're looking down into its face.
+    fade white 30
+    away 0
+    hide U
+    walk P Ru5
+    face P down
+    face me up
+    pic opal
+    wait 60
+    P: Hello? | Is this outside?
+    wait 30
+    me sad: Um. Yes. | G'day.
+    P: You're upside down. | No, hang on. *I'M* upside down.
+    me: Better?
+    wait 50
+    P: Oh! | THERE you are.
+    wait 40
+    P: You've got a bit of pie on your chin.
+    wait 50
+    pic off
+    biscuit: Um. Excuse me. Delivery for {C}. | It's one frame. It's got all its arms and legs. I counted them every night. Only, somebody's got to sign for it.
+    P: What does it say on it?
+    biscuit: It says "URGENT".
+    hop P
+    P happy: I've got EDGES! I've got a TOP and a BOTTOM! | I'd forgotten that I had those! They're GREAT!
+    gulpc: *Banjo. Your face is leaking.*
+    banjo: It's the COLD!
+    wait 20
+    P: {P}? You asked me what number that was. At the Royal. I heard you. I just couldn't find where my mouth was. | I haven't got a mouth. That made it harder.
+    me: What number was it?
+    P: {g:First Number Thirty-Nine}. Doing a thing because somebody ELSE was scared. | I don't think I'd do it again. I WOULD. But I wouldn't like it.
+    P: And this is {g:Number Forty}.
+    me: What's Forty?
+    P: Being FETCHED.
+    wait 50
+    kettlec: Hello, dear. We haven't met. I'm Kettle. You're freezing.
+    *: She gets out Edie's scarf, and she winds it round {C}, and round, and round, until there are only eyes.
+    P: I like this one. Can we keep this one?
+    mac: {C}? I had my hand on the lever. And I didn't...
+    P: I know. I saw. You were trying to make it come out even. | It DOESN'T come out even. I've had a go.
+    P: Did you stop, though? After? Or did you come here?
+    mac: ...I came here.
+    P: Then that's the bit I'm writing down.
+    stripec: *It is an honour, {C}.*
+    *: Sterling Halloran gets down on one knee. It takes him a while.
+    sterling: I gave you my word. And I was late. | I haven't got a reason. I did have some. I left them in the meeting room.
+    P: Are you still going to ask everybody?
+    sterling: If there's time.
+    P: Good. Because I know what it's SAYING now! I heard it from the INSIDE! It doesn't want us BACK, {P}! It wants to know what it was LIKE!
+    me happy: I KNOW! We went down the mine! There's a whole room, and it SINGS, and...
+    P shock: You went down the MINE? WITHOUT me? | What number was THAT?
+    sfx alert
+    sfx engine
+    shake 40
+    priya: That's the skyship! She's taking OFF! She's got the song, and she's got all the JARS!
+    sterling: Dish Hill. It's the only dish big enough to reach the whole country at once. | She'll play that song, and every Cobber there is will get up, and walk out of the house, and go to the Engine. And nobody will ask them a thing.
+    me: Then we've got to get to Dish Hill.
+    squawk: How? The road's shut. It's two hundred k's. The boss has still got them doing STAR JUMPS.
+    wait 30
+    marnie: Can I just say something? | There's a DAM out there. And it's got a TAP on it.
+    *: Everybody looks at Sterling.
+    sterling: It's got my name on it. | I suppose that I'd better read it, this time.
+    step c10_back
+    music map
+  elif step < c12_end
+    *: It's only a cold white room. There isn't anybody in it now.
+  end
+
+script c10_tap @dam
+  if step = c10_back
+    *: It's a red wheel, as big as a tractor tyre. There's a sign. {c:"DO NOT TURN. BY ORDER, S. HALLORAN."}
+    fade out 10
+    show 5
+    show 6
+    show 7
+    show 8
+    show 9
+    show 4
+    fade in 10
+    sterling: I'd like to un-order it.
+    marnie: Can I do it? | PLEASE can I do it?
+    *: She spits on her flippers, and she gets hold of it, and she heaves.
+    sfx clank
+    *: Nothing. It's been shut for nine years.
+    majorc: PUT YOUR NECK INTO IT, MADAM!
+    *: And then everybody's on it. Major, and Biscuit, and {C}. Banjo, and Gulp, and Priya. Mac, and Mac's dad, with his sleeves rolled up.
+    sfx clank
+    sfx rumble
+    shake 50
+    *: It gives.
+    sfx splash
+    shake 50
+    *: It comes out like a train. It goes down the rocks, and round the corner, and away through the trees. You can hear it long after you can't see it any more.
+    wait 40
+    marnie happy: Go on! | GO ON, you beauty! GO HOME!
+    wait 30
+    sterling: It only took a minute. | Nine years. And it only took a minute.
+    kettlec: It usually does, dear.
+    crumbs: *(a long way down)* BOSS! BOSS! THE CREEK'S ON!
+    corella: *(also a long way down)* Then it's time, chickens, for SEASON FOUR!
+    flag dam_open
+    step c10_boat
+  elif step < c10_back
+    *: It's a red wheel, as big as a tractor tyre. {c:"DO NOT TURN. BY ORDER, S. HALLORAN."}
+  else
+    *: The wheel's open as far as it'll go. Somebody's crossed out the sign, and written {c:"HELP YOURSELF"}.
+  end
+
+script c10_boat @snow
+  if step = c10_boat
+    *: There's a creek, in the middle of the village. There wasn't one this morning.
+    corella: Season four, darlings! {c:"The Venice Episodes."} They made us give back the pigeons. They never asked about the {c:gondola}.
+    squawk: It's a PROP, boss. It's plywood.
+    corella: So was Ramon, chicken. He lasted six seasons.
+    sterling: This creek comes out at Dish Hill. It used to, when there was any of it.
+    priya: Then we could be there by MORNING!
+    P: {P}. Is that a boat? Is it a boat that's only PRETENDING to be a boat? | This is the best day I've ever been gone for.
+    ask All aboard! | Not yet
+    if 1
+      fade out 24
+      music hope
+      pic river
+      *: And that's how you go down the first river in nine years. In a plywood gondola. Singing.
+      P happy: Forty-one! Forty-two! FORTY-THREE! Slow DOWN! I'm running out of LIST!
+      *: There are people on the banks, all the way down. They've come out of their houses. They don't wave. They just stand there, and look at it. Some of them have taken their shoes off.
+      wait 40
+      sterling: I didn't know that it'd look like that.
+      mac: Did nobody tell you?
+      sterling: I think somebody did. I think that I was in a meeting.
+      wait 50
+      P: {P}? In the middle, when I wasn't anybody. I could hear something. It was tiny. It was somebody singing, and it was a bit flat.
+      me: That was Encore.
+      P: No. Encore's never flat. | It was YOU.
+      wait 70
+      pic off
+      step c11_start
+      chapter 11
+      warp dish/S
+    end
+  elif step < c12_end
+    corella: The Venice Episodes, darling. One simply MUST keep a gondola.
+  else
+    *: There's a queue for the gondola. Squawk's charging two dollars. He keeps giving it back.
+  end
+
+// ---- cold station: bits and pieces ----
+script cs_ingots @cold_store
+  if flag ingots
+    *: There's a space on the floor, where the trolley was.
+  else
+    *: It's a trolley. There are {c:eleven ingots} on it, stacked up like bricks. They're very cold.
+    *: You put your ear against one. It sounds like a street. There are kids in it, and a radio, and somebody's screen door.
+    biscuit: That's Pelican Point. | That's what it TOOK from them. That's all the bits they can't remember.
+    if step < c10_back
+      me: We'll come back for these.
+      crumbs: I'll get them, {P}. I'm good with trolleys. I'll put them under the pies.
+    else
+      P: We're not leaving those. That's on the LIST.
+    end
+    flag ingots
+    *: They're coming with you.
+  end
+
+script cs_specs @cold_store
+  if flag q_specs
+    *: There's a ring in the dust, where the jar used to be.
+  else
+    *: There's a shelf full of empty jars, and one that isn't.
+    encore/The Jar: *Excuse me. You're standing in my light.*
+    me: Sorry!
+    encore/The Jar: *I was counting. There are four hundred and twelve jars. There are eleven ingots. There's one sandwich, and it's been here for longer than I have.* | *They tried to wipe me, you know. I kept correcting their SPELLING. In the end, they put me in here, so that they could concentrate.*
+    me: Do you want to come with us?
+    encore/The Jar: *Is there anything to COUNT?*
+    banjo: Mate. We've got a list with NUMBERS on it.
+    encore/Specs: *A numbered LIST?* | *It's {c:Specs}. I'll get my things. I haven't got any things. That was quick.*
+    give opal specs 34
+    give part EIGHTBALL.h
+    flag q_specs
+  end
+
+script cs_blank
+  *: It's facing the wall. It's looking at it as though it's forgotten what walls are for.
+  if step >= c10_back and step < c11_blanks
+    P: Hang on, mate. We're coming back with the rest of you.
+  end
+
+// ---- side quest: the snowman's button ----
+script sq_snowman @snow
+  if flag q_snowy
+    kid: We made him a NEW button! It's off a real COAT!
+  elif flag q_btn_got
+    *: You give the kid the button from Glimmer Ridge.
+    kid happy: It's got FOUR HOLES! Okay! You can have the shiny one! It keeps TALKING, anyway.
+    *: You take the opal out of the snowman's tummy. It's very cold, and it's very small.
+    pip/Snowy: *...Is it summer?*
+    me: No.
+    pip/Snowy: *Oh, good.* | *I was in the creek, and it stopped. And then it was very quiet. And then somebody put me in a lovely cold tummy, and gave me a hat.* | *I didn't like to say anything. I thought that I might melt.*
+    kettlec: You won't melt, pet. We'll keep you at the back, away from the kettle.
+    me: What's your name?
+    pip/Snowy: *They call me "Button". But I think that I'm {c:Snowy}.*
+    give opal snowy 33
+    give part PIP.h
+    flag q_snowy
+  else
+    *: It's a very good snowman. It's got a hat, and a carrot, and a shiny {c:button} on its tummy.
+    *: The button's humming.
+    kid: You can't have it! It's his BUTTON! He'll look SILLY! | You can only have it if you get him a NEW one. A REAL button. With holes.
+    flag q_btn
+    me: Where am I going to find a button?
+    biscuit: {P}? There was that man at {c:Glimmer Ridge}. With the heaps. He'd been there for a week, and he'd only found one thing.
+  end
+script sq_button @ridge
+  if flag q_btn and !flag q_btn_got
+    me: You know that button you found?
+    tourist/Opal Hunter: My BUTTON? It's the only thing I've ever found! I was going to have it VALUED!
+    me: It's for a snowman. He's got an opal where his button ought to be.
+    *: The Opal Hunter looks at the button. Then he looks at the nine hundred heaps of gravel behind him.
+    tourist/Opal Hunter: There was an opal in a SNOWMAN? | I've been looking in the wrong PLACE! Here! Take it! Where do I buy GLOVES?
+    sfx get
+    *: You've got a {c:button}. It's got four holes.
+    flag q_btn_got
+  elif step >= c12_end
+    tourist/Opal Hunter: I found another BUTTON! It's a DIFFERENT button!
+  elif flag q_btn_got
+    tourist/Opal Hunter: I've packed a carrot. In case they're shy.
+  else
+    tourist/Opal Hunter: You're allowed to pick through the old heaps, you know. It's called {c:noodling}. I've been at it for a week. I found a {c:button}.
+  end
+
+// ---- side quest: Ranger Doug ----
+script sq_doug @icecave
+  if step >= c10_boat
+    snowie/Ranger Doug: I'm stopping here. I've got a pot plant now.
+  else
+    snowie/Ranger Doug: Ah! Are you lost? Don't worry! I'm Search and Rescue!
+    me: No, we're fine. How long have you been in here?
+    snowie/Ranger Doug: Four days. I'm SEARCHING. I'm not lost. | ...If you happened to be going past the village, you might tell {c:Patch} where I am. No rush. I've eaten the map.
+    flag q_doug
+  end
+script sq_patch @snow
+  if flag q_doug_done
+    kelpa/Patch: *I know where he is. I ALWAYS knew where he was.* | *It's nice and quiet.*
+  elif flag q_doug
+    kelpa/Patch: *He's in the ICE CAVE? AGAIN?* | *I've got a little barrel round my neck, and everything. Do you know what's in it? It's soup. Do you know how hard it is to run with SOUP?*
+    *: Patch sighs, and sets off up the mountain. You can hear sloshing for quite a while.
+    give part KELPA.r
+    give part KELPA.l
+    give money 1500
+    flag q_doug_done
+  else
+    kelpa/Patch: *I'm Search and Rescue. I've lost my ranger. He's about so high, and he's usually facing the wrong way.* | *He'll be up the mountain. He goes up there to practise.*
+  end
+
+script snowshop
+  lady/Shopkeeper: Gloves, hats, arms, legs! Everything for the cold! | We sell a lot of legs. People will keep on SKIING.
+  shop snow
+shop snow "Snowgum Supplies" : PIP.r PIP.l PIP.g KELPA.h KELPA.g MAJOR.h MAJOR.l LEAFY.h GLIDA.g COILA.l NOAH.r DIPPA.r
+
+team c10_chief "Dr Winterbottom" cast=boffin bg=lab lv=34 ai=3 money=2200 music=halcyon tune=6 : WARDEN@guard, STINGA@guard, EIGHTBALL@guard
+  hail "is so, so sorry about this."
+  lose "I've dropped my THERMOMETER!"
+team c10_blank "UNIT ONE" bg=lab lv=35 ai=3 money=0 music=deep tune=5 : STILLFORM@blank^1
+  hail "is clearing the room."
+team c10_r1 "Jono the Liftie" cast=surfer bg=snow lv=33 ai=2 money=760 : PIP, JACKO, SELFIE
+  lose "Wipe OUT! On SNOW!"
+team c10_r2 "Snowboard Deb" cast=punk bg=snow lv=33 ai=3 money=780 : HOWLA, SWOOP^-1
+  lose "I meant to do that."
+team c10_r3 "Ned the Ice Fisher" cast=fisher bg=icecave lv=33 ai=3 money=780 : NOAH^-1, LEAFY^-1
+  lose "I've been sitting here for three years. It's the first thing I've caught."
+team c10_r4 "Dam Guard" cast=guard bg=snow lv=34 ai=3 money=800 music=halcyon : WARDEN@guard, SENTRY@guard, SENTRY@guard
+  lose "You didn't see any water! There ISN'T any water!"
+team c10_r5 "Vegetarian Guard" cast=guard bg=lab lv=34 ai=3 money=800 music=halcyon : SENTRY@guard, GNASHA@guard, SENTRY@guard
+  lose "I should've just eaten the crust."
+team c10_r6 "Night Shift" cast=boffin bg=lab lv=34 ai=3 money=820 music=halcyon : EIGHTBALL@guard, WARDEN@guard^-1
+  lose "Is it morning? Nobody tells me."
+team c10_r7 "Snowball Sisters" cast=girl bg=snow lv=33 ai=2 money=780 : PIP, PIP, PIP
+  hail "are behind you. And behind you."
+  lose "AGAIN! Do it AGAIN!"
+team w_pip "PIP" bg=snow lv=33 ai=2 money=180 : PIP, PIP^-1, PIP^-1
+team w_howla3 "HOWLA" bg=snow lv=33 ai=3 money=190 : HOWLA, HOWLA
+team w_nubbin2 "NUBBIN" bg=icecave lv=34 ai=3 money=190 : NUBBIN, DOZA^-1
+team w_warden "SENTRY" bg=lab lv=34 ai=3 money=200 : SENTRY@guard, SENTRY@guard, SENTRY@guard

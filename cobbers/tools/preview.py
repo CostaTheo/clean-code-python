@@ -3,7 +3,7 @@ import sys, numpy as np
 from PIL import Image, ImageDraw
 import content as K, tiles, people, models, build, fx
 def render(name, step=None, marks=True):
-    m = K.MAPS[K.MAPID[name]]; r = build.work(('map', {k: m[k] for k in ('lay', 'rows', 'opt', 'let', 'name')})); w, h = m['w'] * 2, m['h'] * 2
+    m = ([v for _, _, v in K.ALTS if v['name'].split('~')[0] == name[:-1]] or [None])[-1] if name[-1] == '~' else K.MAPS[K.MAPID[name]]; r = build.work(('map', {k: m[k] for k in ('lay', 'rows', 'opt', 'let', 'name')})); w, h = m['w'] * 2, m['h'] * 2
     px = np.frombuffer(r['tiles'], np.uint8); px = np.stack([px & 15, px >> 4], 1).reshape(-1, 8, 8); pal = np.zeros((16, 16, 3), np.uint8)
     for i, p in enumerate(r['pal']):
         for j, c in enumerate(p[:16]): pal[i, j] = tiles.MASTER[c]

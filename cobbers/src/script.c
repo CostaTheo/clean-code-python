@@ -9,7 +9,7 @@ static const u16 talk_speed[3] = {1, 2, 255};
 static void idle_frame(void) { if (pic_on) { objs_begin(); vsync(); } else world_frame(); }
 static void face_draw(void) { if (face_on >= 0) obj_add(6, 50, 0, 3, 512 + 64, 14, 0, 0, 0); }
 static void talk_frame(void) { // world keeps living behind the box
-  AP(UI_TALK);
+  AP_BACK(UI_TALK, UI_ASK);
   if (pic_on) { objs_begin(); face_draw(); vsync(); return; }
   for (int i = 0; i < NACT; i++) { extern void actor_tick_ext(int); actor_tick_ext(i); }
   extern void world_draw_ext(void); world_draw_ext(); face_draw(); vsync(); G.time++;
@@ -38,9 +38,9 @@ int say(int who, int ex, const char *t) { // pages split by CH_PAGE, lines by \n
 }
 int ask(int n, const char *const *o) {
   int w = 40, sel = 0; for (int i = 0; i < n; i++) w = MAX(w, cv_width(o[i]) + 30); int h = n * 13 + 10, x = 236 - w, y = 110 - h; cv_window(x, y, w, h);
-  for (;;) { for (int i = 0; i < n; i++) { cv_fill(x + 4, y + 4 + i * 13, w - 8, 13, i == sel ? C_SEL : C_WIN); if (i == sel) cv_text(x + 8, y + 7 + i * 13, C_GOLD, "\x01"); cv_text(x + 18, y + 7 + i * 13, C_TEXT, o[i]); }
-    talk_frame(); AP(UI_ASK); if (repeated & K_UP) { sel = (sel + n - 1) % n; sfx(SFX_CURSOR); } if (repeated & K_DOWN) { sel = (sel + 1) % n; sfx(SFX_CURSOR); } if (pressed & K_A) break; if (pressed & K_B && n == 2) { sel = 1; break; } }
-  sfx(SFX_OK); cv_fill(x, y, w, h, 0); talk_frame(); return sel + 1;
+  for (AP(UI_ASK);;) { for (int i = 0; i < n; i++) { cv_fill(x + 4, y + 4 + i * 13, w - 8, 13, i == sel ? C_SEL : C_WIN); if (i == sel) cv_text(x + 8, y + 7 + i * 13, C_GOLD, "\x01"); cv_text(x + 18, y + 7 + i * 13, C_TEXT, o[i]); }
+    talk_frame(); if (repeated & K_UP) { sel = (sel + n - 1) % n; sfx(SFX_CURSOR); } if (repeated & K_DOWN) { sel = (sel + 1) % n; sfx(SFX_CURSOR); } if (pressed & K_A) break; if (pressed & K_B && n == 2) { sel = 1; break; } }
+  sfx(SFX_OK); cv_fill(x, y, w, h, 0); AP(UI_TALK); talk_frame(); return sel + 1;
 }
 void toast(const char *t) { int w = cv_width(t) + 22; w = MIN(w, 236); int x = (240 - w) / 2; cv_window(x, 60, w, 22); cv_center(x, w, 66, C_TEXT, t); for (int i = 0; i < 70; i++) { if (i > 8 && pressed & (K_A | K_B)) break; idle_frame(); } cv_fill(x, 60, w, 22, 0); idle_frame(); }
 int pic_index(int id) { return pic_base[id] + (pic_vary[id] ? G.starter * 2 + G.look : 0); }
@@ -89,7 +89,7 @@ void script_run(u32 at) {
     case OP_LOOK: { Actor *a = actor_of(p[0]), *b = actor_of(p[1]); p += 2; if (a && b) { int ex = b->cx - a->cx, ey = b->cy - a->cy; a->dir = ABS(ex) > ABS(ey) ? (ex > 0 ? D_RIGHT : D_LEFT) : (ey > 0 ? D_DOWN : D_UP); } } break;
     case OP_EMOTE: { Actor *a = actor_of(p[0]); if (a) { a->emote = p[1]; a->emot = 40; if (p[1] != 7) sfx(SFX_EMOTE); else sfx(SFX_ALERT); } p += 2; for (int i = 0; i < 30; i++) world_frame(); } break;
     case OP_HOP: { Actor *a = actor_of(*p++); static const s8 h[12] = {2, 4, 6, 7, 8, 8, 8, 7, 6, 4, 2, 0}; sfx(SFX_HOP); for (int i = 0; i < 12; i++) { if (a) a->hop = h[i]; world_frame(); } } break;
-    case OP_MUSIC: { int s = *p++; music_play(s == 254 ? maps[G.map].music : s); } break;
+    case OP_MUSIC: { int s = *p++; music_play(s == 254 ? map_now(G.map)->music : s); } break;
     case OP_SFX: sfx(*p++); break;
     case OP_SHAKE: { extern void world_shake(int); world_shake(*p); sfx(SFX_RUMBLE); for (int i = 0; i < *p; i++) world_frame(); p++; } break;
     case OP_FADE: say_end(); if (p[0] == 0) fade(0, p[1]); else { fade_white = p[0] == 2; fade(16, p[1]); } p += 2; break;
@@ -115,5 +115,5 @@ void script_run(u32 at) {
     case OP_WEATHER: say_end(); vsync(); world_weather(*p++); world_frame(); break;
     case OP_TITLE: say_end(); quit_game = 1; goto done;
     default: goto done; } }
-done: say_end(); if (pic_on && !outer) show_pic(255); script_on = (u8)outer; if (!outer) { world_refresh(); extern int autosave_due(void); if (G.reg & 2) { G.reg &= (u8)~2; G.x = act[0].cx; G.y = act[0].cy; G.dir = act[0].dir; save_game(0); } }
+done: say_end(); if (pic_on && !outer) show_pic(255); script_on = (u8)outer; if (!outer) { world_refresh(); guide_reset(); /* a door may have opened */ extern int autosave_due(void); if (G.reg & 2) { G.reg &= (u8)~2; G.x = act[0].cx; G.y = act[0].cy; G.dir = act[0].dir; save_game(0); } }
 }

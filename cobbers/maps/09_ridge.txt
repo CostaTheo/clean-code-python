@@ -34,6 +34,7 @@ yy...........Z.......::::........................y
 yy...y...y.yy..yyy.y.:S::.yyyy.yy...yy..y...yy..yy
 yyyyyyyyyyyyyyyyyyyy.::::.yyyyyyyyyyyyyyyyyyyyyyyy
 --
+alt c12_end deadtree>gum earth>grass dry>grass spinifex>wattle tallr>tall crack>flower bloom=9 weather=none
 let v = mound
 let h = headframe
 let k = gnome
@@ -61,7 +62,7 @@ D npc dale right hidden
 5 look vent : From the pipe: {c:"Who's had the last LAMINGTON?"} | There's a long silence, for a pipe.
 6 look vent : Somebody's having a shower down there. They're singing. It's all about a ute.
 7 look vent : From the pipe: {c:"Is it raining?"} | {c:"No."} | {c:"How about now?"} || c12_end: From the pipe: {c:"Is it raining?"} | {c:"YES!"} | {c:"How about NOW?"} | {c:"STILL YES!"}
-8 npc tourist left "Opal Hunter" : You're allowed to pick through the old heaps, you know. It's called {c:noodling}. I've been here for a week. I found a button. || c12_end: I found another BUTTON! It's a DIFFERENT button!
+8 npc tourist left "Opal Hunter" -> sq_button
 9 npc boffin right : It gets up to fifty-two out here. The signs melt. Last week, I watched a lizard using a leaf as an umbrella.
 I item scrap:55
 J item part:NUBBIN.h

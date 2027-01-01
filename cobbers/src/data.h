@@ -14,6 +14,7 @@ typedef struct { u8 type, x, y, w, h, spr, dir, move; u16 cond; u32 script; u16 
 typedef struct { const char *name; u8 w, h, npal, music, bg, weather, flags, ne; u16 ntiles; u32 tiles, pal, ground, over, attr, anim; u16 enter; const Ent *ents; } Map;
 typedef struct { u32 off; u16 pal; u8 w, h; } Sprite;                    // 9 frames: down x3, up x3, right x3
 typedef struct { const char *name; u32 face[5]; u32 pal; u8 pitch; } Person;
+typedef struct { u8 map, step, use; } MapAlt; extern const MapAlt map_alts[]; extern const int n_map_alts;   // from that story step on, draw this map instead: same people, new landscape
 extern const Map maps[]; extern const Cond conds[]; extern const Sprite sprites[]; extern const Person cast[]; extern const u16 sprite_pals[][16];
 extern const u8 scripts[]; extern const char texts[]; extern const u32 enter_scripts[];
 typedef struct { const char *text; u8 chapter, map, x, y; u16 src; u8 nsrc, light, map2, x2, y2, nsrc2; u16 src2; } Step; extern const Step steps[]; extern const char *const chapter_names[];   // src = list of arrivals that can reach the goal; map2... = where to point while there's no known way to the goal
@@ -26,7 +27,7 @@ typedef struct { const char *name, *desc; u8 kind, skill, target, fx; } Action;
 typedef struct { const char *name, *desc; u8 kind, cost, pow; } Flash;
 typedef struct { const char *name, *desc; u8 gem, grow[4], flash[3], temper; } OpalKind;
 typedef struct { u8 opal, lv, part[4]; } Foe;
-typedef struct { const char *name; u8 cast, bg, music, n, ai, tune, might; u16 money; Foe f[3]; const char *lose; } Team;
+typedef struct { const char *name; u8 cast, bg, music, n, ai, tune, might; u16 money; Foe f[3]; const char *lose, *hail; } Team;
 extern const Model models[]; extern const Part parts[]; extern const Action actions[]; extern const Flash flashes[]; extern const OpalKind opal_kinds[]; extern const Team teams[]; extern const Img torsos[]; extern const char *const leg_names[]; extern const char *const leg_desc[]; extern const s8 terrain_fit[8][8]; extern const char *const terrain_names[];
 typedef struct { const char *name; u8 n, chapter, item[16]; } Shop; extern const Shop shops[]; extern const int n_shops;
 typedef struct { u32 pix, map, pal; } Back; extern const Back backs[]; extern const u8 back_terrain[];

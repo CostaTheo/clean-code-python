@@ -72,7 +72,7 @@ static void draw(void) {
   for (int i = 0; i < 6; i++) { Bot *b = B + i; if (!alive(b)) continue; int p = b->phase == PH_REC ? b->pos / 160 : b->phase == PH_READY ? 100 : 100 + b->pos / 160; obj_add(12 + p, b->side ? 1 : -1, 0, 1, 768 + i * 8, 0, 1, b->side, 1); }
   clockt++;
 }
-static void bframe(void) { AP(UI_BATTLE); draw(); vsync(); }
+static void bframe(void) { AP_BACK(UI_BATTLE, UI_LOST); draw(); vsync(); }
 static int an(int n) { int s = spd_opt == 2 ? 4 : spd_opt == 1 ? 2 : 1; n /= s; return n < 1 ? 1 : n; }
 static void hold(int n) { n = an(n); while (n-- > 0) bframe(); }
 static void pips(void) { for (int i = 0; i < 6; i++) { Bot *b = B + i; int x = b->x - 17, y = b->y + 3; if (!alive(b)) { cv_fill(x - 8, y - 2, 44, 7, 0); continue; } for (int k = 0; k < 4; k++) { int f = b->hp[k] <= 0 ? 0 : 1 + b->hp[k] * 6 / MAX(b->mhp[k], 1); cv_fill(x + k * 9, y, 8, 4, C_BLACK); if (f) cv_fill(x + k * 9 + 1, y + 1, MIN(f, 6), 2, b->hp[k] * 2 > b->mhp[k] ? C_GREEN : b->hp[k] * 4 > b->mhp[k] ? C_GOLD : C_RED); } if (!b->slot) cv_text(x - 7, y - 2, C_GOLD, "\x0c"); } }
@@ -258,7 +258,7 @@ static void load_video(void) {
 }
 static int fight(void) {
   over = 0; acts = 0; fled = 0; last_act = 0; for (int i = 0; i < 3; i++) { Cobber *c = &G.team[i]; if (c->opal == 255) { mem_set(B + i, 0, sizeof *B); B[i].phase = PH_OUT; B[i].slot = (u8)i; B[i].hide = 1; continue; } Opal *o = &G.opal[c->opal]; init_bot(i, c->part, o->kind, o->lv, o->skill, 0, o->nick, 1); } load_foes(T); load_video();
-  for (int i = 0; i < 6; i++) B[i].ox = (s16)(B[i].side ? 110 : -110); objs_begin(); vsync(); DISPCNT = 0x1040 | 0x300; fade_level = 16; msg(T->name); cv_text(10, 133, C_PALE, "wants a stoush!"); if (T->n == 1 && !T->cast) cv_fill(10, 133, 120, 12, C_WIN), cv_text(10, 133, C_PALE, "is looking for trouble!"); fade(0, 10); sfx(SFX_ALERT);
+  for (int i = 0; i < 6; i++) B[i].ox = (s16)(B[i].side ? 110 : -110); objs_begin(); vsync(); DISPCNT = 0x1040 | 0x300; fade_level = 16; msg(T->name); cv_text(10, 133, C_PALE, T->hail ? T->hail : T->n == 1 && !T->cast ? "is looking for trouble!" : "wants a stoush!"); fade(0, 10); sfx(SFX_ALERT);
   for (int f = 0; f < 18; f++) { for (int i = 0; i < 6; i++) B[i].ox = (s16)(B[i].ox * 3 / 4); bframe(); } for (int i = 0; i < 6; i++) B[i].ox = 0; for (int i = 0; i < 40 && !(pressed & K_A); i++) bframe(); panel(); cv_text(10, 120, C_GREY, "START: speed, auto, retreat");
   while (!over) { int sp_ = spd_opt == 2 ? 6 : spd_opt == 1 ? 3 : 2; if (pressed & K_START) { battle_menu(); if (over) break; }
     for (int n = 0; n < sp_ && !over; n++) for (int i = 0; i < 6 && !over; i++) { Bot *b = B + i; if (!alive(b)) continue; tick(b); if (b->stun) continue; if (b->phase == PH_REC && b->pos >= 16000) { b->phase = PH_READY; b->open = 0; } if (b->phase == PH_READY) { if (b->side || autoplay) think(b, b->side ? T->ai : 3); else command(b); } else if (b->phase == PH_WIND && b->pos >= 16000) perform(b); }
@@ -299,7 +299,7 @@ int battle_start(int id, int may_flee) {
     if (r == 1) { if (T->lose) { msg(T->name); cv_text(10, 133, C_TEXT, T->lose); for (int i = 0; i < 200; i++) { bframe(); if (i > 15 && pressed & K_A) break; } } rewards(); res = 1; break; }
     if (fled) { msg("You back away, no worries."); hold(50); break; }
     music_play(MUS_SAD); int up = lesson(); for (int sel = 0, go = 1;;) { static const char *const o[4] = {"Have another crack", "Change parts first", "Ask for a fair go (foes weaker)", "Leave it for now"}; int n = can_flee ? 4 : 3; if (go) { go = 0; cv_window(30, 40, 180, 30 + n * 13); cv_center(30, 180, 47, C_GOLD, up ? "Learned heaps! Your team levelled up." : "Bad luck, mate. You learned a bit."); for (int i = 0; i < n; i++) { cv_fill(36, 60 + i * 13, 168, 13, i == sel ? C_SEL : C_WIN); cv_text(42, 63 + i * 13, i == 2 && handicap >= 3 ? C_GREY : C_TEXT, o[i]); } }
-      bframe(); AP(UI_LOST); if (repeated & K_DOWN) { sel = (sel + 1) % n; go = 1; sfx(SFX_CURSOR); } if (repeated & K_UP) { sel = (sel + n - 1) % n; go = 1; sfx(SFX_CURSOR); } if (!(pressed & K_A)) continue; if (sel == 1) { fade(16, 8); menu_workshop(); load_video(); DISPCNT = 0x1040 | 0x300; fade(0, 8); go = 1; cv_fill(0, 30, 240, 84, 0); continue; } if (sel == 2) { if (handicap >= 3) { sfx(SFX_BAD); continue; } handicap++; } if (sel == 3) { res = 0; goto out; } break; }
+      AP(UI_LOST); bframe(); AP(UI_BATTLE); if (repeated & K_DOWN) { sel = (sel + 1) % n; go = 1; sfx(SFX_CURSOR); } if (repeated & K_UP) { sel = (sel + n - 1) % n; go = 1; sfx(SFX_CURSOR); } if (!(pressed & K_A)) continue; if (sel == 1) { fade(16, 8); menu_workshop(); load_video(); DISPCNT = 0x1040 | 0x300; fade(0, 8); go = 1; cv_fill(0, 30, 240, 84, 0); continue; } if (sel == 2) { if (handicap >= 3) { sfx(SFX_BAD); continue; } handicap++; } if (sel == 3) { res = 0; goto out; } break; }
     fade(16, 8); music_play(T->music); }
 out: fade(16, 10); music_play(mus); world_reload(); world_frame(); fade_in(); return res;
 }

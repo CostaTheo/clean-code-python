@@ -592,6 +592,7 @@ shop port "Ironbark Parts" : ENCORE.r ENCORE.l JACKO.h JACKO.r HOPKINS.g HOPKINS
 team c3_mac "Mac" cast=mac bg=city lv=9 ai=3 money=200 music=rival : STRIPE@lone
   lose "..."
 team c3_corella "Boss Corella" cast=corella bg=lab lv=10 ai=2 money=400 music=boss : CRESTA@flock^1, BINNY@flock^-1, CHIPPA@flock^-1
+  hail "is ready for her close-up!"
   lose "And... SCENE."
 team c3_guard "Halcyon Security" cast=guard bg=lab lv=11 ai=2 money=300 music=halcyon : SENTRY@guard^1, SENTRY@guard^-1, TINNIE@guard^-1
   lose "Backup! I need backup! And a lie-down!"

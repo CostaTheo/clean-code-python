@@ -1,0 +1,419 @@
+map snow "Snowgum Village" theme=snow music=snow weather=snow been=snow enter=c10_arrive
+tttttttttttttttttttttNNNNttttttttttttttttttttt
+t......tt.tttt.t.tt.t::::...tt.ttt..tttttttttt
+tt.....tt.t..t......t::::...t..........t.t.ttt
+t....................::::..................ttt
+tt...................::::...w...............tt
+tt..........B.....w..::::..................ttt
+t....................::::....................t
+tt...................::::..y.................t
+tt...y...............::::...................tt
+tt.................e.::::...............s....t
+ttt.............l....::::..................ttt
+t.........K..........::::..W.J...P..........tt
+t.........:..........::::........:.........ttt
+t......::::::::::::::::::::::::::::::::......t
+t......::::::::::::::::::::::::::::::::..y..tt
+t....................::::..................ttt
+t.....6..........1...::::...2...............tt
+t....................::::...................tt
+^^^^^^^^^^^^^^s^^^^^^----^^^^^^^^^^^^^^^^^^^^^
+^^^^s^^^^^^^^^^^^^^^^----^^^^^^Y^^^^^^^^^^^^^^
+^^^^^^^^^^^^^^^^^^^^^----^^^^^^^^G^^^^^^^^^^^^
+ttt..................::::..................ttt
+t............3.......::::....................t
+tt................4..::::....E..........5....t
+ttt..................::::..................ttt
+ttt.....H............::::...................tt
+t.......:............::::...................tt
+tt......:::::::::::::::::::::::::::::.......tt
+tt......:::::::::::::::::::::::::::::........t
+t....................::::...........I........t
+tt...................::::...l.......:......ttt
+tt............O.D....::::..Q..C.............tt
+t......M.S...............................F...t
+t.t.tt....tt..U...t..tt.....tZ.t.t...tbt...ttt
+ttt.tt....tt...t.tt..tt.t.t.tt.t.ttttttt...ttt
+tttttttttttttttttttttttttttttttttttttttttttttt
+--
+let w = snowgum
+N exit slope1/S if c10_climb..
+N block if ..c10_climb : It's a mountain, and it's getting dark. You ought to ask somebody, first.
+M door dugout moles/N
+S spot
+Z spot
+K door chalet snow_cafe/A
+P door shop snow_shop/A
+H door chalet snow_home/A
+I door chalet snow_inn/A
+U obj umbrella
+O npc opie up -> c10_moles
+D npc dale up -> c10_moles
+G obj gondola
+Y link dish/S if c11_start..
+alt c10_boat ice>water
+E npc corella left if c10_boat.. -> c10_boat
+W look snowman -> sq_snowman
+J npc kid left -> sq_snowman
+1 npc snowie down "Ski Instructor" : It's been good snow for nine years. It never melts. It can't. It hasn't got anywhere to go. || c10_boat: It's MELTING! It's going DOWNHILL! That's what it's SUPPOSED to do!
+2 npc oldie down "Old Nev" : The creek used to run right through here. You'd fall asleep to it. | And then one night, we all woke up at once, and nobody knew why. It was because it had {c:stopped}. || c10_boat: Shh. | Listen to that. || c12_end: I've slept in till ten o'clock every day this week.
+3 npc kelpa down "Patch" -> sq_patch
+4 stoush girl right c10_r7 "Snowball Sisters" : There's three of us! You can only see one! That's because the other two are ALREADY BEHIND YOU! || We let you win. We were laughing too much.
+5 npc tourist left "Tourist" : I've been to the Big Tap, and now I've been to the snow. They're the same thing, if you think about it. | I've had a long time on the bus to think about it.
+6 npc snowie right : There's lights on, up at the station. And trucks, in the middle of the night. They say it's a {c:weather lab}. They don't ever tell us what the weather's going to be.
+F item part:LEAFY.r
+B item scrap:75
+Q sign phone -> phone
+C npc clerk down "Coach driver" -> coach
+
+map snow_cafe "The Golden Ute" theme=wood music=flock
+####################
+####################
+####################
+#s.h...........P..l#
+#..................#
+#.....^^^^^^^^...1.#
+#.....^^^C^^^^.....#
+#.....^Q^^^^R^.....#
+#...2.^^^^^^^^.....#
+#.t.............t..#
+#.k...t.....t...k..#
+#.....k.....k......#
+#a................a#
+#########AA#########
+--
+A exit snow/K
+C npc corella down -> c10_flock
+Q npc squawk down if ..c10_climb : Forty pies! I've robbed BANKS! I've robbed a CASINO! And now I do {c:PASTRY}!
+R npc crumbs down if ..c10_climb : I put a bit of cinnamon in. Nobody's ever noticed. I'm still glad that I did it.
+Q npc squawk down if c10_boat.. : I've been offered a job. An HONEST one. As a PILOT. | Don't tell the boss. She'll CRY, and then she'll make it LONGER.
+R npc crumbs down if c10_boat.. : I've started writing a new season. Veronica opens a soup kitchen. Nobody dies. | One bloke gets a bit of a burn.
+P look sign : A poster. {c:"SUNSET PARADE: ON ICE! STARRING DAME CORELLA. ALSO STARRING DAME CORELLA. WITH CRUMBS, AS 'THE SEA'."}
+1 npc snowie left "Regular" : I've seen it nine times. There's a bit where she falls through a trapdoor. | There isn't a trapdoor.
+2 npc punk down : I'm only here for the soup. | I've cried at the ending twice.
+
+map snow_shop "Snowgum Supplies" theme=shopin music=shop
+##############
+##############
+##############
+#r.h.r.h.....#
+#.........y.y#
+#...K........#
+#..d.........#
+#............#
+#.........1..#
+#a...........#
+######AA######
+--
+A exit snow/P
+K npc lady down "Shopkeeper" -> snowshop
+1 npc gent up : I came in for one sock. They only sell them in twos. It's a racket.
+
+map snow_home "Nev's Place" theme=home music=home flags=home
+#############
+#############
+#############
+#f.s.h....B.#
+#......V....#
+#...........#
+#..t........#
+#..k....G...#
+#..........a#
+#####AA######
+--
+A exit snow/H
+B look bed -> rest_bed
+G npc granny left "Mrs Nev" : Have some soup, love. Have some more soup. You've stopped eating your soup. || c12_end: He's got his gumboots out. He's seventy-nine. He's JUMPING in things.
+V look tv : It's the weather. {c:"DRY. DRY. DRY. SNOW (CLASSIFIED). DRY."} || c12_end: It's the weather. The weatherman's stopped pointing at things. He's just standing there, looking out of the window.
+
+map snow_inn "The Frozen Assets Inn" theme=wood music=home
+##################
+##################
+##################
+#b...b...B...b..a#
+#................#
+#................#
+#................#
+#...K.......1.o..#
+#..d.............#
+#................#
+########AA########
+--
+A exit snow/I
+B look bed -> rest_bed
+K npc gent down "Innkeeper" : All our rooms have got a view of the mountain. | All our rooms have got a view of the same BIT of the mountain.
+1 npc boffin down : I'm a snow scientist. I've counted nine winters on top of each other up there. It ought to have gone down the hill in spring. | Something's {c:stopping} it.
+
+map slope1 "The Long Slope" theme=snow music=snow weather=snow
+tttttttttttNNNNttttttttttt
+ttt........NNNN........ttt
+ttt....................ttt
+ttt.6..............I...ttt
+ttt....................ttt
+ttt#####.##############ttt
+ttt#####.##############ttt
+ttt#+o+++o++++++++++++#ttt
+ttt#++++++o++++++++o++#ttt
+ttt#++++++o++o++++++++#ttt
+ttt#oo++++++++++++++++#ttt
+ttt#+++++++o++++++++o+#ttt
+ttt#+o+++oo++o++++++++#ttt
+ttt#++++++++++++++++++#ttt
+ttt#++o+o+++++++++++++#ttt
+ttt#++++++++++++++++++#ttt
+ttt#o++o++++++++++++++#ttt
+ttt#o+o+++++++o+++++o+#ttt
+ttt....................ttt
+ttt....................ttt
+ttt..........J.....5...ttt
+ttt...3................ttt
+ttt....................ttt
+ttt..............4.....ttt
+ttt.....w..............ttt
+ttt..s..............b..ttt
+ttt....................ttt
+ttt############.#######ttt
+ttt############.#######ttt
+ttt############.#######ttt
+ttt###o++o++++++++++###ttt
+ttt###++++++++++o+++###ttt
+ttt###++++++o++o++++###ttt
+ttt###+o++++++++++++###ttt
+ttt###++++++++++++++###ttt
+ttt###+++++++++o++++###ttt
+ttt###oo++++++o+o+o+###ttt
+ttt###+++o++++++o+o+###ttt
+ttt###++++++++++++++###ttt
+ttt###..............###ttt
+ttt....................ttt
+ttt................2...ttt
+ttt..1.................ttt
+ttt....................ttt
+ttt........SSSS........ttt
+tttttttttttSSSSttttttttttt
+--
+let w = snowgum
+S exit snow/N
+N exit icecave/S
+1 sign : {c:"SKATING. STRICTLY NO STOPPING."} Somebody's added: {c:"YOU WON'T BE ABLE TO."} | {g:You slide on ice until you hit something.}
+2 stoush surfer left c10_r1 "Jono the Liftie" : I run the ski lift! It's been broken since March! I just push people! || Up you go! Mind the... oh. Never mind.
+3 stray w_pip
+4 stoush punk left c10_r2 "Snowboard Deb" : I've come down this hill four hundred times. I've never once got to the bottom standing UP. || Your turn to go down on your face.
+5 stray w_howla3
+6 sign : {c:"ICE CAVE. SCENIC. SLIPPERY. SORRY."}
+I item scrap:70
+J item part:GLIDA.h
+
+map icecave "The Blue Cave" theme=icecave music=deep
+#######NNNN###################
+#######....###################
+#######....###################
+#######....###################
+####......................####
+####....................I.####
+####.........4........3...####
+####.s..........t.........####
+####......................####
+####################.#########
+####################.#########
+####################.#########
+####################.#########
+#####++++oo++++++++++++++#####
+#####o++++++++++++++++oo+#####
+#####++++++++++++++++o+o+#####
+#####+++++o+++++++++++++o#####
+#####+++++++++o++++++++++#####
+#####++++o++++++o++++++++#####
+#####++++++++o++++++++++o#####
+#####++++++++o+++++++++o+#####
+#####+++++++++++++++o++++#####
+#####o+++++++++o++o++++++#####
+#####+++++++++o++++++++++#####
+#####o+++++++o+++++++++++#####
+#####++++++++++++++++++++#####
+#####o+++oo++++++oo+++o++#####
+####......................####
+####......................####
+####..1...................####
+####......t...........2...####
+####......................####
+#############....#############
+#############SSSS#############
+--
+S exit slope1/N
+N exit dam/S
+1 npc snowie right "Ranger Doug" -> sq_doug
+2 stray w_nubbin2
+3 stoush fisher left c10_r3 "Ned the Ice Fisher" : Shh. You'll frighten the fish. | There's no water under here, is there. || I think that I knew, really.
+4 sign : {c:"DANGER! HALCYON PROPERTY! NOTHING TO SEE! ESPECIALLY NOT WATER!"}
+I item part:SHELDON.h
+
+map dam "Snowgum Dam" theme=snow music=snow
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+###wwwwwwwwwwwwwwwwwDDw4Lwwwwwwwwwwwwwwww###
+###wwwwwwwwwwwwwwwwwDD7www9w1wwwwwwwwwwww###
+###wwwwwwwwwwwwwwwwwDDw5w86wwwwwwwwwwwwww###
+###..........###################.........###
+###.......3..###################.......I.###
+###..........###################.........###
+###.....2....###################....K....###
+###..........###################...:::...###
+###..........###################.c.:::...###
+###.s........###################.........###
+###........b.###############################
+###..........###############################
+###..........###############################
+#####....###################################
+#####....###################################
+#####SSSS###################################
+--
+let w = paver
+S exit icecave/N
+K door shed if ..c10_door : It's a steel door, in the side of the mountain. It's locked from the inside.
+K door shed cold1/S if c10_door..
+D trig if =c10_climb -> c10_dam
+L look valve -> c10_tap
+4 npc marnie right hidden
+5 npc banjo up hidden
+6 npc mac up hidden
+7 npc majorc up hidden
+8 npc sterling up hidden
+9 npc priya left hidden
+1 stoush guard left c10_r4 "Dam Guard" : Oi! There's no dam here! This is a CAR PARK! || It's a very wet car park.
+2 stray w_pip
+3 sign : {c:"SNOWGUM STORAGE. HALCYON DYNAMICS. NO FISHING. NO SWIMMING. NO MENTIONING IT."} || c10_boat: {c:"SNOWGUM DAM. HELP YOURSELF."}
+I item scrap:80
+
+map cold1 "Cold Station" theme=lab music=halcyon enter=c10_door
+####################################
+####################################
+####################################
+#################XX#################
+#################..#################
+#################..#################
+#################F.#################
+#################..#################
+#################..#################
+#################33#################
+#########..................#########
+#########..................#########
+#########.B.B....^^....B.B.#########
+#########........^^........#########
+#########........^^........#########
+###W....1....V...^^..4.....2....E###
+###W....1........^^........2....E###
+###W....1........^^....6...2....E###
+#########....5...^^........#########
+#########........^^........#########
+#########.B.B....^^....B.B.#########
+#########........^^........#########
+#########........^^........#########
+#########.B.B....^^....B.B.#########
+#########........^^........#########
+#########..................#########
+################SS##################
+--
+S exit dam/K
+1 prop iceblock if ..c10_back -st_a -> cv_ice
+2 prop iceblock if ..c10_back -st_b -> cv_ice
+3 prop iceblock if ..c10_back -st_c -> cv_ice
+V look valve -> cv_valve
+W exit cold_store/A
+E exit cold_meet/A
+X exit cold_vault/A if c10_open..
+X block if ..c10_open -> cv_door
+F npc boffin down "Dr Winterbottom" if =c10_vault -> c10_chief
+B npc stillform down fixed if ..c11_blanks -> cs_blank
+4 stoush guard left c10_r5 "Vegetarian Guard" : Everybody else is out there with the PIES. They're all BEEF. Nobody ever ASKS. || Crumbs says he's going to do a pumpkin one. I might cry.
+5 npc crumbs right if c10_find..c10_boat : I left the boss doing ears. I'm just having a little sit-down.
+6 stray w_warden
+
+map cold_store "Cold Stores" theme=lab music=halcyon
+########################
+########################
+########################
+#h.h.h...P..h.h...u.u.u#
+#......................#
+#......................#
+#......................#
+#......................#
+#.....xx.......G.......#
+#.....x................A
+#......................A
+#......................A
+#.........xq...........#
+#...1.............2....#
+#......................#
+#.J..................I.#
+#......................#
+########################
+--
+A exit cold1/W
+P look shelf -> cs_specs
+G look ingots -> cs_ingots
+1 stoush boffin right c10_r6 "Night Shift" : I've been on the night shift since June. I think it was June. It was dark. || Is that the SUN? Oh. It's your torch.
+2 npc stillform left fixed if ..c11_blanks -> cs_blank
+I item scrap:90
+J item part:STINGA.h
+
+map cold_meet "Meeting Room Two" theme=lab music=sad
+##########################
+##########################
+##########################
+#.P.........h..h.........#
+#a......................a#
+#........................#
+#........................#
+#.....k..k..k..k..k......#
+A.....t.t.t.t.t.t.t...S..#
+A.....k..k..k..k..k......#
+A...................M....#
+#........................#
+#........i.........C.....#
+#........................#
+##########################
+--
+A exit cold1/E
+S npc sterling left if ..c10_vault -> c10_sterling
+M npc mac right hidden
+P look sign : A poster of a mountain. {c:"SYNERGY."} Somebody's drawn a small unhappy man at the bottom of it.
+C look crate : It's fourteen plates of sandwiches. They've all got the crusts cut off. None of them have been eaten.
+
+map cold_vault "The Vault" theme=lab music=deep
+#########################
+#########################
+#########################
+#.......................#
+#.u.u...............u.u.#
+#.......................#
+#.....^^^^^^^^^^^^^.....#
+#.....^^^^^^e^^V^^^.....#
+#.....^^^^^^U^^^^^^.....#
+#.m...^^^^^^^^^^^^^..m..#
+#.....^^1^^^^^^^2^^.....#
+#.....^^^3^^^^^4^^^.....#
+#...B...............B...#
+############T############
+############.############
+############.############
+############.############
+############A############
+--
+A exit cold1/X
+T trig if =c10_open -> c10_vault
+1 npc banjo right hidden
+2 npc priya left hidden
+3 npc mac right hidden
+4 npc sterling left hidden
+U npc stillform down "Unit One" hidden
+V npc voss down hidden
+B npc stillform down fixed if ..c11_blanks -> cs_blank

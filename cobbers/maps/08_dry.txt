@@ -32,6 +32,7 @@ y..............................................y
 yy.y.y....yyyy....yyy....y.y...yy.yy....y.yyyyyy
 yyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyy
 --
+alt c12_end deadtree>gum earth>grass dry>grass spinifex>wattle tallr>tall crack>flower bloom=9 weather=none
 W exit dry1/E if c8_emus..
 W block if ..c8_emus : That's the highway west. Shazza's got the keys, and a bad look on her face.
 K door servo tap_in/A
@@ -90,6 +91,7 @@ yy.o....d....................y
 yy..yy..yy.y....y..yy.yy..yy.y
 yyyyyyyyyyyyyyyyyyyyyyyyyyyyyy
 --
+alt c12_end deadtree>gum earth>grass dry>grass spinifex>wattle tallr>tall crack>flower bloom=9 weather=none
 W exit dry2/E if c8_poles..
 W block if ..c8_poles : There's an emu in the way. There are forty emus in the way.
 E exit tap/W
@@ -131,6 +133,7 @@ y.....................a..y
 y..yyyy......yyyy.yy....yy
 yyyyyyyyyyyyyyyyyyyyyyyyyy
 --
+alt c12_end deadtree>gum earth>grass dry>grass spinifex>wattle tallr>tall crack>flower bloom=9 weather=none
 let p = pole
 E exit dry1/W
 N exit mercy/S
@@ -174,6 +177,7 @@ dd................Q..::::...,,...............d
 d..dd.d...d...ddd..d.::::..d.d.......ddd.dd.dd
 dddddddddddddddddddd..SS..dddddddddddddddddddd
 --
+alt c12_end deadtree>gum earth>grass dry>grass spinifex>wattle tallr>tall crack>flower bloom=9 weather=none
 S exit dry2/N
 V look well -> mercy_well
 C door shed mercy_clinic/A

@@ -14,7 +14,7 @@
 // results are left at a fixed spot so an emulator harness can read them: magic, step, frames, stuck flag, map, wins, done, money
 EWRAM volatile u32 ap_report[16];
 static u32 t, last_move, idle_press; static int last_step = -1, path[256], plen, pi, lmap = -1, wander; static u8 lx, ly; static u32 step_t, seed = 77;
-static u32 arnd(void) { seed = seed * 1664525u + 1013904223u; return seed >> 8; }
+static u32 arnd(void) { seed ^= seed << 13; seed ^= seed >> 17; seed ^= seed << 5; return seed >> 4; }
 // curious mode: a player who talks to everybody, opens every door and takes every fight before following the quest
 static EWRAM u8 seen[256][16]; static u8 been_map[256], chatted; static int cur_e = -1, cur_m = -1, cur_n, nseen;
 #ifndef CURIOUS
@@ -41,7 +41,7 @@ static int plan(int tx, int ty) { // fills path with directions, returns 1 when 
 static u8 tried[128]; static int exi = -1, exn, exm = -1;
 static const u8 *know(void) { static const u8 o[][8] = AP_ORDERS; for (u32 k = 0; k < sizeof o / 8; k++) if (o[k][0] == G.map && o[k][1]) return o[k]; return 0; }
 static int explore(int *tx, int *ty, int *kd) { // no way forward: try levers, signs and people on this map, then leave by some exit
-  const Map *m = &maps[G.map]; if (exm != G.map) { exm = G.map; exi = -1; for (int i = 0; i < 128; i++) tried[i] = 0; }
+  const Map *m = M; if (exm != G.map) { exm = G.map; exi = -1; for (int i = 0; i < 128; i++) tried[i] = 0; }
   static int at; const u8 *ok = know(); if (ok) { if (chatted) { chatted = 0; at++; plen = pi = 0; } exi = ok[2 + at % ok[1]]; *tx = m->ents[exi].x; *ty = m->ents[exi].y; *kd = 1; exn = 0; return 1; } // somebody told us the answer
   if (exi >= 0 && (exn > 400 || !cond_ok(m->ents[exi].cond))) { tried[exi]++; exi = -1; }
   if (exi < 0) { nav_flood(); int best = 999, n = 0; for (int i = 0; i < m->ne; i++) { const Ent *e = m->ents + i; int w = e->type == E_WARP || e->type == E_TRIG; if (!(w || e->type == E_SIGN || e->type == E_NPC || e->type == E_ITEM) || !cond_ok(e->cond) || (!w && e->type != E_ITEM && e->script == 0xFFFFFF)) continue; int x = e->x, y = e->y; Actor *a = e->type == E_NPC ? actor_of(i) : 0; if (e->type == E_NPC && !a) continue; if (a) { x = a->cx; y = a->cy; }
@@ -52,7 +52,7 @@ static int explore(int *tx, int *ty, int *kd) { // no way forward: try levers, s
 }
 static int reach_cell(const Ent *e, int *cx, int *cy) { for (int y = e->y; y < e->y + e->h; y++) for (int x = e->x; x < e->x + e->w; x++) for (int d = -1; d < 4; d++) { static const s8 dx[5] = {0, 0, 0, 1, -1}, dy[5] = {0, 1, -1, 0, 0}; int nx = x + dx[d + 1], ny = y + dy[d + 1]; if (nx >= 0 && ny >= 0 && nx < 64 && ny < 64 && navmap[ny * 64 + nx] && navmap[ny * 64 + nx] != 16) { *cx = x; *cy = y; return 1; } } return 0; }
 static int pry(int *tx, int *ty, int *kd) { // nearest thing on this map nobody has poked yet
-  const Map *m = &maps[G.map]; been_map[G.map] = 1; if (cur_m != G.map) { cur_m = G.map; cur_e = -1; }
+  const Map *m = M; been_map[G.map] = 1; if (cur_m != G.map) { cur_m = G.map; cur_e = -1; }
   if (cur_e >= 0 && (chatted || ++cur_n > 1100 || !cond_ok(m->ents[cur_e].cond) || (m->ents[cur_e].type != E_BLOCK && m->ents[cur_e].type != E_SIGN && m->ents[cur_e].type != E_WARP && !actor_of(cur_e)))) { if (!chatted && cur_n > 1100) LOG("  t=%u could not reach thing %d at %d,%d on %s from %d,%d\n", (unsigned)frames, cur_e, m->ents[cur_e].x, m->ents[cur_e].y, m->name, act[0].cx, act[0].cy); seen[G.map][cur_e >> 3] |= (u8)(1 << (cur_e & 7)); nseen++; cur_e = -1; }
   int was = chatted; chatted = 0;
   if (cur_e < 0) { nav_flood(); int best = 999; for (int i = 0; i < m->ne; i++) { const Ent *e = m->ents + i; if (seen[G.map][i >> 3] >> (i & 7) & 1 || !cond_ok(e->cond)) continue; int w = e->type == E_WARP; if (w ? been_map[e->a] : e->type == E_TRIG || e->type == E_LINK || (e->type != E_ITEM && e->type != E_STRAY && e->script == 0xFFFFFF)) continue;
@@ -82,19 +82,19 @@ static u16 walk(void) {
   return (u16)(dir_key(path[pi]) | K_B);
 }
 u16 autopilot(void) {
-  static u8 px, py; static int pm; t++; ap_report[9] = frames; ap_report[10] = ap_ui | (u32)script_on << 8 | (u32)fade_level << 16; Actor *p = act;
+  static u8 px, py; static int pm, last_ui, downs; t++; ap_report[9] = frames; ap_report[10] = ap_ui | (u32)script_on << 8 | (u32)fade_level << 16; Actor *p = act;
   if (ap_ui == UI_TALK || ap_ui == UI_BATTLE || ap_ui == UI_MENU) chatted = 1;
   switch (ap_ui) {
   case UI_TITLE: G.o_text = 2; return blink(t > 30 ? K_A : 0);
   case UI_TALK: G.o_text = 2; G.o_speed = 2; G.o_flash = 1; return blink(K_A);
-  case UI_ASK: if (arnd() % 5 == 0) return blink(K_DOWN); return blink(K_A);
+  case UI_ASK: if (last_ui != UI_ASK) { last_ui = UI_ASK; downs = arnd() % 4 ? 0 : 1 + (int)(arnd() % 3); } if (!(t & 1)) return 0; if (downs) { downs--; return K_DOWN; } last_ui = 0; return K_A; // mostly the first answer, now and then another
   case UI_BATTLE: return blink(K_A);
-  case UI_LOST: ap_report[8]++; return blink(ap_report[8] % 3 == 2 && arnd() % 3 ? K_DOWN : K_A);
+  case UI_LOST: if (last_ui != UI_LOST) { last_ui = UI_LOST; ap_report[8]++; downs = arnd() % 5 ? 0 : 1 + (int)(arnd() % 3); } if (!(t & 1)) return 0; if (downs) { downs--; return K_DOWN; } last_ui = 0; return K_A;
   case UI_MENU: return blink(K_B);
   case UI_NAME: return blink(K_START);
   case UI_PICK: return blink(arnd() % 4 == 0 ? K_RIGHT : K_A);
   }
-  if (!script_on && !p->t && pi < plen && (p->cx != px || p->cy != py || G.map != pm)) { const Map *m = &maps[G.map]; if (G.map == pm && px < m->w && py < m->h && ((const u8 *)ASSET(m->attr))[py * m->w + px] >= 3) plen = pi = 0; /* been for a ride: look where we ended up */ else if (G.map == pm && !p->qn) pi++; px = p->cx; py = p->cy; pm = G.map; }
+  if (!script_on && !p->t && pi < plen && (p->cx != px || p->cy != py || G.map != pm)) { const Map *m = M; if (G.map == pm && px < m->w && py < m->h && ((const u8 *)ASSET(m->attr))[py * m->w + px] >= 3) plen = pi = 0; /* been for a ride: look where we ended up */ else if (G.map == pm && !p->qn) pi++; px = p->cx; py = p->cy; pm = G.map; }
   return walk();
 }
 #endif
