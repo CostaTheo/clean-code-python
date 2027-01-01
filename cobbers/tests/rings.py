@@ -21,7 +21,8 @@ def play(job):
 
 
 def main():
-    subprocess.run(['make', '-s', 'build/auto'], cwd=ROOT, check=True)
+    if subprocess.run(['make', '-s', 'build/auto'], cwd=ROOT).returncode:
+        sys.exit('it does not build: see above')
     jobs = [(c, s) for s in range(1, int((sys.argv[1:] or ['2'])[0]) + 1) for c in (0, 1)]
     t = collections.defaultdict(lambda: collections.defaultdict(list))
     with ThreadPoolExecutor(os.cpu_count()) as ex:

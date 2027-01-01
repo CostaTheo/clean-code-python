@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Any moments of the game as one contact sheet, without touching a button.
 
-  python3 tools/shots.py out.png [-c columns] [-p] [-f flag,flag] "where | keys | when" ["where | keys | when" ...]
+  python3 tools/shots.py out.png [-c columns] [-p] [-f flag,flag] "where" ["where | keys" "where | keys | when" ...]
 
 where  map,x,y or map/Marker, then if you like ,step,level,partner    (the last story step and level 40 if left out)
        title           switch the game on
@@ -13,6 +13,7 @@ keys   play            the self-player takes over, and goes after the first open
        AP_SEED=2 AP_HUMAN=1    with run: how it plays (see src/autopilot.c)
 when   8@60+120        eight pictures from frame 60 on, 120 frames apart - or a list: 60,90,400
        9000-60/4       every 4th of the 60 frames up to frame 9000
+Without keys it's one picture of the place; without a when, four pictures in the first six seconds.
 
 -p     for showing to people: no captions, and double-size pixels
   python3 tools/shots.py s.png "port_s/8 | u22 | 12@80+150" "mj_town,20,22 | play | 20@100+200" -f mj0
@@ -48,7 +49,7 @@ def start(where):
     else:
         m, x, y = K.MAPID[p[0]], int(p[1]), int(p[2])
         p = p[3:]
-    step = p[0] if p else 'pg_final'
+    step = p[0] if p else str(K.STEPID.get('pg_final', len(K.STEPS) - 1))
     step = int(step) if step.isdigit() else K.STEPID[step]
     return ','.join(map(str, [m, x, y, step] + (p[1:] or ['40'])))
 
@@ -68,13 +69,17 @@ def main():
     a.add_argument('-p', action='store_true')
     a.add_argument('-f', default='')
     a = a.parse_args()
-    jobs = [[x.strip() for x in s.split('|')] for s in a.scenes]
+    jobs = [([x.strip() for x in s.split('|')] + ['', ''])[:3] for s in a.scenes]
     for t in sorted({'build/auto' if j[0] == 'run' or j[1] == 'play' else 'build/pc' for j in jobs}):
-        subprocess.run(['make', '-s', t], cwd=ROOT, check=True)  # never look at an old build
+        if subprocess.run(['make', '-s', t], cwd=ROOT).returncode:  # never look at an old build
+            sys.exit('it does not build: see above')
     with contextlib.redirect_stdout(io.StringIO()):
         K.compile_all()
     runs = []
+    single = True
     for where, keys, when in jobs:
+        when = when or ('4@60+90' if keys else '200' if where == 'title' else '60')
+        keys = keys or ('50:40,56:0' if '/' in where else '50:0')  # only turn to face the marker
         if '-' in when:
             b, back, e = map(int, re.split('[-/]', when))
             when = list(range(b - back, b + 1, e))
@@ -84,6 +89,7 @@ def main():
             when = [b + e * i for i in range(int(n))]
         else:
             when = [int(x) for x in when.split(',')]
+        single &= len(when) == 1
         d = tempfile.mkdtemp()
         end = when[-1] + 2
         env = dict(os.environ, GAME_START='' if where in ('title', 'run') else start(where), GAME_SHOTS=','.join(map(str, when)), GAME_OUT=d)
@@ -102,7 +108,7 @@ def main():
         got = sorted(glob.glob(d + '/*.ppm'))
         bad = [x for x in out.splitlines() if 'rror' in x or 'STUCK' in x]
         print('%s: %d pictures%s' % (where, len(got), '' if p.returncode in (0, 3) else ', stopped with code %d' % p.returncode), *bad[:4])
-        cells += [(where, f) for f in got] + [None] * (0 if a.p else -len(got) % a.c)
+        cells += [(where, f) for f in got] + [None] * (0 if a.p or single else -len(got) % a.c)  # each scene starts a row
     rows = (len(cells) + a.c - 1) // a.c
     if a.p:
         sheet = Image.new('RGB', (a.c * 496 - 16, rows * 336 - 16), (17, 24, 39))

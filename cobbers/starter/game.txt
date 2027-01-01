@@ -1,0 +1,15 @@
+// The game's own name, and the few words that aren't in story/ or maps/.
+
+title      @TITLE@        // the big letters on the title screen: 3 to 10 capitals, no spaces
+subtitle   @SUBTITLE@        // the small ones: up to 16 capitals
+file       @FILE@        // dist/<file>.gba and .html, and the name of the web page's saves
+cartridge  @CART@        // for the ROM's header: 12 capitals at most, then a code of four
+save       @SAVE@        // the first four letters of a saved game, so that another game's saves are refused
+hero       Alex          // the name that's filled in for the player
+fight      fight
+coach      The Coach
+parts      some          // change it to "all" when every robot part should be somewhere: `make check` then insists on it
+
+// for the web page: what the help says, and what search finds
+help       Find a robot, build it from spare parts, and follow the yellow arrow whenever you are lost.
+search     A small GBA-style role-playing game about building robots. Works with touch, keyboard or gamepad.

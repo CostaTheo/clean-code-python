@@ -3,7 +3,7 @@ Everything is cross-checked: unknown names, unreachable people, blocked doors an
 """
 
 import re, os, glob, hashlib, pickle, random, numpy as np
-import font, people, models, scenes, music, tiles, objs
+import font, people, models, scenes, music, tiles, objs, game
 
 ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..')
 ERR = []
@@ -1144,6 +1144,9 @@ def parse_ents(m):
         if g:
             scr = g[1]
             ln = ln[: g.start()]
+            if ' : ' in ln:
+                err(ctx, ln.split()[0], "has both ': words' and '-> script'; put the words in the script")
+                continue
             if scr in SCRIPTS and not SCRIPTS[scr]['map']:
                 SCRIPTS[scr]['map'] = m['name']
         else:
@@ -1225,7 +1228,7 @@ def parse_ents(m):
                     (ctx, l)
                     for l in (
                         'if flag beat_' + t,
-                        '%s: %s' % (who, post or 'Good stoush!'),
+                        '%s: %s' % (who, post or 'Good %s!' % game.fight),
                         'else',
                         '%s: %s' % (who, pre),
                         "ask You're on! | Not right now",
@@ -1945,10 +1948,53 @@ def check_maps():
 
 
 # ---------------- driver ----------------
+# Saved games remember flags, steps, maps and so on by number, and the numbers come from the order of the names in the story.
+# saves.txt holds the names of the last release, in order, so that a later version can keep their numbers.
+SAVES = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'saves.txt')
+
+
+def released():
+    if not os.path.exists(SAVES):
+        return {}
+    return {l.split()[0]: l.split()[1:] for l in open(SAVES) if l.strip() and l[:2] != '//'}
+
+
+def remembered():
+    return dict(
+        flags=list(FLAGS),
+        steps=[s['id'] for s in STEPS],
+        maps=[m['name'] for m in MAPS],
+        keys=list(KEYID),
+        robots=[r[0] for r in models.ROWS],
+        opals=[o['id'] for o in OPALS],
+        shows=[r['id'] for r in RINGS],
+    )
+
+
+def saves_lost():
+    """what has changed in a way that would make a released game's saves go wrong"""
+    old, now = released(), remembered()
+    lost = [k for k in now if k in old and now[k][: len(old[k])] != old[k]]
+    return lost + ['keys'] * ('keys' not in lost and any(FLAGS['key_' + k] != 1 + i for i, k in enumerate(KEYID)))
+
+
+def release():
+    """python3 tools/build.py --release: from now on, saves of this version have to keep working"""
+    v = int(released().get('version', ['0'])[0]) + bool(saves_lost() or not released())
+    with open(SAVES, 'w') as f:
+        f.write('// What saved games remember by number, as of the last release. Written by "tools/build.py --release"; do not edit.\n')
+        f.write('version %d\n' % v + ''.join('%s %s\n' % (k, ' '.join(x)) for k, x in remembered().items()))
+    print('saves.txt: save version %d' % v)
+
+
 def compile_all():
+    [flag(f) for f in released().get('flags', [])]
     # key items own flags 1..n
     parse_story()
     parse_maps()
+    at = {n: i for i, n in enumerate(released().get('maps', []))}
+    MAPS.sort(key=lambda m: at.get(m['name'], len(at)))  # new ones go to the end
+    MAPID.update({m['name']: i for i, m in enumerate(MAPS)})
     [flag('key_' + k) for k in KEYID]
     for m in MAPS:
         parse_ents(m)

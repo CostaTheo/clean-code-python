@@ -25,7 +25,8 @@ TESTS = {
     'rom': ('the real ROM from New Game to the last step in an emulator', [PY + ' tests/fullplay.py']),
     'speed': ('frames the real ROM misses', [PY + ' tests/lag.py build/auto.gba build/auto.map 60000']),
     'wasm': ('the web version from New Game to the last step', ['node tests/webplay.js']),
-    'parts': ('every robot part can be found', [PY + ' tests/obtain.py']),
+    'parts': ('where every robot part is to be found', [PY + ' tests/obtain.py']),
+    'fresh': ('a dozen of the stored pictures, drawn again from nothing', [PY + ' tests/fresh.py']),
     'play': (
         'stories, explorers, the club, every show, and one run with memory checks',
         [PY + ' tests/play.py --story 1,2,3,4 --explorer 1,2,3,4,5,6,7,8 --ladder 1,2 --shows 1 --safe 1'],
@@ -51,7 +52,8 @@ def run(name):
 def main():
     want = [n for n in TESTS if not sys.argv[1:] or any(n.startswith(a) for a in sys.argv[1:])]
     t0 = time.time()
-    subprocess.run(['make', '-s', '-j4', *NEEDS], check=True)
+    if subprocess.run(['make', '-s', '-j4', *NEEDS]).returncode:
+        sys.exit('it does not build: see above')
     print('built in %.0f s' % (time.time() - t0), flush=True)
     os.makedirs(LOGS, exist_ok=True)
     with ThreadPoolExecutor(3) as ex:

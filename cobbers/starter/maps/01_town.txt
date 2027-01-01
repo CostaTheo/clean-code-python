@@ -1,0 +1,81 @@
+map home "Home" theme=home music=home flags=home
+#############
+#...h..s.f..#
+#B..........#
+#.....M..t..#
+#..0.....c..#
+#...........#
+#####AA######
+--
+0 spot
+B look bed -> rest_bed
+M npc lady down "Mum" -> mum
+A exit town/D
+
+map town "Home Town" theme=coast music=home flags=home been=been_town
+ttttttttttttttttttttttttttt
+t.........................t
+t.........................t
+t.........................t
+t....D......G.......S.....t
+t....:......:.......:.B...t
+t....:::::::::::::::::....t
+t........Z..:......s......t
+t..b........:........J....t
+t.....*..*..::::::::::::::E
+t....*..*...:.............E
+t..........C:..........l..t
+t...........:.............t
+ttttttttttttttttttttttttttt
+--
+D door house_red home/A
+G door shed shed/A
+S door shop shop/A
+B npc kid left "Sam" -> sam
+J npc lady look "Joan" -> joan
+C look busstop -> coach
+Z spot
+E exit look/A if s_road..
+E block if ..s_road : The lookout's up there. It's no fun on your own.
+
+map shed "The Shed" theme=wood music=home
+########
+#h.w..q#
+#...R..#
+#......#
+###AA###
+--
+A exit town/G
+R look crate -> shed
+
+map shop "The Corner Shop" theme=shopin music=shop
+##########
+#h.h..r..#
+#...K....#
+#.nnnnn..#
+#........#
+####AA####
+--
+A exit town/S
+K npc clerk down "Shopkeeper" -> counter
+
+map look "The Lookout" theme=coast music=road bg=paddock been=been_look
+ttttttttttttttttttttttttttttttttttt
+t....,,,,,......................!!~
+t...,,,,,,,......s.....K........!!~
+t...,,,1,,,..................H..!!~
+t....,,,,,......................!!~
+A::::::::::::::::::::::::::::...!!~
+A...........:....W......I.......!!~
+t...b.......:...................!!~
+t.........C.:...................!!~
+t...........:...................!!~
+ttttttttttttttttttttttttttttttttttt
+--
+A exit town/E
+1 stray stray
+W stoush gent left walker "Walker" : Lovely day for it. || +stoush_walker: I'm still sitting down.
+K npc worker down "Gatekeeper" -> gatekeeper
+C look busstop -> coach
+I item scrap:10
+H item key:hat if +hat1

@@ -1,0 +1,15 @@
+// The game's own name, and the few words that aren't in story/ or maps/.
+
+title      COBBERS                // the big letters on the title screen: 3 to 10 capitals, no spaces
+subtitle   OPALHEART              // the small ones: up to 16 capitals
+file       cobbers-opalheart      // dist/<file>.gba and .html, and the name of the web page's saves
+cartridge  COBBERSOPAL ACBE       // for the ROM's header: 12 capitals at most, then a code of four
+save       HLPO                   // the first four letters of a saved game, so that another game's saves are refused
+hero       Tully                  // the name that's filled in for the player
+fight      stoush
+coach      Ironbark Coachlines
+parts      all                    // `make check` insists that every robot part can be found somewhere
+
+// for the web page: what the help says, and what search finds
+help       Wake a Cobber, build it from spare parts, and find out why it knows a song nobody taught it. Follow the yellow arrow whenever you are lost.
+search     A complete GBA-style role-playing game you play in the browser, drawn as a blue handheld with a direction pad, A and B buttons and a pixel-art screen. You build a team of Australian animal robots, swap their parts, pick targets in three-a-side battles and follow a 15-chapter story with five side stories. Works with touch, keyboard or gamepad. Also called: monster-collecting RPG, robot battle RPG, retro handheld game, browser game.

@@ -2,7 +2,7 @@
 Puts a save made by the web page into the real ROM (in mGBA), continues it, saves again to File 2 there, and writes the
 emulator's save chip out so that tests/webpage.js can load it back (SAVE=to_browser.sav node tests/webpage.js)."""
 
-import ctypes as C, os, sys
+import ctypes as C, os, re, sys
 from emu import Emu
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -21,7 +21,8 @@ def press(e, k, wait=30):
 
 
 if __name__ == '__main__':
-    e = Emu(os.path.join(ROOT, 'dist/cobbers-opalheart.gba'))
+    word = lambda k: re.search(r'^%s +(\S+)' % k, open(os.path.join(ROOT, 'game.txt')).read(), re.M)[1]
+    e = Emu(os.path.join(ROOT, 'dist/%s.gba' % word('file')))
     p, n = chip(e)
     sav = open(sys.argv[1], 'rb').read()
     print('save chip in the emulator: %d bytes, file: %d bytes' % (n, len(sav)))
@@ -38,7 +39,7 @@ if __name__ == '__main__':
     press(e, A, 60)
     slots = e.image()
     out = C.string_at(*chip(e))
-    ok = out[3072:3076] == b'HLPO' and out[3088:4600] != b'\xff' * 1512
+    ok = out[3072:3076] == word('save').encode() and out[3088:4600] != b'\xff' * 1512
     open(sys.argv[2], 'wb').write(out)
     if len(sys.argv) > 3:
         from PIL import Image

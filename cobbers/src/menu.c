@@ -135,8 +135,8 @@ static u32 checksum(const Save *s) {
 #define SLOT_AT(n) ((n) * 1536)
 
 void save_game(int s) {
-  G.magic = 0x4F504C48;
-  G.ver = 1;
+  G.magic = SAVE_MAGIC;
+  G.ver = SAVE_VER;
   G.size = sizeof(Save);
   G.sum = checksum(&G);
   sram_write(SLOT_AT(s), &G, sizeof G);
@@ -146,7 +146,7 @@ static EWRAM Save tmps;
 
 static int peek(int s) {
   sram_read(SLOT_AT(s), &tmps, sizeof tmps);
-  return tmps.magic == 0x4F504C48 && tmps.ver == 1 && tmps.size == sizeof(Save) && tmps.sum == checksum(&tmps) &&
+  return tmps.magic == SAVE_MAGIC && tmps.ver == SAVE_VER && tmps.size == sizeof(Save) && tmps.sum == checksum(&tmps) &&
          tmps.step < N_STEPS && tmps.map < N_MAPS && tmps.nopal <= 12;
 }
 
@@ -886,7 +886,7 @@ int travel_menu(void) {
   int l[16], n = 0;
   for (int i = 0; i < N_TRAVEL; i++)
     if (FLAG(travel_flag[i])) l[n++] = i;
-  open_screen("Ironbark Coachlines");
+  open_screen(T_COACH);
   if (!n) {
     toast("No stops on your card yet.");
     fade_out();
@@ -964,7 +964,7 @@ void new_game(void) {
   G.o_text = 1;
   G.o_speed = 1;
   G.money = 300;
-  str_cpy(G.name, "Tully");
+  str_cpy(G.name, T_HERO);
   opt_music = opt_sfx = 3;
   follow_on = 1;
 }

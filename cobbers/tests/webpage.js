@@ -1,7 +1,8 @@
-// node tests/webpage.js [pictures dir]  - plays the first minutes of dist/cobbers-opalheart.html in Chromium the way a person
+// node tests/webpage.js [pictures dir]  - plays the first minutes of dist/<file>.html in Chromium the way a person
 // would: thumbs on a phone, then the keyboard; checks sound, the automatic save, reload, and copying saves out and in
 const { chromium } = require('playwright'), fs = require('fs'), path = require('path');
-const page_ = 'file://' + path.resolve(__dirname, '../dist/cobbers-opalheart.html'), pics = process.argv[2];
+const word = k => require('fs').readFileSync(path.resolve(__dirname, '../game.txt'), 'utf8').match(RegExp('^' + k + ' +(\\S+)', 'm'))[1];
+const page_ = 'file://' + path.resolve(__dirname, '../dist/' + word('file') + '.html'), pics = process.argv[2];
 let bad = 0;
 const check = (ok, what) => { console.log((ok ? 'ok    ' : 'FAIL  ') + what); if (!ok) bad++; };
 const look = p => p.evaluate(() => { const c = document.getElementById('lcd'); return c.toDataURL(); });
@@ -45,7 +46,7 @@ async function phone(browser) {
   check(q.length > 200 && late === 0 && gaps <= 2, 'sound: ' + q.length + ' pieces, ' + gaps + ' gaps, ' + late + ' late, loudest ' + Math.max(...q.map(v => v[2])).toFixed(2) + ', ahead by ' + (q.reduce((s, v) => s + v[0] - v[3], 0) / q.length * 1000 | 0) + ' ms');
   await p.click('#more'); if (pics) await p.screenshot({ path: pics + '/phone-help.png' });
   const [d] = await Promise.all([p.waitForEvent('download', { timeout: 5000 }), p.click('#out')]), sav = fs.readFileSync(await d.path());
-  check(sav.length === 32768 && sav.subarray(1536, 1540).toString() === 'HLPO', 'Keep a copy gives a 32 KB ' + d.suggestedFilename());
+  check(sav.length === 32768 && sav.subarray(1536, 1540).toString() === word('save'), 'Keep a copy gives a 32 KB ' + d.suggestedFilename());
   await p.reload(); await p.waitForFunction(() => document.getElementById('say').textContent.startsWith('Tap')); await p.waitForTimeout(1500);
   const title = await look(p); check(title !== before, 'after a reload the title offers Continue'); if (pics) await p.screenshot({ path: pics + '/phone-continue.png' });
   check(!errors.length, 'no script errors on the phone ' + errors.join(' | '));
@@ -59,7 +60,7 @@ async function desk(browser, sav) {
   await p.goto(page_); await p.waitForFunction(() => document.getElementById('say').textContent.startsWith('Tap'));
   await p.click('#more');
   await p.setInputFiles('#file', { name: 'x.sav', mimeType: 'application/octet-stream', buffer: Buffer.alloc(32768, 255) }); await p.waitForTimeout(100);
-  check((await p.textContent('#note')).includes('no Cobbers save'), 'a file that is not a save is refused');
+  check((await p.textContent('#note')).toUpperCase().includes('NO ' + word('title') + ' SAVE'), 'a file that is not a save is refused');
   await p.setInputFiles('#file', { name: 'x.sav', mimeType: 'application/octet-stream', buffer: sav }); await p.waitForTimeout(1500);
   check((await bar(p)).startsWith('Save loaded'), 'Load a copy brings a save across');
   const t = await look(p); await p.keyboard.press('KeyX', { delay: 60 }); await p.waitForTimeout(1500);

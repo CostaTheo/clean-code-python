@@ -1,10 +1,12 @@
-"""Where can each of the robot parts be found? Lists any part that no shop, gift, pick-up or beaten team can give you."""
+"""Where can each of the robot parts be found? Lists any part that no shop, gift, pick-up or beaten team can give you.
+With the line "parts all" in game.txt, a single missing one is a failure."""
 
 import os, re, sys
 
 R = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, os.path.join(R, 'tools'))
 import content as K
+import game
 
 K.compile_all()
 M = [r[0] for r in K.models.ROWS]
@@ -34,11 +36,6 @@ if __name__ == '__main__':
     only = {m for m in M if all(set(src.get((m, s), [])) <= {'won'} for s in 'hrlg')}
     print(len(M) * 4, 'parts;', 'cannot be found:', ' '.join(gone) or 'none')
     print('only from battles:', ' '.join(sorted(only)) or 'none')
-    print(
-        'starters count:',
-        ', '.join(
-            f'{m}: ' + ' '.join(f"{s}={'/'.join(sorted(set(src.get((m, s), ['-']))))}" for s in 'hrlg')
-            for m in ('DROPBEAR', 'DOOMDUCK', 'STILLFORM', 'STILLWATER', 'THYLEO', 'DIPPA')
-        ),
-    )
-    sys.exit(bool(gone))
+    if gone and game.parts != 'all':
+        print('that is fine for now: game.txt says "parts %s"' % game.parts)
+    sys.exit(bool(gone) and game.parts == 'all')

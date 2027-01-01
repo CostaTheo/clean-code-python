@@ -45,7 +45,7 @@ script c2_priya @coast1
 | `team ID "Name" opt=... : MODEL, MODEL+PART.slot@opal^2` | Up to three foes, the Captain first. Under it, `lose "what they say when you win"` and `hail "what they say first"`. Options: `lv=` level, `bg=` backdrop, `music=`, `cast=` whose face, `ai=0`–`3` how clever, `money=`, `tune=` how well tuned the parts are, `might=` percent of normal strength, `you=N` at most N of your Cobbers. `^2` is two levels above the team's |
 | `ring ID "Name" bg=... prize=MODEL.slot : MODEL ...` | One of the town shows: 4 to 12 models to draw from. Under it, 4 to 12 regulars, `person "Name" "before" "after"`; the last one is the champion |
 | `shop ID "Name" : MODEL.slot MODEL.* ...` | Up to 16 parts for sale; `.*` is the whole set |
-| `job FROM TO "Title" "line" [map/Marker]` | An odd job, listed from the moment flag FROM is set until TO is. With a place, the player can follow it with the arrow |
+| `job FROM TO "Title" "line" [map/Marker]` | An odd job, listed from the moment flag FROM is set until TO is. With a place, the player can follow it with the arrow. A job in parts is several lines with the same title: each starts with the flag that ended the one before. Having keepsake `hat` is the flag `key_hat` |
 | `key ID "Name" "description"` | A keepsake |
 | `stop "Name" map/Marker flag` | A coach stop, listed once the flag is set (16 at most) |
 | `absent who who step..step map ...` | Those people are away from their usual spots between two steps, except on the maps listed |
@@ -54,6 +54,12 @@ script c2_priya @coast1
 | `credits` | The lines under it roll at the end |
 
 Slots: `h` head, `r` right arm, `l` left arm, `g` legs.
+
+Every game has these, because the engine asks for them by name: `script intro @map` (a new game starts with it, on marker `0` of
+that map), `script partner_chat` (when the player turns round and talks to their own Cobber), the opals `wild`, `show` and `ace`,
+and a first `opal` line that is the partner's. The first three robots in `tools/models.py` are the ones to choose from, the first
+two people in `tools/people.py` are the player. The last step has no place: that's how the game knows the story is over. The
+name of the game, of the player and of the coach line are in `game.txt`.
 
 ### Talking
 
@@ -133,7 +139,12 @@ wide and high: for open country), `pad` (short rows carry on to the edge).
 | `#` wall, space: nothing there | `!` looks like ground, can't be walked on |
 | `~` water, `-` boards, `=` asphalt, `_` paving, `%` sand | `+` ice (you slide), `> < { }` belts, `@` glow |
 | small letters: trees, furniture | see the theme in NAMES.md |
-| capitals, digits, `$&?/()[]\|` | markers. One letter is one thing, in one solid rectangle |
+| capitals, digits, `$&?/()[]\|` | markers, explained under the `--` |
+
+**One marker is one square**, however big the thing is. It's the front left corner: the thing takes up the squares to the right and
+behind (above) it, so leave them as `.`. For a building, it's the square with the door, and the building fits itself around it. Sizes
+are in NAMES.md. Only exits and things to step on are drawn as an area, in one solid rectangle. If a person's letter is there several
+times, one of them stands on each.
 
 `let c = NAME [on GROUND]` gives a character a new meaning on this map. Ground under things follows its surroundings.
 
@@ -154,7 +165,7 @@ wide and high: for open country), `pad` (short rows carry on to the edge).
 | `M spot` | A place for scripts to talk about |
 | `M link map/M` | Tells the arrow that a script here takes you there |
 
-After any of them: `if ...` conditions, then either ` -> SCRIPT` or ` : what they say`. In a spoken line, ` || step_id: ...` and
+After any of them: `if ...` conditions, then either ` -> SCRIPT` or ` : what they say`, not both. In a spoken line, ` || step_id: ...` and
 ` || +flag: ...` are what they say later on; the last one that's true wins.
 
 Conditions: `a..b` from step a until step b begins, `a..`, `..b`, `=a` only then, `+flag`, `-flag` (one of each at most).

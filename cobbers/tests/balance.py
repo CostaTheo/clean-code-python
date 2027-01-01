@@ -61,7 +61,8 @@ def main():
 
     K.compile_all()
     teams = K.TEAMS
-    subprocess.run(['make', '-s', 'auto'], cwd=ROOT, check=True, stdout=subprocess.DEVNULL)
+    if subprocess.run(['make', '-s', 'auto'], cwd=ROOT, stdout=subprocess.DEVNULL).returncode:
+        sys.exit('it does not build: see above')
     kind = lambda t: {'boss': 'boss', 'rival': 'rival'}.get(t['opt'].get('music'), 'other')
     for rnd in range(a.tune + 1):
         bal = json.load(open(BAL)) if os.path.exists(BAL) else {}

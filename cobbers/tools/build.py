@@ -2,7 +2,7 @@
 
 import json, os, sys, time, struct, numpy as np
 from concurrent.futures import ProcessPoolExecutor
-import content as K, models, people, fx, music, scenes, tiles, objs, font, index
+import content as K, models, people, fx, music, scenes, tiles, objs, font, index, game
 from sdf import RNAMES, pixelize, master_palette
 
 ROOT = K.ROOT
@@ -130,7 +130,8 @@ def scene_key(a):
             todo += re.findall(r'\b[bp]_\w+', _fn[f])
     t = ''.join(got[k] for k in sorted(got))
     drawn = sorted(set(re.findall(r"'(\w+)'", t)) & set(objs.OBJ))
-    return repr((row, a[2])) + t + _common + _src['scene'] + ''.join(tiles.obj_key(o) for o in drawn)
+    name = game.title + game.subtitle if 'logo(' in t else ''
+    return repr((row, a[2])) + name + t + _common + _src['scene'] + ''.join(tiles.obj_key(o) for o in drawn)
 
 
 def work(j):
@@ -229,6 +230,10 @@ def main():
     for w in index.undocumented():
         K.err('docs/LANGUAGE.md says nothing about the word', w)
     index.write(K)
+    if '--release' in sys.argv and not K.ERR:
+        K.release()
+    for k in K.saves_lost():
+        K.err('saves of the released game would go wrong, because the order of the %s has changed.' % k, 'Put new ones after all the others, or give up old saves with: python3 tools/build.py --release')
     for w in K.WARN:
         print('  note:', w)
     for e in K.ERR:
@@ -267,10 +272,9 @@ def main():
         + [('scene', ('p', i, v)) for i, v in scenes.pic_jobs()]
     )
     LAND = K.MAPS + [a[2] for a in K.ALTS]
-    tiles.obj_img('gum')
-    [tiles.obj_img(n) for n in sorted({o[0] for m in LAND for o in m['lay'][5]})]
     J += [('map', {k: m[k] for k in ('lay', 'rows', 'opt', 'let', 'name')}) for m in LAND]
     with ProcessPoolExecutor(4) as ex:
+        list(ex.map(tiles.obj_img, sorted({o[0] for m in LAND for o in m['lay'][5]} | {'gum'})))  # things first: maps are painted with them
         R = {}
         [R.__setitem__((k, a['name'] if k == 'map' else a), r) for (k, a), r in zip(J, ex.map(work, J, chunksize=2))]
     say('rendered %d jobs  (%.1fs)' % (len(J), time.time() - t0))
@@ -709,8 +713,9 @@ def main():
             N_TRAVEL=len(K.TRAVEL),
             N_TEAMS=len(K.TEAMS),
             N_SONGS=len(G),
-            N_FLAGS=len(K.FLAGS),
             KEYFLAG=1,
+            SAVE_MAGIC='0x%Xu' % int.from_bytes(game.save.encode(), 'little'),
+            SAVE_VER=int(K.released().get('version', ['1'])[0]),
             OPAL_SHOW=K.OPALID['show'],
             OPAL_ACE=K.OPALID['ace'],
             START_MAP=st[0],
@@ -735,6 +740,9 @@ def main():
             STEP_RAIN=K.STEPID.get('rain', 255),
             FLAG_CUP_O=K.flag('cup_o'),
             ASSET_BYTES=len(BLOB),
+            T_HERO='"%s"' % game.hero,
+            T_FIGHT='"%s"' % game.fight,
+            T_COACH='"%s"' % game.coach,
         )
         # puzzle solutions for the test player
         o = [
@@ -754,6 +762,8 @@ def main():
             d['SFX_' + n] = K.SFXID[n]
         for n, v in K.KEYID.items():
             d['KEY_' + n.upper()] = v
+        for n in ('SASH', 'QUILT'):  # two prizes the test player looks out for; where they don't exist, nobody ever has them
+            d.setdefault('KEY_' + n, K.flag('_never') - d['KEYFLAG'])
         for n, v in ids.items():
             d['FX_' + n] = v
         for n, v in d.items():

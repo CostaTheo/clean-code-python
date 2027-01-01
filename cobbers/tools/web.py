@@ -1,6 +1,6 @@
 """python3 tools/web.py [page|play]  - the same C source as the GBA file, compiled to WebAssembly
 
-page: dist/cobbers-opalheart.html, one file that holds the whole game (phone, tablet or computer browser)
+page: dist/<file>.html, one file that holds the whole game (phone, tablet or computer browser)
 play: build/play.wasm, a self-playing version for tests/webplay.js
 
 Needs clang and wasm-ld (LLVM 15 or later) and Binaryen's wasm-opt, which is fetched with npx unless WASM_OPT names one."""
@@ -39,10 +39,11 @@ def png(im):
 
 
 def pictures():
-    """the title lettering and three Cobbers with a white sticker edge, drawn by the game's own art code"""
+    """the title lettering and the three partners with a white sticker edge, drawn by the game's own art code"""
     sys.path.insert(0, 'tools')
     import numpy as np
     from PIL import Image
+    import models
     import scenes
 
     def cut(draw, w, h):  # draw on two backgrounds: pixels that agree belong to the picture
@@ -61,10 +62,10 @@ def pictures():
         return Image.fromarray(im)
 
     def title(c):
-        scenes.logo(c, 12, 8)
-        scenes.subtitle(c, 'OPALHEART', 68, 55)
+        scenes.logo(c, 8)
+        scenes.subtitle(c, 55)
 
-    crew = [sticker(*r) for r in (('RUFFIAN', -38), ('CASSIUS', -50), ('DIGBY', -142))]
+    crew = [sticker(*r) for r in ((models.ROWS[1][0], -38), (models.ROWS[0][0], -50), (models.ROWS[2][0], -142))]
     return png(Image.fromarray(cut(title, 240, 80))), crew, png(crew[1].crop((8, 0, 40, 32)).resize((64, 64), 0))
 
 
@@ -76,7 +77,16 @@ if __name__ == '__main__':
     code, data = compile_game('build/game.wasm'), open('build/assets.bin', 'rb').read()
     logo, crew, icon = pictures()
     page = open('web/page.html').read()
+    import game
+
     for k, v in {
+        'NAME': game.name,
+        'FILE': game.file,
+        'WORD': game.title.title(),
+        'KEY': game.title.lower(),
+        'SAVE': game.save,
+        'HELP': game.help,
+        'SEARCH': game.search,
         'ICON': icon,
         'LOGO': logo,
         'CREW': ''.join('<img src="%s" alt="">' % png(im) for im in crew),
@@ -87,5 +97,5 @@ if __name__ == '__main__':
     }.items():
         assert '@@%s@@' % k in page, k
         page = page.replace('@@%s@@' % k, str(v))
-    open('dist/cobbers-opalheart.html', 'w').write(page)
-    print('dist/cobbers-opalheart.html: %.2f MB' % (len(page) / 1e6))
+    open('dist/%s.html' % game.file, 'w').write(page)
+    print('dist/%s.html: %.2f MB' % (game.file, len(page) / 1e6))

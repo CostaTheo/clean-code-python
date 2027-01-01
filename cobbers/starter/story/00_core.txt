@@ -1,0 +1,23 @@
+// What every game needs: special moves, opals, keepsakes, coach stops and the credits.
+
+flash mend "Patch Up" "Repairs the whole team a bit." tide 45 22
+flash beam "Straight Line" "Goes straight through armour." lance 60 34
+flash flood "Big Wave" "A wave that hits every foe." wave 100 40
+
+// grow = strike/shoot/tech/help. The first one is always the partner's.
+opal heart "First Opal" "Curious, and brand new to everything." gem=glowc grow=10/10/10/10 flash=mend/beam/flood temper=none
+// These three are the ones that foes use when a team doesn't say: strays, people, and champions.
+opal wild "Stray" "-" gem=glowg grow=7/7/7/7 flash=beam/mend/flood temper=none
+opal show "Show opal" "-" gem=gold grow=7/7/7/7 flash=mend/beam/flood temper=none
+opal ace "Champion opal" "-" gem=gold grow=8/8/8/8 flash=mend/beam/flood temper=steady
+
+key hat "Somebody's hat" "Blown off at the lookout. It has a name in it: Joan."
+
+stop "Home Town" town/C been_town
+stop "The Lookout" look/C been_look
+
+credits
+  "@jetty"
+  "Words and maps/your name here"
+  "@title"
+  "THE END/(Look around as long as you like.)"

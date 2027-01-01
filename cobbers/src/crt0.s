@@ -5,9 +5,7 @@
 _start:
     b reset
     .space 156, 0
-    .ascii "COBBERSOPAL"
-    .byte 0
-    .ascii "ACBE"
+    .space 16, 0                 @ title and code: tools/fixrom.py writes them, from game.txt
     .ascii "00"
     .byte 0x96, 0, 0
     .space 7, 0

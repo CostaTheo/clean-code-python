@@ -1,0 +1,134 @@
+// A whole small game: wake up, find a robot, make a friend, climb a hill, go home for tea.
+// Everything in it is an example of something. Change it, or throw it out and keep the shape.
+
+chapter 1 "A First Day"
+step s_wake "Mum is calling from the kitchen." home/M
+step s_shed "Something is humming in the shed next door. Find out what." shed/R
+step s_friend "Show your robot to Sam, by the shop." town/B
+chapter 2 "The Lookout"
+step s_road "Follow the road east, up to the lookout." look/K
+step s_home "Go home for tea." home/M dusk
+step s_end "The story's over. Look around as long as you like."
+
+shop corner "The Corner Shop" : TINNIE.* NIPPA.r NIPPA.l JUMPA.g CHIPPA.r
+// an odd job in two parts: from the flag hat1 until the hat is found, and from then until the flag hat2
+job hat1 key_hat "The Lost Hat" "Joan's hat blew away. It went uphill." look/H
+job key_hat hat2 "The Lost Hat" "It's got her name in it. Take it back." town/J
+
+team sam "Sam" lv=2 bg=paddock cast=kid ai=0 money=120 : TINNIE
+  hail "Sam can't wait!"
+  lose "Yours is GOOD!"
+team stray "Stray" lv=2 bg=paddock ai=0 : JUMPA
+team walker "Walker" lv=3 bg=paddock cast=gent ai=1 money=150 : CHIPPA
+team gate "The Gatekeeper" lv=4 bg=outback music=boss cast=worker ai=1 money=400 : NIPPA^1, BINNY
+  hail "Nobody goes past!"
+  lose "All right. Go past."
+
+// The game starts here, on marker 0 of this map.
+script intro @home
+  *: Before we start: which one is you?
+  ask Short hair | Long hair
+  setlook
+  name me
+  chapter 1
+  lady/Mum: {P}! Breakfast! It's nearly lunch!
+
+script mum
+  if step = s_wake
+    lady happy: There you are. | There's a noise coming from the {c:shed}. Could you have a look? It's been humming since Tuesday.
+    step s_shed
+  elif step = s_home
+    lady happy: You're back! And you've brought... a robot. | Does it eat?
+    P: No, thank you.
+    lady: It's got nice manners. It can stay.
+    pic jetty
+    *: And that was the first day.
+    pic off
+    step s_end
+    credits
+    warp town/Z down
+  elif step < s_home
+    lady: Have you got your hat?
+  else
+    lady happy: Tea's at six. Bring your friend.
+  end
+
+script shed
+  if step < s_shed
+    *: It's only an old sheet.
+    stop
+  elif step >= s_friend
+    *: There's nothing under the sheet now.
+    stop
+  end
+  *: Something under the sheet is humming.
+  ask Lift the sheet | Leave it
+  if 2
+    stop
+  end
+  sfx hum
+  pic opal
+  *: A light, as small as a coin. It turns to look at you.
+  pic off
+  *: It needs a body. There are three on the shelf.
+  partner
+  name partner
+  P happy: Hello! I'm {C}. Is this everything, or is there more?
+  me happy: There's a bit more.
+  follow 1
+  step s_friend
+
+script sam
+  if step < s_friend
+    kid: I'm getting a robot for my birthday. It's in eleven months.
+  elif step = s_friend
+    kid happy: You got one FIRST? | Mine's from the shop. Quick, before lunch!
+    battle sam
+    kid: That was the best thing that's ever happened to me. | You should go up to the {c:lookout}. There's somebody who won't let anyone past.
+    give part TINNIE.r
+    step s_road
+    chapter 2
+  else
+    kid happy: Want another go?
+    ask Yes | Not now
+    if 1
+      battle sam may
+    end
+  end
+
+script gatekeeper
+  if step = s_road
+    worker angry: Stop there. This is my lookout.
+    P: How did you get a whole lookout?
+    worker: I got here first.
+    battle gate
+    worker sad: Nobody's ever stayed to talk before. They just lose, and go.
+    me: It's a good view.
+    worker happy: It IS, isn't it?
+    step s_home
+  else
+    worker happy: Look as long as you like. It's everybody's.
+  end
+
+script joan
+  if flag hat2
+    lady happy: It hasn't come off once.
+  elif key hat
+    lady happy: My HAT! Where on earth was it?
+    give money 300
+    flag hat2
+  elif flag hat1
+    lady: It went up the hill. That's the last I saw of it.
+  else
+    lady sad: My hat's blown away. All the way up to the lookout, I shouldn't wonder.
+    flag hat1
+  end
+
+script counter
+  clerk: Everything on the shelf works. Most of it works well.
+  ask Buy | Workbench | Leave
+  if 1
+    shop corner
+  elif 2
+    workshop
+  end

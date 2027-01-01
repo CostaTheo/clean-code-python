@@ -13,6 +13,7 @@ safe       the story with memory checks (slower)
 Each run has its own log in build/logs. Anything that did not get to the end, or any odd job nobody could finish, is a failure."""
 
 import argparse
+import glob
 import os
 import re
 import shutil
@@ -50,7 +51,7 @@ def shows():
                     {
                         'AP_SHOW': str(i + 1),
                         'GAME_RIB': ','.join('0' if k == i else '3' for k in range(len(names))),
-                        'GAME_START': '%d,%d,%d,%d,40' % (K.MAPID[m['name']], e['x'], e['y'] + 1, K.STEPID['pg_final']),
+                        'GAME_START': '%d,%d,%d,%d,40' % (K.MAPID[m['name']], e['x'], e['y'] + 1, K.STEPID.get('pg_final', len(K.STEPS) - 1)),
                     },
                     400000,
                 )
@@ -71,7 +72,8 @@ def run(job):
     stuck = re.findall(r'^.*STUCK.*$', t, re.M)
     fault = re.findall(r'^.*(?:runtime error|ERROR: Address).*$', t, re.M)
     ok = code == 0 and bool(last) and not stuck and not fault
-    what = '; '.join(stuck[:3] + fault[:2] + last[-1:]) or 'nothing reached the end'
+    said = [l for l in t.splitlines() if l.startswith('t=')]
+    what = '; '.join(stuck[:3] + fault[:2] + last[-1:]) or "didn't reach the end; last seen at: " + ''.join(said[-1:])[:160]
     return ok, '%-5s %s %s: %s%s' % ('ok' if ok else 'FAIL', kind, seed, what, '' if code == 0 else ' (code %s)' % code)
 
 
@@ -82,8 +84,12 @@ def main():
     a = vars(p.parse_args())
     if not any(a.values()):
         a.update(story='1,2', explorer='1,2')
+    if a['ladder'] and not any(re.search('^key sash ', open(f).read(), re.M) for f in glob.glob(os.path.join(ROOT, 'story', '*.txt'))):
+        print('      there is no ladder in this game')
+        a['ladder'] = ''
     want = ['build/autosan'] * bool(a['safe']) + ['build/auto'] * any(v for k, v in a.items() if k != 'safe')
-    subprocess.run(['make', '-s', '-j4', *want], cwd=ROOT, check=True)
+    if subprocess.run(['make', '-s', '-j4', *want], cwd=ROOT).returncode:
+        sys.exit('it does not build: see above')
     os.makedirs(os.path.join(ROOT, 'build', 'logs'), exist_ok=True)
     with tempfile.TemporaryDirectory() as d:  # play a copy, so that the next build can start before this is over
         exe = {w: shutil.copy(os.path.join(ROOT, w), d) for w in want}

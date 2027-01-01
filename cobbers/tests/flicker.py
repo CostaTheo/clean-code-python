@@ -36,7 +36,8 @@ def main():
     a.add_argument('--seed', type=int, default=1)
     a.add_argument('--whole', action='store_true')
     a = a.parse_args()
-    subprocess.run(['make', '-s', 'build/auto'], cwd=ROOT, check=True)
+    if subprocess.run(['make', '-s', 'build/auto'], cwd=ROOT).returncode:
+        sys.exit('it does not build: see above')
     ways = [(2, 1, 0), (2, 0, 0), (1, 1, 0), (1, 0, 0), (0, 1, 0), (0, 0, 0)] + [(2, 1, 1)] * a.whole
     limit = 9000000 if a.whole else 240000
     bad = 0

@@ -1,0 +1,25 @@
+// Things you can do in every town, and what your own robot says when you turn round and talk to it.
+script coach
+  *: The coach goes everywhere you've already been.
+  ask Hop on | Not today
+  if 1
+    travel
+  end
+
+script rest_bed
+  *: A bed! Have a lie down?
+  ask Just for a minute | No time
+  if 1
+    rest
+    save
+    *: That's better. (Game saved.)
+  end
+
+script partner_chat
+  if step < s_road
+    P: I like it here. Everything's got its own smell.
+  elif chance 50
+    P happy: Again! Let's do all of it again!
+  else
+    P: If I had a hat, I'd never let go of it.
+  end

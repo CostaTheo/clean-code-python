@@ -1548,7 +1548,7 @@ static int fight(void) {
   DISPCNT = 0x1040 | 0x300;
   fade_level = 16;
   msg(T->name);
-  cv_text(10, 133, C_PALE, T->hail ? T->hail : T->n == 1 && !T->cast ? "is looking for trouble!" : "wants a stoush!");
+  cv_text(10, 133, C_PALE, T->hail ? T->hail : T->n == 1 && !T->cast ? "is looking for trouble!" : "wants a " T_FIGHT "!");
   fade(0, 10);
   sfx(SFX_ALERT);
   for (int f = 0; f < 18; f++) {
@@ -1762,6 +1762,13 @@ int battle_start(int id, int may_flee) {
 #ifdef AUTOPILOT
   autoplay = 1;
   if (ap_speed >= 0) spd_opt = (u8)ap_speed;
+#if DESKTOP
+  if (G.team[0].opal == 255 && G.team[1].opal == 255 && G.team[2].opal == 255) {
+    extern void ap_stop(int);
+    printf("STUCK: a fight with %s, and nobody in the team yet (%s, step %d)\n", T->name, M->name, G.step);
+    ap_stop(4);
+  }
+#endif
 #endif
 
   sfx(SFX_ALERT);

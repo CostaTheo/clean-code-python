@@ -95,12 +95,11 @@ So this game is about as long as the first figure, and much shorter than the las
 
 ## Work on it
 
-Needs `gcc-arm-none-eabi`, `clang`, `lld`, `python3` with `numpy` and `pillow`,
-and `node`. The tests also need `libretro-mgba` and Playwright.
-
 ```
-make            the ROM                     make web      the web page
-make check      build everything, run every test side by side (about a minute)
+sh tools/setup.sh   installs what it needs, on Ubuntu or Debian
+make                the ROM (the first time it draws every picture: about a minute)
+make web            the web page
+make check          builds everything, runs every test side by side (about a minute)
 ```
 
 | Folder | What |
@@ -109,7 +108,8 @@ make check      build everything, run every test side by side (about a minute)
 | `tools/` | Draws every picture, plays every note, compiles the text |
 | `src/` | The engine, in C. The same code runs on the GBA, the desktop and the web |
 | `tests/` | A computer player that finishes the game, and the checks around it |
-| `docs/` | [The design](docs/DESIGN.md) (gives the ending away) |
+| `starter/` | A small game to begin another one from |
+| `docs/` | [The design](docs/DESIGN.md) (gives the ending away), and [how to make another game](docs/PLAYBOOK.md) with all this |
 
 Handy while writing:
 
@@ -122,4 +122,5 @@ python3 tools/move.py bay 'C>37,9' 'Z>36,10'       move people on a map
 python3 tools/shots.py out.png "bay/C | a30 | 90"  photograph any scene, at any point in the story
 python3 tests/play.py --story 1,2 --explorer 1,2   play the whole game a few times (3 s)
 python3 tests/balance.py                           how often each fight is won
+python3 tools/new_game.py ../mygame TITLE "SUB"     start another game with the same engine
 ```
