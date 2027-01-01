@@ -38,15 +38,26 @@ script phone
     flag ph_away
   elif away
     mum: I'm still here, love. I'm not going anywhere. Neither's {C}, not really. You know that.
-  elif step >= c12_end
+  elif step >= c12_end and !flag ph_13
     mum happy: I can't hear you, love! It's the ROOF! It's RAINING! Your Pop's dancing in the gutter!
-  elif step >= c12_start and !flag ph_12
-    mum: Is this it, then? The big one?
-    me: Yeah. I think so.
-    mum: I've been trying to think of something wise. I've had all day. | I've got nothing, love. Just come home. And if it's raining, take your shoes off at the door.
+    flag ph_13
+  elif step >= c12_end
+    if chance 33
+      mum: I've got eleven buckets out, and I've named them all. Banjo's mum's got FOURTEEN. She's unbearable about it.
+    elif chance 50
+      mum: Your Pop's gone fishing with the other two. They never catch anything. They've never once remembered the bait.
+    else
+      mum: Nothing to report, love. | It's lovely, that. Having nothing to report.
+    end
+  elif step >= c11_plan and !flag ph_12
+    *: It goes to the machine.
+    mum: *(beep)* You've rung the Marlows! We're not in! We've all gone out to the desert, to save the world. Back by Thursday. | If that's {P}, then I've been trying to think of something wise to say. I've had all week. | I've got nothing, love. Just come home. And if it's raining, take your shoes off at the door.
+    *: A handful of scrap drops out of the coin slot. You've got no idea how she does it.
     give scrap 40
     flag ph_12
-  elif step >= c11_start and !flag ph_11
+  elif step >= c11_plan
+    *: It goes to the machine. You listen to the whole message again, right to the beep.
+  elif step >= c10_back and !flag ph_11
     mum happy: {C}'s BACK? Put them on. Put them on!
     P: Hello, {P}'s mum.
     mum: Hello, darling. Are you eating?
@@ -245,3 +256,27 @@ script partner_chat
       P: Where to next? I don't mind. You pick. I'll bring the list.
     end
   end
+
+// ---- odd jobs: what the second page of the quest log lists, from when somebody asks until it is done ----
+job q_post q_post_done "The postie's last three letters" "Nan Beryl, the chip shop, and Pop."
+job q_eye q_eye_done "The Big Pelican's other eye" "A magpie took it north, over the cliffs."
+job q_parcel q_parcel_done "An urgent parcel, two years late" "Mr Lim, Flat Nine, Port Ironbark."
+job q_parcel_done q_whistle_done "Mr Lim's brother" "He went out west. You'll hear him first."
+job cup_b cup_o "The Stoush Club cups" "Bronze, silver, gold and opal."
+job q_bottle q_bottle_done "A message in a bottle" "There are three, around Lantern Reef."
+job q_frank q_frank_done "Frank the lyrebird" "Record frogs, a lullaby, and a kettle."
+job q_drop q_drop_done "Professor Pell's drop bear" "Claw marks, teeth marks, a sighting."
+job q_wool q_wool_done "A scarf as long as a picket line" "Three lots of orange wool, Cinder Creek."
+job q_tins q_tins_done "Three lunch tins" "Still in the mill, where they were left."
+job q_sponge q_sponge_done "Who sat on Nan's sponge?" "Three suspects, at the Royal Show."
+job bag1 bag6 "The showbag swap" "Somebody always wants what you've got."
+job ghost_met q_clem_done "A ghost said g'day" "Somebody at Glimmer Ridge knew him."
+job fl1 fl4 "Something small, green and fast" "It keeps on heading west."
+job q_btn q_snowy "A real button, for a snowman" "A man at Glimmer Ridge found one."
+job q_doug q_doug_done "Ranger Doug isn't lost" "Tell Patch, in Snowgum Village."
+job q_sheep q_sheep_done "Merv's five sheep" "Mercury, Venus, Earth, Mars and Pluto."
+job q_urn q_urn_done "The two-hundred-cup tea urn" "In the union hall, at Cinder Creek."
+job alm0 alm5 "Curator Pruitt's list" "All 208 parts. Check your Almanac."
+job fw_in fw_done "Three bunches of flowers" "The Duck, the tap, and the nurse."
+job lg_open key_sash "The Legends' Ladder" "Eight rungs, at the Champions' Ring."
+job bear_told bear_won "Something on the walkway" "The Canopy Walk, at Fernhollow."

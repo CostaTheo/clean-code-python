@@ -72,7 +72,7 @@ void script_run(u32 at) {
   for (;;) { u8 op = *p++;
     switch (op) {
     case OP_END: if (sp) { p = scripts + stack[--sp]; break; } goto done;
-    case OP_SAY: say(p[0], p[1], texts + rd24(p + 2)); p += 5; if (*p != OP_SAY && *p != OP_ASK) { say_end(); talk_frame(); } break;
+    case OP_SAY: say(p[0] | (p[1] >> 4) << 8, p[1] & 15, texts + rd24(p + 2)); p += 5; if (*p != OP_SAY && *p != OP_ASK) { say_end(); talk_frame(); } break;
     case OP_ASK: { int n = *p++; const char *o[5]; for (int i = 0; i < n; i++, p += 3) o[i] = texts + rd24(p); r = ask(n, o); if (*p != OP_SAY && *p != OP_JN) { say_end(); talk_frame(); } } break;
     case OP_JMP: p = scripts + rd24(p); break;
     case OP_JN: if (test(p[0], rd16(p + 1), r, won)) p += 6; else p = scripts + rd24(p + 3); break;

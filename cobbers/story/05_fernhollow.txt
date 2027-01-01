@@ -443,7 +443,12 @@ script sq_kettle @wren
 
 // ---- side quest: proof of the drop bear ----
 script sq_drop @forest1
-  if flag q_drop_done
+  if flag bear_won
+    boffin happy: They've made me a PROPER professor! I've got a CHAIR! | I don't sit in it. You never know what's above you.
+  elif step >= rain and flag q_drop_done
+    boffin shock: It's on the WALKWAY! It's just SITTING there! In the OPEN! Up on the {c:Canopy Walk}! | I can't go up there. I'm a SCIENTIST.
+    flag bear_told
+  elif flag q_drop_done
     boffin: I've sent it to the journal. They've written back. They say it's "a koala on a bad day". They'll SEE.
   elif flag db1 and flag db2 and flag db3
     boffin: Well? Well? WELL?

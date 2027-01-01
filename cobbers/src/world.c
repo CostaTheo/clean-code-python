@@ -160,19 +160,19 @@ void world_loop(void) { // never returns except for a soft reset
 static EWRAM u8 blk[4096]; static EWRAM u16 nq_[4096], wayq[1024]; static EWRAM u8 wayvia[1024]; EWRAM u8 navmap[4096]; EWRAM u16 nav_from[4096]; static u8 g_via, g_ok, g_map = 255, g_step;
 #define CELL(x, y) ((y) * 64 + (x))
 void guide_reset(void) { g_map = 255; }
-int slide(int *x, int *y, int d, void (*pass)(int, int)) { // simulates ice and conveyor belts; returns final direction
+FAST int slide(int *x, int *y, int d, void (*pass)(int, int)) { // simulates ice and conveyor belts; returns final direction
   static const u8 cd[4] = {D_RIGHT, D_LEFT, D_UP, D_DOWN};
   for (int guard = 0; guard < 200; guard++) { int t = attr(*x, *y); if (t >= 4 && t <= 7) d = cd[t - 4]; else if (t != 3) break; int nx = *x + DX[d], ny = *y + DY[d]; if (nx < 0 || ny < 0 || nx >= M->w || ny >= M->h || (blk[CELL(nx, ny)] & 1)) break; if (pass) pass(*x, *y); *x = nx; *y = ny; if (blk[CELL(nx, ny)] & 2) break; }
   return d;
 }
 static void nav_pass(int x, int y) { if (!navmap[CELL(x, y)]) navmap[CELL(x, y)] = 16; }
-void nav_flood(void) { // marks every cell the player can get to from here
+FAST void nav_flood(void) { // marks every cell the player can get to from here
   int w = M->w, h = M->h; const u8 *at = ASSET(M->attr); mem_set(navmap, 0, sizeof navmap); for (int y = 0; y < h; y++) for (int x = 0; x < w; x++) { int t = at[y * w + x]; blk[CELL(x, y)] = (u8)(t == 1 || t == 2); }
   for (int i = 2; i < NACT; i++) if (act[i].on && !act[i].hid && act[i].move != 9 && act[i].move != 2) blk[CELL(act[i].cx, act[i].cy)] = 1;
   for (int i = 0; i < M->ne; i++) { const Ent *e = M->ents + i; if (e->type == E_BLOCK && cond_ok(e->cond)) for (int y = e->y; y < e->y + e->h; y++) for (int x = e->x; x < e->x + e->w; x++) blk[CELL(x, y)] = 1; }
   for (int i = 0; i < M->ne; i++) { const Ent *e = M->ents + i; if (e->type != E_WARP || !cond_ok(e->cond)) continue; if (inside(e, act[0].cx, act[0].cy)) continue; for (int y = e->y; y < e->y + e->h; y++) for (int x = e->x; x < e->x + e->w; x++) blk[CELL(x, y)] |= 2; } // you can reach an exit but not walk across it
   int a = 0, b = 0, s = CELL(act[0].cx, act[0].cy); navmap[s] = 32; nav_from[s] = (u16)s; nq_[b++] = (u16)s;
-  while (a < b) { int c = nq_[a++], x = c & 63, y = c >> 6; if (blk[c] & 2) continue; for (int d = 0; d < 4; d++) { int nx = x + DX[d], ny = y + DY[d]; if (nx < 0 || ny < 0 || nx >= w || ny >= h || (blk[CELL(nx, ny)] & 1)) continue; slide(&nx, &ny, d, nav_pass); int k = CELL(nx, ny); if (navmap[k] && navmap[k] != 16) continue; navmap[k] = (u8)(1 + d); nav_from[k] = (u16)c; nq_[b++] = (u16)k; } }
+  while (a < b) { int c = nq_[a++], x = c & 63, y = c >> 6; if (blk[c] & 2) continue; for (int d = 0; d < 4; d++) { int nx = x + DX[d], ny = y + DY[d]; if (nx < 0 || ny < 0 || nx >= w || ny >= h || (blk[CELL(nx, ny)] & 1)) continue; if (at[ny * w + nx] >= 3) slide(&nx, &ny, d, nav_pass); int k = CELL(nx, ny); if (navmap[k] && navmap[k] != 16) continue; navmap[k] = (u8)(1 + d); nav_from[k] = (u16)c; nq_[b++] = (u16)k; } }
 }
 static int ent_reached(const Ent *e) { for (int y = e->y; y < e->y + e->h; y++) for (int x = e->x; x < e->x + e->w; x++) { if (navmap[CELL(x, y)]) return 1; if (e->type == E_LINK) for (int d = 0; d < 4; d++) { int nx = x + DX[d], ny = y + DY[d]; if (nx >= 0 && ny >= 0 && nx < 64 && ny < 64 && navmap[CELL(nx, ny)]) return 1; } } return 0; }
 static struct { u8 map, x, y, n; u16 src; } goal;

@@ -39,7 +39,7 @@ def spr_of(key):
 sprite('p:tully_a'); sprite('p:tully_b')
 for i in range(len(models.ROWS)): sprite('m:%d' % i)
 # ---------------- symbols ----------------
-STEPS = []; STEPID = {}; FLAGS = {}; TEAMS = []; TEAMID = {}; SHOPS = []; SHOPID = {}; KEYS = []; KEYID = {}; SCRIPTS = {}; CHAPTERS = [''] * 14; TRAVEL = []; CREDITS = []; ABSENT = []; OPALS = []; OPALID = {}; FLASHES = []; CONDS = [(0, 255, 0, 0)]; MAPS = []; MAPID = {}; ROUTE = []
+STEPS = []; STEPID = {}; FLAGS = {}; TEAMS = []; TEAMID = {}; SHOPS = []; SHOPID = {}; KEYS = []; KEYID = {}; SCRIPTS = {}; CHAPTERS = [''] * 14; TRAVEL = []; CREDITS = []; ABSENT = []; JOBS = []; OPALS = []; OPALID = {}; FLASHES = []; CONDS = [(0, 255, 0, 0)]; MAPS = []; MAPID = {}; ROUTE = []
 def flag(n):
     if n not in FLAGS: FLAGS[n] = len(FLAGS) + 1
     return FLAGS[n]
@@ -98,7 +98,9 @@ def b16(n): return [n & 255, n >> 8 & 255]
 def b24(n): return [n & 255, n >> 8 & 255, n >> 16 & 255]
 class Comp:
     def __init__(s, name, lines, mp): s.name, s.lines, s.map = name, lines, mp; s.labels = {}; s.fix = []; s.stack = []; s.ctx = name
-    def o(s, *b): CODE.extend(int(x) & 255 for x in b)
+    def o(s, *b):
+        if any(not -128 <= int(x) <= 255 for x in b): err(s.ctx, 'number does not fit in a byte:', b)
+        CODE.extend(int(x) & 255 for x in b)
     def ent(s, t):
         if t == 'me': return 255
         if t == 'P': return 254
@@ -151,7 +153,7 @@ class Comp:
             k = m[1]
             if '/' in k: b, n = k.split('/', 1); k = b; c = alias(b, n) if b in CID else 0
             else: c = CID[k]
-            s.o(OP['SAY'], c, EXPR.index(m[2] or 'open'), *b24(text(m[3], s.ctx))); return
+            s.o(OP['SAY'], c & 255, EXPR.index(m[2] or 'open') | c >> 8 << 4, *b24(text(m[3], s.ctx))); return      # more than 256 people talk in this game
         if t.startswith(':'): s.labels[t[1:].strip()] = len(CODE); return
         a = t.split(); k = a[0]; a = a[1:]; rest = t[len(k):].strip()
         if k == 'ask':
@@ -485,6 +487,7 @@ def parse_story():
                 def cur(l, T=T): s = l[1].split(' ', 1); T[s[0]] = s[1].strip('"')
             elif k == 'shop': SHOPID[tk[1]] = len(SHOPS); SHOPS.append(dict(name=q[0], items=ln.split(' : ', 1)[1].split(), chapter=chap, ctx=ctx))
             elif k == 'key': KEYID[tk[1]] = len(KEYS); KEYS.append((q[0], q[1] if len(q) > 1 else ''))
+            elif k == 'job': JOBS.append((tk[1], tk[2], q[0], q[1])); [err(ctx, 'too wide for the quest log:', x) for x in q if w_of(x) > 204]
             elif k == 'stop': TRAVEL.append((q[0], tk[1], tk[2], ctx))
             elif k == 'absent': t = tk[1:]; i = next(i for i, x in enumerate(t) if '..' in x); ABSENT.append((set(t[:i]), t[i], set(t[i + 1:])))      # away from home: who, when, and the maps where they really are
             elif k == 'credits': cur = lambda l: CREDITS.append(l[1].strip('"'))

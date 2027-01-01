@@ -114,7 +114,7 @@ map bay_chips "Reyes Fish & Chips" theme=shopin music=shop
 #f.s.s.h.q#
 #...K.....#
 #nnnnnnV..#
-#.........#
+#.....B.G.#
 #.1...t...#
 #.........#
 ####AAA####
@@ -122,6 +122,8 @@ map bay_chips "Reyes Fish & Chips" theme=shopin music=shop
 K npc lady down "Mrs Reyes" : Banjo's at the Show. If you see him, tell him it's his turn on the spuds. It's always his turn on the spuds. || c1_pop: A champion! In my shop! Eat something. You're all elbows. || c2_start: He talks about you all day, you know. Then he eats. Then he talks about you again.
 V look -> post_chips
 1 npc fisher right "Old Trev" : I'm the "plus Trevor".
+B npc banjo down if rain.. -> pg_banjo
+G npc gulpc down if rain.. -> pg_gulp
 
 map bay_beach "Saltbush Beach" theme=beach music=reef x2
 ^^t^^y^^^N^^^t^^^^^t^^

@@ -153,7 +153,7 @@ def main():
         it = []
         for x in s['items']: it += [K.part(x.replace('*', 'h'), s['ctx']) + i for i in range(4)] if x.endswith('.*') else [K.part(x, s['ctx'])]
         assert len(it) <= 16, s['name']; s['ids'] = it; shops.append('{%s,%d,%d,{%s}}' % (cs(s['name']), len(it), s['chapter'], ','.join(map(str, it))))
-    arr(D, 'Shop shops[]', shops or ['{0}']); D.write('const int n_shops = %d;\n' % len(shops)); arr(D, 'char *const key_names[]', [cs(k[0]) for k in K.KEYS] or ['0']); arr(D, 'char *const key_desc[]', [cs(k[1]) for k in K.KEYS] or ['0']); wh = []
+    arr(D, 'Shop shops[]', shops or ['{0}']); D.write('const int n_shops = %d;\n' % len(shops)); arr(D, 'char *const key_names[]', [cs(k[0]) for k in K.KEYS] or ['0']); arr(D, 'char *const key_desc[]', [cs(k[1]) for k in K.KEYS] or ['0']); arr(D, 'Job jobs[]', ['{%d,%d,%s,%s}' % (K.flag(a), K.flag(b), cs(t), cs(d)) for a, b, t, d in K.JOBS] or ['{0}']); D.write('const int n_jobs = %d;\n' % len(K.JOBS)); wh = []
     for i in range(N):
         w = []; st = [m for t in K.TEAMS if 'cast' not in t['opt'] and any(f['part'][0] // 4 == i for f in t['f']) for m in t.get('maps', [])]; tr = [t['name'] for t in K.TEAMS if 'cast' in t['opt'] and any(p // 4 == i for f in t['f'] for p in f['part'])]; sh = [s['name'] for s in K.SHOPS if any(p // 4 == i for p in s['ids'])]
         if st: w.append('Strays: ' + st[0])
@@ -170,6 +170,7 @@ def main():
         o = ['{%d,%d,%s}' % (mi, len(m['opt']['order']), ','.join(str(next(i for i, e in enumerate(m['ents']) if e['mark'] == c)) for c in m['opt']['order'])) for mi, m in enumerate(K.MAPS) if 'order' in m['opt']]; d['AP_ORDERS'] = '{%s}' % ','.join(o or ['{255}'])      # puzzle solutions for the test player
         for s in music.SONGS: d['MUS_' + s.name.upper()] = K.SONGID[s.name]
         for n in sn: d['SFX_' + n] = K.SFXID[n]
+        for n, v in K.KEYID.items(): d['KEY_' + n.upper()] = v
         for n, v in ids.items(): d['FX_' + n] = v
         for n, v in d.items(): f.write('#define %s %s\n' % (n, v))
         f.write('enum { %s };\n' % ', '.join('OP_' + o for o in K.OPS)); f.write('enum { %s };\n' % ', '.join('AK_' + a[0] for a in models.ACT)); f.write('enum { %s };\n' % ', '.join('FK_' + x for x in FK))

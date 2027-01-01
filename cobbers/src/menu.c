@@ -78,10 +78,54 @@ static void almanac(void) {
   fade_out(); pv[0].on = 0;
 }
 // ---- quest log ----
+static void quest_story(void) { // page 1: the story so far, and what is in your pockets
+  const Step *s = &steps[G.step];
+  if (s->chapter <= 12) {
+    char b[40], *q = str_cpy(b, "Chapter ");
+    str_cpy(str_num(q, s->chapter), ":");
+    cv_text(cv_text(18, 16, C_CYAN, b) + 4, 16, C_TEXT, chapter_names[s->chapter]);
+  } else cv_text(18, 16, C_CYAN, chapter_names[s->chapter]);
+  cv_text(18, 34, C_GOLD, "\x0c What to do next");
+  cv_wrap(18, 47, 204, C_TEXT, s->text, 3);
+  cv_fill(18, 84, 204, 1, C_EDGE2);
+  cv_text(18, 89, C_PALE, "Keepsakes:");
+  int n = 0, x = 18, y = 101;
+  for (int i = 0; i < N_KEYS; i++) {
+    if (!FLAG(KEYFLAG + i)) continue;
+    int w = cv_width(key_names[i]) + 10;
+    if (x + w > 224) { x = 18; y += 11; }
+    if (y > 138) break;
+    cv_text(x, y, C_TEXT, key_names[i]); x += w; n++;
+  }
+  if (!n) cv_text(18, 101, C_GREY, "None yet");
+}
+static void quest_jobs(int page) { // the other pages: people who are still waiting for a hand, five to a page
+  cv_text(18, 16, C_CYAN, "Odd jobs");
+  int n = 0, y = 33;
+  for (int i = 0; i < n_jobs; i++) {
+    if (!FLAG(jobs[i].from) || FLAG(jobs[i].to)) continue;
+    if (n++ / 5 != page) continue;
+    cv_text(18, y, C_GOLD, jobs[i].name); cv_text(18, y + 11, C_TEXT, jobs[i].text); y += 23;
+  }
+  if (!n) cv_wrap(18, 47, 204, C_GREY, "Nobody's waiting on you right now. Have a yarn with people: somebody always needs a hand.", 3);
+}
 void menu_quest(void) {
-  sfx(SFX_OPEN); cv_fill(0, 0, 240, 28, 0); cv_window(8, 8, 224, 144); const Step *s = &steps[G.step]; char b[40]; if (s->chapter <= 12) { char *q = str_cpy(b, "Chapter "); q = str_num(q, s->chapter); str_cpy(q, ":"); int e = cv_text(18, 16, C_CYAN, b); cv_text(e + 4, 16, C_TEXT, chapter_names[s->chapter]); } else cv_text(18, 16, C_CYAN, chapter_names[s->chapter]);
-  cv_fill(18, 28, 204, 1, C_EDGE2); cv_text(18, 34, C_GOLD, "\x0c What to do next"); cv_wrap(18, 47, 204, C_TEXT, s->text, 3); cv_fill(18, 84, 204, 1, C_EDGE2); int n = 0; cv_text(18, 89, C_PALE, "Keepsakes:"); int x = 18, y = 101; for (int i = 0; i < N_KEYS; i++) if (FLAG(KEYFLAG + i)) { int w = cv_width(key_names[i]) + 10; if (x + w > 224) { x = 18; y += 11; } if (y > 138) break; cv_text(x, y, C_TEXT, key_names[i]); x += w; n++; } if (!n) cv_text(18, 101, C_GREY, "None yet");
-  u8 was = script_on; script_on = 1; for (;;) { world_frame(); if (pressed) break; } script_on = was; sfx(SFX_BACK); cv_clear();
+  sfx(SFX_OPEN); cv_fill(0, 0, 240, 28, 0);
+  int n = 0, page = 0; for (int i = 0; i < n_jobs; i++) n += FLAG(jobs[i].from) && !FLAG(jobs[i].to);
+  int pages = 2 + (n ? (n - 1) / 5 : 0);
+  u8 was = script_on; script_on = 1;
+  for (int draw = 1;;) {
+    if (draw) {
+      draw = 0; cv_window(8, 8, 224, 144); cv_fill(18, 28, 204, 1, C_EDGE2);
+      char b[16], *q = str_num(b, page + 1); *q++ = '/'; str_num(q, pages);
+      cv_right(222, 16, C_GREY, b);
+      if (page) quest_jobs(page - 1); else quest_story();
+    }
+    world_frame();
+    if (pressed & (K_RIGHT | K_LEFT | K_A)) { page = (page + (pressed & K_LEFT ? pages - 1 : 1)) % pages; draw = 1; sfx(SFX_CURSOR); }
+    else if (pressed) break;
+  }
+  script_on = was; sfx(SFX_BACK); cv_clear();
 }
 static void options(void) {
   open_screen("Options"); static const char *const nm[7] = {"Text speed", "Battle speed", "Reduce flashing", "Guide arrow", "Always run", "Music volume", "Sound volume"}; static const char *const tx[3] = {"Relaxed", "Quick", "Instant"}; static const char *const bs[3] = {"1x", "2x", "4x"}; static const char *const oo[2] = {"Off", "On"}; static const char *const vl[5] = {"Off", "1", "2", "3", "4"}; int sel = 0;

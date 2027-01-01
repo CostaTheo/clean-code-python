@@ -220,7 +220,7 @@ map light3 "Lamp Room" theme=tech music=halcyon bg=tower
 ############
 #..r....r..#
 #....B.....#
-#...T.G.Y..#
+#...T.G.YE.#
 #..........#
 #..........#
 #A.........#
@@ -232,3 +232,5 @@ T npc thorne down -> c2_top
 B npc beacon down
 G npc guard left if ..c2_back
 Y npc priya left if ..c3_start : I'm never rewinding this tape. Ever.
+Y npc priya left if rain.. -> pg_priya
+E npc encorec left if rain.. : *...core.*

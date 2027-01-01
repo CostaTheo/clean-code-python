@@ -64,6 +64,7 @@ script pg_ring @stage
     give scrap 100
     step pg_done
     mc/Ringmaster: Well! That's the longest Royal Show there's ever been. It took us seven months. | There's some old champions out the back, by the way. They've been STRETCHING. Come and see me, if you fancy a go at the {g:Legends' Ladder}.
+    flag lg_open
   else
     call pg_ladder
   end
@@ -299,6 +300,53 @@ script pg_alm @museum
   end
 key pencil "Pruitt's Good Pencil" "It's been sharpened so often that it's nearly all rubber. It's written down every part there is."
 
+// ---- old friends ----
+script pg_banjo @bay_chips
+  if !flag pb_in
+    flag pb_in
+    banjo happy: {P}! I'm on SPUDS! I've been on spuds since we got back! I've done nine HUNDRED! | I missed them so much.
+    gulpc: *I have eaten four hundred.*
+    banjo: Mum said I helped to save the world, so I could have the day off. I said, "What would I DO with a day off?"
+  else
+    banjo: We had our first stoush right out there, you know. I lost. I've been thinking about it. | I'd like to lose AGAIN.
+  end
+  ask Out the back, by the bins | Just the chips, thanks
+  if 1
+    battle pg_banjo may
+    if won
+      banjo happy: You got me! | Did you see Gulp, though? He went in with his mouth OPEN!
+      gulpc: *I got some of it.*
+    else
+      banjo shock: We WON? | ...MUM! WE WON! MUM! | Don't worry. I won't tell anyone. I'll only tell everyone.
+    end
+    give scrap 30
+  end
+script pg_gulp @bay_chips
+  gulpc: *I am writing a book. It is about food.* | *It is called "Yes".*
+script pg_priya @light3
+  if !flag pp_in
+    flag pp_in
+    priya: Shh! We're ON! | ...And that was a whole minute of rain on a tin roof, sent in by Mr Tubbs, of Port Ironbark. You're listening to {c:Priya and Encore}.
+    encorec: *...core.*
+    priya happy: {P}! We've got our own SHOW! Mr Thorne lets us use the big mast. It goes everywhere! | It's mostly listening. People send in what their town sounds like, now. Last night it was all frogs.
+    priya: I've still never rewound that tape. But I play it, right at the end, every night. | People stop their cars.
+  else
+    priya: Do you want to do one LIVE? People love a stoush on the radio. You have to say what's happening, though. Or it's just clanking.
+  end
+  ask Go on, then | Not on air
+  if 1
+    battle pg_priya may
+    if won
+      priya: "And it's all OVER! What a finish! If you could've SEEN it, you'd have..." | Oh. That's the trouble with radio.
+    else
+      priya happy: "And the home side WINS it! {P}'s looking at the scoreboard! There isn't a scoreboard!"
+    end
+    give scrap 30
+  end
+script pg_grubb @union
+  guard/Foreman Grubb happy: It's MONDAY! | It's a bowl! Well, it's a plate. It was a bowl when it went in.
+  guard/Foreman Grubb: I've made forty of them. They won't stack. Nobody's minded so far. | They let me use the big furnace. It's a lot nicer, with a pot in it.
+
 // ---- the real drop bear ----
 script pg_bear @canopy
   if !flag bear_in
@@ -440,6 +488,10 @@ script pg_bingo @mercy
 team pg_mac "Mac" cast=mac bg=rainpad lv=46 ai=3 money=3000 music=rival tune=8 : STRIPE@lone^2, COILA@ace, GNASHA@ace
   hail "isn't going easy."
   lose "AGAIN? Please?"
+team pg_banjo "Banjo" cast=banjo bg=beach lv=45 ai=3 tune=8 money=1500 music=rival : GULP@ace^2, SNAPPA@ace, KELPA@ace
+  lose "Best stoush EVER! What's for lunch?"
+team pg_priya "Priya" cast=priya bg=tower lv=46 ai=3 tune=8 money=1500 music=rival : ENCORE@ace^2, GLIDA@ace, QUILLA@ace
+  lose "And THAT'S the news."
 team pg_nan "Nan Beryl" cast=nan bg=rainpad lv=48 ai=3 tune=9 music=boss : JUMBUCK@ace^2, CRESTA@ace, REDDA@ace
   lose "Well, I'll be blowed. Again."
 team lg_voula "Voula" cast=voula bg=show lv=47 ai=3 money=3000 music=boss tune=8 : JACKO@ace^1, SHELDON@ace, SWOOP@ace

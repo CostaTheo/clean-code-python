@@ -32,6 +32,7 @@ extern const Model models[]; extern const Part parts[]; extern const Action acti
 typedef struct { const char *name; u8 n, chapter, item[16]; } Shop; extern const Shop shops[]; extern const int n_shops;
 typedef struct { u32 pix, map, pal; } Back; extern const Back backs[]; extern const u8 back_terrain[];
 typedef struct { u32 pix, pal; } Pic; extern const Pic pics[];
+typedef struct { u16 from, to; const char *name, *text; } Job; extern const Job jobs[]; extern const int n_jobs; // side quests, on the go between two flags
 extern const u16 master_pal[256]; extern const char *const key_names[]; extern const char *const key_desc[];
 // ---- save state ----
 #define NOPART 255

@@ -20,13 +20,15 @@ static EWRAM u8 seen[256][16]; static u8 been_map[256], chatted; static int cur_
 #ifndef CURIOUS
 #define CURIOUS 0
 #endif
-static int curious = CURIOUS;
+static int curious = CURIOUS, ladder; // ladder: stay on after the last step and climb the Legends' Ladder too
 void autopilot_begin(void) {
 #if !GBA
-  const char *s = getenv("AP_SEED"); if (s) seed = (u32)atoi(s) * 7919u + 1; s = getenv("AP_CURIOUS"); if (s) curious = atoi(s);
+  const char *s = getenv("AP_SEED"); if (s) seed = (u32)atoi(s) * 7919u + 1; s = getenv("AP_CURIOUS"); if (s) curious = atoi(s); s = getenv("AP_LADDER"); if (s) ladder = atoi(s);
 #endif
   ap_report[0] = 0x434F4221;
 }
+static void think(void) { ap_report[11]++; nav_flood(); } // counted, so that the lag test can leave the test player's own work out
+static void forget(void) { ap_report[11]++; guide_reset(); }
 static int part_score(int p, int slot) { const Part *q = &parts[p]; int tn = 100 + 6 * G.tune[p]; if (slot == 3) return q->hp + q->pow + q->acc + q->wind; int k = actions[q->act].kind, v = q->pow * 30 / (4 + q->wind + q->rec); if (k >= AK_MEND) v = slot ? 30 : 46; return v + q->hp * tn / 130; }
 static void kit_up(void) { // a player who fits good parts and spends scrap
   for (int buys = 0; buys < 3; buys++) { int bg = 25, bp = -1; for (int k = 0; k < n_shops; k++) { if (shops[k].chapter > steps[G.step].chapter || shops[k].chapter + 2 < steps[G.step].chapter) continue; for (int j = 0; j < shops[k].n; j++) { int p = shops[k].item[j], worst = 9999, t = p & 3; if (parts[p].price > G.money || G.own[p]) continue; for (int i = 0; i < 3; i++) if (G.team[i].opal != 255) worst = MIN(worst, part_score(G.team[i].part[t], t)); int g = part_score(p, t) - worst; if (g > bg) { bg = g; bp = p; } } } if (bp < 0) break; G.money -= parts[bp].price; G.own[bp]++; } // ... and shops now and then
@@ -34,7 +36,7 @@ static void kit_up(void) { // a player who fits good parts and spends scrap
   for (int pass = 0; pass < 12; pass++) { int low = 99, lp = -1; for (int i = 0; i < 3; i++) if (G.team[i].opal != 255) for (int s = 0; s < 4; s++) { int p = G.team[i].part[s]; if (G.tune[p] < low) { low = G.tune[p]; lp = p; } } if (lp < 0) break; int c = (G.tune[lp] + 1) * (2 + parts[lp].tier); if (low >= 9 || G.scrap < c) break; G.scrap = (u16)(G.scrap - c); G.tune[lp]++; }
 }
 static int plan(int tx, int ty) { // fills path with directions, returns 1 when a route exists; ends next to solid targets
-  nav_flood(); int best = -1, g = ty * 64 + tx; static const s8 dx[4] = {0, 0, 1, -1}, dy[4] = {1, -1, 0, 0}; if (navmap[g] && navmap[g] != 16) best = g; else for (int r = 1; r <= 2 && best < 0; r++) for (int d = 0; d < 4 && best < 0; d++) { int x = tx + dx[d] * r, y = ty + dy[d] * r; if (x < 0 || y < 0 || x > 63 || y > 63) continue; if (navmap[y * 64 + x] && navmap[y * 64 + x] != 16) best = y * 64 + x; }
+  think(); int best = -1, g = ty * 64 + tx; static const s8 dx[4] = {0, 0, 1, -1}, dy[4] = {1, -1, 0, 0}; if (navmap[g] && navmap[g] != 16) best = g; else for (int r = 1; r <= 2 && best < 0; r++) for (int d = 0; d < 4 && best < 0; d++) { int x = tx + dx[d] * r, y = ty + dy[d] * r; if (x < 0 || y < 0 || x > 63 || y > 63) continue; if (navmap[y * 64 + x] && navmap[y * 64 + x] != 16) best = y * 64 + x; }
   if (best < 0 && navmap[g] == 16) { /* slid across: head for any stop beyond it */ for (int i = 0; i < 4096 && best < 0; i++) if (navmap[i] && navmap[i] != 16) { int f = nav_from[i]; if (((i & 63) == tx && (f & 63) == tx) || (i >> 6 == ty && f >> 6 == ty)) best = i; } }
   if (best < 0) return 0; int n = 0, c = best; while (navmap[c] != 32 && n < 255) { path[n++] = (navmap[c] & 15) - 1; c = nav_from[c]; } for (int i = 0; i < n / 2; i++) { int q = path[i]; path[i] = path[n - 1 - i]; path[n - 1 - i] = q; } plen = n; pi = 0; return 1;
 }
@@ -43,9 +45,9 @@ static const u8 *know(void) { static const u8 o[][8] = AP_ORDERS; for (u32 k = 0
 static int reach_cell(const Ent *e, int *cx, int *cy);
 static int explore(int *tx, int *ty, int *kd) { // no way forward: try levers, signs and people on this map, then leave by some exit
   const Map *m = M; if (exm != G.map) { exm = G.map; exi = -1; for (int i = 0; i < 128; i++) tried[i] = 0; }
-  static int at, am = -1; if (am != G.map) { am = G.map; at = 0; chatted = 0; } const u8 *ok = know(); if (ok) { if (chatted) { chatted = 0; at++; plen = pi = 0; } nav_flood(); for (int i = 0, cx, cy; i < 20; i++) { exi = ok[2 + at % ok[1]]; if (reach_cell(m->ents + exi, &cx, &cy)) break; at += 1 + (int)(arnd() % 3); /* behind a shut gate: try another lever */ } *tx = m->ents[exi].x; *ty = m->ents[exi].y; *kd = 1; exn = 0; return 1; } // somebody told us the answer
+  static int at, am = -1; if (am != G.map) { am = G.map; at = 0; chatted = 0; } const u8 *ok = know(); if (ok) { if (chatted) { chatted = 0; at++; plen = pi = 0; } think(); for (int i = 0, cx, cy; i < 20; i++) { exi = ok[2 + at % ok[1]]; if (reach_cell(m->ents + exi, &cx, &cy)) break; at += 1 + (int)(arnd() % 3); /* behind a shut gate: try another lever */ } *tx = m->ents[exi].x; *ty = m->ents[exi].y; *kd = 1; exn = 0; return 1; } // somebody told us the answer
   if (exi >= 0 && (exn > 400 || !cond_ok(m->ents[exi].cond))) { tried[exi]++; exi = -1; }
-  if (exi < 0) { nav_flood(); int best = 999, n = 0; for (int i = 0; i < m->ne; i++) { const Ent *e = m->ents + i; int w = e->type == E_WARP || e->type == E_TRIG; if (!(w || e->type == E_SIGN || e->type == E_NPC || e->type == E_ITEM) || !cond_ok(e->cond) || (!w && e->type != E_ITEM && e->script == 0xFFFFFF)) continue; int x = e->x, y = e->y; Actor *a = e->type == E_NPC ? actor_of(i) : 0; if (e->type == E_NPC && !a) continue; if (a) { x = a->cx; y = a->cy; }
+  if (exi < 0) { think(); int best = 999, n = 0; for (int i = 0; i < m->ne; i++) { const Ent *e = m->ents + i; int w = e->type == E_WARP || e->type == E_TRIG; if (!(w || e->type == E_SIGN || e->type == E_NPC || e->type == E_ITEM) || !cond_ok(e->cond) || (!w && e->type != E_ITEM && e->script == 0xFFFFFF)) continue; int x = e->x, y = e->y; Actor *a = e->type == E_NPC ? actor_of(i) : 0; if (e->type == E_NPC && !a) continue; if (a) { x = a->cx; y = a->cy; }
       int ok = navmap[y * 64 + x] != 0; for (int d = 0; d < 4 && !ok; d++) { static const s8 dx[4] = {0, 0, 1, -1}, dy[4] = {1, -1, 0, 0}; int nx = x + dx[d], ny = y + dy[d]; if (nx >= 0 && ny >= 0 && nx < 64 && ny < 64) ok = navmap[ny * 64 + nx] != 0; } if (!ok) continue;
       int c = tried[i] * 4 + (e->type == E_SIGN ? 0 : e->type == E_ITEM ? 0 : e->type == E_TRIG && e->cond && (M->flags & 32) ? 2 : w ? 3 : 1); /* in a maze the right way is the one that's still unsolved */ if (c < best) { best = c; n = 0; } if (c == best && arnd() % (u32)++n == 0) exi = i; }
     exn = 0; plen = pi = 0; if (exi < 0) return 0; }
@@ -56,30 +58,31 @@ static int pry(int *tx, int *ty, int *kd) { // nearest thing on this map nobody 
   const Map *m = M; been_map[G.map] = 1; if (cur_m != G.map) { cur_m = G.map; cur_e = -1; }
   if (cur_e >= 0 && (chatted || ++cur_n > 1100 || !cond_ok(m->ents[cur_e].cond) || (m->ents[cur_e].type != E_BLOCK && m->ents[cur_e].type != E_SIGN && m->ents[cur_e].type != E_WARP && !actor_of(cur_e)))) { if (!chatted && cur_n > 1100) LOG("  t=%u could not reach thing %d at %d,%d on %s from %d,%d\n", (unsigned)frames, cur_e, m->ents[cur_e].x, m->ents[cur_e].y, m->name, act[0].cx, act[0].cy); seen[G.map][cur_e >> 3] |= (u8)(1 << (cur_e & 7)); nseen++; cur_e = -1; }
   int was = chatted; chatted = 0;
-  if (cur_e < 0) { nav_flood(); int best = 999; for (int i = 0; i < m->ne; i++) { const Ent *e = m->ents + i; if (seen[G.map][i >> 3] >> (i & 7) & 1 || !cond_ok(e->cond)) continue; int w = e->type == E_WARP; if (w ? been_map[e->a] : e->type == E_TRIG || e->type == E_LINK || (e->type != E_ITEM && e->type != E_STRAY && e->script == 0xFFFFFF)) continue;
+  if (cur_e < 0) { think(); int best = 999; for (int i = 0; i < m->ne; i++) { const Ent *e = m->ents + i; if (seen[G.map][i >> 3] >> (i & 7) & 1 || !cond_ok(e->cond)) continue; int w = e->type == E_WARP; if (w ? been_map[e->a] : e->type == E_TRIG || e->type == E_LINK || (e->type != E_ITEM && e->type != E_STRAY && e->script == 0xFFFFFF)) continue;
       int x, y; if (!reach_cell(e, &x, &y)) continue; if ((e->type == E_NPC || e->type == E_ITEM || e->type == E_STRAY) && !actor_of(i)) continue; int c = ABS(x - act[0].cx) + ABS(y - act[0].cy) + (w ? 300 : 0); if (c < best) { best = c; cur_e = i; } } cur_n = 0; plen = pi = 0; if (cur_e < 0) { chatted = (u8)was; return 0; } }
-  const Ent *e = m->ents + cur_e; *tx = e->x; *ty = e->y; *kd = e->type == E_WARP ? 2 : 1; Actor *a = e->type == E_NPC || e->type == E_ITEM || e->type == E_STRAY ? actor_of(cur_e) : 0; if (a) { *tx = a->cx; *ty = a->cy; } else if (!pi && !plen) { nav_flood(); reach_cell(e, tx, ty); } else reach_cell(e, tx, ty); return 1;
+  const Ent *e = m->ents + cur_e; *tx = e->x; *ty = e->y; *kd = e->type == E_WARP ? 2 : 1; Actor *a = e->type == E_NPC || e->type == E_ITEM || e->type == E_STRAY ? actor_of(cur_e) : 0; if (a) { *tx = a->cx; *ty = a->cy; } else if (!pi && !plen) { think(); reach_cell(e, tx, ty); } else reach_cell(e, tx, ty); return 1;
 }
 static u16 dir_key(int d) { static const u16 k[4] = {K_DOWN, K_UP, K_RIGHT, K_LEFT}; return k[d]; }
 static u16 blink(u16 k) { return t & 1 ? k : 0; } // press on alternate frames
 static u16 walk(void) {
   Actor *p = act; if (script_on || p->t || p->qn || fade_level) return 0;
   if (p->cx != lx || p->cy != ly || G.map != lmap) { lx = p->cx; ly = p->cy; last_move = t; if (G.map != lmap) { lmap = G.map; plen = 0; kit_up(); } }
-  if (G.step != last_step) { LOG("t=%u step %d %s | map %s lv %d wins %d money %u scrap %d\n", (unsigned)frames, G.step, steps[G.step].text, maps[G.map].name, G.nopal ? G.opal[G.away && G.nopal > 1].lv : 0, G.wins, (unsigned)G.money, G.scrap); last_step = G.step; step_t = t; plen = 0; guide_reset(); ap_report[1] = G.step; ap_report[2] = frames; ap_report[4] = G.map; ap_report[5] = G.wins; ap_report[7] = G.money; }
+  if (G.step != last_step) { LOG("t=%u step %d %s | map %s lv %d wins %d money %u scrap %d\n", (unsigned)frames, G.step, steps[G.step].text, maps[G.map].name, G.nopal ? G.opal[G.away && G.nopal > 1].lv : 0, G.wins, (unsigned)G.money, G.scrap); last_step = G.step; step_t = t; plen = 0; forget(); ap_report[1] = G.step; ap_report[2] = frames; ap_report[4] = G.map; ap_report[5] = G.wins; ap_report[7] = G.money; }
   if (t - step_t > 110000) { LOG("STUCK on step %d (%s) map %s at %d,%d\n", G.step, steps[G.step].text, maps[G.map].name, p->cx, p->cy); ap_report[3] = 1;
 #if !GBA
     extern void ap_stop(int); ap_stop(2);
 #endif
   }
   if (wander) { wander--; return dir_key((int)(arnd() >> 3) & 3); }
-  int tx, ty, kd; if (!(curious && pry(&tx, &ty, &kd)) && (!guide(&tx, &ty, &kd) || (guide_via && know()))) { if (steps[G.step].map == 255) { ap_report[6] = 1; LOG("DONE t=%u wins %d lv %d, %d things looked at\n", (unsigned)frames, G.wins, G.opal[0].lv, nseen);
+  int tx, ty, kd, top = ladder && steps[G.step].map == 255 && !FLAG(KEYFLAG + KEY_SASH); if (top) G.step--; int led = top && guide(&tx, &ty, &kd); if (top) G.step++;
+  if (!led && !(curious && pry(&tx, &ty, &kd)) && (!guide(&tx, &ty, &kd) || (guide_via && know()))) { if (steps[G.step].map == 255) { ap_report[6] = 1; LOG("DONE t=%u wins %d lv %d, %d things looked at\n", (unsigned)frames, G.wins, G.opal[0].lv, nseen);
 #if !GBA
       extern void ap_stop(int); ap_stop(0);
 #endif
-      return 0; } guide_reset(); if ((!guide(&tx, &ty, &kd) || (guide_via && know())) && !explore(&tx, &ty, &kd)) { wander = 8; return 0; } }
+      return 0; } forget(); if ((!guide(&tx, &ty, &kd) || (guide_via && know())) && !explore(&tx, &ty, &kd)) { wander = 8; return 0; } }
   if (pi >= plen) { int d = -1; if (ABS(tx - p->cx) + ABS(ty - p->cy) <= 2 && kd != 2) { d = tx > p->cx ? D_RIGHT : tx < p->cx ? D_LEFT : ty > p->cy ? D_DOWN : ty < p->cy ? D_UP : p->dir; if (p->dir != d) return dir_key(d); idle_press++; if (exi >= 0) exn += 30; if (idle_press % 40 == 39) { wander = 6; return 0; } if (t & 1) return K_A; }
     if (!plan(tx, ty)) { wander = 10; return 0; } if (!plen) return d >= 0 ? 0 : (wander = 3, 0); }
-  if (t - last_move > 90) { last_move = t; plen = 0; guide_reset(); wander = 5; return 0; }
+  if (t - last_move > 90) { last_move = t; plen = 0; forget(); wander = 5; return 0; }
   return (u16)(dir_key(path[pi]) | K_B);
 }
 u16 autopilot(void) {
