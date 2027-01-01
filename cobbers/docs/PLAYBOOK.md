@@ -38,9 +38,9 @@ About six and a half hours of work in 1,300 steps. Sorted by what each step said
 
 | | Steps | Minutes | Why | What's different now |
 |---|---|---|---|---|
-| Reading things again | 506 | 112 (28%) | Working memory ran out 17 times; afterwards the rules had to be found in the source again. The compiler was opened 94 times | `CLAUDE.md` loads by itself; `LANGUAGE.md` has the rules, `NAMES.md` every name, `build/index.txt` everything that exists. The build keeps all three up to date, or fails |
+| Reading things again | 506 | 112 (28%) | Working memory ran out 17 times; afterwards the rules had to be found in the source again. The compiler was opened 94 times | `CLAUDE.md` loads by itself; `LANGUAGE.md` has the rules, `NAMES.md` every name, `build/index.txt` everything that exists. The build writes the last two, and fails if the guide leaves a word out |
 | Writing new things | 114 | 102 (26%) | About two fifths of all the text written was engine, compiler, tests and drawing kit | `new_game.py` starts with all of that |
-| Testing and measuring | 132 | 60 (15%) | One test after the other; five commands took over a minute, 47 over 20 seconds | `make check` runs them side by side: 60 s for this game, 34 s for the small one |
+| Testing and measuring | 132 | 60 (15%) | One test after the other; five commands took over a minute, 47 over 20 seconds | `make check` runs them side by side: about a minute for this game, 35 s for the small one |
 | Looking at pictures | 265 | 51 (13%) | One scene at a time, often from the wrong spot | `shots.py` takes places by name and many scenes at once, `view.py` whole maps, `look.py` anything by name |
 | Repairing | 111 | 35 (9%) | Letters that were taken, people behind trees, scripts that led nowhere | The check refuses them. It spoke up 423 times, before anyone had to see it on a screen |
 | The rest | 174 | 32 (9%) | | |
@@ -61,11 +61,11 @@ About six and a half hours of work in 1,300 steps. Sorted by what each step said
 
 ## Working habits
 
-- Ask for several things in one go. Every step carries the whole conversation with it, so ten small questions cost ten times as much as
-  one with ten parts.
+- Ask for several things in one go. Every request carries the whole conversation with it (about 240,000 tokens each time, here), so ten
+  small questions cost nearly ten times as much as one with ten parts.
 - Print the lines you need, not the file.
 - Write to the guide, not to memory: when a rule has to be looked up in the source, put it in `LANGUAGE.md` the same minute. The small
-  game was written from the guide alone; it took two look-ups, and both answers are in the guide now.
+  game was written from the guide; that showed three gaps in it, and they're filled.
 - A test can be right and the game still look wrong. Look at it.
 
 ## Still not done by any of this
