@@ -84,6 +84,13 @@ typedef struct {
   u16 src2;
 } Step;
 
+typedef struct { // one of several things to do in a step: the arrow goes here until its flag is set
+  u16 flag, src;
+  u8 step, map, x, y, nsrc;
+} Sub;
+
+extern const Sub subs[];
+extern const int n_subs;
 extern const Step steps[];
 extern const char *const chapter_names[]; // src = list of arrivals that can reach the goal; map2... = where to point while
                                           // there's no known way to the goal

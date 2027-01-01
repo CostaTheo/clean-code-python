@@ -9,7 +9,7 @@ def I(r, t):
     return 1 + RID[r] * 6 + t
 
 
-ANIM0 = 1 + len(RNAMES) * 6  # 4 special cycling colours for water, 4 for glow
+ANIM0 = 1 + len(RNAMES) * 6  # 4 special cycling colours for water, 4 for glow, 4 for the night going past a train
 MASTER = master_palette() + [
     (84, 160, 214),
     (104, 180, 224),
@@ -19,6 +19,10 @@ MASTER = master_palette() + [
     (60, 200, 220),
     (30, 130, 170),
     (60, 200, 220),
+    (34, 42, 88),
+    (54, 66, 126),
+    (96, 116, 182),
+    (54, 66, 126),
 ]
 NBLACK = I('black', 0)
 # ---------- textures: 32x32 periodic ----------
@@ -279,6 +283,77 @@ for nm, d in (('currr', (0, 1)), ('currl', (0, -1)), ('currd', (1, 1)), ('curru'
     tex(f)
 
 
+def rushing(r, t, lanes, sg=-1):  # ground seen from a moving train: cycling colours on a plain ramp
+    def f(R):
+        a = flat(I(r, t))
+        for y in range(32):
+            k = (y * 7 + y // 5) % 11
+            for x in range(32):
+                if k < lanes and (x + y * 9) % 32 < 22 - k * 3:
+                    a[y][x] = ANIM0 + 8 + ((-sg * (x // 4) + y // 3) & 3)
+                elif k == 7:
+                    a[y][x] = I(r, t - 1)
+        return a
+
+    return f
+
+
+f = rushing('navy', 1, 3)
+f.__name__ = 'rush'
+tex(f)
+
+
+@tex
+def track(R):  # two rows of map make one railway line
+    a = speck('grey', 2)(R)
+    for y in range(32):
+        for x in range(32):
+            if 4 <= y < 28 and x % 8 in (1, 2, 3):
+                a[y][x] = I('wood', 1 if x % 8 == 3 else 2)
+            if y in (8, 22):
+                a[y][x] = I('silver', 4)
+            elif y in (9, 23):
+                a[y][x] = I('steel', 2)
+            elif y in (10, 24):
+                a[y][x] = I('dark', 1)
+    return a
+
+
+@tex
+def flow(R):  # a river with somewhere to be
+    a = flat(I('water', 2))
+    for y in range(32):
+        for x in range(32):
+            k = (y * 5 + y // 7) % 9
+            if k < 2 and (x + y * 7) % 32 < 17 - k * 6:
+                a[y][x] = ANIM0 + ((x // 4 + y // 2) & 3)
+            elif k == 5 and (x + y * 11) % 32 < 12:
+                a[y][x] = I('water', 1)
+    return a
+
+
+@tex
+def roofm(R):  # painted iron, a seam every two paces and a row of rivets
+    return [
+        [
+            I('blue', 1) if x == 0 else I('blue', 4) if x == 1 else I('silver', 2) if x in (4, 28) and y % 8 == 4 else I('blue', 2)
+            for x in range(32)
+        ]
+        for y in range(32)
+    ]
+
+
+@tex
+def gustl(R):  # the same roof with the wind going over it
+    a = roofm(R)
+    for y in range(32):
+        if y % 8 in (2, 3, 5):
+            for x in range(32):
+                if (x + y * 5) % 16 < 9:
+                    a[y][x] = ANIM0 + 8 + ((x // 4 + y) & 3)
+    return a
+
+
 # wall faces: 16 wide periodic x 32 tall (two cells), bottom row = floor line
 def face_rock(r, lo=1):
     def f(R):
@@ -337,7 +412,23 @@ def face_tech(r):
     return f
 
 
+def face_train(R):
+    a = face_panel('wood', 3, 'gold')(R)
+    for y in range(4, 24):
+        for x in range(3, 29):
+            e = x in (3, 28) or y in (4, 23)
+            a[y][x] = I('gold', 3) if e else I('navy', 1)
+            if not e and x in (4, 5, 6, 25, 26, 27):
+                a[y][x] = I('red', 3 if x % 2 else 2)
+            elif not e and y in (8, 13, 14, 18, 20) and (x + y * 5) % 16 < 11:
+                a[y][x] = ANIM0 + 8 + ((x // 4 + y) & 3)
+            elif not e and y > 20:
+                a[y][x] = I('navy', 0)
+    return a
+
+
 FACE = {
+    'trainw': (None, face_train),
     'cityw': ('brick', face_rock('rust')),
     'cliff': ('grass', face_rock('wood')),
     'redcliff': ('earth', face_rock('earth')),
@@ -477,6 +568,11 @@ CRISP = {
     'currl',
     'curru',
     'currd',
+    'flow',
+    'rush',
+    'roofm',
+    'gustl',
+    'track',
 }
 _oc = {}
 

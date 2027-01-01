@@ -1,0 +1,199 @@
+map tr_second "Second Class" theme=train music=train weather=lights flags=moving enter=ct_seats
+################################
+################################
+################################
+#s.s.s..s.s.1.G....s.s.s..s.s.j#
+#......4....................3..#
+V::::::::::::::S::::::::::::C::D
+#..........N......B.Y..........#
+#e.e.e.2e.e......e.e.e...e.e.e.#
+################################
+--
+let G = marrow
+S spot
+V block if ..ct_van : It's locked. There's a lot of humming on the other side. They sound a bit squashed.
+V exit tr_van/E if ct_van..
+D block if ..ct_tea -> ct_waitup
+D exit tr_dine/W if ct_tea..
+N npc snappa up "Mr Punch" if ..ct_halt -> ct_punch
+B npc banjo up if ..ct_van -> ct_banjo
+Y npc priya up if ..ct_van -> ct_priya
+C npc guard left "Inspector Crisp" hidden
+1 npc farmer right "Mr Pickett" -> ct_marrow
+2 stoush girl up ct_s1 "Triangle Player" : I'm in the band. I've got one note in the whole concert. I've been counting since Tuesday. Keep me company? || Four thousand and six. Four thousand and seven. Don't talk to me. Four thousand and... OH, NO.
+3 npc surfer left "Lost Surfer" : Is this the one to the beach? | ...Is there a beach at the OTHER end? || ct_van: I've decided not to get off. The sandwiches are free, and nobody's asked me to leave.
+4 npc nurse right : I'm going to the Show to see my sister's goat. I've never met the goat. We've only written.
+
+map tr_dine "The Dining Car" theme=train music=train weather=lights flags=moving enter=ct_diners
+################################
+################################
+################################
+#t..t..t..t..t..t..5.n.n.hf.h..#
+#..................n...........#
+W:::::::::::O::::::::::::::::::E
+#....T...L.....S.....C...PK....#
+#t..t..t.1t..t..t.....t..t..2..#
+################################
+--
+O spot
+W exit tr_second/D
+E exit tr_sleep/W
+S npc granny down "Miss Snoad" if ct_tea.. -> ct_snoad
+O link halt/S if ct_halt..ct_dawn
+K link royal/S if c7_start..
+T npc gent right "Mr Tubbs" if ct_tea.. -> ct_tubbs
+L npc lady right "Mrs Dunstable" if ct_tea.. -> ct_pav
+C npc guard left "Inspector Crisp" if ct_tea..ct_halt -> ct_crispy
+K npc snappa up "Mr Punch" if ct_halt..ct_van : Supper's finished, I'm afraid, sir. But there's always a scone. There has to be. It's Rule Thirty.
+K npc snappa up "Mr Punch" if ct_dawn.. -> ct_dawn
+P npc nubbin right "Stub" hidden
+1 npc kid up "Small Boy" : I've dropped eleven peas, and nobody's seen. | You didn't see. || ct_van: Somebody's EATEN them. The peas. Off the FLOOR. Was that YOU?
+2 npc oldie left "Man With Pie" : I get this train every year. I've never once been to the Show. I just like the pie. || ct_dawn: I've eaten eleven pies tonight. It's been the best one yet.
+5 npc clerk down "Tea Trolley" -> trolley
+
+map tr_sleep "The Sleeping Car" theme=train music=train weather=lights flags=moving
+################################
+################################
+################################
+#...p...p...p...p...p...p...p..#
+#.b.p.b.p.b.p.b.p.b.p.b.p.b.p.X#
+W::::1:::::::::::::::::::::::::E
+#........2.........R.......3...#
+#..a......j.....g.......a.....4#
+################################
+--
+W exit tr_dine/E
+E exit tr_first/W
+R look mailbag -> ct_vent
+X item scrap:45
+1 npc girl up "Girl on Top Bunk" : I'm on the top bunk, because I'm the bravest. He's on the bottom bunk, because he's a baby. | He's forty. He's my dad. || ct_van: I saw it! It went along the CEILING! Nobody ever believes a top bunk.
+2 stoush lady up ct_s2 "Insomniac" : I can't sleep. I've counted sheep. Then I BOUGHT some sheep. Want to count this one while it hits you? || Ninety-eight... ninety-nine... Zzz.
+3 npc tourist left "Man in Towel" : I went to the bathroom an hour ago, and I've been living in the corridor ever since. They all look the SAME.
+4 item part:NUBBIN.h
+
+map tr_first "First Class" theme=train music=train weather=lights flags=moving
+################################
+################################
+################################
+#o..a.o..a.o..a.h.h..o..a.o..l.#
+#..............................#
+W::::::::::::::::::::::::::::::E
+#....1........2........3.......#
+#a.o...o...a...o...o...a..o..o.#
+################################
+--
+W exit tr_sleep/E
+E block : {c:"HALCYON STAFF ONLY."} There's a light under the door, and somebody's stamping things.
+1 npc gent right "Fairy Floss Floyd" -> ct_floyd
+2 stoush guard up ct_s3 "Ordinary Passenger" : I am an ordinary passenger. I am reading an ordinary newspaper. | ...It is the right way up. || Nobody must know that I was here. Especially my boss. He's in the next carriage.
+3 npc lady left "Madame Lucille" : I've seen your future! It's got a big tent in it, and a lot of lights. And then... | ...Have a scone, pet. || ct_van: Somebody's pinched my left slipper, and left me a teaspoon. I must say, it's a very GOOD teaspoon.
+
+map halt "Halfway" theme=outback music=road flags=night enter=ct_halted
+yyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyy
+yyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyy
+yyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyy
+yyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyy
+========================================
+=====X.....V.....U.....T.....===========
+_______l______D______l___B__P_l_______yy
+_____E____________S_________________r_yy
+y...............::......................
+yy..............::..............s.......
+y...............::.....................y
+y.......s.......::............s........y
+yy.....K........::.........H..........yy
+yy.....:........::.........:.......s..yy
+yy..::::::::::::::::::::::::::::::::..yy
+yy..::::::::::::::::::::::::::::::::..yy
+y........C......::.......G....:........y
+yy.s............::............:........y
+y...............::............:........y
+y...............::............:........y
+y.....s.........::............J........y
+yy..............::.............O..s....y
+yy....s...Q.....::....................yy
+yyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyy
+--
+let = = track
+let V = carriage
+let U = carriage
+let X = carriage
+S spot
+T look loco : She's called {c:Patricia}. She's blue, and she's gold, and she's very, very thirsty.
+D sign : {c:"HALFWAY."} Underneath, somebody's painted: {c:"(TO WHERE? DEPENDS ON YOU.)"}
+E block : The line goes back to Cinder Creek. It's a long way, in the dark.
+B npc worker left "Bev" -> ct_bev
+P npc snappa left "Mr Punch" if ct_van.. -> ct_aboard
+P link tr_second/S if ct_van..
+K door shop -> ct_larkin
+H door house_green -> ct_arlo
+J door house_red -> ct_clarrie
+C npc granny down "Mrs Larkin" if +wa -> ct_larkin
+G npc kid down "Arlo" if +wb -> ct_arlo
+O npc farmer left "Old Clarrie" if +wc -> ct_clarrie
+Q look well : It's dry. There's an echo in it. It says {c:"who's there?"} a bit before you do.
+
+map tr_van "The Guard's Van" theme=train music=train weather=lights flags=moving
+######################
+######################
+######################
+#jjg.gM....j..j.g.jg.#
+#..........L.........#
+#..j..N.T........S...E
+#.g.......P...C.....j#
+#jg..x..Y..x...g..gjj#
+######################
+--
+S spot
+E block if =ct_roof : He's locked it. He's locked it, and he's taken his boot.
+E exit tr_second/V if ..ct_roof
+T prop tuba if ct_van..ct_dawn -> ct_tuba
+N npc nubbin right "Stub" hidden
+Y npc banjo up hidden
+M npc snappa down "Mr Punch" hidden
+M npc snappa down "Mr Punch" if =ct_roof : I'd come with you, sir. But I'm a hundred and ninety kilos, and it's only a small ladder.
+C npc guard left "Inspector Crisp" hidden
+P npc biscuit up hidden
+L look ladder -> ct_ladder
+L link tr_roof/A if ct_roof..
+
+map tr_roof "On the Roof" theme=roof music=train weather=wind flags=moving
+............................................................
+............................................................
+............................................................
+..::::::::.::v::1::===:.::::::v==:::.::===2:s::::.::::::....
+..:A:s::::.:::::1Kv::::-::v===::::v:.::::v2L::==:-:::v::....
+..::::::::-::v==1::::v:.:::::::v==:3-::v::2==v:::.:::::X....
+..::::::::.::v::1:===::.==:v::::::::.::===2::::::.:cc:::....
+............................................................
+............................................................
+............................................................
+--
+let = = gustl
+let c = coal
+A spot
+X exit tr_cab/A
+K npc guard left "Ticket Inspector" if -rf1 -> ct_rf1
+1 trig if -rf1 -> ct_rf1
+L npc guard left "Ticket Inspector" if -rf2 -> ct_rf2
+2 trig if -rf2 -> ct_rf2
+3 stray w_roof
+
+map tr_cab "The Footplate" theme=train music=train weather=lights flags=moving enter=ct_cab
+##############
+##############
+##############
+#============#
+#i=ii=m..=ii=#
+#=====B====C=#
+A============#
+#===Y===N===i#
+##############
+--
+let = = dmetal
+A spot
+B npc worker up "Bev" -> ct_cab
+C npc guard left "Inspector Crisp" -> ct_cab
+Y npc banjo up hidden
+N npc nubbin up "Stub" hidden
+B link tr_dine/O if ct_dawn..

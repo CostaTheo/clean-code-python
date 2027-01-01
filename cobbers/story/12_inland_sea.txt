@@ -1,4 +1,4 @@
-chapter 12 "The Inland Sea"
+chapter 14 "The Inland Sea"
 step c12_start "It's tomorrow. There's an old jetty, and everybody's on it." lake/P dusk
 step c12_hatch "The Engine's under the jetty. There's a hatch." lake/H dusk
 step c12_top "Three locks. The first one's at the far end of the jar line." eng1/L dusk

@@ -1,4 +1,4 @@
-chapter 10 "Snowgum Range"
+chapter 11 "Snowgum Range"
 step c10_start "That isn't sand. Find somebody who knows where this is." snow_cafe/C
 step c10_climb "Climb the mountain. The back way into the cold station is over the dam." dam/D
 step c10_door "Crumbs says that the back door's open. Ish." cold1/S
@@ -453,7 +453,7 @@ script c10_boat @snow
       wait 70
       pic off
       step c11_start
-      chapter 11
+      chapter 13
       warp dish/S
     end
   elif step < c12_end

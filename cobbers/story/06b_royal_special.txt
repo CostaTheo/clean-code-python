@@ -1,0 +1,691 @@
+chapter 7 "The Royal Special"
+step ct_board "Show your ticket to the conductor. He's in the second-class carriage." tr_second/N
+step ct_tea "There's a fuss in the dining car. It's the next carriage along." tr_dine/S
+step ct_clues "A tuba, a whistle, a boot and a pavlova. Ask along the train for three clues." tr_dine/S cl_marrow=tr_second/1 cl_vent=tr_sleep/R cl_feet=tr_first/1
+step ct_halt "We've stopped in the middle of nowhere. See what Bev the driver says." halt/B night
+step ct_water "She needs water. Knock on the doors at Halfway, and ask." halt/B wa=halt/K wb=halt/H wc=halt/J night
+step ct_van "There's a trail of meringue. It goes all the way to the guard's van." tr_van/T tr_second/V
+step ct_roof "He's locked the corridor. There's a ladder in the van, and then there's the roof." tr_cab/B tr_van/L
+step ct_dawn "It's nearly morning. Mr Punch is in the dining car. He wants to see some tickets." tr_dine/K
+
+key ticket "Your ticket" "It's got a hole in it. That's how you know it's yours."
+
+// ---- all aboard ----
+script ct_seats @tr_second
+  if step = ct_board and !flag tr_in
+    flag tr_in
+    *: {c:THE ROYAL SPECIAL}. Overnight, from Cinder Creek to the Royal Show. There's carpet. There are little lamps. There are little sandwiches.
+    banjo happy: They're FREE! I've had thirty-one! | And they cut the crusts OFF, {P}! And then I found the CRUSTS!
+    P: The trees are going backwards.
+    priya: That's us. We're going forwards.
+    P: Are you SURE? They look very determined.
+  elif step = ct_van and !flag tr_crumb
+    flag tr_crumb
+    *: There's a little white crumb, on the carpet. It's meringue. | There's another one in front of it. There's a whole row of them, all the way down to the {c:guard's van}.
+    priya: They weren't here before. Whoever it is, they've been shopping.
+    biscuit: The door's open. Mr Punch must have unlocked it, for the draught.
+  end
+
+script ct_waitup @tr_second
+  *: The conductor's coming down the aisle. You'd better find your ticket.
+
+script ct_punch @tr_second
+  if step = ct_board
+    snappa/Mr Punch: Good evening, good evening. Tickets, please. Mind the teeth.
+    *: He's a very old crocodile, in a very clean cap. He's wearing white gloves.
+    *: You hold out the tickets. He leans down, and he bites them, one at a time, as if they were asleep. {c:"Tk. Tk. Tk."}
+    snappa/Mr Punch: One, and one, and one. | And one for this gentleman.
+    P: I get a TICKET?
+    snappa/Mr Punch: Everybody who rides has a ticket, sir. That's {c:Rule One}. There are four hundred and six rules. Most of the others are about cheese.
+    sfx chomp
+    P shock: It's got a HOLE in it!
+    snappa/Mr Punch: That's how you know that it's yours.
+    P happy: {g:First Number Thirty-Four}: a ticket! With a HOLE!
+    give key ticket
+    biscuit happy: That's {c:Mr Punch}! He's a legend! Fifty-eight years on the Special, and he's never missed a ticket!
+    snappa/Mr Punch: Two million, one hundred and six thousand and eleven. | Twelve, with the gentleman.
+    music halcyon
+    sfx door
+    show C
+    guard/Inspector Crisp: ATTENTION, please! {c:Crisp}. Fare Inspector. From midnight, this is a {c:Halcyon} service. | All units are to travel in the {c:guard's van}. And all units are to be REGISTERED.
+    snappa/Mr Punch: But they've always sat with their people, sir. It's Rule Two.
+    guard/Inspector Crisp: There's a new Rule Two. | Here. It's a very simple form. It's only got the one line.
+    *: It's a very neat little form. It says {c:"PROPERTY OF"}. And then there's a gap.
+    P: What goes in the gap?
+    guard/Inspector Crisp: Your OWNER'S name.
+    P: What's an owner?
+    music off
+    *: Nobody says anything. The wheels go {c:tickety-tick, tickety-tick}.
+    me: ...Give me the pen.
+    ask Write your own name | Write {C} | Leave it empty
+    if 1
+      flag own_p
+      *: You write your name. It's the first time you've ever hated your own handwriting.
+      P: Does that mean that you've got to keep me?
+      me: I was going to anyway.
+      P: Oh. Then it's only saying what's true. That's all right.
+    elif 2
+      flag own_c
+      *: You write {c:"{C}"}.
+      guard/Inspector Crisp: That's the unit's OWN name.
+      me: That's right.
+      guard/Inspector Crisp: It can't own ITSELF.
+      P: I've been doing it all WEEK.
+    else
+      *: You put the lid back on the pen, and you hand him back the form.
+      guard/Inspector Crisp: You've left it empty.
+      me: That's the answer.
+    end
+    guard/Inspector Crisp: ...The van, please. With the other units. I'm only doing my job.
+    hide C
+    music map
+    snappa/Mr Punch: I helped to write Rule Two. | It took us a whole weekend. We had sandwiches.
+    banjo: Hang on. I've got an idea. Nobody laugh.
+    fade out 16
+    wait 30
+    fade in 16
+    *: {C} is wearing Banjo's raincoat, and Priya's scarf, and a hat that somebody left in the rack.
+    banjo: Everybody, this is my cousin {c:Kevin}.
+    P: HELLO. I AM A HUMAN BOY. I AM FOND OF HAM.
+    priya: ...It's night-time. It's a moving train. It might work.
+    marnie: And what about the rest of us?
+    banjo: You're luggage.
+    marnie angry: I'm WHAT?
+    step ct_tea
+  else
+    snappa/Mr Punch: There's supper in the {c:dining car}, sir. And for young Kevin, as well. | He's got a lovely shiny nose. I expect it's all that ham.
+  end
+
+script ct_banjo @tr_second
+  if step < ct_halt
+    banjo: Kevin's from the country. He's shy. He's got a skin condition. It's metal.
+    P: I HAD A BATH ONCE.
+  else
+    banjo happy: I've never been rained on by a whole TOWN before.
+  end
+
+script ct_priya @tr_second
+  if step < ct_halt
+    priya: There's something on this train. It's humming. It isn't any of ours. I keep on losing it in the walls.
+  else
+    priya: It's louder at the back. It's in the {c:guard's van}.
+  end
+
+script ct_marrow @tr_second
+  if step < ct_clues
+    farmer/Mr Pickett: This is {c:Gloria}. She's a hundred and four kilos. She's going for Supreme Champion Marrow. | She's got her own ticket. She's got the window side.
+  elif step = ct_clues and !flag cl_marrow
+    farmer/Mr Pickett: Here's a funny thing. I nodded off. And when I woke up, somebody'd put a {c:blanket} on her.
+    me: On the marrow?
+    farmer/Mr Pickett: And a little pillow. They'd tucked her IN. | I don't mind telling you, I got a bit teary.
+    flag cl_marrow
+    *: Clue: {c:whoever it is, they're kind}.
+    call ct_count
+  elif step < ct_dawn
+    farmer/Mr Pickett: She slept right through the tuba. She's a very sound marrow.
+  else
+    farmer/Mr Pickett: She's a bit bruised from the brakes. She says that it was worth it.
+  end
+
+// ---- supper ----
+script ct_diners @tr_dine
+  if step = ct_tea and !flag tr_din
+    flag tr_din
+    music boss
+    gent/Mr Tubbs: She's GONE! I only put her down to butter a ROLL!
+    me: Who's gone?
+    gent/Mr Tubbs: My TUBA!
+    lady/Mrs Dunstable: And my {c:PAVLOVA}! Eleven egg whites! It was going to the ROYAL!
+    guard/Inspector Crisp: And some person has taken my left BOOT. I had it off for ONE MINUTE.
+    snappa/Mr Punch: I don't like to add to it. But I seem to have mislaid my {c:whistle}. I've had it for fifty-eight years.
+    *: Everybody looks at everybody else.
+    granny/Miss Snoad: NOBODY LEAVE THIS TRAIN!
+    banjo: It's doing ninety kilometres an hour.
+    granny/Miss Snoad: Then we've made a very good START.
+    music map
+  end
+
+script ct_snoad @tr_dine
+  if step = ct_tea
+    *: It's an old lady in an enormous cardigan. She's got a notebook, and a magnifying glass, and half a scone.
+    granny/Miss Snoad: Miss {c:Ivy Snoad}. Detective, retired. You'll remember the {c:Case of the Wet Umpire}.
+    me: No?
+    granny/Miss Snoad: Nobody does. THAT'S how well I handled it. | One tuba. One pavlova. One whistle. One boot. It's the work of a GANG. | You've got knees. I used to have some. You can be my legs. And who's this?
+    P: I AM KEVIN. I ENJOY FOOTBALL AND SOUP.
+    granny/Miss Snoad: Charming. | Ask all along the train, and bring me {c:three clues}. I shall sit here, and suspect people.
+    step ct_clues
+  elif step = ct_clues
+    if flag cl_marrow and flag cl_vent and flag cl_feet
+      call ct_solve
+    else
+      granny/Miss Snoad: {c:Three} clues, dear. Try second class, and the sleeping car, and first. | I've already got it down to forty people, and a marrow.
+    end
+  elif step < ct_dawn
+    granny/Miss Snoad: I've ruled out the soup.
+  else
+    granny/Miss Snoad: A POSSUM. I'd got that written down. I'd only written it down as "ham".
+  end
+
+script ct_count @tr_dine
+  if flag cl_marrow and flag cl_vent and flag cl_feet
+    P: That's THREE! That's three clues! Let's go and tell the cardigan!
+  end
+
+script ct_solve @tr_dine
+  me: It's somebody very small. They've been living in the walls. They walk on the CEILING. And they tuck people in.
+  granny/Miss Snoad: Hm! Then it's perfectly obvious. It was the BUTLER.
+  me: There isn't a butler.
+  granny/Miss Snoad: That's what he WANTS you to think. | All right. We'll do it the proper way. Point at somebody, and I'll shout.
+  ask Mr Tubbs | Mrs Dunstable | The marrow | Kevin
+  if 1
+    granny/Miss Snoad: TUBBS! You stole your own TUBA!
+    gent/Mr Tubbs: Why would I do THAT?
+    granny/Miss Snoad: For the ATTENTION!
+    gent/Mr Tubbs: I've got a TUBA! I GET attention!
+  elif 2
+    granny/Miss Snoad: DUNSTABLE! You've eaten your own PAVLOVA!
+    lady/Mrs Dunstable: I've got a cream allergy!
+    granny/Miss Snoad: How CONVENIENT!
+  elif 3
+    granny/Miss Snoad: ARREST THAT MARROW!
+    farmer/Mr Pickett: *(a long way off)* She's ASLEEP!
+  else
+    granny/Miss Snoad: KEVIN! Where were you at eight o'clock?
+    P: I WAS EATING HAM.
+    granny/Miss Snoad: ...It's watertight.
+  end
+  sfx whistle
+  shake 50
+  *: The brakes go on. Forty soup spoons slide off forty tables.
+  granny/Miss Snoad: NOBODY PANIC! IT'S THE BUTLER!
+  *: The train's stopped. It's very quiet. Somewhere outside, there's a frog. There's only the one.
+  step ct_halt
+  fade out 16
+  warp halt/S down
+
+script ct_tubbs @tr_dine
+  if step < ct_halt
+    gent/Mr Tubbs: I've had that tuba since I was nine. I grew into it. | We're in the Royal Show BAND. We've got a part that goes "oom". Without me, it's only "pah".
+  elif step < ct_dawn
+    gent/Mr Tubbs: I can hear her. Is that mad? I'm sure I can hear her.
+  else
+    gent/Mr Tubbs: She's got a dent, and she smells of pudding. I've never loved her more.
+  end
+
+script ct_pav @tr_dine
+  if step < ct_halt
+    lady/Mrs Dunstable: It had STRAWBERRIES on. They were real ones. Do you know how long it takes to grow four strawberries, in nine years of drought? | NINE YEARS.
+  elif step < ct_dawn
+    lady/Mrs Dunstable: I keep on finding bits of meringue. It's like following a very messy ghost.
+  else
+    lady/Mrs Dunstable: My pavlova stopped a TRAIN. I'd like to see a SPONGE do that.
+  end
+
+script ct_crispy @tr_dine
+  guard/Inspector Crisp: I can't go to the Royal in ONE BOOT. I'm giving out the LANYARDS.
+  P: I AM KEVIN.
+  guard/Inspector Crisp: Good for you, son. | ...Somebody ought to see to that boy's rash.
+
+// ---- three clues ----
+script ct_vent @tr_sleep
+  if step < ct_clues
+    *: Mailbags. One of them's humming. No. It's stopped.
+  elif step = ct_clues and !flag cl_vent
+    *: There's an air vent, down behind the mailbags. The cover's been unscrewed.
+    priya: Look at the scratches. They're on the INSIDE.
+    *: There's a nest in there. There's a hanky, and a teaspoon, and eleven peas in a row. And there's a bit of a label: {c:"CREEK. RECL"}.
+    flag cl_vent
+    *: Clue: {c:somebody's living in the walls}.
+    call ct_count
+  else
+    *: The nest's empty. Somebody's folded the hanky.
+  end
+
+script ct_floyd @tr_first
+  if step < ct_clues
+    gent/Fairy Floss Floyd: {c:Fairy Floss Floyd}. I've won eleven golds, and lost nine teeth. I'll see you in the ring, mate.
+  elif step = ct_clues and !flag cl_feet
+    *: His hands are white. There's white all down his shirt. There's white on his EYEBROWS.
+    banjo: That's MERINGUE! It was HIM!
+    gent/Fairy Floss Floyd: That's FLOSS, you little turnip! It's a completely different SUGAR! | Nobody calls me a meringue man! Put 'em UP!
+    ask You're on! | Sorry! Sorry!
+    if 1
+      battle ct_floyd may
+      if won
+        gent/Fairy Floss Floyd: All right, all right. You've got a good arm on you.
+      else
+        gent/Fairy Floss Floyd: HA! Spun you like SUGAR! ...Ah, go on. You've got spirit.
+      end
+    else
+      gent/Fairy Floss Floyd: ...Well. That's all right, then. I'm sensitive about it.
+    end
+    gent/Fairy Floss Floyd: If it's meringue you're after, then look up. | There's {c:footprints}. They're white ones. They're about as big as a five-cent piece. And they go along the CEILING.
+    flag cl_feet
+    *: Clue: {c:very small feet, upside down}.
+    call ct_count
+  elif step < ct_dawn
+    gent/Fairy Floss Floyd: Different SUGAR. It's finer. It's got AIR in it.
+  else
+    gent/Fairy Floss Floyd: I helped to push. My Cobbers were in that van. | Halcyon's the sponsor, you know. It's on my apron. I've just turned the apron round.
+  end
+
+// ---- ten past two, at Halfway ----
+script ct_halted @halt
+  if step = ct_halt and !flag halt_in
+    flag halt_in
+    music off
+    *: {c:HALFWAY}. Population: nineteen. There's a platform, and a lamp, and a tea room with the chairs up on the tables. | It's ten past two in the morning.
+    P: I AM... | Can I stop being Kevin for a bit? It's very tiring. I don't know how you do it.
+    me: Go on. There's nobody about.
+    music map
+  end
+
+script ct_bev @halt
+  if step = ct_halt
+    worker/Bev: She's dry. That's all it is. | A steam engine's only a kettle with somewhere to go. I fill her up here every night. There's a tank.
+    *: There's a shiny new lock on the tank. {c:"HALCYON WATER SERVICES. ONE FILL: $4,000."}
+    worker/Bev: I've got eleven dollars, and a pie.
+    me: How much does she need?
+    worker/Bev: Nine hundred litres. That'd get her over the top of the {c:Long Grade}. After that, it's downhill all the way to the Show. | And it would have to be tonight, wouldn't it? Of all the nights.
+    me: What's tonight?
+    worker/Bev: ...Nothing. Forget it. Don't say anything to HIM.
+    *: She's looking down the platform, at Mr Punch. He's polishing a door handle.
+    biscuit: {P}? There's nineteen people here. They've all got a tap, or a tank, or a jug by the bed. | I've knocked on doors at ten past two. You've only got to do it like you mean it.
+    step ct_water
+  elif step = ct_water
+    if flag wa and flag wb and flag wc
+      call ct_buckets
+    else
+      worker/Bev: There's the {c:tea room}, and there's a couple of {c:houses}. Knock loud. They're country people. They'll be asleep, or they'll be up already.
+    end
+  else
+    worker/Bev: Nine hundred litres. I measured it. It's nine hundred litres, and one fish. | Hop on.
+  end
+
+script ct_larkin @halt
+  if step < ct_water
+    *: {c:"TEA ROOM. OPEN WHEN THE TRAIN'S IN, AND NOT BEFORE."} It's dark inside.
+  elif step = ct_water and !flag wa
+    sfx door
+    show C
+    granny/Mrs Larkin: We're SHUT! It's the middle of the... | Is that the SPECIAL? Is he ON it?
+    me: Who?
+    granny/Mrs Larkin: Mr PUNCH! He's had a cup of tea at that counter every night since I was a girl! Black, no sugar! He can't drink it. He only likes to hold it.
+    me: The engine's out of water. Halcyon want four thousand dollars.
+    granny/Mrs Larkin angry: Do they? | DO they. | You go and tell Bev that I'm bringing the big URN.
+    flag wa
+    call ct_enough
+  else
+    granny/Mrs Larkin: I've got the urn, and two teapots, and the vase off the piano. Go on! Knock up the others!
+  end
+
+script ct_arlo @halt
+  if step < ct_water
+    *: There's a light on, upstairs. There's a very small face at the window. It ducks.
+  elif step = ct_water and !flag wb
+    sfx door
+    show G
+    kid/Arlo: I'm not asleep! I'm never asleep for the Special! I wave at it! I've got a CHART!
+    me: She's run out of water. Have you got any?
+    kid/Arlo: Only Trevor's.
+    me: Who's Trevor?
+    *: He goes away. He comes back with a fishbowl. There's nobody in it.
+    kid/Arlo: He's in the teapot. I asked him. He says it's cosy. | It's two litres. Is that any good?
+    biscuit: It's a VERY good two litres.
+    flag wb
+    call ct_enough
+  else
+    kid/Arlo: I've woken up Dad! And next door! And the other next door! He's the one that's good at whistling!
+  end
+
+script ct_clarrie @halt
+  if step < ct_water
+    *: There's a rocking chair on the veranda. It's been worn down, on the side that looks at the railway line.
+  elif step = ct_water and !flag wc
+    sfx door
+    show O
+    farmer/Old Clarrie: I heard her stop. She never stops. | Water? I've got a bit. Hang on.
+    *: He's holding a bottle. It's got a cork in it, and a bit of brown paper round its neck. There's a date on the paper. It's nine years ago.
+    farmer/Old Clarrie: That's the last rain. I put a saucepan out. I didn't KNOW that it was the last. I only liked the noise. | I've been saving it up, for something.
+    me: We can't take that!
+    farmer/Old Clarrie: It's his last run, isn't it? It was in the paper. Page nineteen. They're putting in a turnstile.
+    wait 30
+    farmer/Old Clarrie: He waves, you know. Ten past two, every night. My wife used to get up and wave back. Forty years. | She's gone, now. So I do it for her.
+    farmer/Old Clarrie: You take it. That's what it was for. I only didn't know it yet.
+    flag wc
+    call ct_enough
+  else
+    farmer/Old Clarrie: I've got my good hat on. It's the one she liked.
+  end
+
+script ct_enough @halt
+  if flag wa and flag wb and flag wc
+    wait 20
+    *: There are lights coming on, all over Halfway.
+    biscuit: That's everybody, {P}. Let's tell Bev.
+  end
+
+script ct_buckets @halt
+  *: There's a crowd on the platform. They're in their pyjamas. Every one of them's holding something with water in it.
+  music halcyon
+  guard/Water Bailiff: OI! That's the unauthorised movement of a LIQUID! | There's a PRICE on that! You can't just go and GIVE it to people!
+  P: Why not?
+  guard/Water Bailiff: Because then they'd all HAVE some!
+  battle ct_bailiff
+  *: The bailiff sits down on the platform. Mrs Larkin gives him a cup of tea. He holds it for a while. Then he gets up, and he gets in the line.
+  fade out 16
+  music hope
+  pic buckets
+  *: They've got buckets, and saucepans, and a baby's bath. They've got the cup for the tennis. Somebody's brought a gumboot.
+  *: They make a line, from the tea room to the engine. Nobody tells them to. It goes hand to hand to hand, in the dark. | Nobody spills any.
+  wait 50
+  *: Old Clarrie's the last one. He takes out the cork. He listens to it, for a second. And then he tips it in.
+  wait 50
+  pic off
+  fade in 16
+  show P
+  snappa/Mr Punch: Good heavens. What a lot of people. | Is it somebody's birthday?
+  *: Nobody says anything. Bev looks at her boots. Mrs Larkin looks at a saucepan.
+  P: It's your last run.
+  banjo: KEVIN!
+  P: Well, it IS. It was on page nineteen. Everybody knows, and they're all sad. And nobody wanted to be the one who told you.
+  music off
+  wait 50
+  snappa/Mr Punch: ...Thank you, sir. | I did know. They send it to you on a form. I punched it myself.
+  snappa/Mr Punch: I thought that if I didn't mention it, then nobody else would have to be upset.
+  worker/Bev: That's what WE thought!
+  wait 30
+  *: He takes off one white glove. He looks at all nineteen of them. And he waves.
+  music hope
+  *: And they all wave back. Somebody at the front waves with a gumboot.
+  wait 50
+  snappa/Mr Punch: Well, then. | All aboard, please. We're forty minutes down. I don't intend to finish LATE.
+  music map
+  step ct_van
+
+script ct_aboard @halt
+  snappa/Mr Punch: After you, sir. Mind the gap. It's Rule Six.
+  ask All aboard | One more minute
+  if 1
+    fade out 16
+    sfx whistle
+    warp tr_second/S
+  end
+
+// ---- a tuba, with somebody in it ----
+script ct_tuba @tr_van
+  if step = ct_van
+    music off
+    *: There's the tuba. It's sitting on a mailbag. It's humming.
+    P: That isn't a tuba noise. That's a SOMEBODY noise.
+    *: There's a boot next to it, with a hanky in it, turned down like a sheet. There's a whistle, on a string. There's most of a pavlova.
+    me: Hello?
+    *: The humming stops.
+    nubbin/???: *There's nobody here. It's only a tuba.*
+    P: Tubas don't talk.
+    nubbin/???: *...Oom pah.*
+    P: That's REALLY good.
+    wait 20
+    show N
+    nubbin/???: *Please don't put me back in the queue.*
+    *: It's a pygmy possum, about as big as a cricket ball. There's a label on his foot. {c:"CINDER CREEK. RECLAIM. LINE FOUR."}
+    music sad
+    nubbin/Stub: *I fell off the belt. I was too little for it. So I ran, and there was a train, and I got in the train. That was three weeks ago.* | *I just go up and down. I thought that if I never got off, then it couldn't TAKE me anywhere.*
+    biscuit sad: Three WEEKS? On your own?
+    nubbin/Stub: *There's a lot of room, in a tuba.*
+    me: Why did you take the whistle?
+    nubbin/Stub: *When he blows it, the train goes. And one time, it's going to go back THERE.* | *I wasn't stealing it. I was only keeping it quiet.*
+    banjo: And the BOOT?
+    nubbin/Stub: *His feet were the loudest.*
+    banjo: And the PAV?
+    nubbin/Stub: *Is that what it is? I thought that it was SNOW.* | *I've never had any. I wanted to see it first. Before.*
+    wait 50
+    me: There isn't a queue any more. We shut it. They all went home.
+    nubbin/Stub: *...ALL of them?*
+    biscuit: By route.
+    *: He thinks about that. And then he climbs into your hand. He weighs about as much as a bread roll.
+    nubbin/Stub: *I'm {c:Stub}. It's the bit you've got left, when they've torn the ticket.*
+    wait 30
+    music halcyon
+    sfx door
+    show C
+    guard/Inspector Crisp: THERE'S my boot. | And there's an unregistered UNIT. It's got no owner, and no form, and no TICKET.
+    show M
+    guard/Inspector Crisp: CONDUCTOR! What's the rule about people with no ticket?
+    snappa/Mr Punch: ...That's Rule One, sir.
+    guard/Inspector Crisp: WELL?
+    *: Mr Punch looks at Stub. Stub looks at Mr Punch. He's got meringue on his nose.
+    snappa/Mr Punch: Everybody who rides has a ticket. | Fifty-eight years, sir. I've never let anybody ride without one.
+    guard/Inspector Crisp: Quite right. So this is what we'll do. There's a {c:junction}, at the top of the Long Grade. One line goes to the Show, and the other one goes to {r:Reclaim}. | I'm uncoupling this van. With all of them in it. It's tidiest.
+    me: There are forty people's COBBERS in here!
+    guard/Inspector Crisp: There are forty units in here, with very UNTIDY paperwork.
+    sfx clank
+    hide C
+    *: He goes out. He takes the boot. The lock goes {c:clunk}.
+    snappa/Mr Punch: He's locked the corridor. | I've had a key to that door since before he was BORN. He's changed the LOCK.
+    P: What's that hatch for?
+    snappa/Mr Punch: That's the {c:roof}, sir. It's against Rule Nine, and Rule Ten, and most of Rule Eleven. | ...Mind your head.
+    nubbin/Stub: *I know the roof. I'll come too.*
+    *: Stub gets into your top pocket. He brings the whistle with him.
+    hide N
+    step ct_roof
+  else
+    *: It's a tuba. There's nobody in it. It still sounds a bit lonely.
+  end
+
+script ct_ladder @tr_van
+  if step < ct_roof
+    *: There's a ladder, and a hatch in the roof. {c:"NO. REALLY. NO."}
+  else
+    *: The hatch is open. You can see stars going past.
+    ask Up we go! | Not yet
+    if 1
+      warp tr_roof/A right
+    end
+  end
+
+// ---- over the top ----
+script ct_rf1 @tr_roof
+  guard/Ticket Inspector: TICKETS, PLEASE!
+  me: We're on the ROOF!
+  guard/Ticket Inspector: That's a SUPPLEMENT! That's eleven dollars EXTRA!
+  battle ct_rf1
+  hide K
+  flag rf1
+  guard/Ticket Inspector: I'll just... I'll put you down as "upstairs".
+  *: {c:TUNNEL!}
+  fade out 4
+  sfx rumble
+  shake 30
+  wait 40
+  fade in 8
+  P: {g:First Number Thirty-Five}. I don't know what that was. But I was flat.
+
+script ct_rf2 @tr_roof
+  guard/Ticket Inspector: Stop right there! That hat's not REGISTERED!
+  nubbin/Stub: *That's him! That's the one who does the STAMPING!*
+  guard/Ticket Inspector: Did your pocket just TALK?
+  battle ct_rf2
+  hide L
+  flag rf2
+  guard/Ticket Inspector: You go on ahead. I'm going to hold on to this chimney, and think about my career.
+
+// ---- the footplate ----
+script ct_cab @tr_cab
+  if step = ct_roof
+    guard/Inspector Crisp: You can't be up here! This is the FOOTPLATE!
+    worker/Bev: He's told me to keep on going! He's got my RADIO! He says that if I so much as touch that brake, I'll never drive again!
+    guard/Inspector Crisp: It's all perfectly simple. The van comes off at the top, and the points do the rest. | It isn't PERSONAL. It's just TIDY.
+    P: You've still only got one boot on.
+    guard/Inspector Crisp angry: I was going to do the OTHER one, when I'd FINISHED!
+    battle ct_crisp
+    guard/Inspector Crisp: ...It doesn't matter. I pulled the pin before I came up. | It's only held on by the HILL, now. When we go over the top, it'll come off all by itself.
+    worker/Bev: Then we've got to stop BEFORE the top!
+    sfx clank
+    shake 40
+    *: Bev pulls the brake. There's a horrible noise. Nothing happens.
+    worker/Bev: She's SLIPPING! The rails are all DUST! I need something under those wheels with a bit of GRIT in it!
+    show Y
+    banjo: I came over the ROOF! I brought EVERYTHING! I didn't know which bit you'd need!
+    *: He's got a tuba, and a boot, and most of a pavlova. Stub's got the whistle.
+    :grit
+    ask The tuba | The boot | The pavlova | The whistle
+    if 1
+      banjo: We can't put a TUBA under a train! It'd break Mr Tubbs's heart!
+      goto grit
+    elif 2
+      banjo: It's one boot! It'd only stop one WHEEL!
+      goto grit
+    elif 4
+      worker/Bev: I said GRIT!
+      goto grit
+    end
+    me: The PAV! It's nearly all SUGAR!
+    banjo sad: ...Goodbye, mate.
+    sfx smash
+    shake 50
+    *: There's a {c:crunch}. The wheels bite. Forty soup spoons slide back the other way.
+    worker/Bev: She's GRIPPING! Oh, you little RIPPER! | But this lever won't stay DOWN! I can't hold it, and steer! WEDGE it with something!
+    :wedge
+    ask The tuba | The boot | The whistle
+    if 1
+      worker/Bev: It won't FIT! It's a TUBA!
+      goto wedge
+    elif 3
+      worker/Bev: That's not a wedge! That's a WHISTLE!
+      goto wedge
+    end
+    *: You jam the boot under the brake. It fits as if it was made for it.
+    guard/Inspector Crisp: That's GENUINE LEATHER!
+    worker/Bev: She's slowing down! | Look at the SIGNAL! The points are still set for RECLAIM! That's old Perce, in the box! He'll be asleep! He's been asleep since TUESDAY!
+    :wake
+    ask The tuba | The whistle
+    if 2
+      *: You shout, and you wave it about. There's a snore. You can hear it from here.
+      worker/Bev: LOUDER! He slept through his own RETIREMENT!
+      goto wake
+    end
+    banjo: GULP! You've got the lungs! Give it ALL you've got!
+    sfx horn
+    shake 60
+    *: {c:BWAAAAAAAAARP.}
+    *: A light goes on in the signal box. There's a crash. Then there's another one. And then, a long way ahead, the points go over. {c:Clunk}.
+    worker/Bev: That's the SHOW line! He's put us on the SHOW line!
+    sfx clank
+    shake 30
+    music off
+    *: And the train stops, just short of the top. | But the van doesn't.
+    wait 40
+    worker/Bev: It's rolling BACK. | The van's going back down the hill. With all of them in it.
+    me: There's a hand brake! Mr Punch is in there!
+    worker/Bev: There's no windows! He won't KNOW! He won't know that it's come OFF!
+    *: Something moves, in your top pocket.
+    show N
+    nubbin/Stub: *He'd know his whistle.*
+    worker/Bev: Three long ones. It means "all brakes". Anybody who's ever worked on this line would know it. | But it's got to be NOW.
+    *: Stub's holding the whistle. It's bigger than his head. He's shaking so hard that the pea rattles.
+    nubbin/Stub: *When you blow it, the train GOES.*
+    P: Not this time. This time, it stops. | You'd be the one who said so.
+    wait 50
+    sfx whistle
+    wait 40
+    sfx whistle
+    wait 40
+    sfx whistle
+    wait 60
+    *: It's a very small noise, in a very big dark.
+    wait 70
+    *: And then, a long, long way down the hill, there's a squeal of brakes.
+    music hope
+    worker/Bev: He HEARD you! | He HEARD you, you little BEAUTY!
+    fade out 24
+    *: They get out, and they push. All forty of them. Old ones, and little ones, and a fridge. It takes them an hour, and they sing the whole way up. | Mr Punch walks in front, with the lamp.
+    fade in 16
+    give money 1800
+    step ct_dawn
+    warp tr_dine/O right
+  else
+    worker/Bev: Downhill all the way, from here. Go and have your breakfast.
+  end
+
+// ---- tickets, please ----
+script ct_dawn @tr_dine
+  if step = ct_dawn
+    music home
+    *: It's getting light outside. The dining car's full. There's a person in every seat, and next to every person, there's a Cobber. Nobody's asked anybody to move.
+    *: Inspector Crisp's in the guard's van. He hasn't got a ticket.
+    snappa/Mr Punch: Tickets, please. Tickets, pl... | ...Ah.
+    show P
+    nubbin/Stub: *I haven't got one.*
+    music off
+    *: The whole carriage goes quiet. You can hear the teaspoons.
+    snappa/Mr Punch: No. | Everybody who rides has a ticket. I've said that two million times. I've been thinking about it, all the way up that hill.
+    snappa/Mr Punch: I'd always thought that it was a rule about {c:tickets}. | I don't think it is. I think it's a rule about {c:everybody}.
+    *: He undoes his top pocket. He takes out a little brass card. It's been worn so thin that you can nearly see through it.
+    snappa/Mr Punch: They give you this when you start. {c:"ANY TRAIN. ANY LINE. ANY TIME."} There isn't a name on it. It only says {c:"BEARER"}.
+    *: He leans down. He bites it, as if it was asleep. And he gives it to Stub.
+    sfx chomp
+    snappa/Mr Punch: There. That's how you know that it's yours.
+    nubbin/Stub: *...It's got a HOLE in it.*
+    P happy: That's the BEST BIT!
+    music hope
+    wait 40
+    me: But what are you going to use?
+    snappa/Mr Punch: I shan't need one, sir. I'm finished at nine o'clock.
+    nubbin/Stub: *It says ANY train. You could come with ME.*
+    biscuit: There's trams, in the Port. {c:Voula} can't get anybody who'll do the nights. | There's two hundred stops. Nobody's ever punched ANYTHING.
+    snappa/Mr Punch: Two HUNDRED? | ...I do nights.
+    wait 40
+    P: {P}? I finished off that form. I don't think they'd left enough room.
+    *: It still says {c:"PROPERTY OF"}. And then, in very wobbly capitals, it says:
+    *: {c:"{P}. AND BANJO. AND PRIYA. AND BISCUIT. AND MARNIE. AND MR PUNCH. AND STUB. AND IT GOES BOTH WAYS."} | It goes on over the back.
+    if flag own_c
+      P: You put ME down, and it was nice. But it looked a bit lonely.
+    elif flag own_p
+      P: You were right. I only put in the rest of them.
+    else
+      P: You left it empty. I thought that somebody might FALL in.
+    end
+    wait 40
+    fade out 24
+    sfx whistle
+    music hum
+    pic train
+    *: There's an hour to go. Everybody's asleep, except for the two of you.
+    P: {P}? What if they all say yes?
+    me: What if who says yes?
+    P: If you asked every Cobber. "Do you want there to be rain?" I think a lot of them would say yes. I think I might.
+    me: Nobody's going to make you choose that.
+    P: No. | But I'd like it if somebody ASKED.
+    pic off
+    step c7_start
+    chapter 8
+    warp royal/S
+  else
+    snappa/Mr Punch: Mind the gap, sir.
+  end
+
+script trolley
+  clerk/Tea Trolley: Tea? Scone? Elbow joint? | They say that you're not meant to sell parts on a train. They don't say it very loud.
+  shop trolley
+
+shop trolley "The Tea Trolley" : SNAPPA.h SNAPPA.r NUBBIN.r NUBBIN.l NUBBIN.g QUILLA.h QUILLA.l QUILLA.g CRESTA.h CRESTA.r SPURLOK.l SPURLOK.g
+
+team ct_floyd "Fairy Floss Floyd" cast=gent bg=carriage lv=22 ai=2 money=700 music=rival : CRESTA@show, CHIPPA@show, BINNY@show^-1
+  lose "I'm STUCK! I'm stuck to the SEAT!"
+team ct_bailiff "Water Bailiff" cast=guard bg=outback lv=22 ai=2 money=800 music=halcyon : SENTRY@guard, TINNIE@guard, SENTRY@guard
+  lose "I've come over all THIRSTY."
+team ct_rf1 "Ticket Inspector" cast=guard bg=roof lv=22 ai=2 money=520 music=halcyon : SENTRY@guard, FLUTTA@guard
+  lose "Mind the... mind the... WHOA!"
+team ct_rf2 "Ticket Inspector" cast=guard bg=roof lv=23 ai=2 money=540 music=halcyon : SENTRY@guard, HUNTSA@guard, SENTRY@guard^-1
+  lose "I want to go back to buses."
+team ct_crisp "Inspector Crisp" cast=guard bg=roof lv=24 ai=3 money=1400 music=boss : WARDEN@ace, GALAHAD@guard^-1, SENTRY@guard
+  hail "TICKETS! FORMS! BOTH BOOTS!"
+  lose "But I had it all LAMINATED!"
+team ct_s1 "Triangle Player" bg=carriage lv=22 ai=2 money=480 : PIP, GLIDA^-1
+  lose "TING! ...Was that it? Was that my BIT?"
+team ct_s2 "Insomniac" bg=carriage lv=22 ai=2 money=480 : JUMBUCK, JUMBUCK, JUMBUCK
+  lose "That's very... that's very soothing."
+team ct_s3 "Ordinary Passenger" bg=carriage lv=23 ai=3 money=600 : CRESTA@guard, STINGA@guard^-1
+  lose "I've been MADE! I mean, I've been made very TIRED, by this ordinary journey!"
+team w_roof "FLUTTA" bg=roof lv=21 ai=1 money=120 : FLUTTA, FLUTTA^-2

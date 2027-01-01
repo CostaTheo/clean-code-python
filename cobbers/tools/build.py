@@ -444,7 +444,7 @@ def main():
     arr(D, 'u16 weather_mix[]', [w[1] for w in W], 16)
     arr(D, 's8 weather_dx[]', [w[2] for w in W], 16)
     arr(D, 's8 weather_dy[]', [w[3] for w in W], 16)
-    arr(D, 'u16 anim_cols[8]', [c15(c) for c in tiles.MASTER[tiles.ANIM0 : tiles.ANIM0 + 8]], 8)
+    arr(D, 'u16 anim_cols[12]', [c15(c) for c in tiles.MASTER[tiles.ANIM0 : tiles.ANIM0 + 12]], 12)
     fw, fr = font.build()
     arr(D, 'u8 font_w[128]', fw, 32)
     arr(D, 'u8 font_r[128][9]', ['{%s}' % ','.join(map(str, r)) for r in fr], 4)
@@ -460,7 +460,7 @@ def main():
     # ---- maps ----
     rows = []
     log = []
-    FLAGBIT = dict(home=1, nofollow=2, night=8, maze=32)
+    FLAGBIT = dict(home=1, nofollow=2, night=8, maze=32, moving=64)
     for mi, m in enumerate(LAND):
         r = R[('map', m['name'])]
         log.append((r['n'], m['name'], r['log']))
@@ -569,6 +569,12 @@ def main():
             for s in K.STEPS
         ],
     )
+    arr(
+        D,
+        'Sub subs[]',
+        ['{%d,%d,%d,%d,%d,%d,%d}' % (s['flag'], s['src'], s['step'], *s['pos'], s['nsrc']) for s in K.SUBS] or ['{0}'],
+    )
+    D.write('const int n_subs = %d;\n' % len(K.SUBS))
     wf, ws, wl, sr = K.ROUTE
     arr(D, 'Way ways[]', ['{%d,%d,%d,%d,%d,%d}' % w for w in ws], 16)
     arr(D, 'u16 way_first[]', wf, 24)
@@ -711,7 +717,7 @@ def main():
         f.write('enum { %s };\n' % ', '.join('AK_' + a[0] for a in models.ACT))
         f.write('enum { %s };\n' % ', '.join('FK_' + x for x in FK))
         f.write(
-            'typedef struct { u8 shape, size, w, h; u16 tile; } Fx;\nextern const Fx fxs[]; extern const u32 weather_off[]; extern const u16 weather_mix[]; extern const s8 weather_dx[], weather_dy[]; extern const u16 anim_cols[8]; extern const u8 travel_pts[]; extern const u16 travel_flag[]; extern const char *const travel_name[]; extern const char *const credit_lines[]; extern const u16 n_credits; extern const char *const model_where[]; extern const u8 pic_base[], pic_vary[];\n'
+            'typedef struct { u8 shape, size, w, h; u16 tile; } Fx;\nextern const Fx fxs[]; extern const u32 weather_off[]; extern const u16 weather_mix[]; extern const s8 weather_dx[], weather_dy[]; extern const u16 anim_cols[12]; extern const u8 travel_pts[]; extern const u16 travel_flag[]; extern const char *const travel_name[]; extern const char *const credit_lines[]; extern const u16 n_credits; extern const char *const model_where[]; extern const u8 pic_base[], pic_vary[];\n'
         )
     while len(BLOB) % 4:
         BLOB.append(0)

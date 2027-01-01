@@ -33,7 +33,7 @@ BACKID = {b[0]: i for i, b in enumerate(scenes.BACKS)}
 PICNAMES = [p[0] for p in scenes.PICS]
 EMO = {n: i for i, n in enumerate(('heart', 'dots', 'huh', 'cross', 'note', 'sweat', 'zzz', 'alert'))}
 EXPR = ['open', 'happy', 'angry', 'sad', 'shock']
-WEATHER = dict(none=0, rain=1, dust=2, snow=3, mist=4, sea=5, sparks=6, ash=7, lamp=8)
+WEATHER = dict(none=0, rain=1, dust=2, snow=3, mist=4, sea=5, sparks=6, ash=7, lamp=8, lights=9, wind=10)
 # who can speak: key -> (shown name, 'person:key' | 'model:idx' | None, voice pitch)
 CASTL = [('*', '', None, 0), ('P', '', None, 150), ('me', '', None, 118)]
 CID = {}
@@ -119,7 +119,8 @@ SHOPID = {}
 KEYS = []
 KEYID = {}
 SCRIPTS = {}
-CHAPTERS = [''] * 14
+CHAPTERS = [''] * 16
+SUBS = []
 TRAVEL = []
 CREDITS = []
 ABSENT = []
@@ -711,6 +712,27 @@ THEME = {
     'rust': TH('dmetal', 'grate', 'rustw', IN, 1, 'metal', 'mill'),
     'museum': TH('marble', 'carpet', 'museumw', IN, 1, 'bluec', 'house'),
     'hallin': TH('woodf', 'purplec', 'home', IN, 1, 'carpet', 'show'),
+    'train': TH(
+        'woodf',
+        'carpet',
+        'trainw',
+        IN,
+        1,
+        'bluec',
+        'carriage',
+        s='seat',
+        e='seatb',
+        t='dtable',
+        b='bunk',
+        j='trunk',
+        g='mailbag',
+        m='boiler',
+        y='pav',
+        i='coal',
+        p='divider',
+    ),
+    'roof': TH('rush', 'roofm', 'cliff', bg='roof', v='rvent', s='skylt', h='funnelr'),
+    'deck': TH('flow', 'boards', 'cliff', bg='river', c='crate', b='barrel', h='shipwheel', f='rail', n='railv', u='funnelr'),
 }
 TERR = {
     '%': 'sand',
@@ -725,7 +747,7 @@ TERR = {
     '}': 'convd',
     '@': 'glow',
 }
-ATTR = {'ice': 3, 'convr': 4, 'convl': 5, 'convu': 6, 'convd': 7, 'currr': 4, 'currl': 5, 'curru': 6, 'currd': 7}
+ATTR = {'ice': 3, 'convr': 4, 'convl': 5, 'convu': 6, 'convd': 7, 'currr': 4, 'currl': 5, 'curru': 6, 'currd': 7, 'gustl': 5}
 ORDER = [
     'grass',
     'dry',
@@ -741,6 +763,7 @@ ORDER = [
     'cavef',
     'redcave',
     'asphalt',
+    'track',
     'paver',
     'brick',
     'water',
@@ -768,6 +791,10 @@ ORDER = [
     'currl',
     'curru',
     'currd',
+    'flow',
+    'rush',
+    'roofm',
+    'gustl',
 ]
 
 
@@ -949,7 +976,7 @@ def layout(m):
             t = terr(c)
             if t:
                 cells[y, x] = t
-                attr[y, x] = 1 if t == 'water' or c == '!' else ATTR.get(t, 0)
+                attr[y, x] = 1 if t in ('water', 'flow', 'rush') or c == '!' else ATTR.get(t, 0)
             if c == ',':
                 dec.append((x, y, T['tall']))
             elif c == '*':
@@ -1005,7 +1032,7 @@ def layout(m):
                 if t
             ]
             nb = near.count('boards')
-            v = [t for t in near if t not in ('water', 'boards') and not t.startswith(('conv', 'curr'))]
+            v = [t for t in near if t not in ('water', 'boards', 'flow', 'rush') and not t.startswith(('conv', 'curr'))]
             if v and any(c in wild for c in own):
                 v = [a for a in v if a in WILD and a != T['path']] or [T['base']]
             if nb >= 3 or (nb == 2 and not v):
@@ -1402,8 +1429,9 @@ def parse_story():
                         id=tk[1],
                         text=q[0],
                         chapter=chap,
-                        at=next((t for t in tk[2:] if '/' in t), None),
-                        via=([t for t in tk[2:] if '/' in t] + [None, None])[1],
+                        at=next((t for t in tk[2:] if '/' in t and '=' not in t), None),
+                        via=([t for t in tk[2:] if '/' in t and '=' not in t] + [None, None])[1],
+                        subs=[t.split('=') for t in tk[2:] if '=' in t],
                         light=1 if 'night' in tk[2:] else 2 if 'dusk' in tk[2:] else 0,
                         ctx=ctx,
                     )
@@ -1538,7 +1566,7 @@ def paint_job(m):
         for i, c in enumerate(cs):
             if c >= tiles.ANIM0:
                 k = c - tiles.ANIM0
-                anim += [p * 16 + i, k & 3 | (4 if k >= 4 else 0)]
+                anim += [p * 16 + i, k]
     r = dict(
         tiles=b''.join(pack4(t) for t in tl),
         n=len(tl),
@@ -1728,7 +1756,7 @@ def routes():
         l = [first[e['a']] + i for i, v in enumerate(T['ways']) if touches(S, v)]
         out.append((e['cid'], len(links), len(l), e['a'], e['b'], e['c']))
         links += l
-    for s in STEPS:
+    for s in STEPS + SUBS:
         for k in ('', '2'):
             s['src' + k] = len(src)
             s['nsrc' + k] = 0
@@ -1872,6 +1900,8 @@ def compile_all():
         if s['via']:
             p = where(s['via'], s['ctx'])
             s['pos2'] = p[:3]
+        for f, at in s['subs']:  # 'flag=map/M': the arrow goes there first, until the flag is set
+            SUBS.append(dict(step=STEPID[s['id']], flag=flag(f), at=at, ctx=s['ctx'], pos=where(at, s['ctx'])[:3]))
     enter = {m['name']: m['opt']['enter'] for m in MAPS if 'enter' in m['opt']}
     for n, e in enter.items():
         if e in SCRIPTS and not SCRIPTS[e]['map']:

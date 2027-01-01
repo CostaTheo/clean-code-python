@@ -599,7 +599,73 @@ def b_house():
     return im
 
 
+def b_carriage():  # inside the Royal Special at night
+    im = new()
+    im[:] = C('#6c3830')
+    grad(im, 8, 40, ['#0a0c28', '#1c2860'])
+    stars(im[8:], 26, 18, 31)
+    hills(im[:40], 34, 4, '#0c1030', 8, '#24305c', 40)
+    R = random.Random(3)
+    for _ in range(18):
+        x, y = R.randrange(240), R.randint(14, 36)
+        im[y, x : x + R.randint(6, 20)] = C('#5870b0')
+    for x in range(-8, 240, 62):
+        im[6:42, max(0, x) : x + 14] = C('#7c4434')
+        im[6:42, x + 14 : x + 20] = C('#a83038')
+        im[6:42, x + 56 : x + 62] = C('#a83038')
+        im[6:42, max(0, x) : max(0, x + 1)] = C('#a86444')
+    im[0:6] = C('#8c5038')
+    im[6:8] = C('#e0b050')
+    im[40:42] = C('#e0b050')
+    im[42:52] = C('#7c4434')
+    floor(im, 52, '#a83c44', '#842c3c', '#6c2034', rows=8, cols=0)
+    im[52:54] = C('#3c1c24')
+    for x in (26, 88, 150, 212):
+        glow(im, x + 22, 4, 24, '#ffe0a0', 0.5, 22)
+    return im
+
+
+def b_roof():  # on top of it
+    im = new()
+    grad(im, 0, 60, ['#080a24', '#141c4c', '#34407c'])
+    stars(im, 120, 46, 12)
+    glow(im, 196, 18, 24, '#dce8ff', 0.6)
+    circ(im, 196, 18, 8, '#f8fbff')
+    hills(im, 48, 6, '#10163c', 8, '#2c3870', 60)
+    R = random.Random(4)
+    for _ in range(30):
+        x, y = R.randrange(240), R.randint(48, 62)
+        im[y, x : x + R.randint(8, 40)] = C(R.choice(('#1c2450', '#243064', '#0c1030')))
+    clouds(im, 5, 10, 34, 3, '#aab4d8', '#7884b4')
+    floor(im, 62, '#2c58a8', '#244890', '#1a3470', rows=7, cols=8, shine='#6c9ce0')
+    im[60:62] = C('#e0b050')
+    return im
+
+
+def b_river():  # the deck of the Patience
+    im = new()
+    grad(im, 0, 44, ['#0c1034', '#283070', '#6c5c9c'])
+    stars(im, 80, 30, 14)
+    glow(im, 44, 16, 22, '#fff0d0', 0.6)
+    circ(im, 44, 16, 7, '#fffbe8')
+    hills(im, 40, 4, '#181c44', 5, None, 30)
+    R = random.Random(9)
+    for x in range(0, 240, 11):
+        h = R.randint(8, 20)
+        circ(im, x + R.randint(-3, 3), 40 - h // 2, h // 2 + 3, '#10143a', 1, h // 2)
+    sea(im, 42, ['#3c4890', '#20306c'], '#9cb4e8', 5, 60)
+    im[56:58] = C('#f0f4ff')
+    im[50:51] = C('#c8d0e8')
+    for x in range(4, 240, 22):
+        im[48:60, x : x + 2] = C('#dce4f4')
+    floor(im, 60, '#a8703c', '#8c5830', '#744624', rows=9, cols=0)
+    return im
+
+
 BACKS = [
+    ('carriage', 2, b_carriage),
+    ('roof', 2, b_roof),
+    ('river', 2, b_river),
     ('paddock', 0, b_paddock),
     ('beach', 1, b_beach),
     ('city', 2, b_city),
@@ -1605,6 +1671,63 @@ def p_train():  # the Royal Special, all night long
     return im
 
 
+def p_buckets():  # ten past two in the morning, at Halfway
+    im = new(240, 128)
+    grad(im, 0, 70, ['#060820', '#10183c', '#28305c'])
+    stars(im, 90, 44, 17)
+    hills(im, 62, 5, '#0c1030', 4, '#20285c', 50)
+    turf(im, 68, '#4c4038', '#2c2838', '#242030', '#6c5848', 6, 110)
+    glow(im, 236, 30, 80, '#ffb060', 0.5)
+    a = thing('loco')
+    put(im, a, 150, 98 - a.shape[0], flip=True)
+    for i, (x, y) in enumerate(((150, 30), (142, 22), (150, 14), (166, 8), (190, 4))):
+        circ(im, x + 2, y + 6, 6 + i * 2, '#c8d0e8', 0.5)
+    for x in (18, 70, 122):
+        glow(im, x + 10, 60, 30, '#ffd890', 0.6, 34)
+    who = ('granny', 'kid', 'farmer', 'nurse', 'gent', 'girl', 'oldie', 'lady')
+    R = random.Random(2)
+    for i, n in enumerate(who):
+        x = 2 + i * 19
+        h = 32 if n in ('kid', 'girl') else 42
+        shade(im, x + 13, 112 + i % 2 * 5, 8)
+        put(im, person(n, 2, h), x, 112 - h + i % 2 * 5, '#ffb860', 0.12)
+    b = thing('bucket')[::2, ::2]
+    for i in range(8):
+        put(im, b, 17 + i * 19, 95 + i % 2 * 4)
+    for i, c in enumerate(('#9cf0ff', '#ffffff') * 12):
+        x, y = R.randrange(6, 156), R.randrange(80, 104)
+        im[y, x] = C(c)
+    return im
+
+
+def p_steamer():  # everybody came down to look
+    im = new(240, 128)
+    grad(im, 0, 64, ['#3c3c88', '#a86ca8', '#ff9c80', '#ffe0a8'])
+    glow(im, 190, 58, 70, '#fff0c0', 0.8)
+    circ(im, 190, 58, 11, '#fffbe0')
+    hills(im, 60, 5, '#8c6490', 6, '#e8b4c0', 40)
+    R = random.Random(11)
+    for x in range(-4, 240, 13):
+        h = R.randint(12, 24)
+        circ(im, x + 6, 62 - h // 2, h // 2, '#584470', 1, h // 2 + 2)
+    sea(im, 64, ['#ffc890', '#c07ca0', '#5c5c9c', '#2c3c78'], '#fff4d8', 3, 170)
+    a = thing('steamer')
+    for y in range(0, 26):
+        r = a[a.shape[0] - 1 - y * 2] if y * 2 < a.shape[0] else a[0]
+        row = MP[r[None]]
+        m = r > 0
+        xs = np.nonzero(m)[0] + 42
+        xs = xs[(xs >= 0) & (xs < 240)]
+        im[100 + y, xs] = im[100 + y, xs] * 0.5 + row[0][xs - 42] * 0.5
+    put(im, a, 42, 102 - a.shape[0])
+    for i, (x, y) in enumerate(((112, 20), (104, 14), (92, 9), (76, 5), (56, 3))):
+        circ(im, x, y, 4 + i * 2, '#fff0e0', 0.6)
+    for i, n in enumerate(('granny', 'kid', 'farmer', 'lady', 'fisher', 'girl', 'oldie', 'nurse', 'gent', 'tot', 'worker')):
+        h = 24 if n in ('kid', 'girl', 'tot') else 30
+        silh(im, person(n, 1, h), i * 22 + R.randint(-3, 3), 130 - h, '#2c1c40', '#ffb890')
+    return im
+
+
 def p_shield():  # ten thousand little lights
     im = new(240, 128)
     grad(im, 0, 128, ['#0a0c24', '#141a44', '#1c3058'])
@@ -1656,6 +1779,8 @@ PICS = [
     ('stars', p_stars),
     ('road', p_road),
     ('train', p_train),
+    ('buckets', p_buckets),
+    ('steamer', p_steamer),
     ('shield', p_shield),
     ('hollow', p_hollow),
     ('mates', p_mates),

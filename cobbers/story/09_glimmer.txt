@@ -1,4 +1,4 @@
-chapter 9 "Glimmer Ridge"
+chapter 10 "Glimmer Ridge"
 step c9_start "Glimmer Ridge. There's a town sign, but there isn't a town." ridge/V
 step c9_twins "The whole town's underground. The Mole Twins have the last ribbon, in the hall." ridge_hall/O
 step c9_gnome "The mine key's under a garden gnome. Mac says you'll know which one." ridge/N
@@ -466,7 +466,7 @@ script c9_out @moles
     dale: Opie? | Why's the beach COLD?
     opie: That's not sand.
     step c10_start
-    chapter 10
+    chapter 11
     warp snow/S
   end
 

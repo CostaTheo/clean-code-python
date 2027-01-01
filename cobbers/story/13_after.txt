@@ -1,4 +1,4 @@
-chapter 13 "After the Rain"
+chapter 15 "After the Rain"
 step rain "."
 step pg_final "Nobody ever finished the anthem. Mac's waiting in the Champions' Ring." stage/M
 step pg_done "Nothing left to do. Do it anyway."

@@ -583,7 +583,7 @@ static void almanac(void) {
 // ---- quest log ----
 static void quest_story(void) { // page 1: the story so far, and what is in your pockets
   const Step *s = &steps[G.step];
-  if (s->chapter <= 12) {
+  if (s->chapter <= 14) {
     char b[40], *q = str_cpy(b, "Chapter ");
     str_cpy(str_num(q, s->chapter), ":");
     cv_text(cv_text(18, 16, C_CYAN, b) + 4, 16, C_TEXT, chapter_names[s->chapter]);

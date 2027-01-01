@@ -1,4 +1,4 @@
-chapter 7 "The Royal Show"
+chapter 8 "The Royal Show"
 step c7_start "Sign in at the big tent, just inside the gate." royal/M
 step c7_r1 "Win the Ring, and you get the microphone. Tell the announcer in the arena you're ready." stage/M
 step c7_box "Mr Halloran would like a word, up in the champions' box." royal_box/S
@@ -497,7 +497,7 @@ script c7_shazza @royal
       biscuit: I've given the frame the window side. | I know it isn't a window. I just thought.
       pic off
       step c8_start
-      chapter 8
+      chapter 9
       warp tap/S
     end
   else

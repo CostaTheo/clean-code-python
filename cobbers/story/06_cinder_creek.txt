@@ -277,19 +277,9 @@ script c6_train @cinder
     if 1
       fade out 24
       sfx whistle
-      music hum
-      wait 20
-      pic train
-      *: The Royal Special takes all night. There are little sandwiches. Banjo has thirty-one of them.
-      P: {P}? What if they all say yes?
-      me: What if who says yes?
-      P: If you asked every Cobber. "Do you want there to be rain?" I think a lot of them would say yes. I think I might.
-      me: Nobody's going to make you choose that.
-      P: No. | But I'd like it if somebody ASKED.
-      pic off
-      step c7_start
+      step ct_board
       chapter 7
-      warp royal/S
+      warp tr_second/S
     end
   else
     *: The train's in.

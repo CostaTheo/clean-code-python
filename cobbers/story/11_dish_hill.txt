@@ -1,4 +1,4 @@
-chapter 11 "Dish Hill"
+chapter 13 "Dish Hill"
 step c11_start "We've landed on somebody's saltbush. He wants a word." dish/V
 step c11_plan "Everybody's in the woolshed. Work out who goes where." woolshed/T
 step c11_hill "Straight up the middle! Get to the tower door." paddock/D dusk
@@ -705,7 +705,7 @@ script c11_sleep @dish
       sfx heal
       wait 60
       step c12_start
-      chapter 12
+      chapter 14
       warp lake/S
     end
   end

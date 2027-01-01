@@ -1,4 +1,4 @@
-chapter 8 "The Big Dry"
+chapter 9 "The Big Dry"
 step c8_start "Priya needs something tall to put her aerial on. Ask Shazza." tap/X
 step c8_emus "There's something across the highway, to the west." dry1/G
 step c8_poles "Doreen can't do sand. Follow the telegraph poles to Mercy Well." mercy/M
@@ -313,7 +313,7 @@ script c8_leave @mercy
       sfx horn
       wait 30
       step c9_start
-      chapter 9
+      chapter 10
       warp ridge/S
     end
   else

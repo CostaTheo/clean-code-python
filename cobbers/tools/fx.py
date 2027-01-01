@@ -439,6 +439,19 @@ def weather():
     a = np.where(d < 43, 0, np.where(d < 53, 2, 1)).astype(np.uint8)
     a[56:, 56:] = 1
     pack(a, [(0, 0, 0), (6, 6, 20), (58, 34, 30)], 12 | 4 << 8, 0, 0)
+    u = (xx - yy * 0.5) % 64  # 9 lamps beside the line, sweeping through a carriage
+    a = np.where((u > 20) & (u < 26), 1, np.where((u > 14) & (u < 32) & (np.tile(B, (16, 16)) > -0.1), 2, 0)).astype(np.uint8)
+    pack(a, [(0, 0, 0), (255, 226, 160), (220, 170, 120)], 3 | 15 << 8, 11, 0)
+    a = cv(64, 64)  # 10 wind and steam over the roof
+    for i in range(12):
+        x, y, l = R.randrange(64), i * 5 + R.randrange(4), R.randint(14, 34)
+        for k in range(l):
+            put(a, x + k, y, 1 if 4 < k < l - 4 else 2)
+    for _ in range(3):
+        x, y = R.randrange(64), R.randrange(64)
+        for k in range(60):
+            put(a, x + R.randint(-9, 9), y + R.randint(-3, 3), 2)
+    pack(a, [(0, 0, 0), (214, 226, 246), (140, 156, 196)], 6 | 13 << 8, 30, 0)
     return out
 
 

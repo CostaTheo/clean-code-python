@@ -483,13 +483,13 @@ void world_frame(void) {
   if (my < 0) cy = my / 2;
   cam_x = cx;
   cam_y = cy;
-  if (++anim_t >= 14) {
+  if (++anim_t >= (M->flags & 64 ? 3 : 14)) { // 64: the map is a train or a boat under way
     anim_t = 0;
     const u8 *a = ASSET(M->anim);
     int n = *a++;
     static u8 ph;
     ph++;
-    for (int i = 0; i < n; i++, a += 2) pal_src[a[0]] = anim_cols[(a[1] & 4) | ((a[1] + ph) & 3)];
+    for (int i = 0; i < n; i++, a += 2) pal_src[a[0]] = anim_cols[(a[1] & 12) | ((a[1] + ph) & 3)];
     if (n) pal_dirty();
   }
   drift();
@@ -771,7 +771,7 @@ static EWRAM u16 nq_[4096], wayq[1024];
 static EWRAM u8 wayvia[1024];
 EWRAM u8 navmap[4096];
 EWRAM u16 nav_from[4096];
-static u8 g_via, g_ok, g_map = 255, g_step;
+static u8 g_via, g_ok, g_map = 255, g_step, g_sub;
 #define CELL(x, y) ((y) * 64 + (x))
 
 void guide_reset(void) { g_map = 255; }
@@ -937,9 +937,12 @@ u8 guide_via; // the arrow is only pointing at a hint, because the real goal can
 int guide(int *tx, int *ty, int *kind) { // kind 1 = the goal itself, 2 = an exit on the way, 3 = someone who takes you there
   const Step *s = steps + G.step;
   if (s->map == 255) return 0;
-  if (g_map != mapid || g_step != G.step) {
+  int sub = 0;
+  while (sub < n_subs && !(subs[sub].step == G.step && !FLAG(subs[sub].flag))) sub++;
+  if (g_map != mapid || g_step != G.step || g_sub != sub) {
     g_map = (u8)mapid;
     g_step = G.step;
+    g_sub = (u8)sub;
     nav_flood();
     guide_via = 0;
     goal.map = s->map;
@@ -947,6 +950,14 @@ int guide(int *tx, int *ty, int *kind) { // kind 1 = the goal itself, 2 = an exi
     goal.y = s->y;
     goal.n = s->nsrc;
     goal.src = s->src;
+    if (sub < n_subs) {
+      const Sub *q = subs + sub;
+      goal.map = q->map;
+      goal.x = q->x;
+      goal.y = q->y;
+      goal.n = q->nsrc;
+      goal.src = q->src;
+    }
     route();
     if (!g_ok && s->map2 != 255 && !(M->flags & 32)) {
       guide_via = 1;

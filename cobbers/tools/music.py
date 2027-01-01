@@ -739,6 +739,54 @@ s.part(
     bass=('walk', 'bass'),
     drums='k.h.s.h.kkh.s.hh',
 )
+s = song('train', 160, 52, 'dor').mark()  # the night train: wheels on the offbeat, a whistle a long way off
+TA = "1e 1e 3e 4e 5q 4e 3e | 4q 3e 1e 1h | 1e 1e 3e 4e 5q 7e 5e | 4h. 0q | 1'q 7e 5e 4q 3e 4e | 5q 4e 3e 1h | 2e 2e 3e 4e 5e 4e 3e 2e | 1h. 0q"
+TB = "3'h 1'h | 2'h. 0q | 3'h 5'h | 4'h. 3'e 2'e | 1'h 6h | 7q 1'q 2'h | 4'q 3'q 2'q 1'q | 7h 5h"
+s.part('1 1 1 4 1 1 5m 1', comp=('chug', 'guitar', 12), bass=('walk', 'bass'), drums='k.hhs.hhk.hhs.hh')
+s.part(
+    '1 1 1 4 1 1 5m 1',
+    ('accord', TA, 12),
+    alt=('flute', "0w | 0h 3'h | 0w | 0h 4'h | 0w | 0h 3'h | 0w | 0h 5q. 5e", 12),
+    comp=('chug', 'guitar', 12),
+    bass=('walk', 'bass'),
+    drums='k.hhs.hhk.hhs.hh',
+)
+s.part(
+    '3 7 3 4 4 57 4 57',
+    ('strings', TB),
+    alt=('bell', "0w | 0h 7'e 5'e 2'q | 0w | 0h 6'e 4'e 1'q | 0w | 0h 5'e 7'e 2''q | 0w | 0w"),
+    comp=('chug', 'guitar', 12),
+    bass=('walk', 'bass'),
+    drums='k.hhs.hhkkhhs.hh',
+    fill='k.hhs.hhk.stTts.',
+)
+s.part(
+    '1 1 1 4 1 1 5m 1',
+    ('accord', TA, 12),
+    third='organ',
+    comp=('chug', 'guitar', 12),
+    bass=('walk', 'bass'),
+    drums='k.hhs.hhkkhhs.hh',
+)
+s = song('river', 138, 55, 'maj', 12).mark()  # a slow waltz for a big boat
+VA = "5q 1'q 3'q | 2'q. 1'e 6q | 5q 1'q 3'q | 5'h. | 6'q 5'q 3'q | 4'q. 3'e 1'q | 2'q 3'q 7q | 1'h."
+VB = "4'q 4'q 5'q | 6'h 4'q | 3'q 3'q 4'q | 5'h 1'q | 2'q 2'q 3'q | 4'h 2'q | 1'q 7q 6q | 5h."
+s.part('1 4 1 5 4 1 5 1', ('accord', VA, 12), comp=('waltz', 'guitar'), bass=('waltz', 'bass'), drums='k...x...x...')
+s.part(
+    '4 4 1 1 5 5 4 5',
+    ('flute', VB, 12),
+    comp=('waltz', 'guitar'),
+    bass=('waltz', 'bass'),
+    drums='k...x...x.x.',
+)
+s.part(
+    '1 4 1 5 4 1 5 1',
+    ('strings', VA, 12),
+    alt=('bell', "0h. | 0q 6'q 4'q | 0h. | 0q 5'q 7'q | 0h. | 0q 5'q 3'q | 0h. | 0q 5'q 3'q"),
+    comp=('waltz', 'accord'),
+    bass=('waltz', 'bass'),
+    drums='k...x...x...',
+)
 s = song('port', 108, 62, 'dor').mark()
 PA = "0e 5s 6s 1'e 5e 4e 3e 1q | 0q 3e 4e 5q 3q | 0e 1's 2's 4'e 1'e 6e 5e 4q | 6q. 5e 4h | 0e 5s 6s 1'e 5e 4e 3e 1q | 0q 5e 6e 1'q 3'q | 4'q. 2'e 7q 5q | 6e 5e 4e 3e 1h"
 PB = "3'q 5'e 3'e 2'e 1'e 5q | 4'q. 3'e 1'h | 3'q 5'e 3'e 2'e 1'e 6q | 1'w | 3'q 5'e 3'e 2'e 1'e 5q | 4'q 5'e 4'e 3'q 1'q | 2'q. 1'e 7q 5q | 5h. 0q"
