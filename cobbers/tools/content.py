@@ -9,7 +9,7 @@ def warn(*a): WARN.append(' '.join(str(x) for x in a))
 DIRS = {'down': 0, 'up': 1, 'right': 2, 'left': 3}; DX = [0, 0, 1, -1]; DY = [1, -1, 0, 0]; MOVE = {'still': 0, 'look': 1, 'wander': 2, 'fixed': 4}
 MODEL = {r[0].lower(): i for i, r in enumerate(models.ROWS)}; SLOT = {'head': 0, 'h': 0, 'r': 1, 'l': 2, 'legs': 3, 'g': 3}
 SONGID = {s.name: i for i, s in enumerate(music.SONGS)}; SONGID['off'] = 255; SONGID['map'] = 254; SFXID = {n: i for i, n in enumerate(music.SFXN)}; BACKID = {b[0]: i for i, b in enumerate(scenes.BACKS)}; PICNAMES = [p[0] for p in scenes.PICS]
-EMO = {n: i for i, n in enumerate(('heart', 'dots', 'huh', 'cross', 'note', 'sweat', 'zzz', 'alert'))}; EXPR = ['open', 'happy', 'angry', 'sad', 'shock']; WEATHER = dict(none=0, rain=1, dust=2, snow=3, mist=4, sea=5, sparks=6, ash=7)
+EMO = {n: i for i, n in enumerate(('heart', 'dots', 'huh', 'cross', 'note', 'sweat', 'zzz', 'alert'))}; EXPR = ['open', 'happy', 'angry', 'sad', 'shock']; WEATHER = dict(none=0, rain=1, dust=2, snow=3, mist=4, sea=5, sparks=6, ash=7, lamp=8)
 # who can speak: key -> (shown name, 'person:key' | 'model:idx' | None, voice pitch)
 CASTL = [('*', '', None, 0), ('P', '', None, 150), ('me', '', None, 118)]; CID = {}
 def cast_add(key, name, src, pitch): CID[key] = len(CASTL); CASTL.append((key, name, src, pitch)); return CID[key]
@@ -365,6 +365,7 @@ def parse_ents(m):
             pre, _, post = (body or '').partition(' || '); n = 'duel_' + t; TEAMS[TEAMID[t]]['opt'].setdefault('cast', k); TEAMS[TEAMID[t]]['name'] = TEAMS[TEAMID[t]]['name'] or nick or CASTL[CID[k]][1]
             SCRIPTS[n] = dict(map=m['name'], lines=[(ctx, l) for l in ('if flag beat_' + t, '%s: %s' % (who, post or 'Good stoush!'), 'else', '%s: %s' % (who, pre), "ask You're on! | Not right now", 'if 1', 'battle ' + t, 'if won', 'flag beat_' + t, 'end', 'end', 'end')])
             add(mark, 'NPC', spr=spr_of(k), dir=D, move=MOVE[mv[0]] if mv else 0, cond=cd, script=n, who=k, whoname=who)
+        elif kind in ('prop', 'sign', 'look', 'obj') and a and a[0] not in objs.OBJ: err(ctx, 'no object called', a[0])
         elif kind == 'prop':
             if objs.OBJ[a[0]]['w'] > 1: err(ctx, 'only things one tile wide can come and go', a[0])
             for i in range(box[mark][2]):

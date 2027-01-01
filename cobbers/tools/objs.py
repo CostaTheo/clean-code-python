@@ -311,6 +311,39 @@ def mast(s):     # the nurse's old radio mast
         k = 1 - y / 118; Q = [(x * k, z * k - 13 * (1 - k)) for x, z in P]
         for (a, b), (c, d) in zip(Q, Q[1:] + Q[:1]): s.cap('white' if i % 2 else 'red', (a, y, b), (c, y + 6, d), .8)
     s.sph('glowr', 0, 110, -13, 3).box('steel', 0, 5, -14, 6, 5, 4, .6)
+def _gnome(s, hat, top):
+    s.ell(top, 0, 5, -8, 4.6, 5.4, 4).sph('skin', 0, 11.4, -7.4, 3.1).ell('white', 0, 9, -5.6, 3.2, 3.6, 2).cyl(hat, (0, 12.6, -8), (0, 23, -9.5), 4, .4, .3).box('dark', -2, 1, -6.4, 1.6, 1, 2, .3).box('dark', 2, 1, -6.4, 1.6, 1, 2, .3); return s
+@obj(1, 1, 24, 2)
+def gnome(s): _gnome(s, 'red', 'blue').cap('wood', (6, 1, -6), (6, 17, -6), .8).box('silver', 6, 2.4, -6, 2.4, 2, .8, .3)
+@obj(1, 1, 24, 2)
+def gnomeb(s): _gnome(s, 'teal', 'orange').cap('wood', (4, 7, -5), (8, 19, -4), .7)
+@obj(1, 1, 24, 2)
+def gnomes(s): _gnome(s, 'navy', 'dark').box('red', 0, 6.4, -3.7, .8, 2.6, .6, .2).box('white', -5.4, 6, -4.4, 2.2, 2.8, .7, .2)
+@obj(2, 2, 26, 3)
+def mound(s): s.cyl('tan', (0, 0, -15), (0, 20, -16), 15.5, 1.5, 2).sph('cream', 5, 4, -5, 2.4).sph('sand', -8, 5, -5, 2.6).sph('cream', -2, 11, -8, 2).sph('tan', 9, 3, -9, 3)
+@obj(1, 1, 26, 2)
+def vent(s): s.cyl('silver', (0, 0, -8), (0, 17, -8), 3.2, rd=.4).cap('silver', (0, 18, -8), (0, 18, -3), 3.3).sph('black', 0, 18, -.6, 2.2).cyl('steel', (0, 0, -8), (0, 2, -8), 5, rd=.5)
+@obj(2, 1, 20, 2)
+def cart(s):
+    s.box('rust', 0, 8, -8, 12, 5, 6.4, 1).box('black', 0, 12.4, -8, 10.4, 1, 5, .2); [s.cyl('steel', (x, 3, -2), (x, 3, -.8), 3, rd=.3) for x in (-7, 7)]; [s.sph(c, x, 13, z, r) for x, z, r, c in ((-6, -9, 3, 'sand'), (0, -7, 3.4, 'glowc'), (5, -9, 3, 'tan'), (8, -6, 2, 'magenta'))]
+@obj(2, 1, 32, 3)
+def tagboard(s):
+    s.cap('wood', (-13, 0, -7), (-13, 28, -7), 1.4).cap('wood', (13, 0, -7), (13, 28, -7), 1.4).box('green', 0, 19, -6.4, 13, 9, 1, .4).box('wood', 0, 29, -6.4, 14.4, 1.4, 2, .3); [s.sph('gold', -9 + i * 4.5, 23 - j * 5, -5, 1.35) for j in range(3) for i in range(5) if (i, j) not in ((1, 1), (3, 2), (4, 1))]
+@obj(3, 3, 44, 5)
+def drillrig(s):
+    s.box('white', 0, 20, -28, 17, 12, 14, 2).box('navy', 0, 10, -28, 19, 5, 16, 1.5).box('cyan', 0, 27, -13.4, 10, 3.4, 1, .4); [s.box('dark', x, 5, -26, 5, 5, 18, 2) for x in (-17, 17)]; s.cyl('steel', (0, 15, -14), (0, 11, 2), 11, .6, .4); [s.tor('silver', 0, 14.4 - i * 1.1, -12 + i * 4.4, 9 - i * 2.6, 1, (72, 0, 0)) for i in range(3)]; s.sph('glowr', -12, 34, -22, 2).sph('glowr', 12, 34, -22, 2)
+def _chime(s, c, h, r): s.cyl('rock', (0, 0, -8), (0, 3, -8), 7.5, 6, 1).cyl(c, (0, 2, -8), (0, h, -8), r, r * .35, .1)
+@obj(1, 1, 42, 2)
+def chime1(s): _chime(s, 'glowc', 38, 5.6)
+@obj(1, 1, 34, 2)
+def chime2(s): _chime(s, 'glowg', 29, 4.8)
+@obj(1, 1, 26, 2)
+def chime3(s): _chime(s, 'gold', 21, 4)
+@obj(1, 1, 20, 2)
+def chime4(s): _chime(s, 'magenta', 14, 3.2)
+@obj(3, 2, 22, 4)
+def hollow(s):     # where the Opalheart used to sit
+    s.cyl('purple', (0, 0, -14), (0, 10, -14), 21, 17, 2).cyl('glowc', (0, 9.6, -14), (0, 10.6, -14), 13.5, rd=.1).cyl('black', (0, 10, -14), (0, 11, -14), 10, rd=.1); [s.cyl(c, (x, 2, z), (x * 1.25, h, z + 1), 3, .5, .1) for x, z, h, c in ((-19, -8, 17, 'magenta'), (19, -9, 15, 'glowc'), (-15, -3, 11, 'glowc'), (15, -3, 12, 'purple'))]
 @obj(4, 3, 40, 6)
 def harvester(s):     # Halcyon's tree harvester
     s.box('dark', -15, 6, -22, 7, 6, 21, 3).box('dark', 15, 6, -22, 7, 6, 21, 3).box('orange', 0, 18, -24, 20, 8, 17, 1.5).box('white', 5, 32, -28, 10, 8, 10, 1).box('sky', 5, 33, -17.6, 8, 5, .8, .3).box('black', 0, 13, -6.6, 19, 1.4, .8, .2)

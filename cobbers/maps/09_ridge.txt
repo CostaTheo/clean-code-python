@@ -1,0 +1,414 @@
+map ridge "Glimmer Ridge" theme=outback music=outback been=ridge enter=c9_arrive
+##################################################
+##################################################
+##################################################
+##################################################
+##################################################
+##################################################
+##################################################
+y...............................................yy
+y.....T.......K.......P.......H...........M.....yy
+y...1:::....2:::....3:::....4:::.......B.:::.....y
+yy...:::.....:::.....:::.....:::.....G...:::.....y
+yy..::::::::::::::::::::::::::::::::::::::::::..yy
+yy..::::::::::::::::::::::::::::::::::::::::::..yy
+yy...................::::........................y
+yy..................O::::..........6.............y
+y.........v.......V..::::...v...................yy
+y....v..............D::::........v...............y
+yy...................::::................J......yy
+y.......5............::::.s................h....yy
+yy.s.........v.......::::.....v.................yy
+y....................::::......................s.y
+y......v.........v...::::........................y
+yy...................::::...7..fffffffffffffff...y
+y....................::::......n.............n...y
+yy.............I.....::::......n.L..W..R..U..n...y
+y...v................::::......n.............n...y
+yy........v........F.::::..........E..N......n...y
+yy...................::A:...,,....Y.....j..k.n..yy
+yy...................::::......n.............n..yy
+y....9..8...C..Q.....::::.X....n.j...k...j...n...y
+y....................::::......fffffffffffffff...y
+yy...........Z.......::::........................y
+yy...y...y.yy..yyy.y.:S::.yyyy.yy...yy..y...yy..yy
+yyyyyyyyyyyyyyyyyyyy.::::.yyyyyyyyyyyyyyyyyyyyyyyy
+--
+let v = mound
+let h = headframe
+let k = gnome
+let j = gnomeb
+S spot
+Z spot
+A sign : {c:"GLIMMER RIDGE. POPULATION: DOWNSTAIRS."}
+F look bin : It's full of gravel. Somebody's drawn a smiley face on it.
+T door dugout ridge_hall/A
+K door dugout ridge_shop/A
+P door dugout ridge_pub/A
+H door dugout ridge_home/A
+M door dugout if =c9_door -> c9_door
+M door dugout if ..c9_door : It's the old {c:Three Mates} mine. It's locked. There's a padlock on it the size of your head.
+M door dugout mine1/A if c9_down..
+B look tagboard -> c9_board
+G npc granny right "Gran" hidden if c9_door..
+1 sign : {c:"TOWN HALL. MIND THE STEP."}
+2 sign : {c:"BITS, BOBS AND BEDROCK."}
+3 sign : {c:"THE LOWEST PUB IN THE COUNTRY."} Somebody's added: {c:"AND THE DEEPEST."}
+4 sign : {c:"GRAN'S. KNOCK LOUDLY. NOT THAT LOUDLY."}
+V look vent -> c9_vent
+O npc opie right hidden
+D npc dale right hidden
+5 look vent : From the pipe: {c:"Who's had the last LAMINGTON?"} | There's a long silence, for a pipe.
+6 look vent : Somebody's having a shower down there. They're singing. It's all about a ute.
+7 look vent : From the pipe: {c:"Is it raining?"} | {c:"No."} | {c:"How about now?"} || c12_end: From the pipe: {c:"Is it raining?"} | {c:"YES!"} | {c:"How about NOW?"} | {c:"STILL YES!"}
+8 npc tourist left "Opal Hunter" : You're allowed to pick through the old heaps, you know. It's called {c:noodling}. I've been here for a week. I found a button. || c12_end: I found another BUTTON! It's a DIFFERENT button!
+9 npc boffin right : It gets up to fifty-two out here. The signs melt. Last week, I watched a lizard using a leaf as an umbrella.
+I item scrap:55
+J item part:NUBBIN.h
+N look gnomes -> c9_gnome
+E npc gent down "Norm" : I make the gnomes. There's one for everybody in town. | That one's Gran. That one's the other Gran. That one's the bloke from the pub, with his arm up. He asked for that. || c9_gnome: A Halloran one? I did do one, years ago, for a nurse. Little suit. She laughed so hard that she had to sit on it. || c10_start: I'm starting on you lot. Which one of you wants the fishing rod? || c12_end: I'm doing them all little UMBRELLAS!
+Q sign phone -> phone
+C npc clerk right "Coach driver" -> coach
+X npc shazza left "Shazza" -> ridge_shazza
+X link tap/X
+
+L look gnome : It's a gnome with a fishing rod. It's seven hundred kilometres from any water. It hasn't given up.
+W look gnomeb : You look under it. There's a note. {c:"NOT THIS ONE. - E"}
+R look gnome : You look under it. There's a smaller gnome.
+U look gnomeb : You look under it. There's a very surprised lizard.
+Y look gnome : It's two gnomes. They're pointing in different directions. They're both shouting.
+
+map ridge_hall "The Downstairs Hall" theme=redcave music=show
+######################
+######################
+######################
+#....................#
+#...r........P...3.xq#
+#qx..................#
+#......^^^^^^^^......#
+#......^^^O^D^^......#
+#......^^^^^^^^......#
+#...1..^^^^^^^^..2...#
+#......^^^^^^^^......#
+#......^^^^^^^^......#
+#....................#
+#p....e.......e.....p#
+#....................#
+##########AA##########
+--
+let r = rack
+let x = crate
+let q = barrel
+let p = lamp
+let e = bench
+A exit ridge/T
+O npc opie down -> c9_twins
+D npc dale down -> c9_twins
+1 stoush kid right c9_r1 "Dusty" : I was BORN underground! I didn't see the sun till I was FOUR! I thought that somebody'd left a light on! || It's very bright, the sun. I don't trust it.
+2 stoush oldie left c9_r2 "Old Shaky" : I ran the jackhammer for f-f-forty years. Hold my t-t-tea. || You've g-g-got a steady hand.
+3 npc jumpa down "Digger" : *I dug this room. It took me a year. Then they told me it was meant to be next door.*
+P sign : {c:"SWIMMING POOL THIS WAY."} There's a big square hole. Somebody's put a deckchair in it. || c12_end: {c:"SWIMMING POOL THIS WAY. NO BOMBING. (ALL RIGHT, ONE BOMB.)"}
+
+map ridge_shop "Bits, Bobs and Bedrock" theme=redcave music=shop
+##############
+##############
+##############
+#r.h.r.h.....#
+#............#
+#...K......qx#
+#..d.........#
+#............#
+#........1..p#
+#............#
+######AA######
+--
+let r = rack
+let h = shelf
+let d = desk
+let x = crate
+let q = barrel
+let p = lamp
+A exit ridge/K
+K npc lady down "Shopkeeper" -> ridgeshop
+1 npc farmer up : I'm a potato farmer. I've never had to dig UP before.
+
+map ridge_pub "The Lowest Pub in the Country" theme=redcave music=shop
+##################
+##################
+##################
+#h.h.N..K......qq#
+#......d.d.......#
+#................#
+#...........2....#
+#................#
+#..t..1......t...#
+#..k.........k...#
+#p.............3p#
+########AA########
+--
+let h = shelf
+let d = desk
+let t = table
+let k = stool
+let q = barrel
+let p = lamp
+A exit ridge/P
+K npc drover down "Publican" : Lemonade's off. Lemon squash is off. There's raspberry. Raspberry's always been here. || c12_end: There's a LEAK in the cellar! I'm charging people to come and look at it!
+N look crystal -> sq_nugget
+1 npc digger up "Regular" : That Nugget's been in the wall since we dug the place. We've tried ropes. We've tried a tractor. We had a bloke come from the city with a LASER. || +q_nugget_done: You ASKED it? You just... ASKED it?
+2 npc punk down : I came here to get away from it all. It turns out that "it all" has got a dartboard.
+3 npc oldie left "Snow" : They tried to build a second storey, once. It was just the ground.
+
+map ridge_home "Gran's" theme=redcave music=home flags=home
+##############
+##############
+##############
+#f.s.h.....B.#
+#.......P....#
+#............#
+#.....G......#
+#..t.........#
+#..k.....o..p#
+#............#
+######AA######
+--
+let f = fridge
+let s = stove
+let h = shelf
+let t = table
+let k = stool
+let p = lamp
+let o = sofa
+A exit ridge/H
+B look bed -> rest_bed
+G npc granny down "Gran" -> sq_clem
+P look sign : A photo of an old miner with an enormous grin. He's holding his hat on, as if somebody's just told him a joke. {c:"CLEM. FIRST ONE DOWN."}
+
+map mine1 "Three Mates Mine" theme=redcave music=mine weather=lamp enter=c9_mine1
+############################################
+############################################
+############################################
+############################################
+######.................................#####
+######..........K.............8........#####
+######.............#####.J.............#####
+######..5.##############...............#####
+######....########################...#######
+####......########################.....#####
+####.I.....######################.......####
+####.......######################.x.....####
+####...4...######...........#####.....q.####
+####.......#####..o......o...####...C...####
+####.........................####.......####
+####.........6.....2..^^^^^^^^7^^^^^....####
+####..................^^^^^^^^^^^^^^^...####
+#####.....######....c.^............^^...####
+################......^...3..####..^^...####
+################......^......####..^^.o.####
+#####################.^..#########.^^...####
+#####################.^..##########^^.######
+#####################.^..##########^^.######
+#####################.^..##########^^.######
+#####........########.^..##########^^.######
+####..o.......#######.^..##########^^.######
+####.......c..#######.^..####......^^...####
+####...........1......^..####....q.^^...####
+####..^^^^^^^^^^^^^^^^^^.####..9...^^...####
+####.x...................####...........####
+####..........###############.x......L..####
+#####...AA...################..........#####
+############################################
+############################################
+--
+let c = cart
+let x = crate
+let q = barrel
+A exit ridge/M
+1 sign : Chalk: {c:"THIS WAY. NOT THAT WAY. ALBY, I SAID NOT THAT WAY. - W"}
+6 sign : Chalk: {c:"WHAT DID I SAY, ALBY? - W"}
+K sign : Chalk: {c:"IT'S A DEAD END. I HOPE YOU'RE HAPPY. - W"} | Underneath: {c:"FOUND A GOOD ROCK THOUGH. - A"}
+7 sign : Chalk: {c:"ONE MORE METRE AND WE'RE RICH! - S"} | Underneath: {c:"YOU SAID THAT YESTERDAY. - W"} | Underneath: {c:"HE'S RIGHT THOUGH. - A"}
+2 stoush punk right c9_r3 "Rita the Ratter" : This isn't what it looks like! I'm not STEALING opal! I'm just... early! || Ratting's a mug's game. I've only ever found potatoes.
+3 stray w_dangles2
+4 stray w_nubbin
+5 stoush worker down c9_r4 "Reg the Ratter" : Turn that light off! I've got my eyes used to the... ow. I've just walked into a wall. || Rita's got the map. Rita can't read it.
+8 stray w_redda2
+9 stray w_whiska
+C npc jumpa left "Old Digger" : *They left me down here to finish up. I've been finished for thirty years. I didn't like to say.* || c12_end: *I went UPSTAIRS! There's a SKY!*
+I item scrap:60
+J item part:DANGLES.h
+L door stairs mine2/A
+
+map mine2 "The Singing Level" theme=redcave music=deep weather=lamp enter=c9_mine2 order=DGEB
+##########################################
+##########################################
+##########################################
+##########################################
+#####.A...################################
+####.......######..........#####......####
+####..............o.........####.......###
+####........................####....3..###
+####........................####.......###
+#####......#####.....1.................###
+################..............6........###
+################.......................###
+################.........c..####.......###
+################...........#####.......###
+######......########...#########..4....###
+#####.......########...#########.......###
+#####.o................#########.......###
+#####.......5..........##...#######...####
+#####..................#...............###
+#####.......############...............###
+#####...2...############..E....P.B.....###
+#####..................................###
+#####...............F........D.........###
+#####...............................G..###
+######.....#.....#######...............###
+######....##.....#######...............###
+######....##.....########...##99##.....###
+######...........############....#########
+######..x........############....#########
+######........I..############....#########
+######...........#############..##########
+##############################NN##########
+##########################################
+##########################################
+--
+let c = cart
+let x = crate
+A door stairs mine1/L
+1 sign : Chalk: {c:"CAN ANYBODY ELSE HEAR THAT? - A"} | Underneath: {c:"HEAR WHAT? - S"} | Underneath: {c:"SHH. - W"}
+2 stray w_whiska
+3 stoush boffin left c9_r5 "Halcyon Surveyor" : You're not on the survey! I've surveyed EVERYTHING! You are NOT on the SURVEY! || I've put you on the survey. You're a "feature".
+4 stray w_redda2
+5 look sign -> c9_hat
+6 sign : Chalk: {c:"ALBY, STOP HUMMING. - W"} | Underneath: {c:"THAT'S NOT ME. - A"}
+F stray w_stilla
+E look chime3 -> c9_sing3
+D look chime1 -> c9_sing1
+B look chime4 -> c9_sing4
+G look chime2 -> c9_sing2
+P sign -> c9_wall
+9 prop rock if -song_ok -> c9_wall
+I item part:COILA.r
+N exit fossil/S
+
+map fossil "The Bone Hall" theme=redcave music=deep weather=lamp enter=c9_hall
+################NNNN################
+################....################
+################....################
+################....################
+#####..........................#####
+####............................####
+####.........b...^^.............####
+####.............^^.....b....v..####
+####..b..........^^.............####
+####.............^^.............####
+####.............^^......s......####
+####.v....t....D.^^.Q...........####
+####.............^^........b....####
+####.............^^.............####
+####.............^^...v.........####
+####..b......v...^^.............####
+####.............^^.............####
+####.............^^..........t..####
+####....s........^^....b........####
+####.......b.....^^.........I...####
+#####............^^............#####
+################.^^.################
+################.^^.################
+################.^^.################
+################.^^.################
+################SSSS################
+--
+let b = skeleton
+let v = crystal
+S exit mine2/N
+N exit heart/A if c9_heart..
+N block if ..c9_heart : You take one step, and something the size of a shed breathes out.
+D npc dippa down still "The Old One" -> c9_bones
+Q npc thyleo down still "The Quick One" -> c9_quick
+I item part:DIPPA.g
+
+map heart "The Heart Room" theme=heart music=hum weather=sparks
+##########################
+##########################
+##########################
+##########################
+#####................#####
+####....s........s....####
+###....................###
+###..t...^^^^^^^^...t..###
+###......^^^^^^^^......###
+###...OD.^^^^^^^^.1....###
+###.t....^^H^^^^^......###
+###......^^^^^^^^....t.###
+###....K.^^^^^^^^P.....###
+###.T....B.....C.......###
+###...t............t...###
+###....................###
+####..................####
+#####................#####
+###########....###########
+###########....###########
+###########AAAA###########
+--
+A exit fossil/N
+H look hollow -> c9_heart
+B npc banjo up hidden
+C npc priya up hidden
+K npc kettlec up "Kettle" hidden
+P npc mac up hidden
+1 npc guard left "Site Manager" hidden
+O npc opie right hidden
+D npc dale right hidden
+T door stairs moles/S if c9_out..
+
+map moles "The Beach Tunnel" theme=redcave music=mine weather=lamp x2 enter=c9_moles
+###########NNN##########
+###########...##########
+###########...##########
+###########...##########
+###...........##########
+###..7......O###########
+###........#############
+###.c...6...############
+###............#########
+##########............##
+#############...x.....##
+##############.....5..##
+##############........##
+##############......J.##
+##############........##
+###.......##4.....######
+###.o............#######
+###...........##########
+###..3....##############
+###.......##############
+###.......##############
+#####...#######......###
+#####...#######...2..###
+#####..............I.###
+######...............###
+########.....###########
+##########.1.###########
+##########...###########
+##########S..###########
+##########...###########
+--
+let c = cart
+let x = crate
+S door stairs heart/T
+N trig if =c9_out -> c9_out
+N exit snow/S if c10_start..
+1 sign : {c:"BEACH THIS WAY. 400 KM."}
+2 stray w_whiska
+3 stoush worker right c9_r6 "Lost Plumber" : Oh, thank goodness. Is this number forty-two? I'm here about the tap. || I'll try next door.
+4 sign : {c:"BEACH 200 KM."} Somebody's crossed out "200", and written "300?"
+5 stoush tourist left c9_r7 "Tunnel Buff" : I've come from OVERSEAS to see this tunnel! It's the longest tunnel to NOWHERE in the WORLD! || It's even longer on the way back!
+6 stray w_stilla
+7 sign : {c:"IS IT GETTING COLDER? - O."} | Underneath: {c:"SEA BREEZE. - D."}
+O npc guard up "Site Manager" if c9_out.. : I've been thinking. About the hats. I think I might've been worried about the wrong thing.
+I item scrap:70
+J item part:THYLEO.h

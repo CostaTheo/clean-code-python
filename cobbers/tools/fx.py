@@ -148,6 +148,8 @@ def weather():
     a = cv(64, 64)                                                               # 7 ash / heat shimmer
     for i in range(26): x, y = R.randrange(64), R.randrange(64); put(a, x, y, 1 + i % 2); put(a, x + 1, y, 1)
     pack(a, [(0, 0, 0), (190, 180, 176), (255, 160, 80)], 10 | 10 << 8, 2, -3)
+    d = np.hypot(xx + .5, (yy + .5) * 1.08) + np.tile(B, (16, 16)) * 11              # 8 miner's lamp: one quarter of the light, mirrored four ways by the engine
+    a = np.where(d < 43, 0, np.where(d < 53, 2, 1)).astype(np.uint8); a[56:, 56:] = 1; pack(a, [(0, 0, 0), (6, 6, 20), (58, 34, 30)], 12 | 4 << 8, 0, 0)
     return out
 if __name__ == '__main__':
     import sys; from PIL import Image; L = fx_list(); im = Image.new('RGB', (640, 260), (110, 140, 120)); x = y = 2

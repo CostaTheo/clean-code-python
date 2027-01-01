@@ -299,6 +299,16 @@ def p_heart():
     im = new(240, 128); im[:] = np.kron(b_heart(), np.ones((2, 1, 1)))[28:156]; glow(im, 120, 50, 90, '#a0fff0', .7); R = random.Random(4); cols = ('#58e8f0', '#f4a0e0', '#a0f8b0', '#ffe48c', '#8ca8ff'); yy, xx = np.mgrid[0:128, 0:240]; m = ((xx - 120) / 30) ** 2 + ((yy - 46) / 38) ** 2 <= 1; im[m] = C('#4cc8e0')
     for _ in range(150): a, d = R.uniform(0, 6.28), R.random() ** .6; x, y = 120 + math.cos(a) * d * 28, 46 + math.sin(a) * d * 36; circ(im, x, y, R.uniform(2, 5), R.choice(cols), .8, R.uniform(2, 4))
     circ(im, 110, 30, 7, '#ffffff', .8, 10); put(im, person(HERO[1], 1, 44), 82, 80, '#101038', .45); put(im, bot(HERO[0], 90, 46), 114, 78, '#101038', .45); return im
+def p_hollow():     # the same room with nobody home
+    im = new(240, 128); im[:] = np.kron(b_heart(), np.ones((2, 1, 1)))[28:156]; im[:] = im * .8; glow(im, 120, 46, 60, '#a0fff0', .35); yy, xx = np.mgrid[0:128, 0:240]; m = ((xx - 120) / 27) ** 2 + ((yy - 46) / 33) ** 2; im[m <= 1.25] = C('#58d8e8') * .7; im[m <= 1] = C('#0a0824'); im[(m <= .8) & (yy > 46)] = C('#181040')
+    for a in np.linspace(0, 6.28, 15)[:-1]: x, y = 120 + math.cos(a) * 30, 46 + math.sin(a) * 37; glow(im, x, y, 7, '#a0fff0', .8)
+    for n, x, h in (('banjo', 52, 42), (HERO[1], 78, 44), ('mac', 128, 48), ('priya', 158, 44)): put(im, person(n, 1, h), x, 124 - h, '#101038', .45)
+    return im
+def p_mates():      # the same doorway, thirty years later
+    im = new(240, 128); im[:] = np.kron(b_cave(('#4c3040', '#7c4c44', '#a87858', '#281828', '#e0b080'), 1, 13), np.ones((2, 1, 1)))[30:158]; glow(im, 120, 40, 110, '#ffd890', .5)
+    for n, x, h in (('banjo', 30, 62), (HERO[1], 76, 64), ('priya', 120, 64), ('mac', 164, 70)): shade(im, x + 20, 118, 18); put(im, person(n, 0, h), x, 120 - h)
+    b = bot('WHISKA', 30, 40); shade(im, 66, 122, 12); put(im, b, 50, 84)
+    crystals(im, [(14, 112, 46, 1), (30, 116, 28, -1), (224, 112, 50, -1), (210, 118, 26, 1)]); im[:] = im * .9 + C('#e8b878') * .1; im[:4] = im[-4:] = C('#f4e8d0'); im[:, :4] = im[:, -4:] = C('#f4e8d0'); return im
 def p_dish():
     im = new(240, 128); grad(im, 0, 96, ['#0a0e2c', '#1c2860', '#5c4490', '#c86890']); stars(im, 170, 70, 12); hills(im, 92, 4, '#1c1c44', 6, '#3c3468', 60)
     for r in range(3): [glow(im, 120 + math.cos(a) * (40 + r * 26), 44 + math.sin(a) * (22 + r * 15), 3, '#9cfff0', .9) for a in np.linspace(3.3, 6.1, 26)]
@@ -390,7 +400,7 @@ def p_shield():     # ten thousand little lights
             if r > 0 and abs(x + 10 - 120) < 34: continue
             b = bot(n, -90 if x < 110 else 90, h); silh(im, b, x - h // 5, y - h + 14, c, '#58c8d8'); glow(im, x + h // 4, y - h // 3 + 14, 7, R.choice(('#7cfff0', '#ffe890', '#ffb0e0', '#b0ffa0')), 1)
     glow(im, 120, 84, 34, '#ffffff', .85, 40); b = bot(HERO[0], -90, 66, aim=1); put(im, b, 120 - b.shape[1] // 2, 52, '#ffffff', .18); put(im, person(HERO[1], 2, 42), 78, 78, '#a0fff4', .2); return im
-PICS = [('title', p_title), ('sea', p_sea), ('opal', p_opal), ('flash', p_flash), ('miners', p_miners), ('still', p_still), ('lost', p_lost), ('well', p_well), ('heart', p_heart), ('dish', p_dish), ('rain', p_rain), ('dawn', p_dawn), ('stir', p_stir), ('snow', p_snow), ('fish', p_fish), ('tree', p_tree), ('mill', p_mill), ('jetty', p_jetty), ('stars', p_stars), ('road', p_road), ('train', p_train), ('shield', p_shield)]
+PICS = [('title', p_title), ('sea', p_sea), ('opal', p_opal), ('flash', p_flash), ('miners', p_miners), ('still', p_still), ('lost', p_lost), ('well', p_well), ('heart', p_heart), ('dish', p_dish), ('rain', p_rain), ('dawn', p_dawn), ('stir', p_stir), ('snow', p_snow), ('fish', p_fish), ('tree', p_tree), ('mill', p_mill), ('jetty', p_jetty), ('stars', p_stars), ('road', p_road), ('train', p_train), ('shield', p_shield), ('hollow', p_hollow), ('mates', p_mates)]
 def quant(im, n=222):
     """-> index image (1..n), 15-bit palette"""
     q = np.clip(im, 0, 255); h, w = q.shape[:2]; B = np.tile(BAY, (h // 4 + 1, w // 4 + 1))[:h, :w, None]; q5 = np.clip(np.floor(q / 8 + B * .5 + .5), 0, 31).astype(np.uint8); P = Image.fromarray((q5 * 8 + (q5 >> 2)).astype(np.uint8)).quantize(n, Image.MEDIANCUT, dither=Image.NONE, kmeans=2)

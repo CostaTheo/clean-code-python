@@ -76,6 +76,7 @@ stop "Fernhollow" fern/Z been_fern
 stop "Cinder Creek" cinder/Z been_cinder
 stop "Royal Showgrounds" royal/Z been_royal
 stop "The Last Tap" tap/Z been_tap
+stop "Glimmer Ridge" ridge/Z been_ridge
 
 // ---------- credits ----------
 credits

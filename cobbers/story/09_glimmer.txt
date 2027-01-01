@@ -1,0 +1,581 @@
+chapter 9 "Glimmer Ridge"
+step c9_start "Glimmer Ridge. There's a town sign, but there isn't a town." ridge/V
+step c9_twins "The whole town's underground. The Mole Twins have the last ribbon, in the hall." ridge_hall/O
+step c9_gnome "The mine key's under a garden gnome. Mac says you'll know which one." ridge/N
+step c9_door "Open up the Three Mates mine, at the east end of the ridge." ridge/M
+step c9_down "Something's singing, at the bottom of the mine. Go and find it." fossil/S mine2/9
+step c9_bones "There's something very big in the dark, and it's breathing." fossil/D
+step c9_heart "The Heart Room. This is where it all started." heart/H
+step c9_out "Follow the twins' tunnel. They say that it goes to the beach." moles/N
+
+script c9_arrive @ridge
+  if step = c9_start and !flag ridge_in
+    flag ridge_in
+    *: Red dirt. Blue sky. Hundreds and hundreds of little heaps of gravel. | There's a town sign. There isn't a town.
+    banjo: Did somebody PINCH it?
+    kettlec: It's very open-plan.
+    sfx clank
+    *: {c:"OI!"}
+    me shock: Who said that?
+    *: It's coming out of a pipe, in the ground, next to your foot. {c:"YOU'RE STANDING ON MY LOUNGE ROOM!"}
+  end
+
+script c9_vent @ridge
+  if step = c9_start
+    me: Um. Hello? Is this Glimmer Ridge?
+    *: {c:"NO, IT'S A PIPE! GLIMMER RIDGE IS DOWN HERE!"}
+    sfx door
+    show O
+    hop O
+    opie: VISITORS!
+    show D
+    hop D
+    dale: I was going to say that!
+    opie: You were going to say "visitors"?
+    dale: I was going to say it BETTER.
+    me: Where IS everybody?
+    opie: Downstairs!
+    dale: It's fifty degrees up here! It's twenty-two in my kitchen!
+    opie: We've got it all, down there. Shops. Houses. Swimming pool.
+    dale: We haven't got a swimming pool.
+    opie: We've got the HOLE for it.
+    me: We need to get to the bottom of the {c:Three Mates} mine.
+    *: They both stop talking. It looks like the first time that's ever happened.
+    dale: Nobody goes down the Three Mates.
+    opie: It SINGS.
+    priya: Yes! That's WHY!
+    opie: Well, nobody goes down ANYTHING, in this town, without a {c:tag}. And nobody gets a tag until they've beaten us.
+    dale: We're not being rude. It's safety.
+    opie: {c:Opie and Dale}. Champions. Tunnels dug while you wait.
+    dale: While you wait QUITE A LONG TIME.
+    opie: We'll be in the hall. First door. Mind the step.
+    dale: There's forty of them.
+    hide O
+    hide D
+    sfx door
+    step c9_twins
+  elif step < c12_end
+    *: {c:"I CAN HEAR YOU BREATHING. WIPE YOUR FEET."}
+  else
+    *: {c:"IT'S DRIPPING IN MY LOUNGE ROOM! IT'S BEAUTIFUL!"}
+  end
+
+script c9_twins @ridge_hall
+  if step = c9_twins
+    opie: Right! Rules!
+    dale: There's only one rule!
+    opie: I was going to SAY that!
+    dale: There's two of us, and we don't take turns.
+    marnie: Neither do we, mate.
+    ask Let's dig | Not yet
+    if 1
+      battle c9_twins
+      opie: They beat us.
+      dale: They beat YOU. I was winning, on MY side.
+      give key oprib
+      *: That's {g:seven}. That's all seven. You turn round to show {C}.
+      wait 40
+      *: You've got to stop doing that.
+      opie: And these are your tags.
+      *: They're brass, and heavy, and about the size of a biscuit. Somebody's already stamped the names on.
+      banjo happy: Mine says BANJO!
+      dale: There's a board by the mine. You hang your tag on it when you go down, and you take it off when you come up. So there's always somebody who knows you're down there.
+      opie: And nobody goes to bed till the board's empty. That's the real rule. That's the only one that matters.
+      wait 24
+      biscuit: That's the best rule I've ever heard.
+      dale: It won't do you much good, but. The Three Mates is locked. Halloran locked it himself, and he took the key to the city.
+      mac: He took A key. | My mum thought he'd lose it. So she hid another one.
+      me: Where?
+      mac: Under a gnome.
+      opie: Which gnome?
+      mac: How many gnomes ARE there?
+      *: Opie and Dale look at each other.
+      dale: Ohhh, mate.
+      step c9_gnome
+    end
+  elif step < c9_out
+    opie: Board's by the mine. Hang your tags up!
+    dale: I was going to SAY that!
+  elif step < c12_end
+    opie: We've worked out what went wrong with the beach tunnel.
+    dale: One of us had the map upside down.
+    opie: We had a map EACH.
+    dale: They BOTH were.
+  else
+    opie: We've FILLED the SWIMMING POOL!
+    dale: It filled ITSELF! We were IN it!
+  end
+
+script c9_gnome @ridge
+  if step = c9_gnome
+    mac: ...That's him. That's Dad.
+    *: It's wearing a tiny suit. It's holding a tiny clipboard. It looks as though it's late for something.
+    mac: Mum had it made. She said that way, he'd be home for dinner at least ONCE.
+    *: You tip him up. There's a key underneath, wrapped in a lolly wrapper.
+    sfx get
+    me: She wrote on the wrapper.
+    *: {c:"Knew you'd lose it. Love, E."}
+    wait 40
+    mac: Sorry, Dad.
+    *: He puts the gnome back very carefully. He turns it round a bit, so that it's facing the others.
+    step c9_door
+  elif step < c9_gnome
+    *: It's a gnome in a little suit. It looks as though it's late for something.
+  else
+    *: The gnome in the suit. Somebody's put a tiny cup of tea next to it.
+  end
+
+script c9_door @ridge
+  if step = c9_door
+    *: There's an old blackboard by the mine, covered in little brass hooks. They're all empty, except for one.
+    *: It's right up in the corner. It's gone green. {c:"A. MARLOW."}
+    show G
+    granny/Gran: Don't you touch that one, love. He's still down there.
+    me: What?
+    granny/Gran: Young Alby. He went down thirty years ago, and he never took his tag off. So he never came up. | I put a lamp out for him, every night. You never know.
+    *: There's a little lamp under the board. It's very clean.
+    wait 40
+    me: That's my POP. He's not down there. He's in Saltbush Bay!
+    granny/Gran: He's in SALTBUSH BAY?
+    me: He fixes toasters!
+    granny/Gran shock: THIRTY YEARS I've been putting that lamp out! And he forgot to take his TAG off?! | I'll KILL him! I'll... | Is he well?
+    me: He's got a crook knee.
+    granny/Gran: Is he EATING?
+    me: Mostly pies.
+    *: Gran takes the tag down off its hook, and rubs it on her sleeve, and looks at it for a while.
+    granny/Gran: You give him this. And you tell him I said that it's BEDTIME.
+    sfx get
+    *: You've got Pop's {c:tag}.
+    wait 30
+    biscuit: {P}? Look at the door.
+    *: It's only an old wooden door, in the side of a hill. But you've seen it before.
+    *: You get out Pop's photo. Three young miners, squinting into the sun. In a doorway. In THIS doorway.
+    priya happy: Oh! Stand there! Everybody! Go and stand in the door! Banjo, take your finger out of your nose!
+    fade white 8
+    sfx flash
+    light day
+    pic mates
+    *: {c:Priya}, {c:Mac}, {c:Banjo}, and you. Thirty years later. Somebody small got in at the last second.
+    *: Banjo blinked.
+    mac: I've never been in a photo before where I wasn't holding a trophy.
+    pic off
+    *: You hang your tags up, all in a row. {c:"BANJO." "PRIYA." "MAC."} And yours.
+    *: And then, because nobody says that you can't, you find a bit of chalk, and you write one more. {c:"{C}."}
+    biscuit: In case it comes up before we do.
+    *: Gran puts out five lamps. Then she goes back in, and gets a little one.
+    hide G
+    sfx switch
+    sfx door
+    flag mine_open
+    step c9_down
+  end
+
+script c9_board @ridge
+  if step < c9_door
+    *: A blackboard with little brass hooks on it. There's only one tag up. It's gone green. {c:"A. MARLOW."}
+  elif step < c10_start
+    *: Four tags, and a bit of chalk.
+  elif !flag tags_off
+    show G
+    granny/Gran angry: There you ARE! You came up the WRONG END! I've been putting out SIX LAMPS!
+    me: Sorry, Gran.
+    granny/Gran: Nobody's been to BED! The whole TOWN'S been sitting up!
+    *: You take your tags down off their hooks, one at a time. She counts them. Then she gives you a hug that hurts.
+    if step < c10_back
+      *: There's still one on the board. It's only chalk.
+      granny/Gran: I'll leave that lamp on, then.
+    else
+      *: {C}'s name is still up there, in chalk. You rub it out with your sleeve. | It's the best thing you've done all day.
+    end
+    give part DIPPA.l
+    give scrap 60
+    flag tags_off
+    hide G
+  else
+    *: The board's empty. That means that everybody's home.
+  end
+
+// ---- down the mine ----
+script c9_mine1 @mine1
+  if step = c9_down and !flag mine_in
+    flag mine_in
+    *: You light Pop's lamp. It flickers, and it coughs, and then it remembers what it's for.
+    *: There's writing on the wall. It's chalk, and it's very old. {c:"THIS WAY. NOT THAT WAY. ALBY, I SAID NOT THAT WAY. - W"}
+  end
+
+script c9_mine2 @mine2
+  if step = c9_down and !flag mine_in2
+    flag mine_in2
+    *: It's colder down here. There's a noise. You feel it in your teeth, before you hear it.
+    priya: That's it. That's the same NOTE. It's coming out of the WALLS!
+  end
+
+script c9_hat @mine2
+  *: There's an old hat hanging on a nail. Nobody's touched it for years. There's a name inked inside the band. {c:"CLEM. FIRST ONE DOWN."}
+  if flag ghost_met
+    me: I know that hat. | He said they'd got the hats wrong.
+    *: There's a cold breeze on the back of your neck. It feels quite friendly.
+  end
+
+script c9_wall @mine2
+  if flag song_ok
+    *: The way's open.
+  else
+    *: The rock's humming. It feels as if there's something on the other side, waiting to be asked nicely.
+    *: There's a line of chalk, low down. {c:"IT OPENED WHEN WE SANG AT IT. START LOW, AND GO UP. (BIG ONES SING LOW.) - W"}
+    *: And underneath: {c:"ALBY CAN'T SING. - S"}
+  end
+
+script c9_sing1 @mine2
+  sfx chime1
+  if flag song_ok
+    *: It hums to itself.
+  else
+    *: It's the biggest one. It sings a {c:low} note, and it doesn't stop.
+    flag sg1
+    unflag sg2
+    unflag sg3
+  end
+script c9_sing2 @mine2
+  sfx chime2
+  if flag song_ok
+    *: It hums to itself.
+  elif flag sg1 and !flag sg2
+    *: It sings a bit {c:higher}. The two of them lean in to each other.
+    flag sg2
+    unflag sg3
+  else
+    *: It rings, and then it stops. They all go quiet.
+    unflag sg1
+    unflag sg2
+    unflag sg3
+  end
+script c9_sing3 @mine2
+  sfx chime3
+  if flag song_ok
+    *: It hums to itself.
+  elif flag sg2 and !flag sg3
+    *: {c:Higher} again. You know this tune. You've known it for months.
+    flag sg3
+  else
+    *: It rings, and then it stops. They all go quiet.
+    unflag sg1
+    unflag sg2
+    unflag sg3
+  end
+script c9_sing4 @mine2
+  sfx chime4
+  if flag song_ok
+    *: It hums to itself.
+  elif flag sg3
+    *: The littlest one sings the {c:highest} note, and there it is. It's the first line of {C}'s song.
+    wait 20
+    sfx hum
+    encorec: *(She sings it back.)*
+    sfx rumble
+    shake 50
+    *: The wall thinks about it. Then, very politely, it moves out of the way.
+    flag song_ok
+  else
+    *: It rings, and then it stops. They all go quiet.
+    unflag sg1
+    unflag sg2
+    unflag sg3
+  end
+
+// ---- the Old Ones ----
+script c9_hall @fossil
+  if step = c9_down
+    *: It's enormous. You can hear your own footsteps coming back to you, a little bit late.
+    step c9_bones
+  end
+script c9_bones @fossil
+  if step = c9_bones
+    *: You hold the lamp up. You can't see the roof. There are bones in the walls, as big as boats, and every single one of them has turned to opal.
+    sfx rumble
+    shake 30
+    *: One of the boulders opens its eyes.
+    dippa/The Old One: *WHAT HAVE YOU COME TO TAKE?*
+    me: N-nothing!
+    dippa/The Old One: *EVERYBODY COMES TO TAKE. THE FIRST ONE TOOK A STONE, AND HE SAID "TA". THE THREE TOOK THE HEART. THEN THE MACHINES CAME, AND THEY TOOK, AND THEY TOOK.*
+    ask We came to ASK it something | We want to bring it BACK
+    if 1
+      dippa/The Old One: *ASK?* | *...* | *NOBODY HAS EVER ASKED.*
+    else
+      dippa/The Old One: *BACK?* | *...* | *NOBODY HAS EVER BROUGHT ANYTHING BACK.*
+    end
+    thyleo/The Quick One: *Words. They've all got WORDS. Make them show us.*
+    dippa/The Old One: *SHOW US, THEN, LITTLE WET THING.*
+    battle c9_bones
+    dippa/The Old One: *HM.* | *YOU DID NOT BREAK ANYTHING THAT YOU DID NOT HAVE TO.*
+    thyleo/The Quick One: *And one of them said SORRY. While it was hitting me.*
+    biscuit: I felt bad.
+    majorc: Madam. In sixty-one years of service, that has been the greatest honour of my career.
+    dippa/The Old One: *I LIKE THE FEATHERY ONE. IT MAY STAY.*
+    marnie: We've talked about it, and we'd better keep him.
+    dippa/The Old One: *GO IN. IT IS STILL ASKING. WIPE YOUR FEET.*
+    kettlec: Now THAT is how you run a house.
+    step c9_heart
+  elif step < c12_end
+    dippa/The Old One: *THE ROOF IS FINE. I HAVE GOT IT. GO ON.*
+  else
+    dippa/The Old One: *IT IS RAINING ON THE HILL. WE CAN HEAR IT COMING DOWN THROUGH THE STONES.* | *IT HAS BEEN A LONG TIME SINCE WE HAD VISITORS FROM UP THERE.*
+  end
+script c9_quick @fossil
+  if step < c12_end
+    thyleo/The Quick One: *I was fast, once. I was the fastest thing there was. Then I sat down for a minute, and it was the ICE AGE.*
+  else
+    thyleo/The Quick One: *There's GRASS up there now? I haven't had a run in forty thousand YEARS!*
+  end
+
+// ---- the Heart Room ----
+script c9_heart @heart
+  if step = c9_heart
+    show A
+    show B
+    show C
+    show K
+    light day
+    fade out 16
+    pic hollow
+    music off
+    *: You turn the lamp down. You don't need it.
+    *: The walls are opal. All of them. There are shells in it, and fish, and things with too many teeth, and they're all full of light.
+    *: And in the middle, there's a space. It's about the size of a football.
+    me: That's where it was. That's where {C} WAS.
+    wait 40
+    music hum
+    *: And then the room starts to sing.
+    *: You know it. {C} hums it when it's thinking. {C} hummed it on the jetty, and on the tram, and all the way through the lighthouse.
+    *: Only this time, it doesn't stop where it always stops. This time, it goes on.
+    wait 90
+    priya: It's the WHOLE thing. Encore. ENCORE. Are you getting this?
+    *: Encore's got her head on one side. She's perfectly still. She isn't missing a note.
+    *: It goes round, and it goes up, and up, right at the very end. And then it stops. | And it waits.
+    wait 60
+    *: And then it starts again.
+    banjo: Is that IT? It sounds like it's not finished.
+    kettlec: It's finished, dear. It's a {g:question}. That's what they sound like, when nobody's answered.
+    wait 30
+    me: What's it asking?
+    *: There's a shape in the doorway. It fills the doorway.
+    dippa/The Old One: *THE SAME THING. ALWAYS.*
+    dippa/The Old One: *THE SEA WAS EVERYWHERE. IT WAS NEVER ANYBODY. THEN IT BROKE, AND THE DROPS WENT OUT, AND THEY WERE SOMEBODY.* | *SO IT ASKS THEM.*
+    dippa/The Old One: *IT ASKS, {g:"WHAT WAS IT LIKE?"}*
+    wait 60
+    biscuit: It doesn't want us back. | It wants us to TELL it something.
+    dippa/The Old One: *ONE THING EACH. ONE REAL THING, THAT HAPPENED TO YOU. THEN IT WILL GET UP, AND COME AND SEE FOR ITSELF.*
+    mac: Get up?
+    dippa/The Old One: *RAIN, LITTLE ONE.*
+    marnie: Is that ALL? Thirty years, and all those jars, and nobody ever let it get to the end of the SONG?
+    mac sad: "You ask, and then you wait." | He only ever heard the first line. He heard the first line, and he went and built an ENGINE.
+    wait 40
+    priya: If you tell it something... have you still got it, afterwards?
+    dippa/The Old One: *NO. IF YOU GIVE A THING, YOU HAVE GIVEN IT.*
+    *: Nobody says anything for a bit.
+    kettlec: But if somebody else was there, dear, then THEY'D still have it. You could always ask them to tell you.
+    wait 40
+    biscuit: {P}? I've got something. I think it's the right time. It was in the frame, when I packed it. In the pocket.
+    *: It's a bit of paper, folded up very small. It's been through a puddle, a tram, and a washing machine. It's {C}'s writing. It's mostly capitals.
+    *: {c:"FIRSTS. 1: BEING AWAKE. 2: {P}. 7: A FERRY. 8: A CHIP, ON A JETTY. 9: BEING SCARED, AND GOING ANYWAY..."}
+    *: There are thirty-eight of them. It's filled up both sides.
+    me sad: It was writing the ANSWER. | The whole time. It didn't even know. It was just writing down what it was LIKE.
+    wait 70
+    pic off
+    flag song_full
+    sfx rumble
+    shake 50
+    music off
+    *: The wall comes in.
+    music halcyon
+    show 1
+    guard/Site Manager: Nobody MOVE! This is a Halcyon worksite! And not ONE of you is wearing a HAT!
+    mac: Turn that drill OFF! You'll bring the whole hill down!
+    sfx static
+    voss: *Leave it running.* | *Hello, Mac. You've got dirt on your face.*
+    voss: *I only ever had the first line, you know. I've been playing it to them for months. One line, and they'd walk out of the house in the middle of the washing-up.* | *Thank you. I did wonder how the rest of it went.*
+    priya shock: She's been RECORDING it!
+    me angry: It isn't a whistle! It's a QUESTION!
+    voss: *Well, of course it's a question. I just don't need to know the answer. I only need them to come when they're called.*
+    me: Where's {C}?
+    voss: *It's being cleaned.*
+    sfx static
+    *: She's hung up.
+    guard/Site Manager: Right! You heard the Director! Pack up that song, and bring down the roof!
+    battle c9_drill
+    sfx boom
+    shake 60
+    *: The roof's going.
+    dippa/The Old One: *NO.*
+    *: Something the size of a bus walks past you, and puts its shoulder against the sky.
+    dippa/The Old One: *THIS IS A GOOD ROOM. I HAVE HELD IT UP FOR FORTY THOUSAND YEARS. I CAN DO ANOTHER AFTERNOON.*
+    thyleo/The Quick One: *GO ON! Go and ANSWER it! We'll mind the house!*
+    sfx boom
+    shake 30
+    show O
+    show D
+    hop O
+    hop D
+    opie: I TOLD you it wasn't under the pub!
+    dale: You SAID it was under the pub!
+    me: What are you DOING here?
+    opie: We heard the bang! Your tags are still on the BOARD!
+    dale: NOBODY GOES TO BED TILL THE BOARD'S EMPTY!
+    opie: This is our tunnel! Get IN! It goes all the way to the BEACH!
+    wait 20
+    guard/Site Manager: Um. Excuse me. Could we... could we come, too?
+    opie: 'Course you can. What are you, daft? GET IN!
+    hide A
+    hide B
+    hide C
+    hide K
+    hide O
+    hide D
+    hide 1
+    step c9_out
+    music map
+  elif step < c12_end
+    music hum
+    *: It's still asking. You stay, and you listen right to the end. It seems rude not to.
+    music map
+  else
+    music hum
+    *: It's still singing. It doesn't go up at the end any more. | It goes down, very gently, like somebody sitting down in a comfy chair.
+    music map
+  end
+
+script c9_moles @moles
+  if step = c9_out and !flag moles_in
+    flag moles_in
+    opie: Twenty-two years, we've been digging this. Straight to the beach!
+    dale: We've never actually finished it. But you can SMELL it.
+    marnie: Smells cold, for a beach.
+  end
+
+script c9_out @moles
+  if step = c9_out
+    opie: This is it! It's just through there! Get your bathers on!
+    dale: I've had mine on since BREAKFAST!
+    *: They both hit the end of the tunnel with a shovel, at exactly the same time. There's a lot of light.
+    sfx ice
+    fade white 24
+    wait 20
+    *: There's a very long silence.
+    dale: Opie? | Why's the beach COLD?
+    opie: That's not sand.
+    step c10_start
+    chapter 10
+    warp snow/S
+  end
+
+// ---- side quest: Clem ----
+script sq_clem @ridge_home
+  if flag q_clem_done
+    granny/Gran: I've been talking to him more, since. I tell him off, mostly. | He always did leave his hat on the nail.
+  elif flag ghost_met
+    me: Gran? Who's that, in the photo?
+    granny/Gran: That's my {c:Clem}. He was the first one down the Ridge, you know. He taught those three which end of a pick to hold.
+    me: I think I've met him.
+    granny/Gran: I shouldn't think so, love. He's been gone for twenty-five years.
+    me: He was sitting in the Haunted Mine, at the Royal Show. He said that they'd got the hats wrong.
+    *: Gran puts her cup down.
+    wait 40
+    me: He said, "You tell Alby I said g'day."
+    *: It's very quiet. Then Gran starts to laugh. She laughs until she has to take her glasses off.
+    granny/Gran: At the SHOW! Oh, that'd be right! He ALWAYS wanted to be in show business!
+    wait 30
+    granny/Gran: He said g'day to ALBY, did he? And did he say anything for ME?
+    ask (Tell her the truth) | (Make something up)
+    if 1
+      me: No. Sorry. | I think he was having a really good time, though.
+      granny/Gran: Good. That's all that I wanted to know.
+    else
+      me: He said... he said to tell you he's sorry about the hat.
+      *: Gran looks at you over the top of her glasses, for quite a long time.
+      granny/Gran: You're a terrible liar, and you're a lovely kid. | He'd never have said sorry about the hat.
+    end
+    give part THYLEO.l
+    give exp 200
+    flag q_clem_done
+  else
+    granny/Gran: That's my Clem, in the photo. First one down the Ridge. He's been gone for twenty-five years. | He always wanted to be in show business, you know. He'd have loved the Royal. He'd never have got off the {c:rides}.
+  end
+
+// ---- side quest: the Nugget ----
+script sq_nugget @ridge_pub
+  if flag q_nugget_done
+    *: There's a big hole in the wall, with a frame round it. {c:"THE HOLE. PLEASE DON'T TAP."}
+  else
+    *: There's a great lump of opal stuck in the wall, over the bar. There's a sign. {c:"THE NUGGET. $5 A GO. IF YOU GET IT OUT, IT'S YOURS."}
+    ask (Pull it) | (Lever it) | (Ask it nicely) | (Leave it)
+    if 1
+      *: You pull. Banjo pulls you. Marnie pulls Banjo. Something goes {c:POP}, but it's only Banjo's shoulder.
+      banjo: I'm all RIGHT! It does that!
+    elif 2
+      *: You get a crowbar. You lean on it. The crowbar's now a different shape.
+      drover/Publican: Everybody does that. I've got a drawer full of them.
+    elif 3
+      me: Excuse me. Would you like to come out?
+      wait 50
+      sfx rumble
+      shake 20
+      dippa/The Nugget: *Oh.* | *Yeah. All right.*
+      sfx boom
+      *: It drops out of the wall. It lands on its feet. Every single person in the pub puts down their drink.
+      drover/Publican shock: THIRTY YEARS! We've had CRANES in here! How did you DO that?
+      dippa/The Nugget: *They asked.* | *Nobody asked. You all just kept GRABBING.*
+      drover/Publican: Well, I'll be.
+      dippa/The Nugget: *I'll come with you lot, if it's all the same. It's a bit loud in here.* | *I'm in no hurry.*
+      give opal nugget 31
+      give part DIPPA.h
+      flag q_nugget_done
+    end
+  end
+
+script ridgeshop
+  lady/Shopkeeper: Welcome to {c:Bits, Bobs and Bedrock}! Everything's half price, because half of it's been sat on!
+  shop ridge
+shop ridge "Bits, Bobs and Bedrock" : NUBBIN.h NUBBIN.r NUBBIN.l NUBBIN.g DANGLES.r DANGLES.l COILA.h COILA.g QUILLA.r STINGA.r GNASHA.r HOWLA.g
+
+team c9_twins "Opie & Dale" cast=opie bg=mine lv=30 ai=3 money=1800 music=boss tune=5 : NUBBIN@ace^1, WHISKA@show, QUILLA@show
+  lose "He started it!"
+team c9_bones "The Old Ones" bg=heart lv=31 ai=3 money=0 music=boss tune=3 : DIPPA@lone^1, THYLEO@lone^1
+team c9_drill "Site Manager" cast=guard bg=heart lv=32 ai=3 money=2000 music=boss tune=5 : WARDEN@guard, SENTRY@guard, COILA@guard
+  lose "I want it noted that I asked for HATS!"
+team c9_r1 "Dusty" cast=kid bg=mine lv=29 ai=2 money=620 : NUBBIN, WHISKA^-1
+  lose "I've got dirt in my EARS! More than usual!"
+team c9_r2 "Old Shaky" cast=oldie bg=mine lv=30 ai=2 money=640 : SPURLOK, QUILLA, DANGLES^-1
+  lose "It's the vibrations, mate."
+team c9_r3 "Rita the Ratter" cast=punk bg=mine lv=30 ai=3 money=700 : DANGLES, REDDA^-1
+  lose "I was just MINDING it!"
+team c9_r4 "Reg the Ratter" cast=worker bg=mine lv=30 ai=3 money=700 : GNASHA, SLINKA
+  lose "Rita! They've got a LAMP, Rita!"
+team c9_r5 "Halcyon Surveyor" cast=boffin bg=mine lv=31 ai=3 money=750 music=halcyon : SENTRY@guard, WARDEN@guard^-1, SENTRY@guard
+  lose "This wasn't on the survey."
+team c9_r6 "Lost Plumber" cast=worker bg=mine lv=32 ai=2 money=720 : SPURLOK, KETTLE^-1
+  lose "I came down to fix a tap. In MARCH."
+team c9_r7 "Tunnel Buff" cast=tourist bg=mine lv=32 ai=3 money=760 : NUBBIN, DANGLES, COILA^-1
+  lose "What a lovely bit of SHORING."
+team w_nubbin "NUBBIN" bg=mine lv=30 ai=2 money=160 : NUBBIN^-1, NUBBIN
+team w_dangles2 "DANGLES" bg=mine lv=30 ai=2 money=160 : DANGLES, DANGLES^-1
+team w_redda2 "REDDA" bg=mine lv=31 ai=2 money=170 : REDDA, REDDA^-1
+team w_whiska "WHISKA" bg=mine lv=31 ai=2 money=170 : WHISKA, NUBBIN^-1, WHISKA^-1
+team w_stilla "GNASHA" bg=mine lv=32 ai=2 money=180 : GNASHA, GNASHA^-1
+script ridge_shazza @ridge
+  if step < c9_out
+    shazza: I'll wait here. I'm good at it now. I've got a deckchair and everything.
+  elif step < c12_end
+    shazza: You went DOWN there, and you came out in the SNOW? I've been sitting here with a THERMOS!
+    ask Ride to the Last Tap | Not now
+    if 1
+      sfx horn
+      warp tap/S
+    end
+  else
+    shazza: Doreen's got a puddle in the cab. I'm leaving it. She likes it.
+    ask Ride to the Last Tap | Not now
+    if 1
+      sfx horn
+      warp tap/S
+    end
+  end

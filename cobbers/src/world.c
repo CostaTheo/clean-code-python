@@ -31,8 +31,8 @@ void world_light(int l) { light = (u8)l; tint = light; pal_dirty(); }
 void world_weather(int w) {
   if (w >= 16) { world_light(w - 16); return; }
   wthr = (u8)w; BLDCNT = 0; DISPCNT = 0x1040 | 0x700;
-  if (w) { const u8 *p = ASSET(weather_off[w]); dma_copy(HW_VRAM + 0xCC00, p, 64 * 32); u16 *m = MAPBLOCK(31); for (int i = 0; i < 1024; i++) m[i] = (u16)((96 + (i >> 5 & 7) * 8 + (i & 7)) | 14 << 12);
-    pal_load(224, (const u16 *)(p + 2048), 16); BGCNT(3) = 1 | 3 << 2 | 31 << 8; BLDCNT = 0x0008 | 0x3600 | 0x40; BLDALPHA = weather_mix[w]; DISPCNT = 0x1040 | 0xF00; }
+  if (w) { const u8 *p = ASSET(weather_off[w]); dma_copy(HW_VRAM + 0xCC00, p, 64 * 32); u16 *m = MAPBLOCK(31); for (int i = 0; i < 1024; i++) { int x = i & 31, y = i >> 5; if (w == 8) { int c = x < 16 ? 15 - x : x - 16, r = y < 16 ? 15 - y : y - 16; m[i] = (u16)((96 + (c < 8 && r < 8 ? r * 8 + c : 63)) | (x < 16 ? 0x400 : 0) | (y < 16 ? 0x800 : 0) | 14 << 12); } else m[i] = (u16)((96 + (y & 7) * 8 + (x & 7)) | 14 << 12); }
+    pal_load(224, (const u16 *)(p + 2048), 16); BGCNT(3) = (w == 8 ? 0 : 1) | 3 << 2 | 31 << 8; BLDCNT = 0x0008 | 0x3600 | 0x40; BLDALPHA = weather_mix[w]; DISPCNT = 0x1040 | 0xF00; }
 }
 void world_reload(void) { // after battles and menus
   int pn = npal; u8 keep[13]; mem_cpy(keep, palspr, 13); DISPCNT = 0x80; gfx_init(); npal = 0; for (int i = 0; i < pn; i++) pal_for(keep[i]);
@@ -86,6 +86,9 @@ static void draw_bg(void) {
   for (int y = ty; y < ty + 22; y++) { u16 *dg = shG + (y & 31) * 32, *dd = shO + (y & 31) * 32; for (int x = tx; x < tx + 32; x++) { int in = x >= 0 && y >= 0 && x < W && y < H; dg[x & 31] = in ? g[y * W + x] : 0; dd[x & 31] = in ? o[y * W + x] : 0; } }
   queue_copy(MAPBLOCK(29), shG, 2048); queue_copy(MAPBLOCK(30), shO, 2048);
 }
+static void drift(void) { // weather blows past; the lamp stays with whoever's carrying it
+  if (wthr == 8) { scroll[6] = (u16)(120 - act[0].x + cam_x); scroll[7] = (u16)(124 - act[0].y + cam_y); } else if (wthr) { wx = (u16)(wx + weather_dx[wthr]); wy = (u16)(wy + weather_dy[wthr]); scroll[6] = (u16)(cam_x + (s16)wx / 4); scroll[7] = (u16)(cam_y + (s16)wy / 4); }
+}
 static void draw_actors(void) {
   objs_begin(); u8 ord[NACT]; int n = 0;
   for (int i = 0; i < NACT; i++) { Actor *a = act + i; if (!a->on || a->hid) continue; if (i == 1 && a->cx == act[0].cx && a->cy == act[0].cy && !a->t) continue; int sx = a->x - cam_x, sy = a->y - cam_y; if (sx < -32 || sx > 256 || sy < -32 || sy > 192) continue; int k = n++; while (k && act[ord[k - 1]].y < a->y) { ord[k] = ord[k - 1]; k--; } ord[k] = (u8)i; }
@@ -105,7 +108,7 @@ void world_frame(void) {
   if (shake_t) shake_t--;
   int cx = act[0].x - 112 + pan_x, cy = act[0].y - 76 + pan_y, mx = M->w * 16 - 240, my = M->h * 16 - 160; if (!pan_x && !pan_y) { cx = CLAMP(cx, 0, MAX(mx, 0)); cy = CLAMP(cy, 0, MAX(my, 0)); } if (mx < 0) cx = mx / 2; if (my < 0) cy = my / 2; cam_x = cx; cam_y = cy;
   if (++anim_t >= 14) { anim_t = 0; const u8 *a = ASSET(M->anim); int n = *a++; static u8 ph; ph++; for (int i = 0; i < n; i++, a += 2) pal_src[a[0]] = anim_cols[(a[1] & 4) | ((a[1] + ph) & 3)]; if (n) pal_dirty(); }
-  if (wthr) { wx = (u16)(wx + weather_dx[wthr]); wy = (u16)(wy + weather_dy[wthr]); scroll[6] = (u16)(cam_x + (s16)wx / 4); scroll[7] = (u16)(cam_y + (s16)wy / 4); }
+  drift();
   draw_bg(); draw_actors(); hud(); vsync(); G.time++;
 }
 void world_pan(int dx, int dy, int fr) { int a = pan_x, b = pan_y; if (!dx && !dy) { dx = -a; dy = -b; } for (int i = 1; i <= fr; i++) { pan_x = a + dx * i / fr; pan_y = b + dy * i / fr; world_frame(); } }
@@ -185,12 +188,13 @@ static void route(void) {
   for (int i = 0; i < M->ne; i++) { const Ent *e = M->ents + i; if (e->type != E_WARP && e->type != E_LINK) continue; if (cond_ok(e->cond) && ent_reached(e)) { wayvia[k] = (u8)i; wayq[b++] = (u16)k; } k++; }
   while (a < b) { int c = wayq[a++]; const Way *q = ways + c; if (q->map == mapid && navmap[CELL(q->x, q->y)]) continue; /* leads straight back to where we already are */ if (goal_has(c)) { g_ok = 1; g_via = wayvia[c]; aim_at(M->ents + g_via); return; } for (int i = 0; i < q->n; i++) { int v = way_links[q->first + i]; if (wayvia[v] == 255 && cond_ok(ways[v].cond)) { wayvia[v] = wayvia[c]; wayq[b++] = (u16)v; } } }
 }
+u8 guide_via; // the arrow is only pointing at a hint, because the real goal can't be reached yet
 int guide(int *tx, int *ty, int *kind) { // kind 1 = the goal itself, 2 = an exit on the way, 3 = someone who takes you there
   const Step *s = steps + G.step; if (s->map == 255) return 0;
-  if (g_map != mapid || g_step != G.step) { g_map = (u8)mapid; g_step = G.step; nav_flood(); goal.map = s->map; goal.x = s->x; goal.y = s->y; goal.n = s->nsrc; goal.src = s->src; route(); if (!g_ok && s->map2 != 255 && !(M->flags & 32)) { goal.map = s->map2; goal.x = s->x2; goal.y = s->y2; goal.n = s->nsrc2; goal.src = s->src2; route(); } }
+  if (g_map != mapid || g_step != G.step) { g_map = (u8)mapid; g_step = G.step; nav_flood(); guide_via = 0; goal.map = s->map; goal.x = s->x; goal.y = s->y; goal.n = s->nsrc; goal.src = s->src; route(); if (!g_ok && s->map2 != 255 && !(M->flags & 32)) { guide_via = 1; goal.map = s->map2; goal.x = s->x2; goal.y = s->y2; goal.n = s->nsrc2; goal.src = s->src2; route(); } }
   if (!g_ok) return 0;
   if (g_ok == 2) { *tx = goal.x; *ty = goal.y; *kind = 1; for (int i = 0; i < M->ne; i++) if (M->ents[i].type == E_NPC && M->ents[i].x == goal.x && M->ents[i].y == goal.y && cond_ok(M->ents[i].cond)) { Actor *a = actor_of(i); if (a) { *tx = a->cx; *ty = a->cy; } } return 1; }
   const Ent *e = M->ents + g_via; *tx = g_tx; *ty = g_ty; *kind = e->type == E_LINK ? 3 : 2; return 1;
 }
 void actor_tick_ext(int i) { if (act[i].on) actor_tick(act + i); }
-void world_draw_ext(void) { if (shake_t) shake_t--; draw_bg(); draw_actors(); if (wthr) { wx = (u16)(wx + weather_dx[wthr]); wy = (u16)(wy + weather_dy[wthr]); scroll[6] = (u16)(cam_x + (s16)wx / 4); scroll[7] = (u16)(cam_y + (s16)wy / 4); } }
+void world_draw_ext(void) { if (shake_t) shake_t--; draw_bg(); draw_actors(); drift(); }
