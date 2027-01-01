@@ -2,7 +2,12 @@
 #pragma once
 #include <stdint.h>
 #include <stddef.h>
-typedef uint8_t u8; typedef uint16_t u16; typedef uint32_t u32; typedef int8_t s8; typedef int16_t s16; typedef int32_t s32;
+typedef uint8_t u8;
+typedef uint16_t u16;
+typedef uint32_t u32;
+typedef int8_t s8;
+typedef int16_t s16;
+typedef int32_t s32;
 #ifdef __arm__
 #define GBA 1
 #define HW_IO ((volatile u8 *)0x04000000)
@@ -14,7 +19,8 @@ typedef uint8_t u8; typedef uint16_t u16; typedef uint32_t u32; typedef int8_t s
 #define EWRAM __attribute__((section(".ewram_bss")))
 #else
 #define GBA 0
-extern u8 hw_io[0x400], hw_vram[0x18000], hw_sram[0x10000]; extern u16 hw_pal[512], hw_oam[512];
+extern u8 hw_io[0x400], hw_vram[0x18000], hw_sram[0x10000];
+extern u16 hw_pal[512], hw_oam[512];
 #define HW_IO ((volatile u8 *)hw_io)
 #define HW_PAL hw_pal
 #define HW_VRAM hw_vram
@@ -31,4 +37,17 @@ extern u8 hw_io[0x400], hw_vram[0x18000], hw_sram[0x10000]; extern u16 hw_pal[51
 #define BLDALPHA R16(0x52)
 #define BLDY R16(0x54)
 #define KEYINPUT R16(0x130)
-enum { K_A = 1, K_B = 2, K_SEL = 4, K_START = 8, K_RIGHT = 16, K_LEFT = 32, K_UP = 64, K_DOWN = 128, K_R = 256, K_L = 512, K_DIR = 0xF0 };
+
+enum {
+  K_A = 1,
+  K_B = 2,
+  K_SEL = 4,
+  K_START = 8,
+  K_RIGHT = 16,
+  K_LEFT = 32,
+  K_UP = 64,
+  K_DOWN = 128,
+  K_R = 256,
+  K_L = 512,
+  K_DIR = 0xF0
+};

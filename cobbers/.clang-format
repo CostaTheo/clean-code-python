@@ -1,0 +1,11 @@
+BasedOnStyle: LLVM
+ColumnLimit: 128
+SortIncludes: Never
+AllowShortFunctionsOnASingleLine: All
+AllowShortIfStatementsOnASingleLine: WithoutElse
+AllowShortLoopsOnASingleLine: true
+AllowShortCaseLabelsOnASingleLine: true
+AlignEscapedNewlines: Left
+SpacesBeforeTrailingComments: 1
+ReflowComments: true
+SeparateDefinitionBlocks: Always
