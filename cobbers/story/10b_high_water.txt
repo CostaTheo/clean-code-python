@@ -62,7 +62,7 @@ script hw_capt @hw_town
     music off
     *: It goes very quiet, all along the wharf. Everybody in High Water knows that face. It used to be at the top of the letters.
     pearl/Captain Pearl: Mr Halloran.
-    show 3
+    show 3 from me
     sterling: Captain.
     pearl/Captain Pearl: You wrote to me. The day you shut the river. It said, {c:"Halcyon thanks you for your patience."} | I wrote back. I said, "You can't HAVE her."
     wait 30
@@ -81,7 +81,7 @@ script hw_capt @hw_town
     *: The Captain looks at {C}. And then she smiles. It's a bit rusty. You can tell that it hasn't been out for a while.
     pearl/Captain Pearl: I have, haven't I? | She wants three things. She wants {c:wood}, and there isn't a stick of it in the town. Ask Graham. | She wants her {c:wheel}. It's up on the wharf, by the shop. I took it off to paint it. There's a magpie in it.
     pearl/Captain Pearl: And she wants a {c:valve}. It's brass. It's about as big as an apple. I put it down in March, and I've never seen it since.
-    hide 3
+    hide 3 to me
     step hw_jobs
   elif step = hw_jobs
     if flag hw_wood and flag hw_bird and flag hw_valve
@@ -192,6 +192,7 @@ script hw_nest @hw_town
     fade out 16
     wait 30
     fade in 16
+    walk C to me
     *: The Captain doesn't say a word. She only stands up very straight, while you put it on.
     pearl/Captain Pearl: Is it level?
     P: It's a bit to the left.
@@ -296,7 +297,6 @@ script hw_launch @hw_town
   spurlok/Mr Fathom: We HAVE cast off, Captain!
   pearl/Captain Pearl: I know. | I only wanted to say it.
   P: {g:First Number Forty}: a boat that's a real boat.
-  pic off
   step hw_deck
   warp hw_deck/A right
 
@@ -334,13 +334,15 @@ script hw_mop @hw_deck
     *: Mac laughs. He wasn't expecting to. It comes out a bit like a hiccup.
     flag hw_t1
     sfx horn
-    show 1
+    show 1 now
+    hop 1
     guard/River Patrol: HEAVE TO! This is a NO BOATING zone!
     me: But there's a RIVER!
     guard/River Patrol: There's a SIGN!
     mac: There WAS a sign. It's in the boiler.
     battle hw_p1
-    hide 1
+    hop 1
+    hide 1 now
     sfx splash
     *: He goes over the side. It only comes up to his knees. He looks a bit let down.
   else
@@ -372,10 +374,12 @@ script hw_boat @hw_deck
     wait 60
     flag hw_t2
     sfx engine
-    show 1
+    show 1 now
+    hop 1
     boffin/Relocation Consultant: *(on a jet ski)* FINAL OFFER! | It's gone DOWN again!
     battle hw_p2
-    hide 1
+    hop 1
+    hide 1 now
     sfx splash
     kid/Wes: What was THAT?
     me: That was a man falling in.
@@ -596,6 +600,7 @@ script hw_look @weir
   kid/Wes: Is it still there?
   P: I think that you'd better check.
   kid/Wes: But if I LOOK at it...
+  walk C to W
   pearl/Captain Pearl: Wesley. | That's come down a mountain, that has. It's been through a dam, and a town, and somebody's chook shed. And it's going all the way to the sea.
   pearl/Captain Pearl: It isn't going to stop for YOU, love. It doesn't even know that you're here. | That's the best thing about it.
   wait 60

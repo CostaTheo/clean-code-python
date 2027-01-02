@@ -30,8 +30,6 @@ script c2_priya @coast1
     ask Of course | Maybe later
     if 1
       step c2_point
-      walk Y u3 &
-      wait 30
       hide Y
     end
   end
@@ -85,9 +83,12 @@ name of the game, of the player and of the coach line are in `game.txt`.
 | `pay 30` | Takes money |
 | `battle TEAM [may]` | A fight. With `may` the player can walk away. Afterwards test `won`; without `may` it goes on until it's won |
 | `ring ID`, `ring rank 0`, `ring award`, `battle ring` | The town shows: walk in, pick novice/open/champion, fight, hand over the ribbon |
-| `warp map/Marker [dir]` | Go there. Markers in the lines after it are the new map's |
-| `hide M`, `show M` | M is a marker on this map (`M#2` is the second one there). Somebody listed as `hidden` waits to be shown |
-| `walk M d3 r2 [&]` | `u d l r` and how many steps. `Rd3` runs, `Nd1` hops back facing the same way, `Fl` only turns. With `&` the script doesn't wait |
+| `warp map/Marker [dir] [dark]` | Go there. Markers in the lines after it are the new map's. `dark` leaves it dark until `fade in`, to set the scene first |
+| `show M`, `hide M` | M is a marker on this map (`M#2` is the second one there). Somebody listed as `hidden` waits to be shown. People come and go **on foot**, through the nearest door or from out of sight, round the furniture: never write that walk yourself. In the dark or behind a picture it takes no time. The next line of text waits for them |
+| `show M to me`, `show M from W`, `hide M to N` | Where to, and where from: `me`, `P`, or any marker, person or not. To a person means: stop in front of them. `hide M to me` joins you (into a pocket, say) |
+| `show M now`, `hide M now` | On the spot: ghosts, and whoever drops out of the ceiling |
+| `walk M to N [&]` | Over to a person or a marker, round whatever's in the way. With `&` the script doesn't wait |
+| `walk M d3 r2 [&]` | By hand: `u d l r` and how many steps. `Rd3` runs, `Nd1` steps back facing the same way, `Fl` only turns. Goes straight through walls if you tell it to, so the self-player complains if it does |
 | `face M left`, `look M me`, `hop M` | Turn; turn towards somebody; jump |
 | `emote M heart` | `heart dots huh cross note sweat zzz alert` |
 | `pan 0 -3 [30]` | Slide the view by that many squares (and frames); `pan 0 0` comes back |

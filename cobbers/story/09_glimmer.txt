@@ -25,10 +25,10 @@ script c9_vent @ridge
     me: Um. Hello? Is this Glimmer Ridge?
     *: {c:"NO, IT'S A PIPE! GLIMMER RIDGE IS DOWN HERE!"}
     sfx door
-    show O
+    show O now
     hop O
     opie: VISITORS!
-    show D
+    show D now
     hop D
     dale: I was going to say that!
     opie: You were going to say "visitors"?
@@ -50,8 +50,10 @@ script c9_vent @ridge
     dale: While you wait QUITE A LONG TIME.
     opie: We'll be in the hall. First door. Mind the step.
     dale: There's forty of them.
-    hide O
-    hide D
+    hop O
+    hide O now
+    hop D
+    hide D now
     sfx door
     step c9_twins
   elif step < c12_end
@@ -333,10 +335,10 @@ script c9_quick @fossil
 // ---- the Heart Room ----
 script c9_heart @heart
   if step = c9_heart
-    show A
-    show B
-    show C
-    show K
+    show P from me
+    show B from me
+    show C from me
+    show K from me
     light day
     fade out 16
     pic hollow
@@ -414,8 +416,8 @@ script c9_heart @heart
     thyleo/The Quick One: *GO ON! Go and ANSWER it! We'll mind the house!*
     sfx boom
     shake 30
-    show O
-    show D
+    show O now
+    show D now
     hop O
     hop D
     opie: I TOLD you it wasn't under the pub!
@@ -427,7 +429,7 @@ script c9_heart @heart
     wait 20
     guard/Site Manager: Um. Excuse me. Could we... could we come, too?
     opie: 'Course you can. What are you, daft? GET IN!
-    hide A
+    hide P
     hide B
     hide C
     hide K

@@ -139,6 +139,7 @@ script c6_show @cinder
     *: She dies. It takes eleven minutes.
     *: She gets up, and she dies again, for the people at the back.
     *: Every guard on the gate has taken off his hat. One of them's blowing his nose on a warrant.
+    walk 7 to me
     crumbs: I've seen this forty times, and I still think she might make it.
     priya: Go. GO. Go now!
     hide C
@@ -244,8 +245,7 @@ script c6_grubb @mill3
 script c6_home @cinder
   music home
   *: The mill gates are open. They come out in twos and threes, blinking: riggers, and sweepers, and lifters, and a canteen Cobber with the ladle still in her hand.
-  show T
-  walk T l3
+  show T to S
   hopkins/Tiny: *Sione? Is it lunch?*
   *: The knitting falls down in the road. Nobody says anything. Sione's trying to, but it isn't working.
   sione sad: ...Yeah, mate. | Yeah. It's lunch.
@@ -264,7 +264,6 @@ script c6_home @cinder
   me: What did it feel like?
   P: Better than the chip. | {g:First Number Thirty-Three}. Don't tell the chip.
   sione happy: RIGHT! Everybody eats! And YOU lot, you come and see me in the hall. I owe you more than a sausage.
-  hide T
   music map
   step c6_ribbon
 

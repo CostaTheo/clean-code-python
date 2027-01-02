@@ -27,9 +27,6 @@ script c2_priya @coast1
     P: What's swooping?
     priya: You'll know.
     step c2_point
-    walk Y u3 &
-    wait 30
-    hide Y
   end
 
 script c2_marnie @pelican
@@ -63,18 +60,17 @@ script c2_bunk @pel_club
       *: Hmm mm mm, hmmm...
       *: Midnight. Across the water, the lighthouse is turning the wrong way.
       step c2_follow
-      warp pelican/Z down
+      warp pelican/Z down dark
       music hum
       weather mist
       show W
       show X
       show V
-      walk W Nr2 r7 u6 &
-      walk X Nr2 r6 u6 &
-      walk V Nr2 r5 u6
-      hide W
-      hide X
-      hide V
+      fade in
+      wait 30
+      hide W to N
+      hide X to N
+      hide V to N
       priya shock: There they go! Look at their eyes! It's like they're...
       walk P r2
       emote me alert

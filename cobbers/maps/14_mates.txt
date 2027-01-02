@@ -228,7 +228,7 @@ t.^^^^^ffffffffffffffffffffffffffffffff^^^^^.t
 t.^^^^^^..............................^^^^^^.t
 t.^^^^^^..............................^^^^^^.t
 t.^^^^^^.........................T....^^^^^^.t
-t.^^^^^^.........FEDB..A.C............^^^^^^.t
+t.^^^^^^..Y......FEDB..A.C............^^^^^^.t
 t.^^^^^^..*...........................^^^^^^.t
 t.^^^^^^.............P................^^^^^^.t
 t.^^^^^^......................*.......^^^^^^.t
@@ -258,6 +258,7 @@ t.............t.........w...^^^^^^^^^^^^^^^^.t
 t............................................t
 tttttttttttttttttttttttttttttttttttttttttttttt
 --
+Y spot
 let ^ = dry
 R look banner : {c:"SIXTY-SECOND ANNUAL PARADE. ALL WELCOME."} You can see where it used to say "SIXTY-FIRST". You can see where it used to say all of them.
 let c = campchair

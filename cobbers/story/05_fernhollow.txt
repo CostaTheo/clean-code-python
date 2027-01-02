@@ -167,7 +167,7 @@ script c5_mac @forest2
     mac: ...I could walk along with you. In case you get lost.
     me: That'd be a big help, Mac.
     *: Mac falls in behind you. STRIPE falls in beside {C}. After a while you can hear two of them humming.
-    hide M
+    hide M to me
     flag maze_mac
   end
 

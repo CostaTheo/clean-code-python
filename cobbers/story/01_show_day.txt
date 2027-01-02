@@ -65,7 +65,6 @@ script c1_pop
     pop shock: Humming? That's, er. That's the fridge.
     me: You haven't got a fridge.
     pop: It's a very quiet fridge. | I'd better go and check the tank. Tanks don't check themselves. Don't touch anything!
-    walk Q d1 l3 d2
     hide Q
     wait 20
     sfx hum
@@ -104,8 +103,7 @@ script c1_opal @pop_shed
     me: Better?
     P: Oh! There you are. | You're the first thing I've ever seen. You've got a bit of Weet-something on your chin.
     pic off
-    show Q
-    walk Q Ru2 Rr3
+    show Q to me
     pop shock: I said don't touch any...
     wait 30
     pop: ...Thirty years. | Thirty years in that tin and it never made a peep. I thought it had gone for good.
@@ -259,8 +257,6 @@ script c1_flock @bay_beach
     P: I know. So whose was that?
     squawk shock: Did you see that? It went all glowy! | The boss'll want to hear about a glowy one. Leg it!
     crumbs: Here's your ribbon back. Sorry about the floss on it.
-    walk S Rr8 &
-    walk C Rr8
     hide S
     hide C
     music reef
@@ -313,8 +309,7 @@ script c1_nan @bay_show
       P: That's the best thing a thing can do.
       music off
       show V
-      walk V l4
-      look V me
+      walk V to me
       voss: Congratulations. What a charming little unit.
       music halcyon
       me: Thanks? Who are you?
@@ -326,7 +321,6 @@ script c1_nan @bay_show
       voss happy: ...How old did you say it was?
       me: It came out of a box of junk.
       voss: Doesn't everything. | Enjoy your ribbon.
-      walk V r4
       hide V
       P: I don't think she blinked. Is that allowed?
       biscuit: That was DIRECTOR Voss! She signed the letter! The misc letter!

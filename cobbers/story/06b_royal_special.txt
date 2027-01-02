@@ -46,7 +46,7 @@ script ct_punch @tr_second
     snappa/Mr Punch: Two million, one hundred and six thousand and eleven. | Twelve, with the gentleman.
     music halcyon
     sfx door
-    show C
+    show C to me
     guard/Inspector Crisp: ATTENTION, please! {c:Crisp}. Fare Inspector. From midnight, this is a {c:Halcyon} service. | All units are to travel in the {c:guard's van}. And all units are to be REGISTERED.
     snappa/Mr Punch: But they've always sat with their people, sir. It's Rule Two.
     guard/Inspector Crisp: There's a new Rule Two. | Here. It's a very simple form. It's only got the one line.
@@ -136,6 +136,7 @@ script ct_diners @tr_dine
     me: Who's gone?
     gent/Mr Tubbs: My TUBA!
     lady/Mrs Dunstable: And my {c:PAVLOVA}! Eleven egg whites! It was going to the ROYAL!
+    walk C to L
     guard/Inspector Crisp: And some person has taken my left BOOT. I had it off for ONE MINUTE.
     snappa/Mr Punch: I don't like to add to it. But I seem to have mislaid my {c:whistle}. I've had it for fifty-eight years.
     *: Everybody looks at everybody else.
@@ -179,6 +180,7 @@ script ct_solve @tr_dine
   ask Mr Tubbs | Mrs Dunstable | The marrow | Kevin
   if 1
     granny/Miss Snoad: TUBBS! You stole your own TUBA!
+    walk T to me
     gent/Mr Tubbs: Why would I do THAT?
     granny/Miss Snoad: For the ATTENTION!
     gent/Mr Tubbs: I've got a TUBA! I GET attention!
@@ -307,7 +309,7 @@ script ct_larkin @halt
     *: {c:"TEA ROOM. OPEN WHEN THE TRAIN'S IN, AND NOT BEFORE."} It's dark inside.
   elif step = ct_water and !flag wa
     sfx door
-    show C
+    show C from K
     granny/Mrs Larkin: We're SHUT! It's the middle of the... | Is that the SPECIAL? Is he ON it?
     me: Who?
     granny/Mrs Larkin: Mr PUNCH! He's had a cup of tea at that counter every night since I was a girl! Black, no sugar! He can't drink it. He only likes to hold it.
@@ -324,7 +326,7 @@ script ct_arlo @halt
     *: There's a light on, upstairs. There's a very small face at the window. It ducks.
   elif step = ct_water and !flag wb
     sfx door
-    show G
+    show G from H
     kid/Arlo: I'm not asleep! I'm never asleep for the Special! I wave at it! I've got a CHART!
     me: She's run out of water. Have you got any?
     kid/Arlo: Only Trevor's.
@@ -343,7 +345,7 @@ script ct_clarrie @halt
     *: There's a rocking chair on the veranda. It's been worn down, on the side that looks at the railway line.
   elif step = ct_water and !flag wc
     sfx door
-    show O
+    show O from J
     farmer/Old Clarrie: I heard her stop. She never stops. | Water? I've got a bit. Hang on.
     *: He's holding a bottle. It's got a cork in it, and a bit of brown paper round its neck. There's a date on the paper. It's nine years ago.
     farmer/Old Clarrie: That's the last rain. I put a saucepan out. I didn't KNOW that it was the last. I only liked the noise. | I've been saving it up, for something.
@@ -381,9 +383,9 @@ script ct_buckets @halt
   wait 50
   *: Old Clarrie's the last one. He takes out the cork. He listens to it, for a second. And then he tips it in.
   wait 50
+  show P
   pic off
   fade in 16
-  show P
   snappa/Mr Punch: Good heavens. What a lot of people. | Is it somebody's birthday?
   *: Nobody says anything. Bev looks at her boots. Mrs Larkin looks at a saucepan.
   P: It's your last run.
@@ -426,7 +428,7 @@ script ct_tuba @tr_van
     nubbin/???: *...Oom pah.*
     P: That's REALLY good.
     wait 20
-    show N
+    show N now
     nubbin/???: *Please don't put me back in the queue.*
     *: It's a pygmy possum, about as big as a cricket ball. There's a label on his foot. {c:"CINDER CREEK. RECLAIM. LINE FOUR."}
     music sad
@@ -467,7 +469,7 @@ script ct_tuba @tr_van
     snappa/Mr Punch: That's the {c:roof}, sir. It's against Rule Nine, and Rule Ten, and most of Rule Eleven. | ...Mind your head.
     nubbin/Stub: *I know the roof. I'll come too.*
     *: Stub gets into your top pocket. He brings the whistle with him.
-    hide N
+    hide N to me
     step ct_roof
   else
     *: It's a tuba. There's nobody in it. It still sounds a bit lonely.
@@ -490,11 +492,10 @@ script ct_rf1 @tr_roof
   me: We're on the ROOF!
   guard/Ticket Inspector: That's a SUPPLEMENT! That's eleven dollars EXTRA!
   battle ct_rf1
-  hide K
-  flag rf1
   guard/Ticket Inspector: I'll just... I'll put you down as "upstairs".
   *: {c:TUNNEL!}
   fade out 4
+  flag rf1
   sfx rumble
   shake 30
   wait 40
@@ -525,7 +526,7 @@ script ct_cab @tr_cab
     shake 40
     *: Bev pulls the brake. There's a horrible noise. Nothing happens.
     worker/Bev: She's SLIPPING! The rails are all DUST! I need something under those wheels with a bit of GRIT in it!
-    show Y
+    show Y from A
     banjo: I came over the ROOF! I brought EVERYTHING! I didn't know which bit you'd need!
     *: He's got a tuba, and a boot, and most of a pavlova. Stub's got the whistle.
     :grit
@@ -580,7 +581,7 @@ script ct_cab @tr_cab
     me: There's a hand brake! Mr Punch is in there!
     worker/Bev: There's no windows! He won't KNOW! He won't know that it's come OFF!
     *: Something moves, in your top pocket.
-    show N
+    show N from me
     nubbin/Stub: *He'd know his whistle.*
     worker/Bev: Three long ones. It means "all brakes". Anybody who's ever worked on this line would know it. | But it's got to be NOW.
     *: Stub's holding the whistle. It's bigger than his head. He's shaking so hard that the pea rattles.

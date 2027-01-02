@@ -112,7 +112,7 @@ script lk_nan @lake
   nan: There are ninety-one potato salads. NINETY-ONE. You'd think that somebody would've RUNG somebody. | You go on down and sort it out, pet. I'll be up here, putting some of them in a bin.
 script lk_dad @lake
   fisher/Banjo's Dad: We've been on the coast for thirty years, and we've never had a sea view. There was a shed in the way. | And now we've come all the way out here, and there's no SEA.
-  banjo: It's coming, Dad.
+  me: It's coming.
   fisher/Banjo's Dad: Well, the oil's hot.
 script lk_pete @lake
   kid/Little Pete: I've brought my FLOATIES. I've got them ON. | They're a bit tight. I got them when I was four.
@@ -137,6 +137,7 @@ script c12_lock1 @eng1
     banjo: Yeah. That'll be me.
     me: Banjo, we don't even know how long it's going to...
     banjo: I've carried a deep fryer up four flights of stairs. I can hold a WHEEL.
+    show B from me
     sfx clank
     shake 30
     *: He leans on it. It groans. And a door opens, on the other side.
@@ -246,6 +247,7 @@ script sp_g @eng2
 
 script c12_lock2 @eng2
   if step = c12_mid
+    show Q from me
     *: There isn't a wheel. There's only a wire, sticking out of the wall. {c:"LOCK TWO. HOLD THIS. DO NOT LET GO OF THIS."}
     priya: That's the signal for the whole floor. If it drops out, then all of those speakers come back on. | It wants an aerial. It's got to be something tall, that doesn't mind waiting.
     *: She looks all round the room for one. Then she sighs, and she takes hold of the wire.
@@ -296,6 +298,7 @@ script c12_lock3 @eng3
     *: There's a red lever. {c:"LOCK THREE. PULL, AND..."}
     sfx clank
     shake 20
+    show H from me
     *: You haven't finished reading it. Mac's already pulled it.
     me: You didn't even read the SIGN!
     mac: It's a lever. I know what they're for.
@@ -307,7 +310,6 @@ script c12_lock3 @eng3
     show S
     sterling: There are four hundred and twelve steps. | I signed for them. Four hundred and twelve STEPS. I never once walked down them.
     mac: Dad? What are you DOING?
-    walk S Rl2
     *: Sterling Halloran takes hold of the other handle.
     sterling: I built it so that it needed two.
     wait 50
@@ -652,6 +654,7 @@ script c12_dawn @lake
     *: He's crying. He's got a chip in each hand.
     mac: ...That was quite good.
     P happy: I had it READY! I thought of it on the STAIRS!
+    show voss
     P: Hang on. Is that IT? Is that the SEA? | It's got a lot bigger.
     pic off
     light dusk
@@ -659,7 +662,6 @@ script c12_dawn @lake
     wait 30
     *: It's a very long queue. It goes the whole way down the jetty, and round the corner.
     *: And right at the back, a long way behind everybody else, there's somebody on her own. She's got a bucket. She's been holding it out all night. It's been full for hours. She doesn't seem to know what you do next.
-    show voss
     wait 30
     nan: You look as if you've been waiting for a while, love.
     voss: ...

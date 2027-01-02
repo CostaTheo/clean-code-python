@@ -150,8 +150,7 @@ script c7_sterling @royal_box
 script c7_mac @stage
   if step = c7_under and !flag c7_macmet
     flag c7_macmet
-    show C
-    face me left
+    show C to me
     mac: You talked to him.
     me: He's going to ask them, Mac. All of them. He gave his word!
     mac: He gave ME his word, too.
@@ -432,7 +431,7 @@ script c7_pop @royal_shed
     pop: Brave, but late.
     biscuit: I've delivered a lot of things late. Somebody was always still glad to get them.
     wait 40
-    show A
+    show P
     priya: Shh. Everybody. SHH. Listen to this.
     sfx static
     wait 40
@@ -466,7 +465,7 @@ script c7_pop @royal_shed
     give key photo
     pop: I'd come with you, but this knee wouldn't make it to the car park. | Bring our mate home, sprout.
     hide K
-    hide A
+    hide P
     music map
     step c7_leave
   else
@@ -664,7 +663,7 @@ script ghost_real @ghost
   digger/Old Miner: They've got the hats wrong.
   me: Are you part of the ride?
   digger/Old Miner: I was the first one down Glimmer Ridge. Nobody ever asks. | It sings, down there. You tell Alby I said g'day.
-  hide 4
+  hide 4 now
   *: You look away for a second. When you look back, there's nobody there. There isn't even a chair.
   P: {P}? Was that one a First?
   flag ghost_met

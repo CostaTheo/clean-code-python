@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Plays the whole game by itself, several times at once, and says how each run ended.
 
-  python3 tests/play.py [--story 1,2,3] [--explorer 1,2,3] [--ladder 1] [--shows 1] [--human 1,2] [--safe 1]
+  python3 tests/play.py [--story 1,2,3] [--explorer 1,2,3] [--ladder 1] [--shows 1] [--human 1,2] [--safe 1] [--unseen]
 
 story      goes straight from one quest to the next
 explorer   talks to everybody, opens every door, does every odd job
@@ -10,10 +10,16 @@ shows      wins all three ribbons at each of the town shows, and gets the prize 
 human      story and explorer at the speed of somebody who reads: prints how long the game takes
 safe       the story with memory checks (slower)
 
-Each run has its own log in build/logs. Anything that did not get to the end, or any odd job nobody could finish, is a failure."""
+Each run has its own log in build/logs. Anything that did not get to the end, or any odd job nobody could finish, is a failure.
+So is a scene that walks somebody into a wall, a table or a person, or that lets somebody appear or vanish in plain sight.
+--unseen also lists who talks while they're on the map but off the screen: some of that is meant (a voice on the phone)."""
 
 import argparse
+import bisect
+import collections
+import contextlib
 import glob
+import io
 import os
 import re
 import shutil
@@ -33,14 +39,46 @@ KINDS = dict(
 )
 
 
-def shows():
-    """one kind of run for each town show: in front of its steward, with every ribbon but the ones to be had there"""
+def compiled():
+    """the story as the compiler sees it: for turning numbers into names"""
     sys.path.insert(0, os.path.join(ROOT, 'tools'))
-    import contextlib, io
     import content as K
 
-    with contextlib.redirect_stdout(io.StringIO()):
-        K.compile_all()
+    if not K.MAPS:
+        with contextlib.redirect_stdout(io.StringIO()):
+            K.compile_all()
+    return K
+
+
+def staging(logs):
+    """what the self-player saw go wrong in scenes: a line for each fault, and one for each speaker out of sight"""
+    bad, far = collections.Counter(), collections.Counter()
+    for log in logs:
+        for l in set(re.findall(r'^(?:STAGE|SAID) .*$', open(log, errors='replace').read(), re.M)):
+            (bad if l[1] == 'T' else far)[l] += 1
+    if not bad and not far:
+        return [], []
+    K = compiled()
+    at = sorted((a, n) for n, a in K.SADDR.items())
+    name = lambda a: at[bisect.bisect_right(at, (int(a), '~')) - 1][1]
+    rows, away = collections.Counter(), collections.Counter()
+    for l, n in bad.items():
+        _, a, m, e, x, y, how = l.split(' ', 6)
+        M = K.MAPS[int(m)]
+        who = {'255': 'you', '254': 'your partner'}.get(e) or '%s (%s)' % (M['ents'][int(e)]['mark'], M['ents'][int(e)].get('who'))
+        rows['%s on %s: %s %s at %s,%s' % (name(a), M['name'], who, how, x, y)] += n
+    for l, n in far.items():
+        _, a, m, who, *here = l.split()
+        M, who = K.MAPS[int(m)], K.CASTL[int(who)][0].split('/')[0]
+        mine = [h[-1] for h in here if M['ents'][int(h[:-1])].get('who') == who]
+        if mine and '+' not in mine:
+            away['%s on %s: %s' % (name(a), M['name'], who)] += n
+    return ['%s  (%d games)' % r for r in sorted(rows.items())], sorted(away)
+
+
+def shows():
+    """one kind of run for each town show: in front of its steward, with every ribbon but the ones to be had there"""
+    K = compiled()
     names = [r['id'] for r in K.RINGS]
     for m in K.MAPS:
         for e in m['ents']:
@@ -81,7 +119,11 @@ def main():
     p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     for k in ('story', 'explorer', 'ladder', 'shows', 'human', 'safe'):
         p.add_argument('--' + k, default='')
+    p.add_argument('--unseen', action='store_true')
     a = vars(p.parse_args())
+    unseen = a.pop('unseen')
+    if unseen:
+        os.environ['AP_STAGE'] = '1'
     if not any(a.values()):
         a.update(story='1,2', explorer='1,2')
     if a['ladder'] and not any(re.search('^key sash ', open(f).read(), re.M) for f in glob.glob(os.path.join(ROOT, 'story', '*.txt'))):
@@ -106,7 +148,12 @@ def main():
             for ok, line in ex.map(run, jobs):
                 print(line, flush=True)
                 res.append(ok)
-    sys.exit(0 if all(res) else 1)
+    bad, away = staging([os.path.join(ROOT, 'build', 'logs', '%s%s.log' % j[:2]) for j in jobs])
+    for l in bad:
+        print('FAIL  staging, ' + l)
+    for l in away:
+        print('      out of sight while talking, ' + l)
+    sys.exit(0 if all(res) and not bad else 1)
 
 
 if __name__ == '__main__':

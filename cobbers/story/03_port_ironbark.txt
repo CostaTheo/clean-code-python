@@ -34,16 +34,16 @@ script c3_priya @port_c
     priya: {c:Halcyon Tower}. Sixty floors. I tried the front door. I said I was "just a curious member of the public". They gave me a sticker.
     P happy: I've got a sticker!
     show M
-    show T
+    show O
     walk M l5 &
-    walk T l5
+    walk O u1 l6
     mac: You're standing on the line.
     emote Y huh
     mac: The tram line. You'll get flattened.
     me: Oh. Thanks.
     mac: I didn't say it to be nice. It makes the trams late.
     P: Hello! You've got stripes! Do they come off?
-    look T P
+    look O P
     wait 50
     mac: {c:Stripe} doesn't talk to strangers. He doesn't really talk.
     *: Stripe is looking at {C}. He hasn't blinked once. He takes one step closer, and stops, and seems to listen.
@@ -59,13 +59,11 @@ script c3_priya @port_c
       mac: Thought so. You drop your left when you're nervous. Everybody does. | Fix it, and you'd be all right.
     end
     *: He says it like he's returning a library book.
-    walk T Nl1
+    walk O l1
     wait 20
     mac: Stripe. Come on.
-    walk M r6 &
-    walk T r7
     hide M
-    hide T
+    hide O
     P: He held his breath the whole time.
     me: Stripe?
     P: No. Mac.
@@ -88,10 +86,7 @@ script c3_desk @tower1
     clerk: Welcome to Halcyon. Tours leave on the hour. It isn't the hour.
   elif step = c3_tour
     clerk: Welcome to Halcyon! Please take a sticker. I'm afraid today's tour is...
-    show S
-    walk S d2 l6
-    look S me
-    look me S
+    show S to me
     sterling happy: It's all right, Denise. I'll take this one.
     music home
     emote D alert
@@ -101,8 +96,8 @@ script c3_desk @tower1
     sterling: We shared a tent once, and one good pair of boots. I had them Mondays. | Did he never say?
     me: No. He never.
     sterling sad: No. Well. I don't suppose he would. | Come and see something.
-    walk S d4 r2 &
-    walk me d4 r4
+    walk S to F &
+    walk me to E
     face S down
     face me down
     sterling: This is Ironbark. Every town, every road, every tank. That red light is a town on water rations. That dark one is a town I had to switch off.
@@ -125,18 +120,15 @@ script c3_desk @tower1
       me: Then the answer's still no. Sorry.
     end
     sterling: Your grandfather said the same. He was louder. | Look after that one, {P}. I mean it. Denise, give them another sticker.
-    walk S u4 r4 u2
     hide S
     music halcyon
     P: I thought he'd be worse.
     me: Yeah. Me too.
-    show R
-    walk R Rd6 Rl7
+    show R to me
     shake 6
     pruitt shock: Oh! Sorry! Sorry. That was all me. And my coffee. And now your shoe. I'm not here. I mean, I work here, I'm just not...
     pruitt: *(Level B2. Don't look at the jars. I looked at the jars.)*
     pruitt: Anyway! Lovely weather! There isn't any! Bye!
-    walk R Rr7 Ru6
     hide R
     give key badge
     P: He dropped this.
@@ -200,8 +192,7 @@ script c3_flock @tunnel2
     corella: *Silence, chickens.*
     sfx switch
     music boss
-    show B
-    walk B d3
+    show B to me
     corella happy: Well, well, well. And WELL. | Lights.
     sfx switch
     corella: You will have heard of me. {c:Boss Corella}. Nine seasons on *Sunset Parade*. I played Veronica. I also played Veronica's evil twin, Monica. I was buried alive twice, and I won a Golden Ute.
@@ -258,8 +249,7 @@ script c3_vault @vault
     music boss
     show W
     show G
-    walk W d3 &
-    walk G d3
+    look me W
     voss: It means you should have left after the sticker. | I ran the tape from the front desk, and I thought: what a sweet child. What a clumsy Pruitt.
     me: What's Project Stillwater?
     voss: Infrastructure. | Guard? The unit, please. Undamaged. The rest doesn't matter.
@@ -268,7 +258,6 @@ script c3_vault @vault
     sfx alert
     corella: *STOP! Nobody seals ANYTHING on MY night!*
     show B
-    walk B d2
     corella: You haven't aged a day, Director. I suppose that's what happens when you don't have any fun. | Chickens! The LIGHTS!
     sfx powerdown
     fade out 4

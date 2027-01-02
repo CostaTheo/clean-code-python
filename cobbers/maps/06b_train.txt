@@ -5,7 +5,7 @@ map tr_second "Second Class" theme=train music=train weather=lights flags=moving
 #s.s.s..s.s.1.G....s.s.s..s.s.j#
 #......4....................3..#
 V::::::::::::::S::::::::::::C::D
-#..........N......B.Y..........#
+#..........N..B.Y..............#
 #e.e.e.2e.e......e.e.e...e.e.e.#
 ################################
 --

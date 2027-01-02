@@ -253,7 +253,7 @@ def text(s, ctx='', do_wrap=True):
 
 
 # ---------------- bytecode ----------------
-OPS = 'END SAY ASK JMP JN STEP FLAG UNFLAG GIVE BATTLE WARP HIDE SHOW WALK FACE LOOK EMOTE HOP MUSIC SFX SHAKE FADE WAIT PIC SHOP REST WORKSHOP PARTNER CHAPTER CALL PAN MEMORY CREDITS SAVE TRAVEL FOLLOW PAY NAME SETLOOK AWAY TUNE WEATHER TITLE RING'.split()
+OPS = 'END SAY ASK JMP JN STEP FLAG UNFLAG GIVE BATTLE WARP HIDE SHOW WALK FACE LOOK EMOTE HOP MUSIC SFX SHAKE FADE WAIT PIC SHOP REST WORKSHOP PARTNER CHAPTER CALL PAN MEMORY CREDITS SAVE TRAVEL FOLLOW PAY NAME SETLOOK AWAY TUNE WEATHER TITLE RING GO'.split()
 OP = {n: i for i, n in enumerate(OPS)}
 CODE = bytearray([0])
 FIX = []
@@ -304,11 +304,19 @@ class Comp:
         if '#' in t:
             t, n = t.split('#')
             n = int(n)
-        hits = [i for i, e in enumerate(m['ents']) if e['mark'] == t or e.get('who') == t]
+        hits = [i for i, e in enumerate(m['ents']) if (e['mark'] == t or e.get('who') == t) and e['type'] in ('NPC', 'ITEM', 'STRAY')]
         if len(hits) < n:
             err(s.ctx, 'no such actor', t, 'on', s.map)
             return 0
         return hits[n - 1]
+
+    def place(s, t):
+        """a person, or any other marker on this map, as two bytes"""
+        m = MAPS[MAPID[s.map]] if s.map in MAPID else None
+        if m and t in m['box'] and not any(e['mark'] == t and e['type'] == 'NPC' for e in m['ents']):
+            b = m['box'][t]
+            return b[0] + (b[2] - 1) // 2, b[1] + (b[3] - 1) // 2
+        return 253, s.ent(t, True)
 
     def cond1(s, c):
         t = c.split()
@@ -478,12 +486,40 @@ class Comp:
             TEAMS[TEAMID[a[0]]]['used'] = True
             s.o(OP['BATTLE'], *b16(TEAMID[a[0]]), 1 if 'may' in a[1:] else 0)
         elif k == 'warp':
+            dark = a[-1] == 'dark'  # until the next 'fade in'
+            a = a[: len(a) - dark]
             p = where(a[0], s.ctx)
             d = DIRS[a[1]] if len(a) > 1 else p[3]
-            s.o(OP['WARP'], p[0], p[1], p[2], d)
+            s.o(OP['WARP'], p[0], p[1], p[2], d | (4 if dark else 0))
             s.map = MAPS[p[0]]['name']
-        elif k in ('hide', 'show', 'hop'):
-            s.o(OP[k.upper()], s.ent(a[0], k != 'hop'))
+        elif k == 'hop':
+            s.o(OP['HOP'], s.ent(a[0]))
+        elif k in ('hide', 'show'):  # on foot, from or to a place; 'now' is for ghosts, and for whatever drops from the ceiling
+            w = a[1:]
+            at = {}
+            while w:
+                if w[0] == 'now':
+                    at['from'] = (254, 0)
+                    w = w[1:]
+                elif w[0] in ('from', 'to')[k == 'hide' :] and len(w) > 1:
+                    at[w[0]] = s.place(w[1])
+                    w = w[2:]
+                else:
+                    err(s.ctx, 'what is this?', t)
+                    break
+            if k == 'hide':
+                s.o(OP['HIDE'], s.ent(a[0], True), *at.get('to', at.get('from', (255, 0))))
+            else:
+                s.o(OP['SHOW'], s.ent(a[0], True), *at.get('from', (255, 0)), *at.get('to', (255, 0)))
+                if at.get('to') == (253, 255):  # you turn to whoever comes up to you
+                    s.o(OP['LOOK'], 255, s.ent(a[0], True))
+        elif k == 'walk' and a[1:2] == ['to']:
+            if len(a) not in (3, 4) or a[3:] not in ([], ['&']):
+                err(s.ctx, 'walk WHO to WHERE [&]')
+                return
+            s.o(OP['GO'], s.ent(a[0]), *s.place(a[2]), 1 if a[3:] else 0)
+            if a[2] == 'me' and not a[3:]:
+                s.o(OP['LOOK'], 255, s.ent(a[0]))
         elif k == 'walk':
             bg = a[-1] == '&'
             a = a[:-1] if bg else a

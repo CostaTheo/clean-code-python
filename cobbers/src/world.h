@@ -3,11 +3,12 @@
 
 typedef struct {
   s16 x, y;
-  u8 cx, cy, dir, spr, ent, on, move, t, dur, from_x, from_y, step, timer, emote, emot, pal, solid, hid, big;
-  u8 q[24];
+  s8 cx, cy, from_x, from_y; // squares; one outside the map is possible, for somebody who's on the way in or out
+  u8 dir, spr, ent, on, move, t, dur, step, timer, emote, emot, pal, solid, hid, big;
+  u8 q[48];
   u8 qn, qi;
   s8 hop;
-  u8 forced;
+  u8 forced, coming, leave, hold; // on the way to their place; on the way out; waiting for the one in front
 } Actor;
 
 enum { D_DOWN, D_UP, D_RIGHT, D_LEFT };
@@ -22,7 +23,7 @@ void world_load(int map, int x, int y, int dir);
 void world_reload(void);
 void world_frame(void);
 void world_loop(void);
-Actor *actor_of(int ent);
+Actor *actor_of(int ent), *actor_as(int ent);
 void walk_queue(Actor *a, u8 mv);
 int walking(void);
 void world_refresh(void);
@@ -41,8 +42,12 @@ void say_end(void);
 void toast(const char *t);
 extern u8 follow_on, quit_game;
 void world_weather(int w);
-void actor_hide(int ent);
-void actor_show(int ent);
+void actor_hide(int ent, int px, int py);
+void actor_show(int ent, int px, int py, int tx, int ty);
+void actor_go(int ent, int px, int py);
+int world_moving(int which);
+void world_snap(void);
+enum { AT_PERSON = 253, AT_ONCE, AT_ANY }; // instead of a square's x
 FAST void nav_flood(void);
 extern u8 navmap[4096];
 extern u16 nav_from[4096];

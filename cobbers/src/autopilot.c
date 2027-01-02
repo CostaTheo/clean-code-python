@@ -411,6 +411,7 @@ static void jobs_next(u32 *alive) {
   if (G.track && (t - job_t > (ap_human ? 500000u : 60000u) || G.wins > job_wins + 12)) {
     LOG("JOB STUCK: %s (%s) at %s %d,%d on step %d\n", jobs[G.track - 1].name, jobs[G.track - 1].text, M->name, act[0].cx, act[0].cy, G.step);
     job_bad[G.track - 1] = 1;
+    for (int i = 0; i < NACT; i++) if (act[i].on) LOG("   act %d ent %d at %d,%d t%d q%d/%d coming %d leave %d hid %d solid %d\n", i, act[i].ent, act[i].cx, act[i].cy, act[i].t, act[i].qi, act[i].qn, act[i].coming, act[i].leave, act[i].hid, act[i].solid);
     G.track = 0;
     job_on = 0;
     *alive = t;

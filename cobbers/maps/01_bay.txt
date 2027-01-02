@@ -70,7 +70,8 @@ map pop_shed "Pop's Shed" theme=wood music=home
 #..........#
 ####AAA#####
 --
-Q npc pop down if ..c7_gone -> c1_pop
+Q npc pop down if ..c1_hum -> c1_pop
+Q npc pop down if c1_show..c7_gone -> c1_pop
 Q npc pop down if c8_start.. -> c1_pop
 O look crate -> c1_opal
 C look desk -> post_pop

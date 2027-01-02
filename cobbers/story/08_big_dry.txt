@@ -230,7 +230,7 @@ script c8_raid @mercy
   if step = c8_raid
     guard/Collector: Morning, all! Don't mind us! We've only come for the teapot!
     show K
-    show M
+    show M to H
     kettlec: I BEG your pardon?
     guard/Collector: "One house unit, copper, old. Mercy Well." It's on the list. It won't take long. We've got one of them machines on the back of the truck now. It doesn't hurt. Well. Nobody's ever SAID that it hurt.
     mac angry: You're not touching her.

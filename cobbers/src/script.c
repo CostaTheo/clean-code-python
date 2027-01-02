@@ -70,6 +70,10 @@ static const char *who_name(int who) { return who == WHO_PARTNER ? partner_name(
 int say(int who, int ex, const char *t) { // pages split by CH_PAGE, lines by \n
   extern void world_banner_off(void);
   world_banner_off();
+#if defined(AUTOPILOT) && DESKTOP
+  extern void stage_say(int);
+  stage_say(who);
+#endif
   if (who)
     set_face(who == WHO_ME ? (G.look ? WHO_TULLY_B : WHO_TULLY_A) : who == WHO_PARTNER ? WHO_CASSIUS + G.starter : who, ex);
   else
@@ -194,6 +198,7 @@ int pic_index(int id) { return pic_base[id] + (pic_vary[id] ? G.starter * 2 + G.
 static void show_pic(int id) { // full-screen illustration; 255 = back to the map
   say_end();
   fade(16, 10);
+  world_snap();
   if (id == 255) {
     pic_on = 0;
     world_reload();
@@ -357,6 +362,20 @@ void script_run(u32 at) {
   script_on = 1;
   for (;;) {
     u8 op = *p++;
+#if defined(AUTOPILOT) && DESKTOP
+    extern u32 stage_at;
+    stage_at = (u32)(p - 1 - scripts);
+#endif
+    if (world_moving(3)) { // somebody's on the way in or out: who waits for whom?
+      int w = 3;
+      if (op == OP_SHOW || op == OP_HIDE || op == OP_WALK || op == OP_GO || op == OP_MUSIC || op == OP_STEP || op == OP_FLAG || op == OP_UNFLAG ||
+          op == OP_JN || op == OP_JMP || op == OP_CALL || op == OP_END)
+        w = 0;
+      if (op == OP_WARP || op == OP_FADE || op == OP_PIC || op == OP_CHAPTER || op == OP_BATTLE) w = 1;
+      if (op == OP_SFX) w = 2;
+      if (w && world_moving(w)) say_end();
+      while (w && world_moving(w)) world_frame();
+    }
     switch (op) {
     case OP_END:
       if (sp) {
@@ -422,6 +441,7 @@ void script_run(u32 at) {
       break;
     case OP_BATTLE:
       say_end();
+      world_snap();
       won = battle_start(rd16(p), p[2] & 1);
       p += 3;
       break;
@@ -429,17 +449,31 @@ void script_run(u32 at) {
       say_end();
       fade_out();
       pic_on = 0;
-      world_load(p[0], p[1], p[2], p[3]);
+      world_load(p[0], p[1], p[2], p[3] & 3);
       p += 4;
       world_frame();
-      fade_in();
+      if (!(p[-1] & 4)) fade_in(); // 4: the next scene is set in the dark
       break;
-    case OP_HIDE: actor_hide(*p++); break;
-    case OP_SHOW: actor_show(*p++); break;
+    case OP_HIDE:
+      actor_hide(p[0], p[1], p[2]);
+      p += 3;
+      break;
+    case OP_SHOW:
+      actor_show(p[0], p[1], p[2], p[3], p[4]);
+      p += 5;
+      break;
+    case OP_GO:
+      actor_go(p[0], p[1], p[2]);
+      p += 4;
+      if (!p[-1]) {
+        say_end();
+        while (walking()) world_frame();
+      }
+      break;
     case OP_WALK: {
       int e = p[0], n = p[1], bg = p[2];
       p += 3;
-      Actor *a = actor_of(e);
+      Actor *a = actor_as(e);
       while (n--) walk_queue(a, *p++);
       if (!bg) {
         say_end();
@@ -447,12 +481,12 @@ void script_run(u32 at) {
       }
     } break;
     case OP_FACE: {
-      Actor *a = actor_of(*p++);
+      Actor *a = actor_as(*p++);
       if (a) a->dir = *p;
       p++;
     } break;
     case OP_LOOK: {
-      Actor *a = actor_of(p[0]), *b = actor_of(p[1]);
+      Actor *a = actor_as(p[0]), *b = actor_as(p[1]);
       p += 2;
       if (a && b) {
         int ex = b->cx - a->cx, ey = b->cy - a->cy;
@@ -460,7 +494,7 @@ void script_run(u32 at) {
       }
     } break;
     case OP_EMOTE: {
-      Actor *a = actor_of(p[0]);
+      Actor *a = actor_as(p[0]);
       if (a) {
         a->emote = p[1];
         a->emot = 40;
@@ -473,7 +507,7 @@ void script_run(u32 at) {
       for (int i = 0; i < 30; i++) world_frame();
     } break;
     case OP_HOP: {
-      Actor *a = actor_of(*p++);
+      Actor *a = actor_as(*p++);
       static const s8 h[12] = {2, 4, 6, 7, 8, 8, 8, 7, 6, 4, 2, 0};
       sfx(SFX_HOP);
       for (int i = 0; i < 12; i++) {
@@ -500,6 +534,7 @@ void script_run(u32 at) {
       else {
         fade_white = p[0] == 2;
         fade(16, p[1]);
+        world_snap();
       }
       p += 2;
       break;

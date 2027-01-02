@@ -117,8 +117,8 @@ script c4_gulpill @tube2
     biscuit: *The wheels on the van go... the wheels on the van go LATE, LATE, LATE...*
     me: Hum, {C}! Our one! Hmm mm mm...
     P: ...hmmm. Mm hm mmm. | All right. I've got it. I've got hold of it.
-    show B
-    show G
+    show B from me
+    show G from me
     gulpc: *Banjo? I've lost my... What was it we had for lunch?*
     banjo: It was a pie, mate. It's always a pie.
     gulpc: *What's a...*
@@ -137,14 +137,12 @@ script c4_pump @trench
   if step = c4_deep
     music boss
     *: The pump squats at the bottom of the trench, as big as a bus. In the middle of it is a glass jar, and in the jar there's a light, going round and round, looking for the way out.
-    show N
     noahc: *BURGLAR. BURGLAR. BURGLAR.*
     marnie angry: NOAH! It's MARNIE! From the nippers' carnival! You won the THREE-LEGGED RACE!
     noahc: *BURGLAR.*
     P: He's in there. He's right at the back. He's yelling too.
     me: Then let's go and get him!
     battle c4_noah
-    hide N
     sfx zap
     *: The cable tears out of NOAH's side. He hangs in the water, blinking.
     noahc: *...Marnie? Did I win?*
@@ -190,8 +188,6 @@ script c4_wakeup @reef
   *: Kai laughs so hard that he has to sit down. Then he puts his face in his hands, and stays there for a bit.
   show B
   show G
-  walk B l3 &
-  walk G l3
   banjo: {P}! He's awake! Gulp's awake! He's... he's nearly...
   gulpc: *Hello. I know you're {P}. I know that's Banjo. I know that I like him. It's written all the way through me, like a stick of rock.* | *I just can't find the day we met. I know there was one. There's a hole where it goes.*
   banjo sad: ...

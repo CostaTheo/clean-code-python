@@ -166,7 +166,7 @@ script c10_sterling @cold_meet
     mac: Dad.
     *: There's a very long table, with twenty chairs. Sterling Halloran's at the far end of it. He hasn't shaved. He's still in the suit that he wore to the Royal.
     sterling: Mac? | You've... you've got dirt on your face.
-    show M
+    show M from me
     mac: She locked you IN here?
     sterling: I said that I wouldn't start it until I'd asked them. I'd given my word. She said, "Of course, sir," and she held the door for me. | It's a very good door. I approved it myself.
     mac: We came over the dam.
@@ -321,7 +321,7 @@ script c10_vault @cold_vault
     fade white 30
     away 0
     hide U
-    walk P Ru5
+    walk P to U
     face P down
     face me up
     pic opal

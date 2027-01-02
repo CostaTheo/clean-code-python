@@ -100,7 +100,7 @@ script mm_boyd @pelican
     marnie: She isn't waving.
     sfx splash
     *: And she's GONE. There's only a whistle, still swinging on its string.
-    hide Y
+    hide Y now
     boyd shock: She can't go IN there! There's a FORM! It's WET!
     me: {C}! Come on!
     P: We can't SWIM!
@@ -453,7 +453,7 @@ script mb_gate @mb_creek
   fade in
   *: And he goes. He holds on to her ear, all the way to the top.
   sfx door
-  show T
+  show T from H
   tess: We don't want any... | ...
   wait 30
   tess shock: It's YOU. | MUM! IT'S HIM! IT'S THE FRIDAY MAN!
@@ -1087,11 +1087,11 @@ script mj_parade @mj_town
   wait 24
   sfx clank
   wait 24
-  show A
-  show B
-  show D
-  show E
-  show F
+  show A from Y
+  show B from Y
+  show D from Y
+  show E from Y
+  show F from Y
   *: They come over the rise in a line so straight that you could hang washing on it.
   major/Corporal: *BATTALION... HALT!*
   wait 60
@@ -1133,11 +1133,14 @@ script mj_parade @mj_town
   wait 30
   *: There's lunch. It's cheese and pickle. Colin cuts one in half, and he holds out the bigger bit. He's forgotten that his sort of emu doesn't eat.
   *: Major takes it. He holds on to it all afternoon.
+  fade out 20
   hide A
   hide B
   hide D
   hide E
   hide F
+  wait 20
+  fade in 20
   give part MAJOR.h
   give key letters
   give money 3000

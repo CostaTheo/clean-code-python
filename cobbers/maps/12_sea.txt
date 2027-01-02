@@ -14,8 +14,8 @@ tt......o....%%%%%%%%%%%%%%%%%%j%%%%%%%%c%%%%%%%%%%%%%%%!!!!
 t.............%%%%%%$&&&&&&%%%%%%%u%%%%%%%%%%%%%%%%%%%%%!!!!
 tttD..........%%%%%%%c%%u%%%%%%%%%%c%%%%%%%%%%%%%%%%%%%%!!!!
 tt.............%%%i%%%%%%%%k%%%%%%%%%j%%%%%----------%%%!!!!
-t...........3...%%%%%%j%%%%%%c%%i%%%%%%%%%%--B--R----%%%!!!!
-ttt.Q.Y.........%%%%%%%%%%%%%%%%%%%%%%%%%%%----------%%%!!!!
+t...........3...%%%%%%j%%%%%%c%%i%%%%%%%%%%--B-------%%%!!!!
+ttt.Q.Y.........%%%%%%%%%%%%%%%%%%%%%%%%%%%-----R----%%%!!!!
 tt.7....F.4.....%%%%%%%%%%%%%%%%%%%%%%%%%%%-K-L---H--%%%!!!!
 W:::::Z:::::::--------------(----------------------M-%%%!!!!
 W:::::::::::::---S-----------------------------C-----%%%!!!!
@@ -107,8 +107,8 @@ map eng1 "The Jar Line" theme=rust music=mill bg=engine
 ####################################
 #                                  #
 # u.....u               .......... #
-# ...I...>>>>>>>>}      ......L..u #
-# .......        }      .U..B..... #
+# ...I...>>>>>>>>}      .....BL..u #
+# .......        }      .U........ #
 # .......        }      .......... #
 #  {   }         }      .......... #
 #  {   }         }      .......... #
@@ -137,7 +137,7 @@ S sign : {c:"JAR LINE. EMPTIES GO OUT. FULL ONES COME BACK."} Under it, in biro:
 L look wheel_lock -> c12_lock1
 U door stairs if ..c12_mid : It's shut. There's a great big wheel next to it.
 U door stairs eng2/A if c12_mid..
-B npc banjo up if c12_mid..c12_end -> c12_lock1
+B npc banjo right if c12_mid..c12_end -> c12_lock1
 1 stoush guard left c12_g1 "Last Man on Deck" if ..c12_end : Everybody else has gone up. I'm only still here because I can't find the STAIRS! || Left, and up, and left again? | You've been down here for five MINUTES!
 2 stoush boffin down c12_g2 "Jar Inspector" if ..c12_end : Eleven thousand jars, and I've got to write a name on every one. | What's yours called? How are you SPELLING that? || I've written "NO THANKS" on all of them. I feel much better.
 3 stray w_engbolts
@@ -194,8 +194,8 @@ map eng3 "The Pump Floor" theme=dtech music=mine bg=engine order=MNML
 ######################################
 ##..........####........####........##
 ##........m.####........####........##
-##..M.......####....N...####...V....##
-##..........####........####.....HS.##
+##..M.......####....N...####..HVS...##
+##..........####........####........##
 ##...........Y..........####........##
 ##...........Y..........####........##
 ##..........####........####........##
@@ -231,7 +231,7 @@ W prop gate if -pf1 : It's a {c:blue} gate. It's shut.
 Z prop gate if -pf2 : It's a very {g:big} gate. There's a wire going away from it, over the wall.
 K npc mac right if ..c12_voss -> c12_mac
 V look sign -> c12_lock3
-H npc mac left if c12_voss..c12_end -> c12_lock3
+H npc mac right if c12_voss..c12_end -> c12_lock3
 S npc sterling left hidden if ..c12_voss
 S npc sterling left if c12_voss..c12_end -> c12_lock3
 U door stairs if ..c12_voss : It's shut. There's a big red lever, up at the other end.
