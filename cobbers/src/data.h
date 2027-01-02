@@ -202,7 +202,8 @@ extern const Pic pics[];
 
 typedef struct {
   u16 from[5], to, sub, step; // open once all of 'from' are set, until 'to' is; nothing to be done before 'step'.
-                              // sub = where the guide arrow leads (255 = nowhere in particular)
+                              // sub = where the guide arrow leads (255 = nowhere in particular), and the places after it
+  u8 places, slow;            // slow: takes the whole game, so the self-player leaves it alone
   const char *name, *text;
 } Job;
 
@@ -239,7 +240,9 @@ typedef struct {
   u8 o_speed, o_text, o_flash, o_guide, o_run, o_music, o_sfx, o_auto;
   u8 home_map, home_x, home_y, reg;
   u8 memory, ngplus, away, track; // track = the odd job the arrow follows (1...), 0 = the story
-  u8 rib[8], pad[4];              // ribbons won in each ring of the Show Circuit (0-3)
+  u8 rib[8]; // ribbons won in each ring of the Show Circuit (0-3)
+  u16 tips;  // which of the fight's tips have been given
+  u8 pad[2];
   u32 sum;
 } Save;
 

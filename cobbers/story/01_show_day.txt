@@ -150,8 +150,7 @@ script c1_banjo
     P: What's a dagwood dog?
     banjo: Oh, mate. Oh, you've got so much to live for. | You ever stoushed before?
     P: I've only had arms for twenty minutes.
-    banjo: No worries, I'll show you the ropes. | Every Cobber's got four parts: head, two arms, and legs. Each arm's a move. Heads have a move too. | You win when you knock out the Captain. But you {g:can't hit the head until something else has broken}. That's the rule. It's also just manners.
-    banjo: Pick a move, pick who cops it, and watch the track at the top. Quick moves get round faster. Big ones leave you open. | And nobody gets hurt. It's only parts. Parts go back on. Ready?
+    banjo: No worries, I'll show you the ropes as we go. | There's just the one rule. You {g:can't hit the head until something else has broken}. It's also just manners. | And nobody gets hurt. It's only parts. Parts go back on. Ready?
     battle c1_banjo
     banjo happy: Ripper! You're a natural!
     P: {g:First Number Two}: winning. I like winning. Can we have another one?

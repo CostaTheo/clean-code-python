@@ -149,6 +149,13 @@ def step(n, ctx):
     return STEPID[n]
 
 
+def item_flag(m, mark):
+    """the flag that says this thing has been picked up: the same one as in the last release, wherever its line has gone since"""
+    n = sum(e['type'] == 'ITEM' and e['mark'] == mark for e in m['ents'])  # items before it with the same letter
+    old = [f for f in released().get('flags', []) if re.fullmatch(re.escape('%s_%s_' % (m['name'], mark)) + r'\d+', f)]
+    return old[n] if n < len(old) else '%s_%s_%d' % (m['name'], mark, n)
+
+
 def cond(toks, ctx):
     lo, hi, on, off = 0, 255, 0, 0
     for t in toks:
@@ -1311,7 +1318,7 @@ def parse_ents(m):
                 spr=sprite('i:gold' if g in ('opal', 'key') else 'i:tool'),
                 cond=cd,
                 give=(g, v),
-                a=('item', '%s_%s_%d' % (m['name'], mark, len(m['ents']))),
+                a=('item', item_flag(m, mark)),
             )
         elif kind == 'stray':
             add(mark, 'STRAY', team=a[0], cond=cd)
@@ -1345,8 +1352,10 @@ def parse_ents(m):
                 m['marks'][mark] = 'shut'
         elif kind == 'spot':
             m['marks'][mark] = 'spot'
-        elif kind == 'link':
-            add(mark, 'LINK', cond=cd, tgt=a[0], dirf=None)
+        elif kind == 'link':  # 'scene': the story takes you there by itself, so there's nobody for the arrow to point at
+            who = next((l[1].split()[2] for l in m['lines'] if l[1].split()[:2] == [mark, 'npc']), None)
+            for c in split_away(cd, who, m['name']):  # no driver, no lift
+                add(mark, 'LINK', cond=c + ['+_never'] * ('scene' in a), tgt=a[0], dirf=None)
         else:
             err(ctx, 'unknown entity kind', kind)
     for k in box:
@@ -1563,12 +1572,12 @@ def parse_story():
                 KEYID[tk[1]] = len(KEYS)
                 KEYS.append((q[0], q[1] if len(q) > 1 else ''))
             elif k == 'job':
-                rest = tk[3:]
+                rest = [t for t in tk[3:] if t != 'slow']
                 wait = rest[rest.index('after') + 1] if 'after' in rest else None
                 rest = rest[: rest.index('after')] if wait else rest
-                JOBS.append((tk[1].split('+'), tk[2], q[0], q[1], rest[0] if rest else None, wait, ctx))
-                if len(JOBS[-1][0]) > 5 or len(rest) > 1:
-                    err(ctx, 'job A[+B..., five at most] TO "title" "line" [map/Marker] [after STEP]')
+                JOBS.append((tk[1].split('+'), tk[2], q[0], q[1], rest, wait, ctx, 'slow' in tk))
+                if len(JOBS[-1][0]) > 5 or any('/' not in t for t in rest):
+                    err(ctx, 'job A[+B..., five at most] TO "title" "line" [map/Marker ...] [after STEP] [slow]')
                 [err(ctx, 'too wide for the quest log:', x) for x in q if w_of(x) > 204]
             elif k == 'stop':
                 TRAVEL.append((q[0], tk[1], tk[2], ctx))
@@ -1909,6 +1918,64 @@ def routes():
     return first, out, links, src
 
 
+def takes(script, to, seen=()):
+    """does this script carry you to that map, by itself or through another one?"""
+    L = [l.split() for _, l in SCRIPTS.get(script, {}).get('lines', [])]
+    return any(
+        t[0] == 'travel'
+        or t[0] == 'warp' and t[1].split('/')[0] == to
+        or t[0] == 'call' and t[1] not in seen and takes(t[1], to, seen + (script,))
+        for t in L
+    )
+
+
+def check_jobs():
+    """whoever an odd job sends you to has to be there, from the day it's asked until the end: somebody might do it last of all"""
+    first = {}  # flag -> the first step on which a script can set it
+    for m in MAPS:
+        for e in m['ents']:
+            todo, seen = [e.get('script')], set()
+            while todo:
+                n = todo.pop()
+                if n in seen or n not in SCRIPTS:
+                    continue
+                seen.add(n)
+                for t in (l.split() for _, l in SCRIPTS[n]['lines']):
+                    if t[0] == 'call':
+                        todo.append(t[1])
+                    if t[0] == 'flag':
+                        first[t[1]] = min(first.get(t[1], 999), CONDS[e['cid']][0])
+    for src, to, title, text, sub, places, step_, slow in JOBS:
+        who = []
+        for s in SUBS[sub : sub + places]:
+            mi, x, y = s['pos']
+            at = [
+                CONDS[e['cid']]
+                for e in MAPS[mi]['ents']
+                if e['type'] not in ('WARP', 'LINK', 'BLOCK') and 0 <= x - e['x'] < e['w'] and 0 <= y - e['y'] < e['h']
+            ]
+            who += at or [(0, 255)]  # only a place to go to
+        gap = 0
+        for s in range(max([step_] + [first.get(f, 0) for f in src]), len(STEPS)):
+            gap = 0 if any(c[0] <= s <= c[1] for c in who) or not places else gap + 1
+            if gap > 6 or gap and s == len(STEPS) - 1:
+                err('job "%s"' % title, 'nobody at', ' or '.join(t['at'] for t in SUBS[sub : sub + places]), 'from step', STEPS[s + 1 - gap]['id'])
+                break
+
+
+def check_links():
+    """the arrow leads to a link and stops there, so somebody on the spot has to be able to take you on"""
+    for m in MAPS:
+        for e in m['ents']:
+            if e['type'] != 'LINK' or '+_never' in e['cond']:
+                continue
+            here = [f for f in m['ents'] if f.get('script') and (f['x'], f['y']) == (e['x'], e['y']) and takes(f['script'], e['tgt'].split('/')[0])]
+            lo, hi = CONDS[e['cid']][:2]
+            bad = [s for s in range(lo, min(hi, len(STEPS) - 1) + 1) if not any(CONDS[f['cid']][0] <= s <= CONDS[f['cid']][1] for f in here)]
+            if bad:
+                err(e['ctx'], m['name'] + '/' + e['mark'], 'the arrow leads here, but nobody here takes you to', e['tgt'], 'on step', STEPS[bad[0]]['id'])
+
+
 def check_maps():
     for m in MAPS:
         w, h, at = m['w'], m['h'], m['lay'][4]
@@ -2089,9 +2156,9 @@ def compile_all():
     for i, j in enumerate(JOBS):  # an odd job with a place on it can be followed with the arrow too
         if j[5] and j[5] not in STEPID:
             err(j[6], 'no such step', j[5])
-        JOBS[i] = j[:4] + (len(SUBS) if j[4] else 255, STEPID.get(j[5], 0))
-        if j[4]:
-            SUBS.append(dict(step=255, flag=0, at=j[4], ctx=j[6], pos=where(j[4], j[6])[:3]))
+        JOBS[i] = j[:4] + (len(SUBS) if j[4] else 255, len(j[4]), STEPID.get(j[5], 0), j[7])
+        for at in j[4]:
+            SUBS.append(dict(step=255, flag=0, at=at, ctx=j[6], pos=where(at, j[6])[:3]))
     if len(SUBS) > 254:
         err('jobs', 'too many places for the arrow')
     enter = {m['name']: m['opt']['enter'] for m in MAPS if 'enter' in m['opt']}
@@ -2156,6 +2223,8 @@ def compile_all():
                     err(l[0], 'too wide for the fight window:', x, w_of(clean(x)) - 220, 'over')
     make_alts()
     check_maps()
+    check_links()
+    check_jobs()
     ROUTE[:] = routes()
     for s in STEPS:
         if w_of(clean(s['text'])) > 204 * 2.8:

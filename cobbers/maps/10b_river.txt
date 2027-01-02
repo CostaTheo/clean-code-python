@@ -57,7 +57,7 @@ H look sign if ..hw_deck -> hw_sale
 I sign : {c:"SWIMMING LESSONS. TUESDAYS. BRING A TOWEL, AND A LOT OF IMAGINATION."}
 J look phone -> phone
 C npc pearl left "Captain Pearl" if ..hw_deck -> hw_capt
-C link hw_deck/A if hw_deck..c11_start
+C link hw_deck/A scene if hw_deck..c11_start
 3 npc sterling up hidden
 5 npc boffin left hidden
 F npc spurlok down "Mr Fathom" if ..hw_deck -> hw_fathom
@@ -189,7 +189,7 @@ D door shed weir_in/S
 C npc pearl right "Captain Pearl" if ..hw_flow : I'll stay with her. She doesn't like being left with strangers. | {c:In you go}. It's the shed at the far end.
 C npc pearl right "Captain Pearl" if =hw_flow : He won't look. {c:Go and stand with him.}
 W npc kid down "Wes" if =hw_flow -> hw_look
-S link dish/S if c11_start..
+S link dish/S scene if c11_start..
 1 stoush guard left hw_g1 "Weir Guard" : This gate is closed for your CONVENIENCE! || It's not very convenient, is it?
 2 look sign : {c:"THIS GATE IS CLOSED FOR YOUR CONVENIENCE. THANK YOU FOR YOUR PATIENCE."} || hw_flow: Somebody's had a go at it with a pencil. {c:"THIS GATE IS OPEN. THANK YOU FOR THE PATIENCE."}
 3 stoush guard left hw_g2 "Weir Guard" : Halt! Have you got an APPOINTMENT with the WATER? || Well, it's got one with you, by the sound of it.

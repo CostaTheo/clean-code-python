@@ -55,8 +55,8 @@ S spot
 T spot
 Z spot
 U obj ute
-V npc farmer down "Merv" if ..c11_blanks -> c11_merv
-V npc farmer down "Merv" if c12_start.. -> c11_merv
+V npc farmer down "Merv" if ..c11_mates -> c11_merv
+V npc farmer down "Merv" if c11_sleep.. -> c11_merv
 1 npc mum left if ..c11_blanks -> cd_mum
 2 npc kid down "Little Pete" if ..c11_blanks -> cd_pete
 3 npc majorc left "Second Battalion" if ..c11_blanks -> cd_emus
@@ -78,7 +78,7 @@ B look if c11_sleep..c12_start -> c11_boat3
 Y look swag -> c11_sleep
 Q sign phone -> phone
 C npc clerk down "Coach driver" -> coach
-A prop sheep if -sh1 ..c12_end -> sh_1
+A prop sheep if -sh1 -> sh_1
 P item part:GLIDA.l
 
 map woolshed "The Woolshed" theme=wood music=home
@@ -103,7 +103,7 @@ let x = hay
 let e = eski
 A exit dish/W
 T look table -> c11_plan
-1 npc nan down if ..c12_start : You've got this, sweetheart. I'd say so if you hadn't. I've said it to people before.
+1 npc nan down if ..c12_start -> c11_nan
 2 npc voula down if ..c12_start : The tram took nine hours. We stopped at every cow. | They were very polite. Two of them had tickets.
 3 npc sione down if ..c12_start : Everybody off the furnace floor's here. Some of them hadn't ever been on a holiday. | I didn't tell them that it wasn't one.
 4 npc kai right if ..c12_start : Noah wanted to come. He's over at the creek. He's trying to FIT.
@@ -193,8 +193,8 @@ J npc voula left hidden
 5 stoush guard right c11_r1 "Halcyon Drone Pilot" if ..c11_blanks : Stay still! I'm trying to get you in the SHOT! || I've been filming my own foot for ten minutes.
 6 stray w_flock2
 7 stray w_spitta2
-N prop sheep if -sh2 ..c12_end -> sh_2
-M prop sheep if -sh4 ..c12_end -> sh_4
+N prop sheep if -sh2 -> sh_2
+M prop sheep if -sh4 -> sh_4
 Y item part:DIPPA.h
 Z item scrap:90
 L item part:THYLEO.h
@@ -225,7 +225,7 @@ Q look sign -> d1_rise
 R look sign -> d1_low
 N look sign -> d1_loud
 G look stall : It's the gift shop. There's one tea towel. It's {c:$4}, and it's got a picture of a tea towel on it.
-E prop sheep if -sh3 ..c12_end -> sh_3
+E prop sheep if -sh3 -> sh_3
 1 stoush guard right c11_r2 "Night Watchman" if ..c11_blanks : Who goes... oh, you've come straight IN. || They all come straight in. I never get to say it.
 2 stoush boffin left c11_r3 "Dish Technician" if ..c11_blanks : Nobody's allowed upstairs! They're RECALIBRATING! || I don't know what it means, either. I came here for the PLATES.
 I item part:GALAHAD.l

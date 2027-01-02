@@ -17,7 +17,7 @@ static const char GL[4][2] = {"\x07", "\x08", "\x09", "\x0b"};
 
 const char *partner_name(void) { return G.nopal ? G.opal[0].nick : models[G.starter].name; }
 
-int stat_hp(int p, int t) { return parts[p].hp * (125 + 8 * t) / 100; }
+int stat_hp(int p, int t) { return parts[p].hp * (160 + 8 * t) / 100; }
 
 int stat_pow(int p, int t) { return parts[p].pow * (100 + 6 * t) / 100; }
 
@@ -157,6 +157,7 @@ int load_game(int s) {
   opt_sfx = G.o_sfx;
   job_fresh = 0;
   if (G.track > n_jobs || (G.track && !job_open(G.track - 1))) G.track = 0; // the list has changed since that version
+  if (G.wins && !G.tips && G.o_speed == 1) G.o_speed = 0; // saved before there were tips, when fights went by too fast to read
   return 1;
 }
 
@@ -247,7 +248,7 @@ static void part_card(int x, int y, int p, int cmp) { // stats, with arrows agai
     CMP(a->acc, c ? c->acc : 0, "Dodge", 112, "");
     CMP(a->wind, c ? c->wind : 0, "Guard", 172, "%");
   } else {
-    if (a->pow) CMP(stat_pow(p, t), c ? stat_pow(cmp, ct) : 0, "Pow", 52, "");
+    if (a->pow) CMP(stat_pow(p, t), c ? stat_pow(cmp, ct) : 0, "Dmg", 52, "");
     if (a->pow && actions[a->act].target == 0) CMP(a->acc, c ? c->acc : 0, "Hit", 100, "%");
     int s = 20 - a->wind - a->rec, cs = c ? 20 - c->wind - c->rec : 0;
     CMP(s, cs, "Haste", 152, "");
@@ -982,7 +983,7 @@ void new_game(void) {
   G.o_music = 3;
   G.o_sfx = 3;
   G.o_text = 1;
-  G.o_speed = 1;
+  G.o_speed = 0; // (fights suggest a quicker one once you've won a few)
   G.money = 300;
   str_cpy(G.name, T_HERO);
   opt_music = opt_sfx = 3;

@@ -11,7 +11,7 @@ import sys
 
 ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..')
 COPY = 'src tools tests web starter docs/LANGUAGE.md docs/PLAYBOOK.md Makefile CLAUDE.md .gitignore'.split()
-SKIP = shutil.ignore_patterns('gen', '__pycache__', 'balance.json')
+SKIP = shutil.ignore_patterns('gen', '__pycache__', '*.sav')
 
 
 def main():

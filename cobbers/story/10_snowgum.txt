@@ -446,10 +446,6 @@ script c10_boat @snow
       chapter 12
       warp hw_town/S
     end
-  elif step < c12_end
-    corella: The Venice Episodes, darling. One simply MUST keep a gondola.
-  else
-    *: There's a queue for the gondola. Squawk's charging two dollars. He keeps giving it back.
   end
 
 // ---- cold station: bits and pieces ----

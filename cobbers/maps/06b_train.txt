@@ -39,7 +39,7 @@ O spot
 W exit tr_second/D
 E exit tr_sleep/W
 S npc granny down "Miss Snoad" if ct_tea.. -> ct_snoad
-O link halt/S if ct_halt..ct_dawn
+O link halt/S scene if ct_halt..ct_dawn
 K link royal/S if c7_start..
 T npc gent right "Mr Tubbs" if ct_tea.. -> ct_tubbs
 L npc lady right "Mrs Dunstable" if ct_tea.. -> ct_pav

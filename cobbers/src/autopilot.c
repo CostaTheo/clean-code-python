@@ -38,11 +38,13 @@ static int cur_e = -1, cur_m = -1, cur_n, nseen;
 #ifndef CURIOUS
 #define CURIOUS 0
 #endif
-int ap_read, ap_orders, ap_human, ap_speed = 2;
+int ap_read, ap_orders, ap_human, ap_speed = 2, ap_hands;
 static int ap_bright;
+static u32 patience = 1; // how long it goes on before it calls itself stuck: longer after GAME_SAVE, when it has to look at everything again
 static int idle; // ap_human: reads, thinks and strolls at a person's pace, to estimate how long the game is
 static u32 ui_time[9];
 static u8 ap_jobs; // follow every odd job that says where to go
+static int ap_late; // ... but only from this step on: takes every job, and leaves them all till later
 static int curious = CURIOUS, ladder; // ladder: stay on after the last step and climb the Legends' Ladder too
 
 void autopilot_begin(void) {
@@ -54,14 +56,20 @@ void autopilot_begin(void) {
   ap_jobs = (u8)curious;
   s = getenv("AP_JOBS");
   if (s) ap_jobs = (u8)atoi(s);
+  s = getenv("AP_LATE");
+  if (s) ap_late = (atoi(s) + N_STEPS) % N_STEPS; // -1 is the last step there is
   s = getenv("AP_HUMAN");
   if (s) ap_human = atoi(s);
   ap_speed = getenv("AP_SPEED") ? atoi(getenv("AP_SPEED")) : ap_human ? -1 : 2; // battle speed 0-2, or leave it alone
   ap_bright = getenv("AP_BRIGHT") != 0;                        // leave "Reduce flashing" off
+  if (getenv("AP_HANDS")) ap_hands = atoi(getenv("AP_HANDS")); // fights with the buttons, not auto-battle: 1 only A, 2 anything, 3 only A, and only every third fight
   ap_rings = getenv("AP_RINGS") != 0;
+  if (getenv("GAME_SAVE")) patience = 5;
   if (getenv("AP_SHOW")) ap_show = atoi(getenv("AP_SHOW"));
   s = getenv("AP_LADDER");
   if (s) ladder = atoi(s);
+#else
+  ap_hands = 3; // (so that the speed test sees the lists)
 #endif
   ap_report[0] = 0x434F4221;
 }
@@ -297,6 +305,14 @@ static int reach_cell(const Ent *e, int *cx, int *cy) {
   return 0;
 }
 
+static int on_way_out(const Ent *e) { // something to read that's on an open exit: can't be read without leaving
+  for (int i = 0; i < M->ne; i++) {
+    const Ent *o = M->ents + i;
+    if (o->type == E_WARP && o->x == e->x && o->y == e->y && cond_ok(o->cond)) return e->type == E_SIGN;
+  }
+  return 0;
+}
+
 static int pry(int *tx, int *ty, int *kd) { // nearest thing on this map nobody has poked yet
   const Map *m = M;
   been_map[G.map] = 1;
@@ -325,7 +341,7 @@ static int pry(int *tx, int *ty, int *kd) { // nearest thing on this map nobody 
       if (seen[G.map][i >> 3] >> (i & 7) & 1 || !cond_ok(e->cond)) continue;
       int w = e->type == E_WARP;
       if (w ? been_map[e->a]
-            : e->type == E_TRIG || e->type == E_LINK || (e->type != E_ITEM && e->type != E_STRAY && e->script == 0xFFFFFF))
+            : e->type == E_TRIG || e->type == E_LINK || on_way_out(e) || (e->type != E_ITEM && e->type != E_STRAY && e->script == 0xFFFFFF))
         continue;
       int x, y;
       if (!reach_cell(e, &x, &y)) continue;
@@ -408,7 +424,8 @@ static void jobs_next(u32 *alive) {
     plen = pi = 0;
   }
   if (!guide_job) job_t = t, job_wins = G.wins; // no way there yet: that time doesn't count
-  if (G.track && (t - job_t > (ap_human ? 500000u : 60000u) || G.wins > job_wins + 12)) {
+  if (G.track && job_place(G.track - 1) < 0) G.track = 0; // they've gone off somewhere: do another one
+  if (G.track && (t - job_t > (ap_human ? 500000u : 60000u) * patience || G.wins > job_wins + 12 * (int)patience)) {
     LOG("JOB STUCK: %s (%s) at %s %d,%d on step %d\n", jobs[G.track - 1].name, jobs[G.track - 1].text, M->name, act[0].cx, act[0].cy, G.step);
     job_bad[G.track - 1] = 1;
     for (int i = 0; i < NACT; i++) if (act[i].on) LOG("   act %d ent %d at %d,%d t%d q%d/%d coming %d leave %d hid %d solid %d\n", i, act[i].ent, act[i].cx, act[i].cy, act[i].t, act[i].qi, act[i].qn, act[i].coming, act[i].leave, act[i].hid, act[i].solid);
@@ -417,7 +434,7 @@ static void jobs_next(u32 *alive) {
     *alive = t;
   }
   for (int i = 0; i < n_jobs && !G.track; i++)
-    if (jobs[i].sub != 255 && job_open(i) && G.step >= jobs[i].step && !job_bad[i] && jobs[i].to != FLAG_CUP_O /* that one waits for later chapters */) G.track = (u8)(i + 1);
+    if (jobs[i].sub != 255 && job_open(i) && job_place(i) >= 0 && !job_bad[i] && !jobs[i].slow) G.track = (u8)(i + 1);
 }
 
 int ap_coach(int stop) { // is this the coach stop the arrow is leading to?
@@ -506,7 +523,7 @@ static u16 walk(void) {
     ap_report[5] = G.wins;
     ap_report[7] = G.money;
   }
-  if (t - step_t > (ap_human ? 2000000u : 110000u)) {
+  if (t - step_t > (ap_human ? 2000000u : 110000u) * patience) {
     LOG("STUCK on step %d (%s) map %s at %d,%d\n", G.step, steps[G.step].text, maps[G.map].name, p->cx, p->cy);
     ap_report[3] = 1;
 #if DESKTOP
@@ -514,7 +531,7 @@ static u16 walk(void) {
     ap_stop(2);
 #endif
   }
-  if (ap_jobs) jobs_next(&step_t);
+  if (ap_jobs && G.step >= ap_late) jobs_next(&step_t);
   if (wander) {
     wander--;
     return dir_key((int)(arnd() >> 3) & 3);
@@ -545,6 +562,13 @@ static u16 walk(void) {
       return 0;
     }
   }
+#if DESKTOP
+  static int trace = -1; // AP_TRACE=n: where it is and where it's off to, every n frames
+  if (trace < 0) trace = getenv("AP_TRACE") ? atoi(getenv("AP_TRACE")) : 0;
+  if (trace && t % (u32)trace == 0)
+    printf("AT t=%u %s %d,%d to %d,%d (%d) job %d via %d path %d/%d wander %d exit %d thing %d\n", (unsigned)t, M->name, p->cx, p->cy, tx, ty, kd, G.track,
+           guide_via, pi, plen, wander, exi, cur_e);
+#endif
   if (pi >= plen) {
     int d = -1;
     if (ABS(tx - p->cx) + ABS(ty - p->cy) <= 2 && kd != 2) {
@@ -583,11 +607,13 @@ u16 autopilot(void) {
   ap_report[10] = ap_ui | (u32)script_on << 8 | (u32)fade_level << 16;
   Actor *p = act;
   if (ap_ui == UI_TALK || ap_ui == UI_BATTLE || ap_ui == UI_MENU) chatted = 1;
+  if (ap_hands == 2 && G.nopal && G.opal[0].nick[7] != 'W') str_cpy(G.opal[0].nick, "WWWWWWWW"), str_cpy(G.name, "MMMMMMMM"); // does it all still fit?
   switch (ap_ui) {
   case UI_TITLE: G.o_text = ap_human ? 1 : 2; return blink(t > 30 ? K_A : 0);
   case UI_TALK:
     G.o_flash = !ap_bright;
     if (ap_speed >= 0) G.o_speed = (u8)ap_speed;
+    if (ap_human && ap_speed < 0) G.o_speed = G.wins > 2; // they get told about it then
     if (ap_human) return person(K_A);
     G.o_text = 2;
     return blink(K_A);
@@ -605,7 +631,13 @@ u16 autopilot(void) {
     }
     last_ui = 0;
     return K_A; // mostly the first answer, now and then another
-  case UI_BATTLE: return ap_human ? person(K_A) : blink(K_A);
+  case UI_BATTLE:
+    if (ap_hands == 2 && t & 1) {
+      static const u16 k[10] = {K_UP, K_DOWN, K_LEFT, K_RIGHT, K_L, K_R, K_B, K_SEL, K_DOWN, K_START};
+      u32 i = arnd() % 24;
+      return i < 10 ? k[i] : K_A;
+    }
+    return ap_human ? person(K_A) : blink(K_A);
   case UI_LOST:
     if (ap_human && !person(K_A)) return 0;
     if (last_ui != UI_LOST) {

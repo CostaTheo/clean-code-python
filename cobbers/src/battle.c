@@ -1,6 +1,7 @@
 // 3-a-side timeline battles. Rules are separate from presentation so balance can be simulated headless.
 #include "battle.h"
-#if defined(AUTOPILOT) && DESKTOP
+#include <stdarg.h>
+#if (defined(AUTOPILOT) || defined(DEBUG_START)) && DESKTOP
 #include <stdio.h>
 #include <stdlib.h>
 #endif
@@ -21,7 +22,7 @@ typedef struct {
   s16 flash, rust, stun, slow, mark, shield, boost, cover, trap;
   const char *name;
   s16 x, y, ox, oy;
-  u8 pose, bright, dirty, hide, shake;
+  u8 pose, bright, dirty, hide, shake, hit; // hit = 1 + the part that's lit up on its plate
   u16 bob;
 } Bot;
 
@@ -97,16 +98,45 @@ static int screen(const Bot *t) {
   return n == 2 ? 18 : n ? 8 : 0;
 }
 
-#define HEADSHOT 20 // aiming for the head costs accuracy
+#define HEADSHOT 10 // a head's harder to hit, unless the foe's been scanned
+#define SURE 14     // ours hit a bit more often than the part itself says (and the number on the screen counts that in)
 
 static int hit_pct(const Bot *a, int s, const Bot *t) {
   const Part *p = pt(a, s);
   int k = actions[p->act].kind;
   if (k == AK_MISSILE || k == AK_BLAST) return 100;
   int h = p->acc + a->skill[actions[p->act].skill] / 3 - evade(t) - screen(t) + (t->mark ? 20 : 0) + (a->setb ? 5 : 0) +
-          (temper(a) == 4 ? 8 : 0);
+          (temper(a) == 4 ? 8 : 0) + (a->side ? 0 : SURE);
   if (a->side == 0 && handicap) h += 6;
   return CLAMP(h, 15, 99);
+}
+
+static int can_aim(int k) { return (is_attack(k) && k != AK_BURST && k != AK_MISSILE) || k == AK_MIMIC; }
+
+static int aim_ok(const Bot *t, int p) { return p < 4 && t->hp[p] > 0 && (p || exposed(t)); }
+
+static int aim_pct(const Bot *a, int s, const Bot *t, int p) {
+  return MAX(hit_pct(a, s, t) - (p || t->mark ? 0 : HEADSHOT), 15);
+}
+
+static int soak(const Bot *t, int d, int pierce) { // what gets through to it
+  int g = t->hp[LEGS] > 0 ? MIN(pt(t, LEGS)->wind, 40) : 0;
+  if (!pierce) d = d * (100 - g) / 100;
+  if (t->shield && !pierce) d /= 2;
+  if (t->cover) d = d * 7 / 10;
+  if (temper(t) == 2) d = d * 9 / 10;
+  if (t->phase == PH_WIND && t->cmd == FOCUS) d = d * 6 / 10;
+  return MAX(d, 1);
+}
+
+static int best_aim(const Bot *t, int d) { // where a sensible Cobber hits it: the head once that's open, until then what breaks first
+  if (exposed(t)) return HEAD;
+  int best = LEGS, q = 9999;
+  for (int i = 1; i < 4; i++) {
+    int n = (t->hp[i] + d - 1) / d * 4 - (t->phase == PH_WIND && t->cmd == i) * 2 - (i == LEGS);
+    if (n < q) q = n, best = i;
+  }
+  return best;
 }
 
 static const u8 foe_pct[4] = {76, 86, 94, 100}; // how hard opponents fight, by rank: mucking about .. champion
@@ -139,16 +169,10 @@ static int base_dmg(const Bot *a, int s) {
   return d;
 }
 
-static void odds(const Bot *a, int s, const Bot *t, int w[4]) {
-  (void)a;
-  (void)s;
+static int pick_part(const Bot *t) { // for the ones that can't aim: a head's a smaller thing to hit
   static const u8 bw[4] = {2, 3, 3, 3};
-  for (int i = 0; i < 4; i++) w[i] = t->hp[i] > 0 && (i || exposed(t)) ? bw[i] : 0;
-}
-
-static int pick_part(const Bot *a, int s, const Bot *t) {
   int w[4];
-  odds(a, s, t, w);
+  for (int i = 0; i < 4; i++) w[i] = aim_ok(t, i) ? bw[i] : 0;
   int sum = w[0] + w[1] + w[2] + w[3], r = R(0, MAX(sum - 1, 0));
   for (int i = 0; i < 4; i++) {
     if (r < w[i]) return i;
@@ -279,7 +303,7 @@ static void draw(void) {
   }
   if (cursor_on) {
     Bot *t = B + cursor_on - 1;
-    fxput(FX_CURSOR, t->x, t->y - 62 + (int)(frames >> 3 & 1), 0);
+    fxput(FX_CURSOR, t->x, MAX(t->y - 60, 35) + (int)(frames >> 3 & 1), 0); // (clear of the line under the track)
   }
   static const u8 order[6] = {2, 5, 0, 3, 1, 4}; // front rows first
   for (int k = 0; k < 6; k++) {
@@ -300,14 +324,18 @@ static void draw(void) {
     Bot *b = B + i;
     if (!alive(b)) continue;
     int p = b->phase == PH_REC ? b->pos / 160 : b->phase == PH_READY ? 100 : 100 + b->pos / 160;
-    obj_add(12 + p, b->side ? 1 : -1, 0, 1, 768 + i * 8, 0, 1, b->side, 1);
+    obj_add(12 + p, -1, 0, 1, 768 + i * 8, 0, 1, b->side, 1);
   }
   obj_blend = 0;
   clockt++;
 }
 
+static void pips(void);
+static u8 stale; // something wore off: the plates under the Cobbers are out of date
+
 static void bframe(void) {
   AP_BACK(UI_BATTLE, UI_LOST);
+  if (stale) pips();
   draw();
   vsync();
 }
@@ -328,36 +356,51 @@ static void hold(int n) {
   while (n-- > 0) bframe();
 }
 
-static void pips(void) {
+static const char icon[6][2] = {"\x07", "\x08", "\x09", "\x0b", "\x06", "\x0c"}; // head, arms, legs, opal, Captain: the same everywhere
+static const char *const part_name[4] = {"Head", "Right arm", "Left arm", "Legs"};
+static const char *const part_low[4] = {"head", "right arm", "left arm", "legs"};
+
+static int health(const Bot *b, int k) {
+  return b->hp[k] * 2 > b->mhp[k] ? C_GREEN : b->hp[k] * 4 > b->mhp[k] ? C_GOLD : C_RED;
+}
+
+static void gauge(const Bot *b, int k, int x, int y) { // a part, filled up with what's left of it. A locked head is blue
+  int shut = !k && !exposed(b), lit = b->hit == k + 1;
+  if (b->hp[k] <= 0)
+    cv_text(x, y, lit ? C_TEXT : C_GREY, "\x0f");
+  else
+    cv_gauge(x, y, lit ? C_TEXT : shut ? C_EDGE : health(b, k), (u8)icon[k][0], shut ? 1 : b->hp[k], shut ? 1 : b->mhp[k]);
+}
+
+static void pips(void) { // the plate under each Cobber
+  stale = 0;
   for (int i = 0; i < 6; i++) {
     Bot *b = B + i;
-    int x = b->x - 17, y = b->y + 3;
-    if (!alive(b)) {
-      cv_fill(x - 8, y - 2, 44, 7, 0);
-      continue;
-    }
-    for (int k = 0; k < 4; k++) {
-      int f = b->hp[k] <= 0 ? 0 : 1 + b->hp[k] * 6 / MAX(b->mhp[k], 1);
-      cv_fill(x + k * 9, y, 8, 4, C_BLACK);
-      if (f)
-        cv_fill(x + k * 9 + 1, y + 1, MIN(f, 6), 2,
-                b->hp[k] * 2 > b->mhp[k]   ? C_GREEN
-                : b->hp[k] * 4 > b->mhp[k] ? C_GOLD
-                                           : C_RED);
-    }
-    if (!b->slot) cv_text(x - 7, y - 2, C_GOLD, "\x0c");
+    int x = b->x - 17, y = b->y + 1;
+    cv_fill(x - 9, y, 53, 10, 0);
+    if (!alive(b)) continue;
+    cv_fill(x, y, 35, 10, cursor_on == i + 1 ? C_GOLD : b->shield || b->cover ? C_CYAN : C_BLACK);
+    cv_fill(x + 1, y + 1, 33, 8, C_BLACK);
+    for (int k = 0; k < 4; k++) gauge(b, k, x + 2 + k * 8, y + 1);
+    if (!b->slot) cv_text(x - 8, y + 1, C_GOLD, icon[5]);
+    if (b->stun || b->slow || b->boost) cv_text(x + 37, y + 1, b->boost && !b->stun ? C_GREEN : C_ORANGE, b->boost && !b->stun ? "\x03" : "\x04");
   }
 }
 
-static void timeline(void) {
+static void timeline(void) { // everybody runs to the ? to choose, and on to the ! to have their go
   cv_fill(0, 0, 240, 16, 0);
-  cv_fill(20, 7, 200, 3, C_BLACK);
-  cv_fill(21, 8, 99, 1, C_EDGE2);
-  cv_fill(121, 8, 98, 1, C_ORANGE);
-  cv_fill(119, 3, 3, 11, C_BLACK);
-  cv_fill(120, 4, 1, 9, C_TEXT);
-  cv_fill(218, 3, 3, 11, C_BLACK);
-  cv_fill(219, 4, 1, 9, C_RED);
+  cv_fill(14, 15, 124, 1, C_EDGE2);
+  cv_fill(138, 15, 100, 1, C_ORANGE);
+  cv_panel(127, 1, 11, 15, C_BLACK, C_EDGE); // they stop just short of the signs
+  cv_text(130, 4, C_TEXT, "?");
+  cv_panel(227, 1, 11, 15, C_BLACK, C_ORANGE);
+  cv_text(231, 4, C_GOLD, "!");
+}
+
+static void point(int i) { // who it's about: a marker overhead, and a gold edge to their plate. -1 = nobody
+  if (cursor_on == i + 1) return;
+  cursor_on = (u8)(i + 1);
+  stale = 1;
 }
 
 static u8 panel_up;
@@ -370,18 +413,88 @@ static void panel(void) {
     cv_fill(3, 115, 234, 42, C_WIN);
 }
 
-static void msg(const char *s) {
-  panel();
-  cv_text(10, 120, C_TEXT, s);
+static const char *join(const char *s, ...) { // sticks pieces of text together
+  static char b[128];
+  char *q = b;
+  va_list v;
+  va_start(v, s);
+  for (; s; s = va_arg(v, const char *)) q = str_cpy(q, s);
+  va_end(v);
+  return b;
+}
+#define JOIN(...) join(__VA_ARGS__, (const char *)0)
+
+static const char *digits(int v) {
+  static char b[8];
+  str_num(b, v);
+  return b;
 }
 
-static char mb[96];
+static u32 told_at;
+static u16 told; // letters put up since somebody last had the time to read
 
-static void msg3(const char *a, const char *b, const char *c) {
-  char *p = str_cpy(mb, a);
-  p = str_cpy(p, b);
-  str_cpy(p, c);
-  msg(mb);
+static void tell(int line, int c, const char *s) { // the panel has room for three lines: who does what, to whom, and what came of it
+  cv_fill(4, 117 + line * 12, 232, 12, C_WIN);
+  cv_text(10, 119 + line * 12, c, s);
+  cv_check(s, 224);
+  if (!told) told_at = frames;
+  told = (u16)(told + str_len(s));
+}
+
+static void linger(void) { // leave it up for as long as it takes to read: 17 letters a second, 30, or 120. A moves on
+  static const u8 rate[3] = {7, 4, 1};
+  int need = told * rate[spd_opt] / 2;
+  for (int i = 0; (int)(frames - told_at) < need && (i < an(20) || !(pressed & (K_A | K_B))); i++) {
+    if (i == an(20)) cv_text(226, 145, C_CYAN, "\x04");
+    bframe();
+  }
+  cv_fill(224, 145, 10, 9, C_WIN);
+  told = 0;
+}
+
+static void msg(const char *s) {
+  panel();
+  tell(0, C_TEXT, s);
+}
+
+static void strip(const char *name, const char *s) { // under the track, while you choose: what the highlighted thing does
+  cv_fill(0, 16, 240, 12, C_WIN);
+  cv_fill(0, 28, 240, 1, C_EDGE2);
+  if (!*name || cv_width(name) + cv_width(s) > 226) name = s, s = "";
+  cv_check(name, 232);
+  cv_text(cv_text(5, 18, *s ? C_GOLD : C_TEXT, name) + 5, 18, C_TEXT, s);
+}
+
+static void strip_off(void) { cv_fill(0, 16, 240, 13, 0); }
+
+// ---- tips: each one's given once, ever, at the moment that it matters. The first person you fight gives them in person
+enum { TIP_WIN, TIP_MOVE, TIP_AIM, TIP_TRACK, TIP_OPEN, TIP_LOST, TIP_FLASH, TIP_MATES, TIP_SOON, TIP_FAST };
+
+static int tip(int n) { // gives 1 if it was: whatever's under the track has to be drawn again
+  static const char *const what[] = {
+      "See the star? That's the Captain. Break the Captain's head, and you've won!",
+      "Each of these is a part of your Cobber, and what it does. The line up top tells you more.",
+      "Now pick where to hit. The head's locked until some other part breaks. So break something!",
+      "See the track, up top? Everyone runs to the ? to choose, and then to the ! to have a go.",
+      "Something broke, so now its head's open. It isn't blue any more. Go for the head!",
+      "That part's out, and what it does is gone. It all goes back on after the fight.",
+      "Your opal's charged up! Have a look at the last one on the list. It's a Flash!",
+      "Left and Right picks who. Only the Captain's head wins it, but the mates get in your way.",
+      "See the orange one? It's just about to use that. Break it first, and it can't!",
+      "Got the hang of it? START makes fights go quicker, and A hurries the words along.",
+  };
+  if (sim || G.tips >> n & 1) return 0;
+  G.tips |= (u16)(1 << n);
+  int y = n == TIP_WIN || n == TIP_FAST ? 112 : 16; // (over the list that it's about, not on top of it)
+  cv_window(0, y, 240, 48);
+  cv_text(10, y + 7, C_GOLD, !G.wins && T->cast ? T->name : "Tip");
+  cv_wrap(10, y + 19, 214, C_TEXT, what[n], 2);
+  cv_text(226, y + 32, C_CYAN, "\x04");
+  sfx(SFX_CURSOR);
+  for (int i = 0; i < 12 || !(pressed & (K_A | K_B)); i++) bframe();
+  cv_fill(0, y, 240, 48, 0);
+  panel_up &= y < 112;
+  return 1;
 }
 
 static void number(const Bot *t, int v, int word) {
@@ -490,11 +603,12 @@ static void ko(Bot *t) {
   t->phase = PH_OUT;
   t->lost = 1;
   if (!sim) {
-    msg3(t->name, " is down!", "");
+    tell(1, t->side ? C_GOLD : C_ORANGE, JOIN(t->name, t->slot ? "'s head broke! Out of the fight." : t->side ? "'s head broke! That's the Captain!" : "'s head broke! That's your Captain."));
+    tell(2, 0, "");
     boom(t, 1);
     t->hide = 1;
     pips();
-    hold(14);
+    linger();
   }
   if (!t->slot)
     over = (u8)(t->side ? 1 : 2);
@@ -506,15 +620,8 @@ static void ko(Bot *t) {
 
 static int hurt(Bot *a, Bot *t, int p, int d, int pierce) { // returns damage dealt
   if (acts > TIRED) d = d * (100 + (acts - TIRED) * 5) / 100;
-  int g = MIN(pt(t, LEGS)->wind, 40);
-  if (t->hp[LEGS] <= 0) g = 0;
-  if (!pierce) d = d * (100 - g) / 100;
-  if (t->shield && !pierce) d /= 2;
-  if (t->cover) d = d * 7 / 10;
-  if (temper(t) == 2) d = d * 9 / 10;
-  if (t->phase == PH_WIND && t->cmd == FOCUS) d = d * 6 / 10;
-  d = MAX(d, 1);
-  int over_ = d - t->hp[p];
+  d = soak(t, d, pierce);
+  int over_ = d - t->hp[p], was = exposed(t);
   if (temper(t) == 7 && p == HEAD && over_ >= 0 && !t->star) {
     t->star = 1;
     t->hp[HEAD] = 1;
@@ -526,48 +633,53 @@ static int hurt(Bot *a, Bot *t, int p, int d, int pierce) { // returns damage de
   if (!sim) {
     t->shake = 12;
     t->dirty = 1;
+    t->hit = (u8)(p + 1);
     pips();
   }
   if (!t->hp[p]) {
     if (!sim) {
-      static const char *const pn[4] = {"head", "right arm", "left arm", "legs"};
       sfx(SFX_BREAK);
       for (int i = 0; i < 4; i++) spark(FX_SMOKE + i % 3, t->x - 9 + i * 6, t->y - 30, (i * 2 - 3) * 2, -5, an(20));
-      char *q = str_cpy(mb, t->name);
-      q = str_cpy(q, "'s ");
-      q = str_cpy(q, pn[p]);
-      str_cpy(q, " broke!");
-      msg(mb);
+      if (p) {
+        tell(1, t->side ? C_GOLD : C_ORANGE, JOIN(t->name, "'s ", part_low[p], " broke!", p == LEGS ? " It's slow, and easy to hit." : " No more ", p == LEGS ? "" : actions[pt(t, p)->act].name, p == LEGS ? "" : "."));
+        tell(2, C_CYAN, was ? "" : t->side ? "Its head's open now!" : "Careful: its head's open now.");
+      }
       number(t, d, FX_BROKEN);
-      hold(34);
+      hold(20);
+      if (p) linger();
+      t->hit = 0;
+      pips();
+      if (p && !was) tip(t->side ? TIP_OPEN : TIP_LOST);
     }
     if (p == HEAD) {
       ko(t);
       return d;
     }
     if (pierce && over_ > 0) {
-      int q = pick_part(a, 0, t);
+      int q = pick_part(t);
       if (t->hp[q] > 0) hurt(a, t, q, over_, 1);
     }
   }
   return d;
 }
 
-static void strike(Bot *a, Bot *t, int s, int pw, int acc, int pierce, int aim) {
-  if (!alive(t) || over) return;
+static int strike(Bot *a, Bot *t, int s, int pw, int acc, int pierce, int aim) { // gives 1 if it hit, and there's anything left of them
+  if (!alive(t) || over) return 0;
   int h = R(1, 100) <= acc;
   if (!h) {
     if (!sim) {
       sfx(SFX_MISS);
+      tell(2, C_GREY, "Missed!");
       number(t, 9999, FX_MISS);
       int d = t->side ? 10 : -10;
       t->ox = (s16)d;
       hold(16);
       t->ox = 0;
+      linger();
     }
-    return;
+    return 0;
   }
-  int p = aim < 4 && t->hp[aim] > 0 && (aim || exposed(t)) ? aim : pick_part(a, s, t),
+  int p = aim_ok(t, aim) ? aim : pick_part(t),
       crit = R(1, 100) <= 5 + a->skill[actions[pt(a, s)->act].skill] / 4 + (t->open ? 20 : 0) + (temper(a) == 6 ? 8 : 0);
   int d = pw * R(90, 110) / 100;
   if (crit) d = d * 3 / 2;
@@ -577,9 +689,15 @@ static void strike(Bot *a, Bot *t, int s, int pw, int acc, int pierce, int aim) 
   }
   int dealt = hurt(a, t, p, d, pierce);
   if (!sim && alive(t) && t->hp[p] > 0) {
+    const char *rip = crit ? "What a ripper! " : "";
+    tell(2, crit ? C_GOLD : C_TEXT, p == aim ? JOIN(rip, digits(dealt), " damage.") : JOIN(rip, t->name, "'s ", part_low[p], ": ", digits(dealt), " damage."));
     number(t, dealt, crit ? FX_CRIT : 0);
-    hold(20);
+    hold(10);
+    linger();
+    t->hit = 0;
+    pips();
   }
+  return alive(t) && !over;
 }
 
 static Bot *nearest(int side, Bot *prefer) {
@@ -603,12 +721,26 @@ static int weakest_part(const Bot *b, int broken) {
   return best;
 }
 
+static void mend(Bot *t, int q, int v) { // put some back on a part
+  if (q < 0) return;
+  v = MIN(v, t->mhp[q] - t->hp[q]);
+  t->hp[q] = (s16)(t->hp[q] + v);
+  if (sim) return;
+  if (!v) tell(2, C_GREY, "Nothing to patch up.");
+  else tell(2, C_GREEN, JOIN(t->name, "'s ", part_low[q], ": +", digits(v), ".")), number(t, -v, 0);
+  pips();
+  hold(10);
+  linger();
+}
+
 static void do_flash(Bot *b, int n) {
   const Flash *f = &flashes[opal_kinds[b->kind].flash[n]];
   b->flash = (s16)MAX(0, b->flash - f->cost);
   int lv = 100 + b->lv * 2;
   if (!sim) {
-    msg3(b->name, ": ", f->name);
+    panel();
+    tell(0, b->side ? C_ORANGE : C_CYAN, JOIN(b->name, ": ", f->name, "!"));
+    tell(1, C_PALE, f->desc);
     sfx(SFX_FLASH);
     glow(b, FX_STAR, SFX_FLASH);
   }
@@ -668,12 +800,16 @@ static void do_flash(Bot *b, int n) {
     Bot *t = B + b->tgt;
     t = nearest(!b->side, t);
     if (t) {
+      int pw = f->pow * lv / 100;
       if (!sim) anim_attack(b, t, HEAD, 8);
-      strike(b, t, 0, f->pow * lv / 100, 100, 1, exposed(t) ? 0 : 9);
+      strike(b, t, 0, pw, 100, 1, t == B + b->tgt && aim_ok(t, b->tpart) ? b->tpart : best_aim(t, soak(t, pw, 1)));
       if (!sim) anim_back(b);
     }
   }
-  if (!sim) pips();
+  if (!sim) {
+    pips();
+    if (told) linger();
+  }
 }
 
 static int usable(const Bot *b, int s) { return s < 3 && b->hp[s] > 0 && (!pt(b, s)->uses || b->uses > 0); }
@@ -694,15 +830,17 @@ static void perform(Bot *b) {
   acts++;
   b->open = 0;
   if (acts == TIRED && !sim) {
-    msg("Everyone's getting wobbly! Hits hurt more.");
-    hold(50);
+    msg("Everyone's wobbly! Hits hurt more from now on.");
+    linger();
   }
   if (b->cmd == FOCUS && unarmed(b)) {
     Bot *t = nearest(!b->side, B + b->tgt);
     b->flash = (s16)MIN(100, b->flash + 20);
     if (t) {
       if (!sim) {
-        msg3(b->name, ": Shoulder Barge!", "");
+        panel();
+        tell(0, b->side ? C_ORANGE : C_CYAN, JOIN(b->name, ": Shoulder Barge!"));
+        tell(1, C_PALE, JOIN("No weapons left. It runs at ", t->name, "!"));
         anim_attack(b, t, RARM, 2);
       }
       strike(b, t, HEAD, barge_pow(b), 88 - evade(t) / 2, 0, 9);
@@ -717,8 +855,11 @@ static void perform(Bot *b) {
   if (b->cmd == FOCUS) {
     b->flash = (s16)MIN(100, b->flash + 34);
     if (!sim) {
-      msg3(b->name, " steadies and focuses.", "");
+      panel();
+      tell(0, b->side ? C_ORANGE : C_CYAN, JOIN(b->name, " braces, and charges up."));
+      tell(1, C_PALE, JOIN("Its opal's ", digits(b->flash), "% full."));
       glow(b, FX_STAR, SFX_FOCUS);
+      linger();
     }
     set_phase(b, PH_REC, 0);
     return;
@@ -734,8 +875,10 @@ static void perform(Bot *b) {
   int k = A->kind, pw = base_dmg(b, s);
   if (b->hp[s] <= 0) {
     if (!sim) {
-      msg3(b->name, "'s part is broken!", "");
-      hold(24);
+      panel();
+      tell(0, b->side ? C_ORANGE : C_CYAN, JOIN(b->name, ": ", p->name, "..."));
+      tell(1, C_PALE, JOIN("...but that's broken now. No more ", A->name, "!"));
+      linger();
     }
     set_phase(b, PH_REC, 0);
     return;
@@ -743,18 +886,14 @@ static void perform(Bot *b) {
   if (p->uses) b->uses--;
   b->used[A->skill]++;
   if (!sim) {
-    char *q = str_cpy(mb, b->name);
-    q = str_cpy(q, ": ");
-    q = str_cpy(q, p->name);
-    str_cpy(q, "!");
-    msg(mb);
-    cv_text(10, 133, C_PALE, A->name);
+    panel();
+    tell(0, b->side ? C_ORANGE : C_CYAN, JOIN(b->name, ": ", p->name, "!"));
+    tell(1, C_PALE, A->desc);
   }
   if (k == AK_MIMIC && last_act) {
     A = &actions[last_act];
     k = A->kind;
     pw = MAX(last_pow, 8) * (100 + b->skill[2]) / 100;
-    if (!sim) cv_text(10, 145, C_CYAN, A->name);
   } else if (k != AK_MIMIC) {
     last_act = p->act;
     last_pow = p->pow;
@@ -769,50 +908,43 @@ static void perform(Bot *b) {
           t = B + i;
           break;
         }
-    int aim = t->mark && B + b->tgt == t ? b->tpart : 9, acc = hit_pct(b, s, t);
-    if (!aim) acc = MAX(acc - HEADSHOT, 15);
+    int pierce = k == AK_DRILL || k == AK_LASER, aim = 9;
+    if (can_aim(actions[p->act].kind) && b->tpart < 4) // gone, or somebody else got in the way: then the next best thing
+      aim = t == B + b->tgt && aim_ok(t, b->tpart) ? b->tpart : best_aim(t, soak(t, pw, pierce));
+    int acc = aim < 4 ? aim_pct(b, s, t, aim) : hit_pct(b, s, t);
+    if (!sim) {
+      const char *own = p->act == AK_MIMIC ? "Copies " : "";
+      tell(1, C_PALE, aim < 4 ? JOIN(own, A->name, ", at ", t->name, "'s ", part_low[aim], ".") : JOIN(own, A->name, ", at ", t->name, "."));
+    }
     if (k == AK_MIMIC) k = AK_JAB;
     if (!sim) anim_attack(b, t, s, A->fx);
     if (k <= AK_DRILL && t->trap && !over) {
       t->trap = 0;
       if (!sim) {
-        msg("A trap springs!");
+        tell(1, C_ORANGE, JOIN("A trap springs! It gets ", b->name, "."));
+        tell(2, 0, "");
         boom(b, 0);
       }
-      hurt(t, b, pick_part(t, 0, b), 14 + t->lv, 0);
+      hurt(t, b, pick_part(b), 14 + t->lv, 0);
+      if (!sim && told) linger();
+      b->hit = 0;
     }
     if (alive(b) && !over) {
+      int hit = 0;
       if (k == AK_BURST)
         for (int i = 0; i < 3 && alive(t) && !over; i++) strike(b, t, s, pw / 2, acc, 0, 9);
       else
-        strike(b, t, s, pw, acc, k == AK_DRILL || k == AK_LASER, aim);
-      if (alive(t) && !over && R(1, 100) <= acc) {
-        if (k == AK_RUST) {
-          t->rust = 600;
-          if (!sim) {
-            msg3(t->name, " starts to rust!", "");
-            hold(16);
-          }
-        }
-        if (k == AK_SHOCK) {
-          t->stun = (s16)(70 + b->skill[2]);
-          if (!sim) {
-            msg3(t->name, " is stunned!", "");
-            hold(16);
-          }
-        }
-        if (k == AK_NET) {
-          t->slow = 600;
-          if (!sim) {
-            msg3(t->name, " is tangled up!", "");
-            hold(16);
-          }
-        }
+        hit = strike(b, t, s, pw, acc, pierce, aim);
+      const char *then = 0;
+      if (hit && k == AK_RUST) t->rust = 600, then = " starts to rust. It'll lose a bit at a time.";
+      if (hit && k == AK_SHOCK) t->stun = (s16)(70 + b->skill[2]), then = " is stunned! It stops where it is.";
+      if (hit && k == AK_NET) t->slow = 600, then = " is tangled up: slow, and easy to hit.";
+      if (then && !sim) {
+        pips();
+        tell(2, t->side ? C_CYAN : C_ORANGE, JOIN(t->name, then));
+        linger();
       }
-      if (k == AK_DRAIN) {
-        int q = weakest_part(b, 0);
-        if (q >= 0) b->hp[q] = (s16)MIN(b->mhp[q], b->hp[q] + pw / 2);
-      }
+      if (hit && k == AK_DRAIN) mend(b, weakest_part(b, 0), pw / 2);
       if (k == AK_SMASH || k == AK_CANNON) b->open = 1;
     }
     if (!sim) {
@@ -838,6 +970,7 @@ static void perform(Bot *b) {
     if (!sim) {
       b->pose = s == LARM ? 2 : s == RARM ? 1 : 0;
       b->dirty = 1;
+      if (k == AK_MEND || k == AK_REBUILD) tell(1, C_PALE, t == b ? JOIN(A->name, ", for itself.") : JOIN(A->name, ", for ", t->name, "."));
       hold(6);
     }
     for (int i = 0; i < 6; i++) {
@@ -845,14 +978,8 @@ static void perform(Bot *b) {
       if (!alive(t)) continue;
       int mate = t->side == b->side;
       if (k == AK_MEND && i == b->tgt && mate) {
-        for (int n = 0; n < 2; n++) {
-          int q = weakest_part(t, 0);
-          if (q >= 0) t->hp[q] = (s16)MIN(t->mhp[q], t->hp[q] + p->pow * bon / 100);
-        }
-        if (!sim) {
-          glow(t, FX_PLUS, SFX_HEAL);
-          number(t, -(p->pow * bon / 100), 0);
-        }
+        if (!sim) glow(t, FX_PLUS, SFX_HEAL);
+        for (int n = 0; n < 2; n++) mend(t, weakest_part(t, 0), p->pow * bon / 100);
       }
       if (k == AK_REBUILD && i == b->tgt && mate) {
         int q = weakest_part(t, 1);
@@ -860,6 +987,7 @@ static void perform(Bot *b) {
         if (!sim) {
           t->dirty = 1;
           glow(t, FX_PLUS, SFX_HEAL);
+          tell(2, C_GREEN, q > 0 ? JOIN(t->name, "'s ", part_low[q], q == LEGS ? " are back on!" : " is back on!") : "Nothing was broken.");
         }
       }
       if (k == AK_SHIELD && mate) {
@@ -893,10 +1021,11 @@ static void perform(Bot *b) {
     }
     if (!sim) {
       if (k == AK_TRAP || k == AK_COVER) glow(b, FX_SHIELD, SFX_FOCUS);
+      pips();
       hold(14);
+      if (told) linger();
       b->pose = 0;
       b->dirty = 1;
-      pips();
     }
   }
   if (alive(b)) {
@@ -915,7 +1044,7 @@ static void commit_cmd(Bot *b, int cmd, int tgt, int tp) {
 }
 
 static void think(Bot *b, int lvl) { // lvl 0 silly .. 3 sharp
-  int best = -9999, bc = FOCUS, bt = b->side ? 0 : 3, bp = 9;
+  int best = -9999, bc = FOCUS, bt = b->side ? 0 : 3, bp = 9, smart = !b->side || R(0, 3) < lvl; // does it aim?
   for (int s = 0; s < 3; s++) {
     if (!usable(b, s)) continue;
     const Part *p = pt(b, s);
@@ -923,9 +1052,12 @@ static void think(Bot *b, int lvl) { // lvl 0 silly .. 3 sharp
     for (int i = 0; i < 6; i++) {
       Bot *t = B + i;
       if (!alive(t)) continue;
-      int mate = t->side == b->side, v = -9999;
+      int mate = t->side == b->side, v = -9999, aim = 9;
       if ((is_attack(k) || k == AK_MIMIC) && !mate) {
-        v = base_dmg(b, s) * hit_pct(b, s, t) / 10;
+        int d = soak(t, base_dmg(b, s), k == AK_DRILL || k == AK_LASER);
+        if (smart && can_aim(k)) aim = best_aim(t, d);
+        v = base_dmg(b, s) * (aim < 4 ? aim_pct(b, s, t, aim) : hit_pct(b, s, t)) / 10;
+        if (aim < 4 && t->hp[aim] <= d) v = v * 13 / 10; // that would break it
         if (k == AK_BURST) v = v * 13 / 10;
         if (k == AK_RUST && !t->rust) v += 60;
         if (k == AK_SHOCK && !t->stun) v += 70;
@@ -962,6 +1094,7 @@ static void think(Bot *b, int lvl) { // lvl 0 silly .. 3 sharp
         best = v;
         bc = s;
         bt = i;
+        bp = aim;
       }
     }
   }
@@ -999,10 +1132,6 @@ static void think(Bot *b, int lvl) { // lvl 0 silly .. 3 sharp
         break;
       }
   }
-  if (B[bt].mark && B[bt].side != b->side && R(0, 99) < (lvl >= 3 ? 60 : lvl == 2 ? 25 : 0)) {
-    bp = exposed(B + bt) ? 0 : weakest_part(B + bt, 0);
-    if (bp == 0 && !exposed(B + bt)) bp = B[bt].hp[3] > 0 ? 3 : 1;
-  }
   commit_cmd(b, bc, bt, bp);
 }
 
@@ -1013,7 +1142,7 @@ static void tick(Bot *b) {
     return;
   }
 #define DEC(f) \
-  if (b->f) b->f--
+  if (b->f && !--b->f) stale = 1
   DEC(slow);
   DEC(mark);
   DEC(shield);
@@ -1032,252 +1161,361 @@ static void tick(Bot *b) {
 }
 
 // ---------------- player command UI ----------------
-static const char *speed_word(int v) { return v <= 2 ? "Quick" : v <= 4 ? "Medium" : v <= 6 ? "Slow" : "V.Slow"; }
+static const char *speed_word(int v) { return v <= 2 ? "quick" : v <= 4 ? "medium" : v <= 6 ? "slow" : "v.slow"; }
 
-static void part_list(const Bot *b, int s, const Bot *t) { // left card: health of every part (+ odds when aiming)
+static int flash_ready(const Bot *b) { return b->flash >= flashes[opal_kinds[b->kind].flash[0]].cost; }
+
+static void wipe_card(const Bot *t) { // the left of the panel
   cv_fill(4, 115, 86, 42, C_WIN2);
-  cv_text(7, 117, t->side ? C_ORANGE : C_CYAN, t->name);
-  if (t->shield) cv_text(72, 117, C_CYAN, "\x06");
-  int w[4] = {0}, sum = 0;
-  if (b && t->side) {
-    odds(b, s, t, w);
-    sum = w[0] + w[1] + w[2] + w[3];
-  }
-  static const char gl[4][2] = {"\x07", "\x08", "\x09", "\x0b"};
+  cv_center(4, 86, 117, t->side ? C_ORANGE : C_CYAN, JOIN(t->slot ? "" : "\x0c ", t->name));
+}
+
+static void card(const Bot *t) { // one of ours: what's left of every part
+  wipe_card(t);
   for (int k = 0; k < 4; k++) {
-    int x = 6 + (k & 1) * 42, y = 129 + (k >> 1) * 13,
-        c = t->hp[k] * 2 > t->mhp[k]   ? C_GREEN
-            : t->hp[k] * 4 > t->mhp[k] ? C_GOLD
-                                       : C_RED;
-    cv_text(x, y + 1, t->hp[k] > 0 ? C_TEXT : C_GREY, gl[k]);
-    if (b && t->side) {
-      if (!k && !exposed(t))
-        cv_text(x + 9, y + 1, C_GREY, "safe");
-      else if (t->hp[k] <= 0)
-        cv_text(x + 9, y + 1, C_GREY, "gone");
-      else {
-        char q[8];
-        str_cpy(str_num(q, sum ? w[k] * 100 / sum : 0), "%");
-        cv_text(x + 9, y, c, q);
-      }
-      cv_bar(x + 9, y + 9, 30, 3, MAX(t->hp[k], 0), t->mhp[k], c);
-    } else {
-      cv_num(x + 9, y, c, MAX(t->hp[k], 0));
-      cv_bar(x + 9, y + 9, 30, 3, MAX(t->hp[k], 0), t->mhp[k], c);
-    }
+    int x = 7 + (k & 1) * 42, y = 129 + (k >> 1) * 13;
+    gauge(t, k, x, y + 1);
+    cv_num(x + 9, y, health(t, k), MAX(t->hp[k], 0));
+    cv_bar(x + 9, y + 9, 28, 3, MAX(t->hp[k], 0), t->mhp[k], health(t, k));
   }
 }
 
-static void move_cell(Bot *b, int s, int sel) {
-  int x = 93 + (s == 2 || s == 3 ? 72 : 0), y = s == 0 || s == 3 ? 115 : 129, ok = s == 3 ? 1 : usable(b, s);
-  cv_fill(x, y, 71, 13, sel ? C_SEL : C_WIN2);
-  static const char g[4][2] = {"\x07", "\x08", "\x09", "\x06"};
-  cv_text(x + 2, y + 3, ok ? C_GOLD : C_GREY, g[s]);
-  char n[24];
+static void line(int i, int on, const char *ic, int ci, const char *s, int c) { // the right of the panel is a list of four
+  int y = 116 + i * 10;
+  cv_fill(92, y, 145, 10, on ? C_SEL : C_WIN2);
+  cv_text(95, y + 1, ci, ic);
+  cv_text(105, y + 1, c, s);
+}
+
+static void charge(const Bot *b, int i) {
+  cv_bar(162, 118 + i * 10, 40, 6, b->flash, 100, C_CYAN);
+  cv_right(235, 117 + i * 10, C_CYAN, JOIN(digits(b->flash), "%"));
+}
+
+static void move_line(const Bot *b, int s, int on) { // what each part does, how hard and how fast
+  int y = 117 + s * 10;
   if (s == 3) {
-    int can = b->flash >= flashes[opal_kinds[b->kind].flash[0]].cost;
-    char *q = str_cpy(n, can ? "Flash " : unarmed(b) ? "Barge " : "Focus ");
-    str_cpy(str_num(q, b->flash), "%");
-    cv_text(x + 12, y + 3, can ? C_CYAN : C_TEXT, n);
-  } else {
-    char *q = str_cpy(n, actions[pt(b, s)->act].name);
-    if (pt(b, s)->uses) {
-      *q++ = ' ';
-      *q++ = 'x';
-      str_num(q, b->uses);
-    }
-    cv_text(x + 12, y + 3, ok ? C_TEXT : C_GREY, b->hp[s] <= 0 ? "broken" : n);
+    int can = flash_ready(b);
+    line(s, on, icon[4], C_GOLD, can ? "Flash!" : unarmed(b) ? "Barge" : "Charge up", can ? C_CYAN : C_TEXT);
+    charge(b, s);
+    return;
   }
+  const Part *p = pt(b, s);
+  const Action *a = &actions[p->act];
+  int ok = usable(b, s);
+  line(s, on, icon[s], ok ? C_GOLD : C_GREY, p->uses ? JOIN(a->name, " x", digits(b->uses)) : a->name, ok ? C_TEXT : C_GREY);
+  if (!ok) {
+    cv_right(235, y, C_GREY, b->hp[s] <= 0 ? "broken" : "used up");
+    return;
+  }
+  if (p->pow && a->kind < AK_SHIELD) cv_right(200, y, C_TEXT, a->kind >= AK_MEND ? JOIN("+", digits(p->pow)) : JOIN(digits(base_dmg(b, s)), " dmg"));
+  cv_right(235, y, C_PALE, speed_word((p->wind + p->rec + 1) / 2));
 }
 
-static void info(const char *a, int ca, const char *b) {
-  cv_fill(93, 143, 143, 14, C_WIN);
-  cv_textn(95, 146, ca, a, 40);
-  if (b) cv_right(235, 146, C_PALE, b);
+static int next_bot(int cur, int d) { // the next one standing on the same side
+  int lo = cur / 3 * 3;
+  do cur = lo + (cur - lo + d + 3) % 3;
+  while (!alive(B + cur));
+  return cur;
 }
 
-static int choose_target(Bot *b, int s, int want_mate, int *tp) {
-  int cur = -1;
-  for (int i = 0; i < 6; i++) {
-    int k = want_mate ? i : 3 + i;
-    if (k < 6 && alive(B + k) && (B[k].side != b->side) != want_mate) {
-      if (cur < 0) cur = k;
-    }
-  }
-  if (cur < 0) return -1;
-  if (!want_mate && alive(B + b->tgt) && B[b->tgt].side) cur = b->tgt;
-  *tp = 9;
-  for (int redraw = 1;;) {
+static void light(int k) { // light up one part on everybody's plate, or none
+  for (int i = 0; i < 6; i++) B[i].hit = 0;
+  if (k >= 0) B[k >> 2].hit = (u8)((k & 3) + 1);
+  stale = 1;
+}
+
+static const char *reason(const Bot *t, int p, int k, int pierce) { // why it's easy or hard to hit
+  return t->shield && !pierce        ? "Shield: half hurt"
+         : t->cover                  ? "Toughened up"
+         : k == AK_MISSILE           ? "Never misses"
+         : t->open                   ? "Wide open!"
+         : t->stun                   ? "Stunned"
+         : t->hp[LEGS] <= 0          ? "Can't dodge"
+         : t->slow                   ? "Tangled up"
+         : t->mark                   ? "Scanned"
+         : screen(t)                 ? "Mates in the way"
+         : !p && k >= 0 && can_aim(k) ? "Small target"
+         : t->phase == PH_REC        ? "Out of puff"
+                                     : "";
+}
+
+// Left and right picks who, up and down picks which part of them. s = the part that does it, or FLASH0 + n
+static int choose_foe(Bot *b, int s, int *tp) {
+  int cur = b->tgt >= 3 && alive(B + b->tgt) ? b->tgt : next_bot(5, 1), many = count_side(1) > 1, lance = s >= FLASH0;
+  int k = lance ? -1 : actions[pt(b, s)->act].kind, aims = lance || can_aim(k), pierce = lance || k == AK_DRILL || k == AK_LASER;
+  int raw = lance ? flashes[opal_kinds[b->kind].flash[s - FLASH0]].pow * (100 + b->lv * 2) / 100 : base_dmg(b, s), p = b->tpart;
+  if (!aim_ok(B + cur, p)) p = best_aim(B + cur, soak(B + cur, raw, pierce));
+  for (int redraw = 1, told = 0;;) {
     Bot *t = B + cur;
     if (redraw) {
       redraw = 0;
-      part_list(want_mate ? 0 : b, s, t);
-      char q[32];
-      if (want_mate)
-        info("Help which mate?", C_TEXT, "");
-      else {
-        char *z = str_cpy(q, "Hit ");
-        z = str_num(z, hit_pct(b, s, t));
-        str_cpy(z, "%");
-        info(q, C_GOLD, t->mark ? "\x01 pick a part" : screen(t) ? "Captain: screened" : t->slot ? "" : "Captain");
-      }
-    }
-    cursor_on = (u8)(cur + 1);
-    bframe();
-    int d = repeated & (K_DOWN | K_RIGHT) ? 1 : repeated & (K_UP | K_LEFT) ? -1 : 0;
-    if (d) {
-      int lo = want_mate ? 0 : 3;
-      for (int i = 0; i < 3; i++) {
-        cur = lo + (cur - lo + d + 3) % 3;
-        if (alive(B + cur)) break;
-      }
-      redraw = 1;
-      sfx(SFX_CURSOR);
-    }
-    if (pressed & K_B) {
-      cursor_on = 0;
-      return -1;
-    }
-    if (pressed & K_A) {
-      sfx(SFX_OK);
-      cursor_on = 0;
-      if (t->mark && !want_mate) {
-        int p = -1;
-        for (int i = 0; i < 4; i++)
-          if (t->hp[i] > 0 && (i || exposed(t))) {
-            p = i;
-            break;
-          }
-        static const char *const nm[4] = {"Aim: head", "Aim: right arm", "Aim: left arm", "Aim: legs"};
-        cursor_on = (u8)(cur + 1);
-        for (int go = 1;;) {
-          if (go) {
-            char q[16];
-            str_cpy(str_num(str_cpy(q, "Hit "), MAX(hit_pct(b, s, t) - (p ? 0 : HEADSHOT), 15)), "%");
-            info(nm[p], C_GOLD, q);
-            go = 0;
-          }
-          bframe();
-          int e = repeated & (K_DOWN | K_RIGHT) ? 1 : repeated & (K_UP | K_LEFT) ? 3 : 0;
-          if (e) {
-            do p = (p + e) % 4;
-            while (t->hp[p] <= 0 || (!p && !exposed(t)));
-            go = 1;
-            sfx(SFX_CURSOR);
-          }
-          if (pressed & K_A) {
-            *tp = p;
-            cursor_on = 0;
-            sfx(SFX_OK);
-            return cur;
-          }
-          if (pressed & K_B) break;
+      int shut = aims && !p && !exposed(t), d = soak(t, raw, pierce), h = lance ? 100 : aims ? aim_pct(b, s, t, p) : hit_pct(b, s, t);
+      wipe_card(t);
+      if (many) cv_text(6, 117, C_CYAN, "\x02"), cv_text(83, 117, C_CYAN, "\x01");
+      cv_text(8, 128, shut ? C_EDGE : h < 50 ? C_RED : h < 75 ? C_GOLD : C_GREEN, shut ? "Locked" : JOIN("Hit ", digits(h), "%"));
+      if (!shut) cv_text(8, 138, C_TEXT, aims && t->hp[p] * 10 <= d * 9 ? "Breaks it!" : JOIN(digits(d), " damage"));
+      cv_text(8, 148, C_PALE, shut ? "" : reason(t, p, k, pierce));
+      for (int i = 0; i < 4; i++) {
+        int y = 117 + i * 10, soon = i < 3 && t->phase == PH_WIND && t->cmd == i;
+        line(i, aims && i == p, icon[i], t->hp[i] <= 0 ? C_GREY : C_GOLD, part_name[i], t->hp[i] <= 0 ? C_GREY : C_TEXT);
+        if (!i && !exposed(t))
+          cv_text(150, y, C_EDGE, "locked");
+        else if (t->hp[i] <= 0)
+          cv_text(150, y, C_GREY, "broken");
+        else {
+          cv_text(150, y, soon ? C_ORANGE : C_PALE, i == LEGS ? "" : JOIN(actions[pt(t, i)->act].name, soon ? "!" : ""));
+          cv_bar(190, y + 1, 30, 6, t->hp[i], t->mhp[i], health(t, i));
+          cv_right(236, y, C_TEXT, digits(t->hp[i]));
         }
-        redraw = 1;
+      }
+      if (!aims)
+        strip("", actions[pt(b, s)->act].desc);
+      else if (shut)
+        strip("", "Locked! Break any other part first, and it opens.");
+      else if (!p)
+        strip("", t->slot ? "Break its head, and it's out of the fight." : "Break the Captain's head, and you win!");
+      else if (p == LEGS)
+        strip("", exposed(t) ? "Break them: it's slow, and easy to hit." : "Break them: it's slow, and the head opens up.");
+      else if (t->phase == PH_WIND && t->cmd == p)
+        strip("", "It's just about to use this! Break it first.");
+      else
+        strip("", JOIN("Break it: no more ", actions[pt(t, p)->act].name, exposed(t) ? "." : ", and the head opens up."));
+      light(aims ? cur << 2 | p : -1);
+      int soon = aims && t->phase == PH_WIND && t->cmd < 3 && (t->cmd || exposed(t));
+      if (!told && (tip(TIP_AIM) || (many && tip(TIP_MATES)) || (soon && tip(TIP_SOON)))) { // one at a time
+        told = redraw = 1;
         continue;
       }
-      return cur;
     }
+    point(cur);
+    bframe();
+    int d = repeated & (K_RIGHT | K_R) ? 1 : repeated & (K_LEFT | K_L) ? -1 : 0, e = repeated & K_DOWN ? 1 : repeated & K_UP ? 3 : 0;
+    if (!aims && e) d = e == 1 ? 1 : -1;
+    if (d && many) {
+      cur = next_bot(cur, d);
+      p = best_aim(B + cur, soak(B + cur, raw, pierce));
+      redraw = 1;
+    } else if (e && aims) {
+      do p = (p + e) % 4;
+      while (t->hp[p] <= 0);
+      redraw = 1;
+    }
+    if (redraw) sfx(SFX_CURSOR);
+    if (pressed & K_A && aims && !aim_ok(t, p)) {
+      sfx(SFX_BAD);
+      continue;
+    }
+    if (!(pressed & (K_A | K_B))) continue;
+    cursor_on = 0;
+    light(-1);
+    strip_off();
+    if (pressed & K_B) return -1;
+    sfx(SFX_OK);
+    *tp = aims ? p : 9;
+    return cur;
   }
 }
 
-static int battle_menu(void) { // START: speed, auto, retreat
+static int choose_mate(Bot *b, int s) { // who gets patched up
+  int fix = actions[pt(b, s)->act].kind == AK_REBUILD, cur = (int)(b - B), most = -1;
+  for (int i = 0; i < 3; i++) {
+    int q = weakest_part(B + i, fix), need = !alive(B + i) ? -1 : fix ? q > 0 : 100 - B[i].hp[q] * 100 / B[i].mhp[q];
+    if (need > most) most = need, cur = i;
+  }
+  for (int redraw = 1;;) {
+    if (redraw) {
+      redraw = 0;
+      card(B + cur);
+      for (int i = 0; i < 3; i++) {
+        int ok = alive(B + i);
+        line(i, i == cur, i ? "" : icon[5], C_GOLD, ok ? B[i].name : "", C_TEXT);
+        for (int k = 0; ok && k < 4; k++) gauge(B + i, k, 190 + k * 11, 117 + i * 10);
+      }
+      cv_fill(92, 146, 145, 11, C_WIN);
+      strip(pt(b, s)->name, actions[pt(b, s)->act].desc);
+    }
+    point(cur);
+    bframe();
+    int d = repeated & (K_DOWN | K_RIGHT) ? 1 : repeated & (K_UP | K_LEFT) ? -1 : 0;
+    if (d) {
+      cur = next_bot(cur, d);
+      redraw = 1;
+      sfx(SFX_CURSOR);
+    }
+    if (!(pressed & (K_A | K_B))) continue;
+    point(-1);
+    strip_off();
+    if (pressed & K_B) return -1;
+    sfx(SFX_OK);
+    return cur;
+  }
+}
+
+static int choose_flash(Bot *b) { // gives the order, or -1
+  const OpalKind *ok = &opal_kinds[b->kind];
+  int nf = b->lv >= 20 ? 3 : b->lv >= 10 ? 2 : 1, c = 0;
+  while (c + 1 < nf && b->flash >= flashes[ok->flash[c + 1]].cost) c++; // the biggest one it's ready for
+  for (int redraw = 1;;) {
+    if (redraw) {
+      redraw = 0;
+      cv_fill(92, 115, 145, 42, C_WIN);
+      for (int i = 0; i < nf; i++) {
+        const Flash *f = &flashes[ok->flash[i]];
+        int can = b->flash >= f->cost;
+        line(i, i == c, icon[4], can ? C_CYAN : C_GREY, f->name, can ? C_TEXT : C_GREY);
+        cv_right(235, 117 + i * 10, can ? C_CYAN : C_GREY, JOIN("needs ", digits(f->cost), "%"));
+      }
+      line(nf, c == nf, icon[4], C_GOLD, unarmed(b) ? "Barge" : "Charge up", C_TEXT);
+      charge(b, nf);
+      if (c == nf)
+        strip("", unarmed(b) ? "No weapons left? Shoulder down, and run!" : "Brace yourself, and save up for a bigger one.");
+      else
+        strip(flashes[ok->flash[c]].name, flashes[ok->flash[c]].desc);
+    }
+    bframe();
+    int d = repeated & K_DOWN ? 1 : repeated & K_UP ? nf : 0;
+    if (d) {
+      c = (c + d) % (nf + 1);
+      redraw = 1;
+      sfx(SFX_CURSOR);
+    }
+    if (pressed & K_B) return -1;
+    if (!(pressed & K_A)) continue;
+    if (c == nf) return FOCUS;
+    if (b->flash >= flashes[ok->flash[c]].cost) return FLASH0 + c;
+    sfx(SFX_BAD);
+  }
+}
+
+static void help(void) { // SELECT: how a fight works, on three small pages
+  static const char *const head_[3] = {"How to win", "Whose go is it?", "Your opal"};
+  static const char *const what[3][4] = { // (what it's about, then the line: six lines a page at most)
+      {"\x0c Break the Captain's head, and you win.", "\x07 A blue head's locked. Break any other part of that Cobber, and it opens up.",
+       "\x08 Break an arm, and what it does is gone.", "\x0b Break the legs: it's slow, and easy to hit."},
+      {"? Everybody runs along the track, up top. At the ? they choose what to do.", "! At the ! they do it. Then it's back to the start.",
+       "\x01 Quick moves run faster, there and back.", "\x07 Whoever's running back is easy to hit."},
+      {"\x06 It fills up when you hit, get hit or charge up.", "\x06 Full enough? Then there's a Flash, last on the list.",
+       "\x0c Shield and Cover look after your Captain.", "\x01 START has the speed, auto-battle and retreat."},
+  };
+  for (int page = 0, go = 1;;) {
+    if (go) {
+      go = 0;
+      cv_window(4, 17, 232, 94);
+      cv_text(12, 23, C_GOLD, head_[page]);
+      cv_right(228, 23, C_GREY, JOIN(digits(page + 1), "/3"));
+      for (int i = 0, y = 38; i < 4; i++) {
+        cv_textn(12, y, C_CYAN, what[page][i], 1);
+        y = cv_wrap(23, y, 208, C_TEXT, what[page][i] + 2, 2) + 3;
+      }
+    }
+    bframe();
+    if (!(pressed & (K_A | K_B | K_SEL | K_START | K_LEFT | K_RIGHT))) continue;
+    sfx(SFX_CURSOR);
+    if (pressed & (K_B | K_START) || (pressed & (K_A | K_SEL) && page == 2)) break;
+    page = (page + (pressed & K_LEFT ? 2 : 1)) % 3;
+    go = 1;
+  }
+  cv_fill(4, 17, 232, 95, 0);
+  pips();
+}
+
+static int battle_menu(void) { // START. Gives 1 when the player's no longer the one to choose
   static const char *const sp_[3] = {"Speed: 1x", "Speed: 2x", "Speed: 4x"};
-  const char *o[3];
+  const char *o[4];
   int sel = 0;
   for (;;) {
     o[0] = sp_[spd_opt];
-    o[1] = autoplay ? "Auto: on" : "Auto: off";
-    o[2] = can_flee ? "Retreat" : "Can't retreat";
-    cv_window(140, 62, 96, 48);
-    for (int i = 0; i < 3; i++) {
-      if (i == sel) cv_fill(144, 66 + i * 13, 88, 13, C_SEL);
-      cv_text(150, 69 + i * 13, i == 2 && !can_flee ? C_GREY : C_TEXT, o[i]);
+    o[1] = autoplay ? "Auto-battle: on" : "Auto-battle: off";
+    o[2] = "How to fight";
+    o[3] = can_flee ? "Retreat" : "Can't retreat";
+    cv_window(132, 50, 104, 60);
+    for (int i = 0; i < 4; i++) {
+      if (i == sel) cv_fill(136, 54 + i * 13, 96, 13, C_SEL);
+      cv_text(142, 57 + i * 13, i == 3 && !can_flee ? C_GREY : C_TEXT, o[i]);
     }
     bframe();
-    if (repeated & K_DOWN) {
-      sel = (sel + 1) % 3;
+    if (repeated & (K_DOWN | K_UP)) {
+      sel = (sel + (repeated & K_DOWN ? 1 : 3)) & 3;
       sfx(SFX_CURSOR);
     }
-    if (repeated & K_UP) {
-      sel = (sel + 2) % 3;
-      sfx(SFX_CURSOR);
-    }
-    int done = 0;
+    int done = pressed & (K_B | K_START);
     if (pressed & K_A) {
-      sfx(SFX_OK);
+      sfx(sel == 3 && !can_flee ? SFX_BAD : SFX_OK);
       if (sel == 0) {
         spd_opt = (u8)((spd_opt + 1) % 3);
         G.o_speed = spd_opt;
-      } else if (sel == 1) {
+      } else if (sel == 1)
         autoplay ^= 1;
+      else if (sel == 2) {
+        cv_fill(132, 50, 104, 62, 0);
+        pips();
+        help();
       } else if (can_flee) {
         fled = 1;
         over = 3;
         done = 1;
       }
     }
-    if (pressed & (K_B | K_START)) done = 1;
     if (done) {
-      cv_fill(140, 62, 96, 50, 0);
+      cv_fill(132, 50, 104, 62, 0);
       pips();
       return fled || autoplay;
     }
   }
 }
 
+static int suggest(const Bot *b) { // what's highlighted first: the same blow as last time, or any other blow before a helping move
+  for (int i = 0; i < 8; i++) {
+    int s = i & 3 ? (i & 3) % 3 : b->cmd, k = s < 3 ? actions[pt(b, s)->act].kind : 0;
+    if (s < 3 && usable(b, s) && (i > 3 || is_attack(k) || k == AK_BLAST)) return s;
+  }
+  return 3;
+}
+
 static void command(Bot *b) {
-  int s = b->cmd < 3 && usable(b, b->cmd) ? b->cmd : usable(b, 1) ? 1 : usable(b, 2) ? 2 : usable(b, 0) ? 0 : 3;
-  panel();
+  int s = suggest(b);
   sfx(SFX_READY);
   shine(b, 1);
   b->oy = -3;
   for (int i = 0; i < 5; i++) bframe();
   shine(b, 0);
-  for (int redraw = 2;;) {
-    cursor_on = (u8)(b - B + 1);
+  for (int redraw = 2, wait = 8;;) { // (a moment before it listens: you might have been hurrying the last message along)
+    point((int)(b - B));
     if (redraw) {
       if (redraw == 2) {
         panel();
-        part_list(0, 0, b);
+        card(b);
       }
-      for (int i = 0; i < 4; i++) move_cell(b, i, i == s);
       redraw = 0;
-      char q[40];
-      if (s == 3)
-        info(b->flash >= flashes[opal_kinds[b->kind].flash[0]].cost ? "Let the opal shine"
-             : unarmed(b)                                           ? "No weapons? Shoulder down, and run!"
-                                                                    : "Brace, charge the Flash",
-             C_TEXT, "");
-      else {
-        const Part *p = pt(b, s);
-        char *z = str_cpy(q, p->name);
-        (void)z;
-        char r[40];
-        z = r;
-        if (p->pow && actions[p->act].kind < AK_SHIELD) {
-          z = str_cpy(z, "Pow ");
-          z = str_num(z, actions[p->act].kind >= AK_MEND ? p->pow : base_dmg(b, s));
-          *z++ = ' ';
-        }
-        str_cpy(z, speed_word((p->wind + p->rec + 1) / 2));
-        info(q, C_TEXT, r);
+      for (int i = 0; i < 4; i++) move_line(b, i, i == s);
+      if (s < 3)
+        strip(pt(b, s)->name, actions[pt(b, s)->act].desc);
+      else
+        strip("", flash_ready(b) ? "Your opal's ready to shine. Have a look!"
+                  : unarmed(b)   ? "No weapons left? Shoulder down, and run!"
+                                 : "Brace yourself, and charge the opal for a Flash.");
+      if (tip(TIP_MOVE) || (flash_ready(b) && tip(TIP_FLASH))) {
+        redraw = 1;
+        continue;
       }
     }
     bframe();
-    int n = s;
-    if (repeated & K_UP) n = s == 1 ? 0 : s == 2 ? 3 : s;
-    if (repeated & K_DOWN) n = s == 0 ? 1 : s == 3 ? 2 : s;
-    if (repeated & K_LEFT) n = s == 3 ? 0 : s == 2 ? 1 : s;
-    if (repeated & K_RIGHT) n = s == 0 ? 3 : s == 1 ? 2 : s;
-    if (n != s) {
-      s = n;
+    int d = repeated & (K_DOWN | K_RIGHT) ? 1 : repeated & (K_UP | K_LEFT) ? 3 : 0;
+    if (d) {
+      s = (s + d) & 3;
       redraw = 1;
       sfx(SFX_CURSOR);
     }
-    if (pressed & K_START) {
-      if (battle_menu()) {
-        cursor_on = 0;
+    if (pressed & (K_START | K_SEL)) {
+      strip_off();
+      int gone = 0;
+      if (pressed & K_SEL)
+        help();
+      else
+        gone = battle_menu();
+      if (gone) {
+        point(-1);
         b->oy = 0;
         if (!over) think(b, 3);
         panel();
@@ -1285,111 +1523,40 @@ static void command(Bot *b) {
       }
       redraw = 2;
     }
-    if (pressed & K_SEL && s < 3) {
-      panel();
-      cv_text(8, 118, C_GOLD, pt(b, s)->name);
-      cv_wrap(8, 131, 224, C_TEXT, actions[pt(b, s)->act].desc, 2);
-      for (;;) {
-        bframe();
-        if (pressed) break;
-      }
-      redraw = 2;
-    }
+    if (wait && wait--) continue;
     if (!(pressed & K_A)) continue;
+    int cmd = s, tg = b->side * 3, tp = 9;
     if (s == 3) {
-      int cmd = FOCUS;
-      const OpalKind *ok = &opal_kinds[b->kind];
-      if (b->flash >= flashes[ok->flash[0]].cost) {
-        int nf = b->lv >= 20 ? 3 : b->lv >= 10 ? 2 : 1, c = 0;
-        panel();
-        for (int go = 1;;) {
-          if (go) {
-            go = 0;
-            for (int i = 0; i <= nf; i++) {
-              cv_fill(4 + (i & 1) * 116, 115 + (i >> 1) * 13, 115, 13, i == c ? C_SEL : C_WIN2);
-              char q[28];
-              if (i == nf)
-                str_cpy(q, unarmed(b) ? "Barge" : "Focus");
-              else {
-                char *z = str_cpy(q, flashes[ok->flash[i]].name);
-                *z++ = ' ';
-                str_num(z, flashes[ok->flash[i]].cost);
-              }
-              cv_text(8 + (i & 1) * 116, 118 + (i >> 1) * 13,
-                      i == nf || b->flash >= flashes[ok->flash[i]].cost ? C_TEXT : C_GREY, q);
-            }
-            cv_fill(4, 143, 232, 14, C_WIN);
-            cv_text(8, 146, C_PALE,
-                    c == nf ? unarmed(b) ? "Shoulder down, and run!" : "Brace and charge up" : flashes[ok->flash[c]].desc);
-          }
-          bframe();
-          int d = repeated & (K_RIGHT) ? 1 : repeated & K_LEFT ? -1 : repeated & K_DOWN ? 2 : repeated & K_UP ? -2 : 0;
-          if (d && c + d >= 0 && c + d <= nf) {
-            c += d;
-            go = 1;
-            sfx(SFX_CURSOR);
-          }
-          if (pressed & K_B) {
-            cmd = 99;
-            break;
-          }
-          if (pressed & K_A) {
-            if (c == nf) {
-              cmd = FOCUS;
-              break;
-            }
-            if (b->flash >= flashes[ok->flash[c]].cost) {
-              cmd = FLASH0 + c;
-              break;
-            }
-            sfx(SFX_BAD);
-          }
-        }
-        if (cmd == 99) {
-          redraw = 2;
-          continue;
-        }
-      }
-      int tg = 3;
-      if (cmd >= FLASH0 && flashes[ok->flash[cmd - FLASH0]].kind == FK_LANCE) {
-        int tp;
-        panel();
-        part_list(0, 0, b);
-        tg = choose_target(b, 0, 0, &tp);
-        if (tg < 0) {
-          redraw = 2;
-          continue;
-        }
-      }
-      sfx(SFX_OK);
-      commit_cmd(b, cmd, tg, 9);
-      break;
-    }
-    if (!usable(b, s)) {
+      cmd = flash_ready(b) ? choose_flash(b) : FOCUS;
+      tg = 3;
+      if (cmd >= FLASH0 && flashes[opal_kinds[b->kind].flash[cmd - FLASH0]].kind == FK_LANCE) tg = choose_foe(b, cmd, &tp);
+      if (cmd == FOCUS && unarmed(b)) tg = next_bot(5, 1);
+    } else if (!usable(b, s)) {
       sfx(SFX_BAD);
       continue;
+    } else {
+      int k = actions[pt(b, s)->act].kind;
+      if (is_attack(k) || k == AK_MIMIC)
+        tg = choose_foe(b, s, &tp);
+      else if (k == AK_MEND || k == AK_REBUILD)
+        tg = choose_mate(b, s);
     }
-    int k = actions[pt(b, s)->act].kind, tp = 9, tg = b->side * 3;
-    if (is_attack(k) || k == AK_MIMIC) {
-      tg = choose_target(b, s, 0, &tp);
-      if (tg < 0) {
-        redraw = 2;
-        continue;
-      }
-    } else if (k == AK_MEND || k == AK_REBUILD) {
-      tg = choose_target(b, s, 1, &tp);
-      if (tg < 0) {
-        redraw = 2;
-        continue;
-      }
-    } else
-      sfx(SFX_OK);
-    commit_cmd(b, s, tg, tp);
+    if (cmd < 0 || tg < 0) { // changed their mind
+      redraw = 2;
+      continue;
+    }
+    sfx(SFX_OK);
+    commit_cmd(b, cmd, tg, tp);
     break;
   }
-  cursor_on = 0;
+  point(-1);
   b->oy = 0;
+  strip_off();
+  tip(TIP_TRACK);
   panel();
+  const char *what = b->cmd < 3 ? actions[pt(b, b->cmd)->act].name : b->cmd == FOCUS ? unarmed(b) ? "Barge" : "Charge up" : flashes[opal_kinds[b->kind].flash[b->cmd - FLASH0]].name;
+  tell(0, C_CYAN, JOIN(b->name, " gets ready: ", what, "."));
+  if (b->tpart < 4) tell(1, C_PALE, JOIN("It's going for ", B[b->tgt].name, "'s ", part_low[b->tpart], "."));
 }
 
 // ---------------- set-up, loop, rewards ----------------
@@ -1416,7 +1583,7 @@ static void init_bot(int i, const u8 *pr, int kind, int lv, const u8 *skill, int
   if (b->side)
     for (int k = 0; k < 4; k++) b->hp[k] = b->mhp[k] = (s16)(b->mhp[k] * might() / 100);
   b->uses = parts[pr[0]].uses;
-  static const s16 px[3] = {34, 70, 92}, py[3] = {92, 76, 107};
+  static const s16 px[3] = {34, 70, 92}, py[3] = {89, 74, 101};
   b->x = b->side ? 240 - px[b->slot] : px[b->slot];
   b->y = py[b->slot];
   b->phase = PH_REC;
@@ -1515,7 +1682,9 @@ static void load_video(void) {
   cursor_on = 0;
   for (int i = 0; i < 6; i++)
     if (alive(B + i)) {
-      dma_copy(HW_VRAM + 0x10000 + (768 + i * 8) * 32, ASSET(models[B[i].part[0] / 4].icon), 256);
+      u16 *t = (u16 *)(HW_VRAM + 0x10000 + (768 + i * 8) * 32);
+      dma_copy(t, ASSET(models[B[i].part[0] / 4].icon), 256);
+      for (int k = 88; k < 128; k += k == 95 ? 25 : 1) t[k] = B[i].side ? 0xF4F4 : 0xFAFA; // orange under theirs on the track, blue under ours
       refresh(i);
     }
   timeline();
@@ -1539,6 +1708,9 @@ static int fight(void) {
     }
     Opal *o = &G.opal[c->opal];
     init_bot(i, c->part, o->kind, o->lv, o->skill, 0, o->nick, 1);
+#if defined(DEBUG_START) && DESKTOP
+    if (getenv("GAME_FULL")) B[i].flash = 100, B[i].hp[2] = 0, B[i].hp[3] /= 3; // charged up and knocked about, to look at the lists
+#endif
   }
   load_foes(T);
   load_video();
@@ -1548,7 +1720,8 @@ static int fight(void) {
   DISPCNT = 0x1040 | 0x300;
   fade_level = 16;
   msg(T->name);
-  cv_text(10, 133, C_PALE, T->hail ? T->hail : T->n == 1 && !T->cast ? "is looking for trouble!" : "wants a " T_FIGHT "!");
+  tell(1, C_PALE, T->hail ? T->hail : T->n == 1 && !T->cast ? "is looking for trouble!" : "wants a " T_FIGHT "!");
+  tell(2, C_GOLD, JOIN("\x0c ", B[3].name, T->n == 1 ? "" : " is the Captain."));
   fade(0, 10);
   sfx(SFX_ALERT);
   for (int f = 0; f < 18; f++) {
@@ -1557,8 +1730,15 @@ static int fight(void) {
   }
   for (int i = 0; i < 6; i++) B[i].ox = 0;
   for (int i = 0; i < 40 && !(pressed & K_A); i++) bframe();
+  if (!autoplay) {
+    point(3);
+    tip(TIP_WIN);
+    point(-1);
+    if (!spd_opt && G.wins > 2) tip(TIP_FAST);
+  }
   panel();
-  cv_text(10, 120, C_GREY, "START: speed, auto, retreat");
+  tell(0, C_GREY, "START: speed, auto, retreat");
+  tell(1, C_GREY, "SELECT: how to fight");
   while (!over) {
     int sp_ = spd_opt == 2 ? 6 : spd_opt == 1 ? 3 : 2;
     if (pressed & K_START) {
@@ -1656,7 +1836,7 @@ static void rewards(void) {
       B[i].oy = -4;
     }
   panel();
-  char *q = str_cpy(mb, "You won!  $");
+  char mb[48], *q = str_cpy(mb, "You won!  $");
   q = str_num(q, T->money);
   q = str_cpy(q, "  Scrap +");
   str_num(q, scrap);
@@ -1723,7 +1903,7 @@ static void rewards(void) {
         char *e = str_cpy(z, "HP ");
         e = str_num(e, stat_hp(off[s], G.tune[off[s]]));
         if ((off[s] & 3) != 3 && p->pow) {
-          e = str_cpy(e, " Pow ");
+          e = str_cpy(e, " Dmg ");
           e = str_num(e, p->pow);
         }
         e = str_cpy(e, "  Own ");
@@ -1760,7 +1940,7 @@ int battle_start(int id, int may_flee) {
   handicap = 0;
   int res = 0;
 #ifdef AUTOPILOT
-  autoplay = 1;
+  autoplay = ap_hands == 3 ? G.wins % 3 > 0 : !ap_hands;
   if (ap_speed >= 0) spd_opt = (u8)ap_speed;
 #if DESKTOP
   if (G.team[0].opal == 255 && G.team[1].opal == 255 && G.team[2].opal == 255) {
@@ -1811,6 +1991,7 @@ int battle_start(int id, int may_flee) {
       break;
     }
     if (fled) {
+      strip_off();
       msg("You back away, no worries.");
       hold(50);
       break;

@@ -665,7 +665,10 @@ def main():
     arr(
         D,
         'Job jobs[]',
-        ['{{%s},%d,%d,%d,%s,%s}' % (','.join(str(K.flag(x)) for x in a), K.flag(b), u, w, cs(t), cs(d)) for a, b, t, d, u, w in K.JOBS]
+        [
+            '{{%s},%d,%d,%d,%d,%d,%s,%s}' % (','.join(str(K.flag(x)) for x in a), K.flag(b), u, w, n, slow, cs(t), cs(d))
+            for a, b, t, d, u, n, w, slow in K.JOBS
+        ]
         or ['{{0}}'],
     )
     D.write('const int n_jobs = %d;\n' % len(K.JOBS))
@@ -739,7 +742,6 @@ def main():
             SPR_TULLY_A=0,
             SPR_TULLY_B=1,
             STEP_RAIN=K.STEPID.get('rain', 255),
-            FLAG_CUP_O=K.flag('cup_o'),
             ASSET_BYTES=len(BLOB),
             T_HERO='"%s"' % game.hero,
             T_FIGHT='"%s"' % game.fight,

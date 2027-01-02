@@ -28,8 +28,8 @@ TESTS = {
     'parts': ('where every robot part is to be found', [PY + ' tests/obtain.py']),
     'fresh': ('a dozen of the stored pictures, drawn again from nothing', [PY + ' tests/fresh.py']),
     'play': (
-        'stories, explorers, the club, every show, and one run with memory checks',
-        [PY + ' tests/play.py --story 1,2,3,4 --explorer 1,2,3,4,5,6,7,8 --ladder 1,2 --shows 1 --safe 1'],
+        'stories, explorers, the club, every show, fights fought with the buttons, old and new saves, with memory checks',
+        [PY + ' tests/play.py --story 1,2,3,4 --explorer 1,2,3,4,5,6,7,8 --late 1,2,3,4 --ladder 1,2 --shows 1 --tapper 1,2,3 --fumbler 1,2 --resume 14'],
     ),
 }
 

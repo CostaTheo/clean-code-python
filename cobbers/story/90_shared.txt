@@ -267,7 +267,7 @@ job q_eye eye_got "The Big Pelican's other eye" "A magpie took it north, over th
 job eye_got q_eye_done "The Big Pelican's other eye" "You've got it. Take it back to the tourist." pelican/2
 job q_parcel q_parcel_done "An urgent parcel, two years late" "Mr Lim, Flat Nine, Port Ironbark." port_flat/1
 job q_parcel_done q_whistle_done "Mr Lim's brother" "He went out west. You'll hear him first." tap/1
-job cup_b cup_o "The Stoush Club cups" "Silver opens in chapter 6, gold in 9, opal in 13." club/K
+job cup_b cup_o "The Stoush Club cups" "Silver opens in chapter 6, gold in 9, opal in 13." club/K slow
 job q_bottle bot1 "A message in a bottle" "There's one on the beach, at the village." reef/4
 job q_bottle bot2 "A message in a bottle" "There's one out on the mud flats." flats/X
 job q_bottle bot3 "A message in a bottle" "There's one in the glass tunnels." tube1/4
@@ -291,7 +291,7 @@ job tin1+tin2+tin3 q_tins_done "Three lunch tins" "Take them to Lorna, in the un
 job q_sponge sp1 "Nan's sponge: the axe man" "He was in the hall. What's he got to say?" royal_hall/1
 job q_sponge sp2 "Nan's sponge: the tuba player" "He was in the hall. What's he got to say?" royal_hall/2
 job q_sponge sp3 "Nan's sponge: Little Pete" "He was in the hall. What's he got to say?" royal_hall/3
-job sp1+sp2+sp3 q_sponge_done "Who sat on Nan's sponge?" "You've asked all three. Go and tell Nan." royal_hall/N
+job sp1+sp2+sp3 q_sponge_done "Who sat on Nan's sponge?" "You've asked all three. Go and tell Nan." royal_hall/N woolshed/1 lake/B
 job bag1 bag2 "The showbag swap" "It's got a balloon. Who's lost one?" royal/6
 job bag2 bag3 "The showbag swap" "Yeast spread. Who'd come a long way for it?" alley/7
 job bag3 bag4 "The showbag swap" "A jumbo yo-yo. For a champion?" alley/8
@@ -306,14 +306,14 @@ job q_sheep sh1 "Merv's sheep: Mercury" "Somewhere wet, at Dish Hill." dish/A
 job q_sheep sh2 "Merv's sheep: Venus" "On the hill, behind a searchlight." paddock/N
 job q_sheep sh3 "Merv's sheep: Earth" "In the gift shop, under the dish." dish1/E
 job q_sheep sh4 "Merv's sheep: Mars" "On the hill. She's gone very red." paddock/M
-job q_sheep sh5 "Merv's sheep: Pluto" "A long, long way out. Glimmer Ridge." ridge/0
+job q_sheep sh5 "Merv's sheep: Pluto" "A long, long way out. Glimmer Ridge." ridge/0 after c11_start
 job sh1+sh2+sh3+sh4+sh5 q_sheep_done "Merv's five sheep" "That's the lot. Go and tell Merv." dish/V
 job q_urn q_urn_got "The two-hundred-cup tea urn" "In the union hall, at Cinder Creek." union/U
 job q_urn_got q_urn_done "The two-hundred-cup tea urn" "Take it to the woolshed, at Dish Hill." woolshed/8
-job alm0 alm5 "Curator Pruitt's list" "All 208 parts. Check your Almanac." museum/3
+job alm0 alm5 "Curator Pruitt's list" "All 208 parts. Check your Almanac." museum/3 slow
 job fw_in fw1 "Flowers for the Duck" "She's up on the hill, at Dish Hill." paddock/E
 job fw_in fw2 "Flowers for the tap" "There's somebody minding it, by the sea." lake/8
 job fw_in fw3 "Flowers for the nurse" "By the well, at Mercy Well." mercy/V
 job fw1+fw2+fw3 fw_done "Three bunches of flowers" "All delivered. Go and tell Keith." port_n/8
 job lg_open key_sash "The Legends' Ladder" "Eight rungs, at the Champions' Ring." stage/M
-job bear_told bear_won "Something on the walkway" "The Canopy Walk, at Fernhollow." canopy/D
+job bear_told bear_won "Something on the walkway" "The Canopy Walk, at Fernhollow." canopy/D after c12_end

@@ -69,6 +69,21 @@ FAST static void glyph(int x, int y, int c, const u8 *g, int ofs) {
   }
 }
 
+#if defined(AUTOPILOT) && DESKTOP
+#include <stdio.h>
+void cv_check(const char *s, int w) {
+  static u32 seen[64];
+  static int n;
+  u32 h = 5381;
+  if (cv_width(s) <= w) return;
+  for (const char *p = s; *p; p++) h = h * 33 + (u8)*p;
+  for (int i = 0; i < 64; i++)
+    if (seen[i] == h) return;
+  seen[n++ & 63] = h;
+  printf("TOO WIDE by %d: %s\n", cv_width(s) - w, s);
+}
+#endif
+
 int cv_textn(int x, int y, int c, const char *s, int n) {
   int x0 = x;
   char ch;
@@ -99,7 +114,10 @@ int cv_textn(int x, int y, int c, const char *s, int n) {
   return x;
 }
 
-int cv_text(int x, int y, int c, const char *s) { return cv_textn(x, y, c, s, 9999); }
+int cv_text(int x, int y, int c, const char *s) {
+  cv_check(s, x < 0 ? -1 : 240 - x);
+  return cv_textn(x, y, c, s, 9999);
+}
 
 int cv_num(int x, int y, int c, int v) {
   char b[12];
@@ -152,7 +170,18 @@ void cv_bar(int x, int y, int w, int h, int v, int mx, int c) {
   if (f) cv_fill(x + 1, y + 1, f, h - 2, c);
 }
 
-void cv_wrap(int x, int y, int w, int c, const char *s, int lines) { // greedy word wrap for descriptions
+void cv_gauge(int x, int y, int c, int k, int v, int mx) {
+  const u8 *r = font_r[k];
+  u8 g[9];
+  int h = 9;
+  while (h && !r[h - 1]) h--;
+  int lit = v <= 0 ? 0 : v >= mx ? h : 1 + v * (h - 1) / mx;
+  for (int i = 0; i < 9; i++) g[i] = i >= h - lit && i < h ? r[i] : 0;
+  glyph(x, y, C_EDGE2, r, 0);
+  glyph(x, y, c, g, 0);
+}
+
+int cv_wrap(int x, int y, int w, int c, const char *s, int lines) { // greedy word wrap for descriptions. Gives where the next line would go
   while (*s && lines--) {
     int n = 0, last = 0, pw = 0;
     while (s[n] && s[n] != '\n') {
@@ -168,4 +197,5 @@ void cv_wrap(int x, int y, int w, int c, const char *s, int lines) { // greedy w
     while (*s == ' ' || *s == '\n') s++;
     y += 11;
   }
+  return y;
 }

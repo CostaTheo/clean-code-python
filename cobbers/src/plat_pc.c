@@ -1,5 +1,6 @@
 // Desktop test harness: GAME_SHOTS="frame,frame,..." saves PPM files; GAME_KEYS="frame:keys,..." scripts input;
-// GAME_WAV=path records sound. GAME_FLICKER=1 measures flashing (see tests/flicker.py).
+// GAME_WAV=path records sound. GAME_FLICKER=1 measures flashing (see tests/flicker.py). GAME_SAVE=path starts with that save file;
+// GAME_SAVES=folder keeps the last save made on every step there.
 #include "sys.h"
 #include <stdio.h>
 #include <string.h>
@@ -185,12 +186,26 @@ void ap_stop(int code) {
 int game_main(void);
 #undef main
 #ifndef NO_PC_MAIN
+void plat_saved(void) {
+  const char *d = getenv("GAME_SAVES");
+  char f[300];
+  if (!d) return;
+  snprintf(f, sizeof f, "%s/%03d.sav", d, G.step);
+  FILE *h = fopen(f, "wb");
+  if (h) fwrite(hw_sram, 1, 32768, h), fclose(h);
+}
+
 int main(int c, char **v) {
   if (c > 1) frame_limit = (u32)atol(v[1]);
   const char *w = getenv("GAME_WAV");
   if (w) {
     wav = fopen(w, "wb");
     for (int i = 0; i < 44; i++) fputc(0, wav);
+  }
+  if (getenv("GAME_SAVE")) {
+    FILE *f = fopen(getenv("GAME_SAVE"), "rb");
+    if (!f || !fread(hw_sram, 1, 32768, f)) return 4;
+    fclose(f);
   }
   if (setjmp(pc_exit) == 0)
     game_main();

@@ -23,7 +23,8 @@ On a new machine: `sh tools/setup.sh`.
 python3 tools/build.py --check                            after every scene (1.5 s): names, width, reach, hidden people
 python3 tools/view.py OUT.png MAP                         the whole map, with everybody on it
 python3 tools/shots.py OUT.png "MAP/Marker,step | a30"    the scene as it plays. Look at every new one
-python3 tests/play.py --story 1,2 --explorer 1,2,3        the whole game five times (3 s)
+python3 tools/shots.py OUT.png -d "fight TEAM | a130 | 40@60+60"   straight into a fight, only the pictures that say something new
+python3 tests/play.py --story 1,2 --explorer 1,2 --late 1,2   the whole game six times (4 s)
 make -s check                                             before every commit (about a minute). Logs in build/logs
 ```
 
@@ -44,8 +45,12 @@ More, when it matters: `tests/balance.py` (how often each fight is won; `--tune`
 
 - **Saves.** They hold numbers that come from the order of names in the story. `saves.txt` keeps the released order: new flags and
   maps are fine anywhere, new steps, keepsakes, robots, opals and shows only after the others. The build says so if it goes wrong.
-  After a release, run `python3 tools/build.py --check --release` and commit `saves.txt`.
-- **Many seeds.** Three runs of the self-player passed while 8 to 24 of them found real bugs. They run side by side and cost seconds.
+  After a release, run `python3 tools/build.py --check --release`, then `python3 tests/play.py --story 1 --explorer 1 --pack
+  tests/saves/N.sav`, and commit both. Every later version is made to play on from those saves (`--resume`).
+- **Many seeds, and different habits.** Three runs of the self-player passed while 8 to 24 of them found real bugs. All of those did
+  every job the moment it was given. Going on from old saves showed two jobs that can't be done late, so now some leave them (`--late`).
+- **What the self-player reports** besides getting stuck: people who walk through things or are missing from their own scene, odd jobs
+  that can't be finished, and words that don't fit. `--tapper` and `--fumbler` fight through the lists; the others use auto-battle.
 - **A shared picture cache can hide a mistake.** `tests/fresh.py` draws a sample again from nothing.
 - **Don't write numbers from memory** (length, counts, safety) into a document. Each has a test that prints it.
 - No light or colour effect without `tests/flicker.py`. The limit and how it is measured are in `src/plat_pc.c`.

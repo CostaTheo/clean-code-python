@@ -52,8 +52,9 @@ O npc opie up if ..c10_boat -> c10_moles
 O npc opie up if c12_end.. -> c10_moles
 D npc dale up if ..c10_boat -> c10_moles
 D npc dale up if c12_end.. -> c10_moles
-G obj gondola
-Y link hw_town/S if hw_start..
+G thing gondola if =c10_boat
+G thing gondola if c12_end..
+Y look if c12_end.. : There's a queue for the gondola. Squawk's charging two dollars. He keeps giving it back.
 alt c10_boat ice>water
 E npc corella left if =c10_boat -> c10_boat
 W look snowman -> sq_snowman

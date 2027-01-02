@@ -30,12 +30,18 @@ int cv_text(int x, int y, int c, const char *s); // returns end x; handles \n an
 int cv_textn(int x, int y, int c, const char *s, int n);
 int cv_num(int x, int y, int c, int v);
 int cv_width(const char *s);
+#if defined(AUTOPILOT) && DESKTOP
+void cv_check(const char *s, int w); // the self-player reports text that doesn't fit in w pixels
+#else
+#define cv_check(s, w) ((void)0)
+#endif
 void cv_center(int x, int w, int y, int c, const char *s);
 void cv_right(int x, int y, int c, const char *s);
 void cv_window(int x, int y, int w, int h);
 void cv_panel(int x, int y, int w, int h, int fill, int edge);
 void cv_bar(int x, int y, int w, int h, int v, int max, int c);
-void cv_wrap(int x, int y, int w, int c, const char *s, int lines);
+void cv_gauge(int x, int y, int c, int k, int v, int max); // one character, filled from the bottom up like a glass
+int cv_wrap(int x, int y, int w, int c, const char *s, int lines);
 #define COL(n) ((char)(0x10 + (n))) // inline colour code
 
 enum { CH_NAME = 0x1C, CH_PARTNER = 0x1D, CH_PAGE = 0x1E };

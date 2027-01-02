@@ -225,6 +225,15 @@ static int lay_way(int c, int trim, int *sx, int *sy) { // the steps from c to w
   return k;
 }
 
+static int clear_way(int n, int x, int y) { // how many of those steps there are before somebody's in the way, starting from (x, y)
+  for (int i = 0; i < n; i++) {
+    x += DX[way[i]];
+    y += DY[way[i]];
+    if (x >= 0 && y >= 0 && x < M->w && y < M->h && trail[CELL(x, y)] & T_TAKEN) return i;
+  }
+  return n;
+}
+
 static void stand(Actor *a, int x, int y) {
   a->cx = a->from_x = (s8)x;
   a->cy = a->from_y = (s8)y;
@@ -243,7 +252,7 @@ static void come(Actor *a, int sx, int sy, int trim, int short_of) { // walks to
   int n = lay_way(c, trim, &x, &y), wait = 0;
   if (!n) return;
   for (int i = 0; i < NACT; i++) wait += act + i != a && act[i].on && act[i].coming && act[i].cx == x && act[i].cy == y;
-  if (short_of) last = way[--n]; // somebody is standing there: stop in front of them
+  if (short_of) last = way[n - 1], n = clear_way(n - 1, x, y); // somebody is standing there: stop in front of them
   stand(a, x, y);
   a->qi = a->qn = 0;
   a->coming = 1;
@@ -317,7 +326,9 @@ static void stage(const Actor *a, int x, int y, const char *how) {
       if (b != a && b->on && !b->hid && !b->leave && b->qi == b->qn && b->cx == x && b->cy == y && !(a == act && i == 1) && !(a == act + 1 && i == 0))
         w = i == 0 ? "the player" : i == 1 ? "the partner" : "somebody";
     }
-  if (w) printf("STAGE %u %d %d %d %d %s %s\n", (unsigned)stage_at, mapid, a->ent, x, y, how, w);
+  if (w)
+    printf("STAGE %u %d %d %d %d %s %s\n   you at %d,%d, your partner at %d,%d, frame %u\n", (unsigned)stage_at, mapid, a->ent, x, y, how, w, act[0].cx,
+           act[0].cy, act[1].cx, act[1].cy, (unsigned)frames);
 }
 static void stage_pop(const Actor *a, const char *how) {
   if (script_on && lit() && seen_at(a->cx, a->cy))
@@ -446,9 +457,10 @@ void actor_show(int e, int px, int py, int tx, int ty) { // from a place, to a p
       x = sx;
       y = sy;
       if (px < AT_ONCE) place_of(px, py, &x, &y);
-      if (px == AT_ONCE)
+      if (px == AT_ONCE) {
+        nudge(a);
         stage(a, a->cx, a->cy, "appears on");
-      else
+      } else
         turn_up(a, x, y, px != AT_PERSON, by);
     }
   } else if (tx != AT_ANY)
@@ -468,7 +480,7 @@ void actor_go(int e, int px, int py) { // walks over to somebody, or to a square
     if (far) nudge(a);
     return;
   }
-  n -= by;
+  n = clear_way(n - by, x, y);
   for (int i = 0; i < n; i++) walk_queue(a, (u8)(way[i] | pace(n)));
   if (by) walk_queue(a, (u8)(d | Q_TURN));
 }
@@ -1150,6 +1162,16 @@ static s16 g_job = -1;
 
 void guide_reset(void) { g_map = 255; }
 
+// Where we stood the last time there was no way from there to the odd job being followed, a bit for each square. Without this the
+// arrow sends you round in circles: in one room it gives up on the job and leads on with the story, and in the next it leads back.
+static EWRAM u32 shut[128];
+static u8 shut_map = 255, avoid;
+
+void guide_news(void) { // something has changed: a door may have opened
+  shut_map = 255;
+  g_map = 255;
+}
+
 FAST int slide(int *x, int *y, int d, void (*pass)(int, int)) { // simulates ice and conveyor belts; returns final direction
   static const u8 cd[4] = {D_RIGHT, D_LEFT, D_UP, D_DOWN};
   for (int guard = 0; guard < 200; guard++) {
@@ -1295,6 +1317,7 @@ static void route(void) {
     int c = wayq[a++];
     const Way *q = ways + c;
     if (q->map == mapid && navmap[CELL(q->x, q->y)]) continue; /* leads straight back to where we already are */
+    if (avoid && q->map == shut_map && shut[CELL(q->x, q->y) >> 5] >> (CELL(q->x, q->y) & 31) & 1) continue;
     if (goal_has(c)) {
       g_ok = 1;
       g_via = wayvia[c];
@@ -1338,9 +1361,29 @@ static int job_next(int i) { // what to follow when this one's done: whatever it
   return 0;
 }
 
-static int job_sub(void) { // where the odd job being followed leads, or -1 to follow the story
+static int job_now(void) { // the odd job being followed, or -1 to follow the story
   if (G.track && (G.track > n_jobs || FLAG(jobs[G.track - 1].to))) G.track = (u8)(G.track > n_jobs ? 0 : job_next(G.track - 1));
-  return G.track ? jobs[G.track - 1].sub : -1;
+  return G.track - 1;
+}
+
+static int there_now(const Sub *q) { // is the person or thing there today?
+  const Map *m = maps + q->map;
+  int any = 0;
+  for (int i = 0; i < m->ne; i++) {
+    const Ent *e = m->ents + i;
+    if (e->type == E_WARP || e->type == E_LINK || e->type == E_BLOCK || q->x < e->x || q->x >= e->x + e->w || q->y < e->y || q->y >= e->y + e->h)
+      continue;
+    if (cond_ok(e->cond)) return 1;
+    any = 1;
+  }
+  return !any; // just somewhere to go
+}
+
+int job_place(int i) { // people get about: the first of this job's places where it can be done today, or -1
+  const Job *j = jobs + i;
+  for (int k = 0; k < j->places && G.step >= j->step; k++)
+    if (there_now(subs + j->sub + k)) return j->sub + k;
+  return -1;
 }
 
 u8 guide_job; // the arrow is leading to an odd job, not along the story
@@ -1355,11 +1398,14 @@ static void aim(int map, int x, int y, int n, int src) {
 }
 
 int job_ready(int i) { // can anything be done about it yet?
-  if (G.step < jobs[i].step) return 0;
-  if (jobs[i].sub == 255) return 1;
-  const Sub *q = subs + jobs[i].sub;
+  if (jobs[i].sub == 255) return G.step >= jobs[i].step;
+  int p = job_place(i);
+  if (p < 0) return 0;
+  const Sub *q = subs + p;
   nav_flood();
+  avoid = G.track == i + 1;
   aim(q->map, q->x, q->y, q->nsrc, q->src);
+  avoid = 0;
   int ok = g_ok != 0;
   guide_reset();
   return ok;
@@ -1367,10 +1413,11 @@ int job_ready(int i) { // can anything be done about it yet?
 
 int guide(int *tx, int *ty, int *kind) { // kind 1 = the goal itself, 2 = an exit on the way, 3 = someone who takes you there
   const Step *s = steps + G.step;
-  int job = job_sub(), sub = 0;
+  int job = job_now(), sub = 0, p;
   if (s->map == 255 && job < 0) return 0;
   while (sub < n_subs && !(subs[sub].step == G.step && !FLAG(subs[sub].flag))) sub++;
   if (g_map != mapid || g_step != G.step || g_sub != sub || g_job != job) {
+    if (g_step != G.step || g_job != job) shut_map = 255;
     g_map = (u8)mapid;
     g_step = G.step;
     g_sub = (u8)sub;
@@ -1378,11 +1425,20 @@ int guide(int *tx, int *ty, int *kind) { // kind 1 = the goal itself, 2 = an exi
     nav_flood();
     guide_via = guide_job = 0;
     g_ok = 0;
-    if (job >= 0 && G.step >= jobs[G.track - 1].step) {
-      const Sub *q = subs + job;
+    if (job >= 0 && (p = job_place(job)) >= 0) {
+      const Sub *q = subs + p;
+      avoid = 1;
       aim(q->map, q->x, q->y, q->nsrc, q->src);
+      avoid = 0;
       guide_job = g_ok != 0;
-    } // no way there yet: carry on with the story
+      if (!g_ok) { // no way there yet: carry on with the story
+        shut_map = (u8)mapid;
+        mem_set(shut, 0, sizeof shut);
+        for (int c = 0; c < 4096; c++)
+          if (navmap[c]) shut[c >> 5] |= 1u << (c & 31);
+      } else if (shut_map == mapid)
+        shut_map = 255;
+    }
     if (!g_ok && s->map != 255) {
       const Sub *q = subs + sub;
       if (sub < n_subs)

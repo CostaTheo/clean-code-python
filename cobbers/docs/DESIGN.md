@@ -19,24 +19,31 @@ Sources are linked in the [README](../README.md).
 
 | Complaint in reviews | Answer here |
 |---|---|
-| You can't choose which part to hit; results feel like luck | You pick the target. Hit chance and the odds for each part are on screen. Scan lets you pick the part |
+| You can't choose which part to hit; results feel like luck | You pick who and which part. Hit chance, damage and what breaking it does for you are on screen |
 | Break the leader's head and it's over, so quick wins are mostly luck | A head can't be hit until another part of that Cobber is broken |
 | Random fights everywhere, every 3 or 4 steps, in towns too | None. Strays are on the map and can be dodged; towns are safe |
 | No running away without a special item | Retreat from any fight the story doesn't need, always free |
 | Losing costs a part | Losing costs nothing and teaches a bit. Try again, change parts, or ask for a fair go (foes ease off, up to three times) |
 | Prizes are pure chance | The winner picks one of up to three parts from the loser's kit |
 | Long fights, hundreds of them | 1x, 2x, 4x and auto-battle; about 60 fights in the main story |
-| Hidden rules nobody explains | Every part says what it does in plain words; SELECT explains it in the fight; the almanac says where parts come from |
+| Hidden rules nobody explains | Your first opponent teaches you as you fight, one tip at a time, each when it matters. Every part says what it does; SELECT has three pages of rules; the almanac says where parts come from |
 | Two cartridges for one game | One game, three partners |
 | Praised: building your own | Any part on any Cobber, and tuning so that a favourite lasts all game |
 
 ## How a fight works
 
-Three against three. Every Cobber runs along the bar at the top: out to the middle to act, back again to recover. Heavy parts make the
-run longer. The side that loses its Captain's head loses.
+Three against three. Every Cobber runs along the track at the top: to the **?** to choose, then to the **!** to do it, then back to the
+start. Heavy parts make the run longer. The side that loses its Captain's head loses.
 
 - **Parts.** Head, two arms, legs. Each has its own health; lose it and you lose what it does. 22 actions in four kinds (strike, shoot,
   tech, help), from a quick Jab to Mimic, which copies the last move anybody made.
+- **Aiming.** Every blow at one foe is aimed at a part (Burst, Missile and Blast land where they like). The head's locked until something
+  else has broken. Break what it's about to use, and it can't. Ours hit 14 in a hundred more often than the part says; the number shown
+  counts that in.
+- **Saying what happened.** Under each Cobber is a plate with its four parts, filled up with what's left of them: blue = locked, white =
+  being hit, a cross = broken. Every move says who, what, at which part, and what came of it, and stays up for as long as that takes to
+  read: 17 letters a second at 1x, which is about what [subtitles](https://backlothelp.netflix.com/hc/en-us/articles/216787938-Portuguese-Timed-Text-Style-Guide)
+  allow. A moves on.
 - **Ground.** Eight kinds of legs on eight kinds of ground, from +3 (swimmers in the shallows) to -3.
 - **Opals** are the minds: four skills that grow at their own rates, three specials that charge up in the fight, and a temper (quick,
   kind, steady, lucky, stubborn...) that bends one rule each.
@@ -112,7 +119,9 @@ wars. The Partner has no he or she.
 
 - A computer player finishes the game with any partner and any seed, both as somebody in a hurry and as somebody who talks to everybody.
   The real ROM is played from New Game to the last step in the mGBA core.
-- Fight strengths were set by measuring: 16 whole games a round, for ten rounds, until bosses were won 45 to 85 percent of the time by
-  an average player who never changes a plan. `tests/balance.py` does it.
+- Fight strengths were set by measuring: 16 whole games a round, for ten rounds, until bosses were won 55 to 90 percent of the time by
+  a player who never changes a plan (80 and up in the first chapter, while people are learning). `tests/balance.py` does it.
+- Fights are also fought through the lists, by one player who only ever presses A and by one who presses anything at all, with the widest
+  name there is. They report any dead end, and any words that don't fit.
 - Every part can be found (`tests/obtain.py`), every person can be reached, and nobody stands behind a tree (the build refuses).
 - Flashing is measured against the W3C limit at every battle speed (`tests/flicker.py`).

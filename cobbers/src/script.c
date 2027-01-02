@@ -671,7 +671,7 @@ done:
   script_on = (u8)outer;
   if (!outer) {
     world_refresh();
-    guide_reset(); /* a door may have opened */
+    guide_news();
     if (job_new) {
       job_new = 0;
       script_on = 1;

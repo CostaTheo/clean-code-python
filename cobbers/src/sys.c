@@ -238,6 +238,9 @@ int obj_add(int x, int y, int shape, int size, int tile, int pal, int prio, int 
 void sram_write(int at, const void *src, int n) {
   const u8 *s = src;
   for (int i = 0; i < n; i++) HW_SRAM[at + i] = s[i];
+#if DESKTOP
+  plat_saved();
+#endif
 }
 
 void sram_read(int at, void *dst, int n) {

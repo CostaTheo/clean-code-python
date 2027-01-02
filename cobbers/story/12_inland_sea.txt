@@ -109,6 +109,10 @@ script c12_down @lake
 
 // ---- who came ----
 script lk_nan @lake
+  if flag sp1 and flag sp2 and flag sp3 and !flag q_sponge_done
+    call nan_sponge
+    stop
+  end
   nan: There are ninety-one potato salads. NINETY-ONE. You'd think that somebody would've RUNG somebody. | You go on down and sort it out, pet. I'll be up here, putting some of them in a bin.
 script lk_dad @lake
   fisher/Banjo's Dad: We've been on the coast for thirty years, and we've never had a sea view. There was a shed in the way. | And now we've come all the way out here, and there's no SEA.

@@ -32,7 +32,7 @@ can write and read the same `.sav` files an emulator uses.
 | A | Talk, look, yes | Choose |
 | B | Back; hold to run | Back |
 | START | Menu: workshop, almanac, quest, save, options | Speed, auto-battle, retreat |
-| SELECT | What to do next, and odd jobs you can follow | What the part does |
+| SELECT | What to do next, and odd jobs you can follow | How to fight, on three short pages |
 | L | Hold to skip through talk | |
 | R | Guide arrow on or off | |
 
@@ -40,7 +40,7 @@ can write and read the same `.sav` files an emulator uses.
 three battle speeds, with START, Options, Reduce flashing on and off, and checks
 every frame against the web's
 [limit](https://www.w3.org/WAI/WCAG22/Understanding/three-flashes-or-below-threshold.html)
-of three flashes a second. In 8.2 million frames it found none over the limit.
+of three flashes a second. In 8.4 million frames it found none over the limit.
 That's for the web page (never drawn larger than four times) or a phone. Much
 larger screens weren't measured: there, use 1x speed and Reduce flashing. This is
 a check by a computer and not medical advice.
@@ -55,8 +55,8 @@ a check by a computer and not medical advice.
 
 **How long it takes.** A computer player, slowed to a person's pace (about 200
 words a minute and five seconds for each battle order), needs about 6 hours for
-the main story, 11½ when it stops to talk to people and do the odd jobs, and
-nearly 14 for everything. No person has timed it yet.
+the main story, 11 when it stops to talk to people and do the odd jobs, and
+about 12½ for everything. No person has timed it yet.
 
 For comparison, Medabots players report very different times: 12 hours on average
 at [Backloggd](https://backloggd.com/games/medabots-rokusho/), about 30 the first
@@ -70,8 +70,8 @@ So this game is about as long as the first figure, and much shorter than the las
 
 | Players said | Here |
 |---|---|
-| You can't choose which part to hit, so wins and losses feel like luck ([Nintendo Life](https://www.nintendolife.com/reviews/wiiu-eshop/medabots_metabee_and_rokusho_gba), [Backloggd](https://backloggd.com/reviews/everyone/eternity/liked/medabots-metabee/)) | You choose who to hit, and the chance of hitting each part is on the screen. Scan a foe and you choose the part as well |
-| Break the leader's head and it's over, and you can't aim for it, so quick wins are mostly luck ([Nintendo Life](https://www.nintendolife.com/reviews/wiiu-eshop/medabots_metabee_and_rokusho_gba)) | A head can't be hit until another part of that Cobber has broken |
+| You can't choose which part to hit, so wins and losses feel like luck ([Nintendo Life](https://www.nintendolife.com/reviews/wiiu-eshop/medabots_metabee_and_rokusho_gba), [Backloggd](https://backloggd.com/reviews/everyone/eternity/liked/medabots-metabee/)) | You always choose who to hit and which part of them. The list shows the chance of hitting, the damage, and what breaking that part does for you |
+| Break the leader's head and it's over, and you can't aim for it, so quick wins are mostly luck ([Nintendo Life](https://www.nintendolife.com/reviews/wiiu-eshop/medabots_metabee_and_rokusho_gba)) | A head's locked until another part of that Cobber has broken. Then you can go for it |
 | A fight every three or four steps, even in towns ([GameFAQs](https://gamefaqs.gamespot.com/gba/915189-medabots-rokusho/reviews/114177), [Nintendo Life](https://www.nintendolife.com/reviews/wiiu-eshop/medabots_metabee_and_rokusho_gba)) | No random fights at all. Strays walk about in the open, and you can walk around them |
 | You can't run without a special item ([GameFAQs](https://gamefaqs.gamespot.com/gba/915189-medabots-rokusho/reviews/101869)) | You can retreat from any fight the story doesn't need |
 | Fights take up to three minutes, and there are hundreds ([GameFAQs](https://gamefaqs.gamespot.com/gba/915189-medabots-rokusho/reviews/114177), [one player counted 459](https://backloggd.com/u/Conger_Conger/review/3969538)) | Three speeds and auto-battle, and about 60 fights in the main story |

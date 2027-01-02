@@ -15,7 +15,8 @@ from concurrent.futures import ThreadPoolExecutor
 ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..')
 BAL = os.path.join(ROOT, 'tools', 'balance.json')
 # wanted share of fights won, computer playing for both sides: (main path at least, explorer at least, explorer at most)
-WANT = {'boss': (0.45, 0.62, 0.86), 'rival': (0.50, 0.68, 0.92), 'other': (0.62, 0.80, 1.1)}
+WANT = {'boss': (0.55, 0.70, 0.90), 'rival': (0.60, 0.75, 0.94), 'other': (0.72, 0.85, 1.1)}
+EASY = {'boss': (0.80, 0.88, 1.1), 'rival': (0.85, 0.90, 1.1), 'other': (0.92, 0.95, 1.1)}  # the first chapter, while people are learning
 
 
 def play(job):
@@ -63,6 +64,7 @@ def main():
     teams = K.TEAMS
     if subprocess.run(['make', '-s', 'auto'], cwd=ROOT, stdout=subprocess.DEVNULL).returncode:
         sys.exit('it does not build: see above')
+    two = min([i for n, i in K.STEPID.items() if n.startswith('c2_')] or [0])
     kind = lambda t: {'boss': 'boss', 'rival': 'rival'}.get(t['opt'].get('music'), 'other')
     for rnd in range(a.tune + 1):
         bal = json.load(open(BAL)) if os.path.exists(BAL) else {}
@@ -72,7 +74,8 @@ def main():
         bad = 0
         for i, t in enumerate(teams):
             r = [F[c].get(i) for c in (0, 1)]
-            lo0, lo1, hi1 = WANT[kind(t)]
+            early = min([e['step'] for e in r if e] or [99]) < two
+            lo0, lo1, hi1 = (EASY if early else WANT)[kind(t)]
             rate = [e['w'] / (e['w'] + e['l']) if e else None for e in r]
             n = [e['w'] + e['l'] if e else 0 for e in r]
             d = 0

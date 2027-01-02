@@ -117,6 +117,29 @@ script sh_5 @ridge
     *: There's a small sheep behind the gnomes. It doesn't seem to belong to anybody. It's pretending to be a gnome.
   end
 
+// Nan left the cake hall in a hurry, so she'll hear about her sponge out here as well
+script nan_sponge
+  nan: You've talked to all three of them, haven't you? I can tell. The world can wait a minute, love. {c:Who sat on my sponge?}
+  ask The axe man | The tuba player | Little Pete
+  if 2
+    me: Nobody SAT on it. Somebody put a {c:tuba} down on it.
+    wait 30
+    nan: ...{c:Tubbs}. | It was a ROUND dent. It smelled of BRASS POLISH. I've been lying awake over that.
+    nan happy: Well, that's a weight off. You've got a good nose, love. Your mother's the same. Here.
+    give part KELPA.h
+    give money 1000
+    flag q_sponge_done
+  else
+    nan: *She has a think about it.* No. No, I don't see it, love. That dent's as round as a dinner plate. Have another go.
+  end
+
+script c11_nan @woolshed
+  if flag sp1 and flag sp2 and flag sp3 and !flag q_sponge_done
+    call nan_sponge
+  else
+    nan: You've got this, sweetheart. I'd say so if you hadn't. I've said it to people before.
+  end
+
 // ---- the plan ----
 script c11_plan @woolshed
   if step = c11_plan

@@ -12,7 +12,7 @@ void save_game(int slot);
 int load_game(int slot);
 int pick_partner(void);
 void new_game(void);
-void guide_reset(void);
+void guide_reset(void), guide_news(void);
 int travel_menu(void);
 
 enum { GV_PART, GV_MONEY, GV_SCRAP, GV_OPAL, GV_KEY, GV_EXP };

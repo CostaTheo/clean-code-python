@@ -51,13 +51,17 @@ About six and a half hours of work in 1,300 steps. Sorted by what each step said
 |---|---|---|
 | The length was first measured when all 13 chapters were written | Two chapters, five side stories and eight shows had to be fitted into finished maps | Step 3 above |
 | "Nothing flashes" went into the README from memory. It wasn't true | Half an hour of redoing the fights, about nine rounds of it | `tests/flicker.py`, from the first fight on |
-| Three self-played games were fine, 8 to 24 of them found real bugs | Found in the last hour | `make check` plays the whole game 17 times, and every show |
+| Three self-played games were fine, 8 to 24 of them found real bugs | Found in the last hour | `make check` plays the whole game 23 times, and every show |
 | A map viewer was written twice: the first one had been forgotten | Some minutes, and merging them | Every helper is in `tools/`, listed in the README, and explains itself in its first lines |
 | A test was run on an old program, because the build before it had failed | Wrong conclusions | Tests build first, and stop if that fails |
 | Something was committed before everything was tested | A second commit to repair it | One command, one minute, so there's no excuse |
 | A stored picture was out of date: a new game had the old game's title | Found by looking, after every test had passed | `tests/fresh.py` draws a sample again from nothing |
 | One new flag in an early chapter would have given old saves the wrong memories | Nothing yet, found in time | `saves.txt`, and the build refuses |
 | The first build drew everything that stands on maps on one core | 47 s of 102 | 69 s altogether |
+| People walked through walls and stood in furniture, in about 75 scenes. Three never turned up at all | The first person to play it saw it in the first minute | People find their own way round things, and the self-player reports anybody who goes through something or isn't there when a scene needs them |
+| An odd job was given before there was any way to do it, and nothing said so | The same person, the same minute | `job` says who to see at each step and from when. The explorer does every job as soon as it's given |
+| Two odd jobs couldn't be finished by anybody who left them too long: the person had gone away, the sheep weren't there any more. In five places the arrow led to a lift that had gone | Found by going on from old saves, after 17 self-played games a round had seen nothing | Players who leave every job till later, and players who go on from saves of every chapter and every release. The build refuses a job nobody is left to take, and an arrow that leads to nobody |
+| The first fight was explained in four boxes of talk, beforehand. In the fight a message was gone in a fifth of a second | "A bit unintuitive" | Tips in the fight, when they matter; messages stay for as long as they take to read; two players who fight through the lists |
 
 ## Working habits
 
@@ -67,8 +71,11 @@ About six and a half hours of work in 1,300 steps. Sorted by what each step said
 - Write to the guide, not to memory: when a rule has to be looked up in the source, put it in `LANGUAGE.md` the same minute. The small
   game was written from the guide; that showed three gaps in it, and they're filled.
 - A test can be right and the game still look wrong. Look at it.
+- Watch the first ten minutes as somebody who knows nothing: `shots.py -d` leaves out every picture that says nothing new. Everything
+  the first player complained about was in those ten minutes, and 17 self-played games a round had never mentioned it. They all played the same way.
 
 ## Still not done by any of this
 
-- Nobody has played the whole game by hand. A computer player says that it can be finished, not that it's fun.
+- Nobody has played the whole game by hand. A computer player says that it can be finished, not that it's fun. Put the first chapter in
+  front of somebody before writing the second.
 - It hasn't been on a real phone or a real Game Boy Advance. Somebody who has one should try it early next time, not last.

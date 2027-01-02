@@ -27,6 +27,7 @@ int obj_add(int x, int y, int shape, int size, int tile, int pal, int prio, int 
 extern int obj_blend; // next sprites become semi-transparent
 void sram_write(int at, const void *src, int n);
 void sram_read(int at, void *dst, int n);
+void plat_saved(void); // (the desktop version can keep a file of every save: GAME_SAVES)
 void *mem_set(void *d, int v, u32 n);
 void *mem_cpy(void *d, const void *s, u32 n);
 int str_len(const char *s);
@@ -52,7 +53,8 @@ u16 plat_keys(void);
 enum { UI_WORLD, UI_TALK, UI_ASK, UI_BATTLE, UI_MENU, UI_NAME, UI_PICK, UI_TITLE, UI_LOST };
 #ifdef AUTOPILOT
 extern u8 ap_ui;
-extern int ap_read, ap_orders, ap_human, ap_speed; // letters on the page now waiting to be read, battle orders given, human pace, battle speed
+extern int ap_read, ap_orders, ap_human, ap_speed, ap_hands; // letters on the page now waiting to be read, battle orders given,
+                                                             // human pace, battle speed, who gives the orders
 u16 autopilot(void);
 #define AP(n) (ap_ui = (n))
 #define AP_BACK(n, menu) (ap_ui == (menu) ? 0 : (ap_ui = (n))) // a menu on top keeps its name
