@@ -1315,24 +1315,31 @@ u8 guide_via; // the arrow is only pointing at a hint, because the real goal can
 
 const Ent *guide_ent(void) { return g_ok == 1 ? M->ents + g_via : 0; } // the way out the arrow points at
 
-int job_open(int i) { // somebody's asked, it isn't done, and everything that comes before it in the same story is
-  if (!FLAG(jobs[i].from) || FLAG(jobs[i].to)) return 0;
-  for (int f = jobs[i].from, n = 0; n < 20; n++) {
-    int k = 0;
-    while (k < n_jobs && jobs[k].to != f) k++;
-    if (k == n_jobs) break;
-    f = jobs[k].from;
-    if (!FLAG(f)) return 0;
-  }
+static int job_has(int i, int f) { // does job i start from flag f?
+  for (int k = 0; k < 5; k++)
+    if (f && jobs[i].from[k] == f) return 1;
+  return 0;
+}
+
+static int job_asked(int i, int deep) { // everything that comes before it in the same story is done
+  for (int k = 0; k < 5; k++)
+    if (jobs[i].from[k] && !FLAG(jobs[i].from[k])) return 0;
+  for (int k = 0; deep && k < n_jobs; k++)
+    if (job_has(i, jobs[k].to) && !job_asked(k, deep - 1)) return 0;
   return 1;
 }
 
+int job_open(int i) { return !FLAG(jobs[i].to) && job_asked(i, 20); } // somebody's asked, and it isn't done
+
+static int job_next(int i) { // what to follow when this one's done: whatever it leads to, or another from the same hand
+  for (int pass = 0; pass < 2; pass++)
+    for (int k = 0; k < n_jobs; k++)
+      if (jobs[k].sub != 255 && (pass ? job_has(k, jobs[i].from[0]) : job_has(k, jobs[i].to)) && job_open(k)) return k + 1;
+  return 0;
+}
+
 static int job_sub(void) { // where the odd job being followed leads, or -1 to follow the story
-  while (G.track && (G.track > n_jobs || FLAG(jobs[G.track - 1].to))) { // finished: go on with the next part, if it has one
-    int to = G.track > n_jobs ? 0 : jobs[G.track - 1].to, i = 0;
-    while (i < n_jobs && !(to && jobs[i].from == to)) i++;
-    G.track = (u8)(i < n_jobs && jobs[i].sub != 255 ? i + 1 : 0);
-  }
+  if (G.track && (G.track > n_jobs || FLAG(jobs[G.track - 1].to))) G.track = (u8)(G.track > n_jobs ? 0 : job_next(G.track - 1));
   return G.track ? jobs[G.track - 1].sub : -1;
 }
 
@@ -1345,6 +1352,17 @@ static void aim(int map, int x, int y, int n, int src) {
   goal.n = (u8)n;
   goal.src = (u16)src;
   route();
+}
+
+int job_ready(int i) { // can anything be done about it yet?
+  if (G.step < jobs[i].step) return 0;
+  if (jobs[i].sub == 255) return 1;
+  const Sub *q = subs + jobs[i].sub;
+  nav_flood();
+  aim(q->map, q->x, q->y, q->nsrc, q->src);
+  int ok = g_ok != 0;
+  guide_reset();
+  return ok;
 }
 
 int guide(int *tx, int *ty, int *kind) { // kind 1 = the goal itself, 2 = an exit on the way, 3 = someone who takes you there
@@ -1360,7 +1378,7 @@ int guide(int *tx, int *ty, int *kind) { // kind 1 = the goal itself, 2 = an exi
     nav_flood();
     guide_via = guide_job = 0;
     g_ok = 0;
-    if (job >= 0) {
+    if (job >= 0 && G.step >= jobs[G.track - 1].step) {
       const Sub *q = subs + job;
       aim(q->map, q->x, q->y, q->nsrc, q->src);
       guide_job = g_ok != 0;

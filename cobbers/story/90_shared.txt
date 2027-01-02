@@ -258,26 +258,62 @@ script partner_chat
   end
 
 // ---- odd jobs: what the second page of the quest log lists, from when somebody asks until it is done ----
-job q_post q_post_done "The postie's last three letters" "Nan Beryl, the chip shop, and Pop."
-job q_eye q_eye_done "The Big Pelican's other eye" "A magpie took it north, over the cliffs."
+// Several lines can start from one flag: then they can be done in any order. A+B+C opens when all of them are done.
+job q_post post1 "A letter for Nan Beryl" "Somebody'll be in, at her hall." bay_hall/1
+job q_post post2 "A letter for the chip shop" "Mrs Reyes will be behind the counter." bay_chips/K
+job q_post post3 "A letter for Pop" "He's in his shed, up on the hill." pop_shed/C
+job post1+post2+post3 q_post_done "The postie's letters" "That's all three. Go and tell him." bay/2
+job q_eye eye_got "The Big Pelican's other eye" "A magpie took it north, over the cliffs." coast2/4
+job eye_got q_eye_done "The Big Pelican's other eye" "You've got it. Take it back to the tourist." pelican/2
 job q_parcel q_parcel_done "An urgent parcel, two years late" "Mr Lim, Flat Nine, Port Ironbark." port_flat/1
-job q_parcel_done q_whistle_done "Mr Lim's brother" "He went out west. You'll hear him first."
+job q_parcel_done q_whistle_done "Mr Lim's brother" "He went out west. You'll hear him first." tap/1
 job cup_b cup_o "The Stoush Club cups" "Silver opens in chapter 6, gold in 9, opal in 13." club/K
-job q_bottle q_bottle_done "A message in a bottle" "There are three, around Lantern Reef."
-job q_frank q_frank_done "Frank the lyrebird" "Record frogs, a lullaby, and a kettle."
-job q_drop q_drop_done "Professor Pell's drop bear" "Claw marks, teeth marks, a sighting."
-job q_wool q_wool_done "A scarf as long as a picket line" "Three lots of orange wool, Cinder Creek."
-job q_tins q_tins_done "Three lunch tins" "Still in the mill, where they were left."
-job q_sponge q_sponge_done "Who sat on Nan's sponge?" "Three suspects, at the Royal Show."
-job bag1 bag6 "The showbag swap" "Somebody always wants what you've got."
+job q_bottle bot1 "A message in a bottle" "There's one on the beach, at the village." reef/4
+job q_bottle bot2 "A message in a bottle" "There's one out on the mud flats." flats/X
+job q_bottle bot3 "A message in a bottle" "There's one in the glass tunnels." tube1/4
+job bot1+bot2+bot3 q_bottle_done "Messages in bottles" "They're all signed M. So who's M?" reef/L
+job q_frank snd1 "A sound for Frank: frogs" "There's a pond, on the road to Fernhollow." fern_road/P
+job q_frank snd2 "A sound for Frank: a lullaby" "Nan Juniper knows one. Don't say why." fern_home/1
+job q_frank snd3 "A sound for Frank: a kettle" "Dr Wren's got the best one." wren/K
+job snd1+snd2+snd3 q_frank_done "Frank the lyrebird" "That's all three. Play them to him." fern/1
+job q_drop db1 "Drop bear: claw marks" "High up, in the canopy." canopy/C
+job q_drop db2 "Drop bear: teeth marks" "Further into the forest." forest2/X
+job q_drop db3 "Drop bear: a sighting" "Deep in the forest. Look UP." forest3/X
+job db1+db2+db3 q_drop_done "Professor Pell's drop bear" "That's all the proof. Go and show her." forest1/4
+job q_wool wool1 "Orange wool: a sheep" "It's out on the Cinder Creek road." cinder_road/M
+job q_wool wool2 "Orange wool: a vest" "In a locker, on the loading floor." mill1/V
+job q_wool wool3 "Orange wool: a jumper" "Crumbs is wearing it. After the show." cinder/7 after c6_end
+job wool1+wool2+wool3 q_wool_done "A scarf as long as a picket line" "Three balls of orange, for Mrs Tau." cinder/4
+job q_tins tin1 "Lunch tin: loading floor" "It's still in the mill, where it was left." mill1/4
+job q_tins tin2 "Lunch tin: sorting floor" "It's still in the mill, where it was left." mill2/X
+job q_tins tin3 "Lunch tin: coal yard" "It's still in the mill, where it was left." yard/4
+job tin1+tin2+tin3 q_tins_done "Three lunch tins" "Take them to Lorna, in the union hall." union/2
+job q_sponge sp1 "Nan's sponge: the axe man" "He was in the hall. What's he got to say?" royal_hall/1
+job q_sponge sp2 "Nan's sponge: the tuba player" "He was in the hall. What's he got to say?" royal_hall/2
+job q_sponge sp3 "Nan's sponge: Little Pete" "He was in the hall. What's he got to say?" royal_hall/3
+job sp1+sp2+sp3 q_sponge_done "Who sat on Nan's sponge?" "You've asked all three. Go and tell Nan." royal_hall/N
+job bag1 bag2 "The showbag swap" "It's got a balloon. Who's lost one?" royal/6
+job bag2 bag3 "The showbag swap" "Yeast spread. Who'd come a long way for it?" alley/7
+job bag3 bag4 "The showbag swap" "A jumbo yo-yo. For a champion?" alley/8
+job bag4 bag5 "The showbag swap" "A mystery showbag. It smells of catnip." alley/9
+job bag5 bag6 "The showbag swap" "A photo of Veronica. For somebody's mum?" royal/F
 job ghost_met q_clem_done "A ghost said g'day" "Somebody at Glimmer Ridge knew him." ridge_home/G
 job fl1 fl4 "Something small, green and fast" "It keeps on heading west."
-job q_btn q_snowy "A real button, for a snowman" "A man at Glimmer Ridge found one."
+job q_btn q_btn_got "A real button, for a snowman" "A man at Glimmer Ridge found one." ridge/8
+job q_btn_got q_snowy "A real button, for a snowman" "You've got it. It's got four holes." snow/W
 job q_doug q_doug_done "Ranger Doug isn't lost" "Tell Patch, in Snowgum Village." snow/3
-job q_sheep q_sheep_done "Merv's five sheep" "Mercury, Venus, Earth, Mars and Pluto."
+job q_sheep sh1 "Merv's sheep: Mercury" "Somewhere wet, at Dish Hill." dish/A
+job q_sheep sh2 "Merv's sheep: Venus" "On the hill, behind a searchlight." paddock/N
+job q_sheep sh3 "Merv's sheep: Earth" "In the gift shop, under the dish." dish1/E
+job q_sheep sh4 "Merv's sheep: Mars" "On the hill. She's gone very red." paddock/M
+job q_sheep sh5 "Merv's sheep: Pluto" "A long, long way out. Glimmer Ridge." ridge/0
+job sh1+sh2+sh3+sh4+sh5 q_sheep_done "Merv's five sheep" "That's the lot. Go and tell Merv." dish/V
 job q_urn q_urn_got "The two-hundred-cup tea urn" "In the union hall, at Cinder Creek." union/U
 job q_urn_got q_urn_done "The two-hundred-cup tea urn" "Take it to the woolshed, at Dish Hill." woolshed/8
 job alm0 alm5 "Curator Pruitt's list" "All 208 parts. Check your Almanac." museum/3
-job fw_in fw_done "Three bunches of flowers" "The Duck, the tap, and the nurse."
-job lg_open key_sash "The Legends' Ladder" "Eight rungs, at the Champions' Ring."
+job fw_in fw1 "Flowers for the Duck" "She's up on the hill, at Dish Hill." paddock/E
+job fw_in fw2 "Flowers for the tap" "There's somebody minding it, by the sea." lake/8
+job fw_in fw3 "Flowers for the nurse" "By the well, at Mercy Well." mercy/V
+job fw1+fw2+fw3 fw_done "Three bunches of flowers" "All delivered. Go and tell Keith." port_n/8
+job lg_open key_sash "The Legends' Ladder" "Eight rungs, at the Champions' Ring." stage/M
 job bear_told bear_won "Something on the walkway" "The Canopy Walk, at Fernhollow." canopy/D

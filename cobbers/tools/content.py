@@ -1563,7 +1563,12 @@ def parse_story():
                 KEYID[tk[1]] = len(KEYS)
                 KEYS.append((q[0], q[1] if len(q) > 1 else ''))
             elif k == 'job':
-                JOBS.append((tk[1], tk[2], q[0], q[1], tk[3] if len(tk) > 3 else None, ctx))
+                rest = tk[3:]
+                wait = rest[rest.index('after') + 1] if 'after' in rest else None
+                rest = rest[: rest.index('after')] if wait else rest
+                JOBS.append((tk[1].split('+'), tk[2], q[0], q[1], rest[0] if rest else None, wait, ctx))
+                if len(JOBS[-1][0]) > 5 or len(rest) > 1:
+                    err(ctx, 'job A[+B..., five at most] TO "title" "line" [map/Marker] [after STEP]')
                 [err(ctx, 'too wide for the quest log:', x) for x in q if w_of(x) > 204]
             elif k == 'stop':
                 TRAVEL.append((q[0], tk[1], tk[2], ctx))
@@ -1827,7 +1832,7 @@ def most(act):
         return len({e['spr'] for e in act})
     before = {}
     for j in JOBS:
-        before.setdefault(flag(j[1]), set()).add(flag(j[0]))
+        before.setdefault(flag(j[1]), set()).update(map(flag, j[0]))
     after = {}  # flag -> every flag that must have come first
     for f in fl:
         seen, todo = set(), [f]
@@ -2082,9 +2087,13 @@ def compile_all():
         for f, at in s['subs']:  # 'flag=map/M': the arrow goes there first, until the flag is set
             SUBS.append(dict(step=STEPID[s['id']], flag=flag(f), at=at, ctx=s['ctx'], pos=where(at, s['ctx'])[:3]))
     for i, j in enumerate(JOBS):  # an odd job with a place on it can be followed with the arrow too
-        JOBS[i] = j[:4] + (len(SUBS) if j[4] else 255,)
+        if j[5] and j[5] not in STEPID:
+            err(j[6], 'no such step', j[5])
+        JOBS[i] = j[:4] + (len(SUBS) if j[4] else 255, STEPID.get(j[5], 0))
         if j[4]:
-            SUBS.append(dict(step=255, flag=0, at=j[4], ctx=j[5], pos=where(j[4], j[5])[:3]))
+            SUBS.append(dict(step=255, flag=0, at=j[4], ctx=j[6], pos=where(j[4], j[6])[:3]))
+    if len(SUBS) > 254:
+        err('jobs', 'too many places for the arrow')
     enter = {m['name']: m['opt']['enter'] for m in MAPS if 'enter' in m['opt']}
     for n, e in enter.items():
         if e in SCRIPTS and not SCRIPTS[e]['map']:

@@ -31,7 +31,8 @@ void world_pan(int dx, int dy, int fr);
 int cond_ok(int c);
 int guide(int *tx, int *ty, int *kind);
 extern u8 guide_via, guide_job;
-int job_open(int i);
+int job_open(int i), job_ready(int i);
+extern u8 job_fresh; // 1 + the odd job that was noted last, until somebody looks at it
 const Ent *guide_ent(void);
 int solid_at(int x, int y);
 void player_sprite(void);

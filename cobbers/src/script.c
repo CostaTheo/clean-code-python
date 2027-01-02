@@ -186,11 +186,10 @@ void toast(const char *t) {
   cv_window(x, 60, w, 22);
   cv_center(x, w, 66, C_TEXT, t);
   for (int i = 0; i < 70; i++) {
-    if (i > 8 && pressed & (K_A | K_B)) break;
+    if (i > 8 && pressed & (K_A | K_B | K_SEL)) break;
     idle_frame();
   }
   cv_fill(x, 60, w, 22, 0);
-  idle_frame();
 }
 
 int pic_index(int id) { return pic_base[id] + (pic_vary[id] ? G.starter * 2 + G.look : 0); }
@@ -343,15 +342,16 @@ static void partner_away(int out) { // the partner leaves (its frame and parts s
 }
 
 static u8 job_new; // somebody has just asked for a hand
+u8 job_fresh;
 
 static void job_begins(int f) { // ... unless it's only the next part of the same job
   int first = 0;
   if (FLAG(f)) return;
-  for (int i = 0; i < n_jobs; i++) {
+  for (int i = n_jobs; i--;) {
     if (jobs[i].to == f) return;
-    first |= jobs[i].from == f && !FLAG(jobs[i].to);
+    if (jobs[i].from[0] == f && !jobs[i].from[1] && !FLAG(jobs[i].to)) first = i + 1;
   }
-  job_new |= (u8)first;
+  if (first) job_new = job_fresh = (u8)first;
 }
 
 void script_run(u32 at) {
@@ -678,6 +678,7 @@ done:
       sfx(SFX_GET);
       toast("Odd job noted. Press SELECT.");
       script_on = 0;
+      if (pressed & K_SEL) menu_quest();
     }
     extern int autosave_due(void);
     if (G.reg & 2) {

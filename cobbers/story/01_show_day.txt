@@ -57,6 +57,9 @@ script c1_kitchen
   end
 
 script c1_pop
+  if flag q_post and !flag post3
+    call post_hand
+  end
   if step < c1_hum
     pop happy: G'day, sprout! Is that what I think it is?
     me: Pickled onion.
@@ -291,6 +294,11 @@ script c1_biscuit @bay_beach
   end
 
 script c1_nan @bay_show
+  if flag q_post and !flag post1
+    nan: Is that the post? Give us a look. {c:"Dear Beryl, please stop winning."} | No.
+    flag post1
+    call post_last
+  end
   if step < c1_final
     nan: I've been champion since your mother was in nappies, love. I'm not fussed. I'm just good at it.
   elif step = c1_final
@@ -434,51 +442,105 @@ team w_chippa "CHIPPA" lv=2 ai=0 money=20 bg=beach : CHIPPA
 team w_nippa "NIPPA" lv=3 ai=0 money=25 bg=beach : NIPPA
 
 // ----- side quest: the post -----
+// Whoever a letter is for takes it, at any time; and it can also be left where they'll find it.
 script bay_post
   if flag q_post_done
-    oldie happy: Knee's good as new! Well. It's good as seventy-one.
+    oldie/Old Postie happy: Knee's good as new! Well. It's good as seventy-one.
   elif flag q_post
     if flag post1 and flag post2 and flag post3
-      oldie happy: All three? In one go? You ever think about a career in the post?
+      oldie/Old Postie happy: All three? In one go? You ever think about a career in the post?
       biscuit happy: I have! Constantly!
       give part CROAKA.g
       give scrap 12
       flag q_post_done
     else
-      oldie: Three letters: one for {c:Nan Beryl's hall}, one for the {c:chip shop}, and one for {c:Pop Marlow}. Pop them by the door.
+      oldie/Old Postie: Still going?
+      if !flag post1
+        oldie/Old Postie: There's the one for {c:Nan Beryl's hall}. Give it to whoever's in.
+      end
+      if !flag post2
+        oldie/Old Postie: There's the one for the {c:chip shop}. That's just across from here.
+      end
+      if !flag post3
+        oldie/Old Postie: There's the one for {c:Pop Marlow}. He'll be in his shed, up on the hill.
+      end
     end
   else
-    oldie: Forty years I've been the postie here and never missed a day. Now the knee's gone. | I've got three letters left. You wouldn't run them round for an old bloke?
+    oldie/Old Postie: Forty years I've been the postie here and never missed a day. Now the knee's gone. | I've got three letters left. You wouldn't run them round for an old bloke?
     ask No worries | Maybe later
     if 1
-      oldie happy: Good on you! One for {c:Nan Beryl's hall}, one for the {c:chip shop}, and one for {c:Pop Marlow}.
+      oldie/Old Postie happy: Good on you! One for {c:Nan Beryl's hall}, one for the {c:chip shop}, and one for {c:Pop Marlow}. | Any order you like. Just give them to whoever's in.
       flag q_post
     end
+  end
+
+script post_last // that one's gone: was it the last?
+  sfx get
+  if flag post1 and flag post2 and flag post3
+    *: That was the last letter. Time to tell the {c:postie}.
+  end
+
+script post_granny @bay_hall
+  if flag q_post and !flag post1
+    me: There's a letter here for Nan Beryl.
+    granny: She's down at the Show, love. Give it here. I'll read it to her later. I'll read it now.
+    granny: It's from the Shire. {c:"Dear Beryl, please stop winning."} | They send her one every year.
+    flag post1
+    call post_last
+  elif step < c1_pop
+    granny: Scone? They're fresh. Well, they're from today. Well, they're scones.
+  else
+    granny: You beat Beryl! Don't tell her I clapped.
   end
 
 script post_hall
   if flag q_post and !flag post1
     *: You slide the letter under a stack of scones. It's from the Shire: {c:"Dear Beryl, please stop winning."}
-    sfx get
     flag post1
+    call post_last
   else
     *: The trophy shelf. Every ribbon says the same name, back to before there were colours.
+  end
+
+script post_reyes @bay_chips
+  if flag q_post and !flag post2
+    lady/Mrs Reyes: For us? Let's see. {c:"FINAL NOTICE. Your library book on sharks is 11 years late."} | That's Banjo's. He was TWO.
+    flag post2
+    call post_last
+  elif step < c1_pop
+    lady/Mrs Reyes: Banjo's at the Show. If you see him, tell him it's his turn on the spuds. It's always his turn on the spuds.
+  elif step < c2_start
+    lady/Mrs Reyes: A champion! In my shop! Eat something. You're all elbows.
+  else
+    lady/Mrs Reyes: He talks about you all day, you know. Then he eats. Then he talks about you again.
   end
 
 script post_chips
   if flag q_post and !flag post2
     *: You leave the letter on the counter. {c:"FINAL NOTICE. Your library book on sharks is 11 years late."}
-    sfx get
     flag post2
+    call post_last
   else
     *: A jar of pickled eggs. It was here when the shop was built. It may have been here before the land.
   end
 
+script post_hand // Pop takes his himself
+  me: The postie gave me this for you, Pop.
+  *: There's no name on the back. Just a stamp: {c:HALCYON DYNAMICS, OFFICE OF S. HALLORAN}.
+  if step < c11_mates
+    pop sad: ...Ah. That'll be a bill.
+    *: He puts it in his pocket. He doesn't open it.
+  else
+    pop: He could have just come round. | ...He did, though. Didn't he?
+  end
+  flag post3
+  call post_last
+
 script post_pop
   if flag q_post and !flag post3
     *: There's no name on the back of Pop's letter. Just a stamp: {c:HALCYON DYNAMICS, OFFICE OF S. HALLORAN}. You leave it by his cup.
-    sfx get
     flag post3
+    call post_last
   else
     *: Pop's bench. Everything's in the wrong place, and he knows exactly where.
   end

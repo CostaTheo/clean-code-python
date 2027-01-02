@@ -665,7 +665,8 @@ def main():
     arr(
         D,
         'Job jobs[]',
-        ['{%d,%d,%d,%s,%s}' % (K.flag(a), K.flag(b), u, cs(t), cs(d)) for a, b, t, d, u in K.JOBS] or ['{0}'],
+        ['{{%s},%d,%d,%d,%s,%s}' % (','.join(str(K.flag(x)) for x in a), K.flag(b), u, w, cs(t), cs(d)) for a, b, t, d, u, w in K.JOBS]
+        or ['{{0}}'],
     )
     D.write('const int n_jobs = %d;\n' % len(K.JOBS))
     wh = []

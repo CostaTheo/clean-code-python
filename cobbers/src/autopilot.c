@@ -417,7 +417,7 @@ static void jobs_next(u32 *alive) {
     *alive = t;
   }
   for (int i = 0; i < n_jobs && !G.track; i++)
-    if (jobs[i].sub != 255 && job_open(i) && !job_bad[i] && jobs[i].to != FLAG_CUP_O /* that one waits for later chapters */) G.track = (u8)(i + 1);
+    if (jobs[i].sub != 255 && job_open(i) && G.step >= jobs[i].step && !job_bad[i] && jobs[i].to != FLAG_CUP_O /* that one waits for later chapters */) G.track = (u8)(i + 1);
 }
 
 int ap_coach(int stop) { // is this the coach stop the arrow is leading to?

@@ -3,7 +3,8 @@
 
   python3 tools/shots.py out.png [-c columns] [-p] [-f flag,flag] "where" ["where | keys" "where | keys | when" ...]
 
-where  map,x,y or map/Marker, then if you like ,step,level,partner    (the last story step and level 40 if left out)
+where  map,x,y or map/Marker, then if you like ,step,level,partner    (the last story step and level 40 if left out;
+       level 0 is the beginning, without a partner)
        title           switch the game on
        run             the self-player's whole game, for looking at a frame that a test complained about
 keys   play            the self-player takes over, and goes after the first open odd job

@@ -201,7 +201,8 @@ typedef struct {
 extern const Pic pics[];
 
 typedef struct {
-  u16 from, to, sub; // sub = where the guide arrow leads (255 = nowhere in particular)
+  u16 from[5], to, sub, step; // open once all of 'from' are set, until 'to' is; nothing to be done before 'step'.
+                              // sub = where the guide arrow leads (255 = nowhere in particular)
   const char *name, *text;
 } Job;
 

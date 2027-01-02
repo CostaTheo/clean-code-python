@@ -155,6 +155,8 @@ int load_game(int s) {
   G = tmps;
   opt_music = G.o_music;
   opt_sfx = G.o_sfx;
+  job_fresh = 0;
+  if (G.track > n_jobs || (G.track && !job_open(G.track - 1))) G.track = 0; // the list has changed since that version
   return 1;
 }
 
@@ -618,21 +620,31 @@ static void quest_story(void) { // page 1: the story so far, and what is in your
 
 #define JOBPP 4
 static int quest_jobs(int page, int sel) { // the other pages: people who are still waiting for a hand. Gives the highlighted job
+  static u8 ready[JOBPP], looked;          // finding the way takes a moment: once for each page
   cv_text(18, 16, C_CYAN, "Odd jobs");
-  int n = 0, y = 33, at = -1;
+  int n = 0, y = 33, at = -1, can = 0;
+  if (sel < 0) looked = 0, sel = ~sel;
   for (int i = 0; i < n_jobs; i++) {
     if (!job_open(i)) continue;
     if (n++ / JOBPP != page) continue;
-    int on = (n - 1) % JOBPP == sel;
-    if (on) at = i;
+    int k = (n - 1) % JOBPP, on = k == sel;
+    if (!(looked >> k & 1)) ready[k] = (u8)job_ready(i), looked |= (u8)(1 << k);
+    if (on) at = i, can = ready[k];
     cv_fill(14, y - 2, 212, 24, on ? C_SEL : C_WIN);
     cv_text(18, y, C_GOLD, jobs[i].name);
-    if (G.track == i + 1) cv_right(222, y, C_CYAN, "following");
+    if (G.track == i + 1)
+      cv_right(222, y, C_CYAN, "following");
+    else if (!ready[k])
+      cv_right(222, y, C_GREY, "not yet");
     cv_text(18, y + 11, C_TEXT, jobs[i].text);
     y += 25;
   }
   if (at >= 0)
-    cv_text(18, 138, C_GREY, G.track == at + 1 ? "A: follow the story again" : jobs[at].sub == 255 ? "You'll have to find this one yourself" : "A: follow this one with the arrow");
+    cv_text(18, 138, C_GREY,
+            G.track == at + 1      ? "A: follow the story again"
+            : jobs[at].sub == 255  ? "You'll have to find this one yourself"
+            : can                  ? "A: follow this one with the arrow"
+                                   : "A: follow it, once there's a way there");
   if (!n)
     cv_wrap(18, 47, 204, C_GREY, "Nobody's waiting on you right now. Have a yarn with people: somebody always needs a hand.",
             3);
@@ -645,9 +657,16 @@ void menu_quest(void) {
   int n = 0, page = 0, sel = 0, at = -1;
   for (int i = 0; i < n_jobs; i++) n += job_open(i);
   int pages = 2 + (n ? (n - 1) / JOBPP : 0);
+  if (job_fresh && job_open(job_fresh - 1)) { // just noted: straight to it
+    int k = 0;
+    for (int i = 0; i < job_fresh - 1; i++) k += job_open(i);
+    page = 1 + k / JOBPP;
+    sel = k % JOBPP;
+  }
+  job_fresh = 0;
   u8 was = script_on;
   script_on = 1;
-  for (int draw = 1;;) {
+  for (int draw = 1, shown = -1;;) {
     if (draw) {
       draw = 0;
       cv_window(8, 8, 224, 144);
@@ -657,9 +676,10 @@ void menu_quest(void) {
       str_num(q, pages);
       cv_right(222, 16, C_GREY, b);
       if (page)
-        at = quest_jobs(page - 1, sel);
+        at = quest_jobs(page - 1, page == shown ? sel : ~sel);
       else
         quest_story();
+      shown = page;
     }
     world_frame();
     int here = page ? MIN(JOBPP, n - (page - 1) * JOBPP) : 0;
